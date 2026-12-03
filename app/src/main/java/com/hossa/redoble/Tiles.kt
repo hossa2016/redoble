@@ -22,8 +22,8 @@ object Tiles {
     fun nextTheme(ctx: Context) {
         Prefs.setTheme(ctx, (Prefs.theme(ctx) + 1) % Themes.ALL.size)
         Graphics.clearIcons()
-        RockWidget.updateAll(ctx)
-        Widgets.updateKind(ctx, Widgets.APPS)
+        val app = ctx.applicationContext
+        Thread { try { RockWidget.updateAll(app); Widgets.updateKind(app, Widgets.APPS) } catch (e: Exception) { } }.start()
     }
 
     /** Android 13+: pide al sistema agregar el botón (sale una ventana para confirmar). */

@@ -32,9 +32,18 @@ import java.util.Calendar
 object Poster {
     class Show(val title: String, val place: String, val at: Long, val allDay: Boolean)
 
-    private val GIG = Regex("concierto|festival|show|toque|gira|tour|en vivo|live|rock al parque|recital", RegexOption.IGNORE_CASE)
+    private val GIG = Regex("\\b(concierto|festival|show|toque|gira|tour|en vivo|live|rock al parque|recital)\\b", RegexOption.IGNORE_CASE)
+
+    @Volatile private var cached: Pair<Long, Show?>? = null
+    /** Olvida la caché (al guardar o quitar un show). */
+    fun forget() { cached = null }
 
     fun next(ctx: Context): Show? {
+        cached?.let { (t, s) -> if (System.currentTimeMillis() - t < 5 * 60_000L) return s }
+        return compute(ctx).also { cached = System.currentTimeMillis() to it }
+    }
+
+    private fun compute(ctx: Context): Show? {
         val today0 = startOfDay(System.currentTimeMillis())
         val manual = Prefs.posterAt(ctx).takeIf { it > 0 && startOfDay(it) >= today0 && Prefs.posterTitle(ctx).isNotBlank() }
             ?.let { Show(Prefs.posterTitle(ctx), Prefs.posterPlace(ctx), it, false) }
@@ -62,7 +71,7 @@ object Poster {
                         val u = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = c.getLong(1) }
                         set(u.get(Calendar.YEAR), u.get(Calendar.MONTH), u.get(Calendar.DAY_OF_MONTH), 0, 0, 0)
                     }.timeInMillis
-                    if (!all && b < now - 3 * 3_600_000L) continue
+                    if ((!all && b < now - 3 * 3_600_000L) || startOfDay(b) < from) continue
                     return Show(title, c.getString(3)?.trim().orEmpty(), b, all)
                 }
                 null
@@ -262,7 +271,7 @@ object NewActions {
     private fun custom(c: MediaController, words: List<String>): PlaybackState.CustomAction? =
         c.playbackState?.customActions?.firstOrNull { a ->
             val s = (a.action + " " + a.name).lowercase()
-            words.any { s.contains(it) }
+            words.any { s.contains(it) } && !Regex("dislike|down|unlike|no me gusta|negative").containsMatchIn(s)
         }
 
     private const val COMPAT = "android.support.v4.media.session.action."
@@ -518,7 +527,7 @@ class SleepWidget : CanvasWidget() {
 /** Avance del anillo de Para dormir: una alarma (no exacta, no despierta) cada minuto mientras corre. */
 fun SleepTimer.armTick(ctx: Context) {
     try {
-        if (!Kit.placed(ctx, SleepWidget::class.java) && !Kit.placed(ctx, PedalWidget::class.java)) return
+        if (!Kit.placed(ctx, SleepWidget::class.java) && !Kit.placed(ctx, PedalWidget::class.java) && !SmartWidget.placed(ctx)) return
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = PendingIntent.getBroadcast(ctx, 78, RockWidget.internal(ctx, NewActions.SLEEP_TICK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

@@ -130,6 +130,7 @@ class RockWidget : AppWidgetProvider() {
         fun onScreenOn(ctx: Context) {
             Rules.check(ctx)
             if (pendingWhileOff) { pendingWhileOff = false; updateAll(ctx) } else updateClock(ctx)
+            try { Kit.update(ctx, GoldenWidget::class.java) } catch (e: Exception) { }
         }
 
         private fun vis(b: Boolean) = if (b) View.VISIBLE else View.GONE
@@ -213,7 +214,7 @@ class RockWidget : AppWidgetProvider() {
             armClockCheck(ctx)
             // La Pila inteligente con la hora de la letra del tema también va al minuto
             try { if (screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { }
-            try { if (screenOn(ctx)) HeadlineWidget.tick(ctx) } catch (e: Exception) { }
+            try { if (screenOn(ctx)) { HeadlineWidget.tick(ctx); if (java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { }
             if (!(Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK)) || !screenOn(ctx)) return
             Prefs.setLastDraw(ctx)
             val mgr = AppWidgetManager.getInstance(ctx)

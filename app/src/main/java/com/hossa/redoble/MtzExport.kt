@@ -40,8 +40,11 @@ object MtzExport {
                     if (pkg == ctx.packageName) continue
                     val bmp = try { IconStyles.plated(ctx, pkg, mode) } catch (e: Exception) { null } ?: continue
                     val png = ByteArrayOutputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it); it.toByteArray() }
-                    put("$pkg.png", png)
-                    put(ri.activityInfo.name + ".png", png)
+                    // Raíz (HyperOS reciente) y res/drawable-xxhdpi (MIUI y HyperOS anteriores)
+                    for (dir in listOf("", "res/drawable-xxhdpi/")) {
+                        put("$dir$pkg.png", png)
+                        put(dir + ri.activityInfo.name + ".png", png)
+                    }
                 }
             }
             baos.toByteArray()
@@ -49,7 +52,7 @@ object MtzExport {
         val dir = File(ctx.cacheDir, "temas").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val name = "Prisma_" + IconStyles.name(mode).replace(" ", "_") + "_" +
-            java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(java.util.Date()) + ".mtz"
+            java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(java.util.Date()) + "_" + (System.currentTimeMillis() % 100000) + ".mtz"
         val out = File(dir, name)
         FileOutputStream(out).use { fos ->
             ZipOutputStream(fos).use { zos ->

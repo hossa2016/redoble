@@ -789,6 +789,8 @@ class MediaListener : NotificationListenerService() {
         schedule()
     }
 
+    override fun onDestroy() { instance = null; super.onDestroy() }
+
     override fun onListenerDisconnected() {
         instance = null
         try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).unregisterAudioDeviceCallback(audioCb) } catch (e: Exception) { }

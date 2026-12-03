@@ -87,8 +87,8 @@ class PixelWidget : CanvasWidget() {
         v.setImageViewBitmap(R.id.pixel_bg, background(ctx, th, sz.w, sz.h, ink))
         // Tamaño de la hora: que quepa a lo ancho (5 cifras de matriz ≈ 3 em) y a lo alto
         val fs = ctx.resources.configuration.fontScale
-        val avail = (sz.hDp - 16 - (if (small) 0 else 44)).coerceAtLeast(24)
-        val dp = minOf((sz.wDp - 24) / 3.1f, avail * 0.95f).coerceIn(22f, 140f)
+        val avail = (sz.hDp - 16 - (if (small) 0 else 54)).coerceAtLeast(20)
+        val dp = minOf((sz.wDp - 24) / 3.1f, avail / 1.2f).coerceIn(18f, 140f)
         v.setTextViewTextSize(R.id.pixel_time, TypedValue.COMPLEX_UNIT_DIP, dp)
         v.setTextColor(R.id.pixel_time, ink)
         if (small) {
@@ -144,7 +144,9 @@ class PixelWidget : CanvasWidget() {
         /** Batería como fila de 10 puntos y debajo la canción (o el clima). */
         private fun info(ctx: Context, th: Theme, ink: Int, w: Int, dens: Float): Bitmap {
             val lvl = BatteryMonitor.level(ctx); val chg = BatteryMonitor.isCharging(ctx)
-            val dot = 4.2f * dens; val gap = 3.4f * dens
+            // La fila de 10 puntos + el % caben siempre en el ancho
+            val fitK = minOf(1f, w / ((10 * 8.4f + 9 * 3.4f + 50f) * dens))
+            val dot = 4.2f * dens * fitK; val gap = 3.4f * dens * fitK
             val track = Player.nowTrack(ctx)
             val line = if (track != null) "♪ " + (track.first + if (track.second.isNotBlank()) " · " + track.second else "").uppercase(I18n.locale(ctx))
                 else Prefs.weatherNow(ctx).uppercase(I18n.locale(ctx))
@@ -204,8 +206,10 @@ class HeadlineWidget : CanvasWidget() {
 
         private fun timeDp(w: Int, h: Int, tall: Boolean, mid: Boolean): Float {
             val byW = (w - 32) / 2.6f
-            val byH = when { tall -> (h - 20) * 0.46f; mid -> (h - 20) * 0.55f; else -> (h - 20) * 0.7f }
-            return minOf(byW, byH, 110f).coerceAtLeast(26f)
+            // Alto que ocupan píldora, frase y batería; la hora usa lo que queda (Jakarta mide 1,26 em)
+            val used = (if (mid) 30 else 0) + (if (tall) 43 + 32 else 22)
+            val byH = (h - 20 - used) / 1.26f
+            return minOf(byW, byH, 110f).coerceAtLeast(22f)
         }
 
         /** Cada minuto (con la hora en vivo): solo la hora dibujada. */

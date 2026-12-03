@@ -95,10 +95,13 @@ object DepthStore {
         val small = Bitmap.createScaledBitmap(subj, sw, sh, true)
         val px = IntArray(sw * sh); small.getPixels(px, 0, sw, 0, 0, sw, sh)
         var best = 20; var bestScore = Float.MAX_VALUE
+        // En el teléfono (vertical, ~9:20) solo se ve la franja central de una foto horizontal
+        val vis = minOf(1f, subj.height.toFloat() / subj.width * 0.45f)
+        val c0 = (sw * (0.5f - vis * 0.45f)).toInt(); val c1 = (sw * (0.5f + vis * 0.45f)).toInt().coerceAtLeast(c0 + 1)
         for (y in 0..50 step 2) {
             val top = (sh * (0.06f + y / 100f * 0.5f)).toInt(); val bot = (top + sh * 0.14f).toInt().coerceAtMost(sh)
             var on = 0; var all = 0
-            for (r in top until bot) for (c in (sw * 0.08f).toInt() until (sw * 0.92f).toInt()) { all++; if (Color.alpha(px[r * sw + c]) > 128) on++ }
+            for (r in top until bot) for (c in c0 until c1) { all++; if (Color.alpha(px[r * sw + c]) > 128) on++ }
             val cov = if (all == 0) 0f else on.toFloat() / all
             val score = kotlin.math.abs(cov - 0.25f) + (if (cov > 0.45f) 1f else 0f) + y / 400f
             if (score < bestScore) { bestScore = score; best = y }

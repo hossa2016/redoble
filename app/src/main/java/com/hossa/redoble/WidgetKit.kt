@@ -154,7 +154,8 @@ object Kit {
     // ---------------------------------------------------------------- toques
 
     fun openApp(ctx: Context, code: Int, extras: Intent.() -> Unit = {}): PendingIntent =
-        PendingIntent.getActivity(ctx, code, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply(extras),
+        PendingIntent.getActivity(ctx, code, Intent(ctx, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).apply(extras),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     fun action(ctx: Context, code: Int, action: String): PendingIntent =

@@ -166,6 +166,7 @@ class MainActivity : AppCompatActivity() {
     /** Agenda para el Cartel (sin tocar el «próximo evento» de la cabecera). */
     internal val posterCalPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok) { Prefs.setPosterCalendar(this, false); toast("Sin permiso de la agenda el Cartel usa solo el show que escribas") }
+        Poster.forget()
         PosterWidget.updateAll(this); build()
     }
     /** Foto para la Profundidad. */

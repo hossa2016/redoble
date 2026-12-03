@@ -239,7 +239,8 @@ class PanelService : Service() {
 
         // Notificaciones
         val nl = MediaListener.instance
-        val sbns = try { nl?.activeNotifications?.filter { it.isClearable && it.packageName != packageName && !it.notification.extras.getString(Notification.EXTRA_TITLE).isNullOrBlank() }
+        val sbns = try { nl?.activeNotifications?.filter { it.isClearable && it.packageName != packageName && (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0 &&
+                !it.notification.extras.getCharSequence(Notification.EXTRA_TITLE).isNullOrBlank() }
             ?.sortedByDescending { it.postTime }?.take(20) } catch (e: Exception) { null }
         val nhead = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         nhead.addView(text(I18n.tr(this, "NOTIFICACIONES"), 12f, acc, R.font.jakarta_semibold).apply { letterSpacing = 0.18f }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -283,7 +284,11 @@ class PanelService : Service() {
                 setOnClickListener { try { MediaListener.instance?.cancelNotification(sbn.key) } catch (e: Exception) { }; postDelayed({ showPanel() }, 250) }
             })
             row.setOnClickListener {
-                try { sbn.notification.contentIntent?.send() } catch (e: Exception) { }
+                try {
+                    val o = if (Build.VERSION.SDK_INT >= 34) android.app.ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle() else null
+                    sbn.notification.contentIntent?.send(this, 0, null, null, null, null, o)
+                } catch (e: Exception) { }
                 hidePanel()
             }
             box.addView(row)
@@ -306,7 +311,7 @@ class PanelService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) nm.createNotificationChannel(
             NotificationChannel(CHANNEL, I18n.tr(this, "Panel de Prisma"), NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) })
-        val open = PendingIntent.getService(this, 1, Intent(this, PanelService::class.java).setAction(ACTION_OPEN),
+        val open = PendingIntent.getActivity(this, 1, Intent(this, PanelOpenActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(I18n.tr(this, "Panel de Prisma")).setContentText(I18n.tr(this, "Toca para abrirlo"))

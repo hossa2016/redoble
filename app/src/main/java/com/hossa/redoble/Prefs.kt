@@ -435,11 +435,13 @@ object Prefs {
     fun posterTitle(ctx: Context) = p(ctx).getString("pTitle", "") ?: ""
     fun posterPlace(ctx: Context) = p(ctx).getString("pPlace", "") ?: ""
     fun posterAt(ctx: Context) = p(ctx).getLong("pAt", 0L)
-    fun setPosterShow(ctx: Context, title: String, place: String, at: Long) = p(ctx).edit()
-        .putString("pTitle", title.trim()).putString("pPlace", place.trim()).putLong("pAt", at).apply()
+    fun setPosterShow(ctx: Context, title: String, place: String, at: Long) {
+        p(ctx).edit().putString("pTitle", title.trim()).putString("pPlace", place.trim()).putLong("pAt", at).apply()
+        Poster.forget()
+    }
     /** Usar también la agenda para el Cartel (eventos con «concierto», «festival»…). */
     fun posterCalendar(ctx: Context) = p(ctx).getBoolean("pCal", true)
-    fun setPosterCalendar(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("pCal", v).apply()
+    fun setPosterCalendar(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("pCal", v).apply(); Poster.forget() }
 
     /** Banda del día: cuántas veces se tocó «Otra» hoy. */
     fun bandSkip(ctx: Context): Int {
