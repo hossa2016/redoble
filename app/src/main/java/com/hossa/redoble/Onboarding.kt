@@ -62,7 +62,7 @@ internal fun MainActivity.onboardingView(): View {
             if (AddFlow.xiaomiShortcutAllowed(this) == false) content.addView(ui.note(
                 I18n.tr(this, "En {} primero se da un permiso: Prisma te lleva y lo agrega solo al volver.").replace("{}", AddFlow.brand())),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-            content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto."),
+            content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto. Tocar su hora abre sus ajustes."),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         }
         3 -> {

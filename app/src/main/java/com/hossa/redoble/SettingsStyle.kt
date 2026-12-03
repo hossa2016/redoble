@@ -115,11 +115,11 @@ internal fun MainActivity.wallpaperPlate(): View {
     card.addView(ui.sectionTitle("Fondo de pantalla"))
     val ws = Prefs.wallStyle(this)
     card.addView(ui.segmented(listOf("orig" to "Del tema", "fade" to "Degradado", "solid" to "Color", "photo" to "Foto", "anim" to "Animado"), ws) {
-        Prefs.setWallStyle(this, it); RockWidget.updateAll(this); build()
+        Prefs.setWallStyle(this, it); RockWidget.updateAll(this); refreshCard(card)
     })
 
     if (ws == "fade" || ws == "solid") {
-        card.addView(colorSwatches(Prefs.wallColor(this)) { Prefs.setWallColor(this, it); RockWidget.updateAll(this); build() })
+        card.addView(colorSwatches(Prefs.wallColor(this)) { Prefs.setWallColor(this, it); RockWidget.updateAll(this); refreshCard(card) })
     }
     if (ws == "anim") {
         animSection(card)
@@ -163,14 +163,14 @@ internal fun MainActivity.animSection(card: LinearLayout) {
         // Progreso y error dentro de la tarjeta (RP-2), no en un aviso que desaparece
         fun download() {
             var left = missing.size; var fails = 0
-            busy["fondos"] = I18n.tr(this, "Descargando {} fondos…").replace("{}", missing.size.toString()); failed.remove("fondos"); build()
+            busy["fondos"] = I18n.tr(this, "Descargando {} fondos…").replace("{}", missing.size.toString()); failed.remove("fondos"); refreshCard(card)
             missing.forEach { s -> VideoStore.fetch(this, s, done = { ok -> onUi {
                 left--; if (!ok) fails++
                 busy["fondos"] = I18n.tr(this, "Descargando {} fondos…").replace("{}", left.toString())
                 if (left == 0) {
                     busy.remove("fondos")
                     if (fails == 0) toast("Fondos descargados") else failed["fondos"] = I18n.tr(this, "{} no se pudieron bajar: revisa tu internet.").replace("{}", fails.toString())
-                    build()
+                    refreshCard(card)
                 }
             } }) }
         }
@@ -272,12 +272,12 @@ internal fun MainActivity.photoSection(card: LinearLayout) {
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
 
         // Ajustes finos, plegados
-        val more = ui.expander("Ajustar foto", photoOpen) { photoOpen = !photoOpen; build() }
+        val more = ui.expander("Ajustar foto", photoOpen) { photoOpen = !photoOpen; refreshCard(card) }
         card.addView(more, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         if (photoOpen) {
             val mode = Prefs.wpMode(this)
             card.addView(ui.segmented(listOf(1 to "Foto completa", 0 to "Llenar pantalla"), mode) { m ->
-                Prefs.setWpMode(this, m); Prefs.setWpPos(this, 50); Prefs.setWpZoom(this, 0); build()
+                Prefs.setWpMode(this, m); Prefs.setWpPos(this, 50); Prefs.setWpZoom(this, 0); refreshCard(card)
             })
             card.addView(ui.note(
                 if (mode == 1) "Se ve la foto entera." else "La foto cubre la pantalla.",
@@ -648,10 +648,10 @@ internal fun MainActivity.widgetBgPlate(): View {
     card.addView(ui.sectionTitle("Fondo del widget"))
     val gs = Prefs.widgetStyle(this)
     card.addView(ui.segmented(listOf("orig" to "Sin fondo", "fade" to "Desvanecido", "solid" to "Fijo"), gs) {
-        Prefs.setWidgetStyle(this, it); RockWidget.updateAll(this); build()
+        Prefs.setWidgetStyle(this, it); RockWidget.updateAll(this); refreshCard(card)
     })
     if (gs != "orig") card.addView(colorSwatches(Prefs.widgetColor(this)) {
-        Prefs.setWidgetColor(this, it); RockWidget.updateAll(this); build()
+        Prefs.setWidgetColor(this, it); RockWidget.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note("Las letras se ajustan solas al color.", "Con colores claros, las letras del widget pasan a oscuras solas."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
@@ -746,7 +746,7 @@ internal fun MainActivity.rulesPlate(): View {
         "Tus ajustes no se tocan: al pasar el momento, todo vuelve. Si eliges algo a mano mientras una regla actúa, " +
         "manda lo que elegiste hasta el próximo cambio. La noche y los audífonos se revisan solos; la lluvia, con cada dato del clima."))
     fun rule(label: String, key: String, on: Boolean, hint: String) {
-        card.addView(switchRow(label, on) { v -> Prefs.setRule(this, key, v); RockWidget.scheduleMidnight(this); Rules.forget(); RockWidget.updateAll(this); build() },
+        card.addView(switchRow(label, on) { v -> Prefs.setRule(this, key, v); RockWidget.scheduleMidnight(this); Rules.forget(); RockWidget.updateAll(this); refreshCard(card) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         card.addView(ui.note(hint))
     }
@@ -772,7 +772,7 @@ internal fun MainActivity.rulesPlate(): View {
             val shown = try { java.text.SimpleDateFormat("d MMM", I18n.locale(this@rulesPlate))
                 .format(java.text.SimpleDateFormat("MM-dd", java.util.Locale.US).parse(md)!!) } catch (e: Exception) { md }
             addView(ui.text("$shown · $text", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(ui.textButton("Quitar").apply { setOnClickListener { Encore.remove(this@rulesPlate, i); RockWidget.updateAll(this@rulesPlate); build() } })
+            addView(ui.textButton("Quitar").apply { setOnClickListener { Encore.remove(this@rulesPlate, i); RockWidget.updateAll(this@rulesPlate); refreshCard(card) } })
         })
     }
     card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
@@ -785,7 +785,7 @@ internal fun MainActivity.rulesPlate(): View {
                 }
                 ui.sheet("¿Qué se celebra?", content = field, actions = listOf("Guardar" to {
                     val t = field.text.toString().trim()
-                    if (t.isNotEmpty()) { Encore.add(this@rulesPlate, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); RockWidget.updateAll(this@rulesPlate); build() }
+                    if (t.isNotEmpty()) { Encore.add(this@rulesPlate, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); RockWidget.updateAll(this@rulesPlate); refreshCard(card) }
                 }))
             }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
         }

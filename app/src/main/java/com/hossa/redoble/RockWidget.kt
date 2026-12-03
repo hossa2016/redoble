@@ -588,10 +588,9 @@ class RockWidget : AppWidgetProvider() {
             if (bateria) applyBattery(ctx, v, fonts)
             if (!preview) {
                 // Abrir ajustes desde la cabecera y la lista vacía
-                val open = PendingIntent.getActivity(
-                    ctx, 100, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                )
+                val open = Kit.openApp(ctx, if (kind == Widgets.CLOCK) 101 else 100) {
+                    putExtra("ficha", if (kind == Widgets.CLOCK) "clock" else "full")
+                }
                 v.setOnClickPendingIntent(R.id.header, open)
                 v.setOnClickPendingIntent(R.id.day_img, open)
                 v.setOnClickPendingIntent(R.id.empty, open)

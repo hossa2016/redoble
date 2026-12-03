@@ -48,7 +48,7 @@ internal fun MainActivity.posterPlate(): View {
                 dateBtn.text = java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at))
                 if (title.text.isNotBlank()) {
                     Prefs.setPosterShow(this, title.text.toString(), place.text.toString(), at)
-                    PosterWidget.updateAll(this); SmartWidget.updateAll(this); toast("Listo: está en el Cartel"); build()
+                    PosterWidget.updateAll(this); SmartWidget.updateAll(this); toast("Listo: está en el Cartel"); refreshCard(card)
                 }
             }, cal.get(java.util.Calendar.HOUR_OF_DAY).takeIf { at > 0 } ?: 20, cal.get(java.util.Calendar.MINUTE).takeIf { at > 0 } ?: 0,
                 android.text.format.DateFormat.is24HourFormat(this)).show()
@@ -70,16 +70,16 @@ internal fun MainActivity.posterPlate(): View {
     save.setOnClickListener {
         if (title.text.isBlank() || at <= 0) { toast("Escribe el nombre y elige la fecha"); return@setOnClickListener }
         Prefs.setPosterShow(this, title.text.toString(), place.text.toString(), at)
-        PosterWidget.updateAll(this); SmartWidget.updateAll(this); toast("Listo: está en el Cartel"); build()
+        PosterWidget.updateAll(this); SmartWidget.updateAll(this); toast("Listo: está en el Cartel"); refreshCard(card)
     }
     card.addView(save, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     if (Prefs.posterAt(this) > 0) card.addView(ui.textButton("Quitar el show escrito").apply {
-        setOnClickListener { Prefs.setPosterShow(this@posterPlate, "", "", 0L); PosterWidget.updateAll(this@posterPlate); build() }
+        setOnClickListener { Prefs.setPosterShow(this@posterPlate, "", "", 0L); PosterWidget.updateAll(this@posterPlate); refreshCard(card) }
     }, LinearLayout.LayoutParams(-1, ui.dp(48)))
     card.addView(switchRow("Buscar también en mi agenda", Prefs.posterCalendar(this) && Extras.hasCalendar(this)) { on ->
         Prefs.setPosterCalendar(this, on)
         if (on && !Extras.hasCalendar(this)) posterCalPerm.launch(android.Manifest.permission.READ_CALENDAR)
-        else { PosterWidget.updateAll(this); build() }
+        else { PosterWidget.updateAll(this); refreshCard(card) }
     })
     return card
 }
@@ -91,7 +91,7 @@ internal fun MainActivity.newExtrasPlate(): View {
     card.addView(switchRow("Batería de tus audífonos", Prefs.btBattery(this) && BtBattery.hasPermission(this)) { on ->
         Prefs.setBtBattery(this, on)
         if (on && !BtBattery.hasPermission(this) && Build.VERSION.SDK_INT >= 31) btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
-        else { HeadlineWidget.updateAll(this); build() }
+        else { HeadlineWidget.updateAll(this); refreshCard(card) }
     })
     val devs = if (Prefs.btBattery(this)) BtBattery.all(this) else emptyList()
     card.addView(ui.note(if (devs.isEmpty()) "Se ve en el Titular y en el panel cuando unos audífonos conectados informan su batería."
@@ -106,7 +106,7 @@ internal fun MainActivity.newExtrasPlate(): View {
             "Compartir la lista" to {
                 try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), I18n.tr(this, "Compartir"))) } catch (e: Exception) { }
             },
-            "Borrar la lista" to { Prefs.setLiked(this, emptyList()); PedalWidget.updateAll(this); build() }), dismissLabel = "Listo")
+            "Borrar la lista" to { Prefs.setLiked(this, emptyList()); PedalWidget.updateAll(this); refreshCard(card) }), dismissLabel = "Listo")
     }
     card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
@@ -144,16 +144,16 @@ internal fun MainActivity.depthPlate(): View {
     card.addView(ui.actionRow(I18n.tr(this, "Letra: {}").replace("{}", I18n.tr(this, DepthArt.FONTS.firstOrNull { it.first == Prefs.depthFont(this) }?.second ?: "Anton")),
         R.drawable.ic_edit).apply {
         setOnClickListener { ui.sheet("Letra de la hora", items = DepthArt.FONTS.map { it.second }, onItem = { i ->
-            Prefs.setDepthFont(this@depthPlate, DepthArt.FONTS[i].first); build() }) }
+            Prefs.setDepthFont(this@depthPlate, DepthArt.FONTS[i].first); refreshCard(card) }) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    card.addView(ui.segmented(DepthArt.COLORS, Prefs.depthColor(this)) { Prefs.setDepthColor(this, it); build() },
+    card.addView(ui.segmented(DepthArt.COLORS, Prefs.depthColor(this)) { Prefs.setDepthColor(this, it); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    card.addView(switchRow("Fecha encima de la hora", Prefs.depthDate(this)) { Prefs.setDepthDate(this, it); build() })
+    card.addView(switchRow("Fecha encima de la hora", Prefs.depthDate(this)) { Prefs.setDepthDate(this, it); refreshCard(card) })
     card.addView(switchRow("Altura automática", Prefs.depthY(this) < 0) { on ->
-        Prefs.setDepthY(this, if (on) -1 else DepthStore.autoY(this)); build()
+        Prefs.setDepthY(this, if (on) -1 else DepthStore.autoY(this)); refreshCard(card)
     })
     if (Prefs.depthY(this) >= 0) card.addView(sliderRow("Altura de la hora", Prefs.depthY(this).coerceIn(0, 50), 50, "%") { v, done ->
-        if (done) { Prefs.setDepthY(this, v); build() }
+        if (done) { Prefs.setDepthY(this, v); refreshCard(card) }
     })
     return card
 }
@@ -185,7 +185,7 @@ internal fun MainActivity.phoneIconsPlate(): View {
     })
     step(1, I18n.tr(this, "Crear con el estilo {}").replace("{}", I18n.tr(this, IconStyles.name(Prefs.iconMode(this)))), null, last != null)
     val makeIt = {
-        busy["mtz"] = I18n.tr(this, "Dibujando los íconos…"); failed.remove("mtz"); build()
+        busy["mtz"] = I18n.tr(this, "Dibujando los íconos…"); failed.remove("mtz"); refreshCard(card)
         io.execute {
             val f = try { MtzExport.build(this) } catch (e: Exception) { ErrorLog.soft(this, e, "mtz"); null }
             val saved = f?.let { MtzExport.toDownloads(this, it) }
@@ -193,7 +193,7 @@ internal fun MainActivity.phoneIconsPlate(): View {
                 busy.remove("mtz")
                 if (f == null) failed["mtz"] = I18n.tr(this, "No se pudo crear el tema.")
                 else { MtzExport.remember(this, f, saved); MtzExport.tryApply(this, saved) }
-                build()
+                refreshCard(card)
             }
         }
     }
@@ -280,12 +280,12 @@ internal fun MainActivity.panelPlate(): View {
             toast("Activa «Mostrar sobre otras apps» para Prisma")
             try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (e: Exception) { }
         } else PanelService.sync(this)
-        build()
+        refreshCard(card)
     })
     if (Prefs.panelOn(this) && can) {
         card.addView(ui.text("Manija", ui.cond, 16f, Ui.HEAD), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(8); bottomMargin = ui.dp(6) })
         card.addView(ui.segmented(listOf("izq" to "Borde izquierdo", "der" to "Borde derecho"), Prefs.panelSide(this)) {
-            Prefs.setPanelSide(this, it); PanelService.sync(this); build()
+            Prefs.setPanelSide(this, it); PanelService.sync(this); refreshCard(card)
         })
         card.addView(sliderRow("Altura de la manija", Prefs.panelPos(this), 100, "%") { v, done ->
             if (done) { Prefs.setPanelPos(this, v); PanelService.sync(this) }

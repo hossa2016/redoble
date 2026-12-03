@@ -125,9 +125,9 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
 
     // Datos que comparten varios widgets (IA-4)
     col.addView(ui.label("TUS DATOS"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(22); topMargin = ui.dp(10); bottomMargin = ui.dp(8) })
-    col.addView(fold(weatherPlate(), "clima", Prefs.city(this).substringBefore(",").ifBlank { I18n.tr(this, "Escribir ciudad") + " ›" }))
-    col.addView(fold(setlistPlate(), "apps"))
-    col.addView(fold(agendaDataPlate(), "agenda", if (Extras.hasCalendar(this)) "Permiso dado ✓" else "Sin permiso"))
+    col.addView(plate { fold(weatherPlate(), "clima", Prefs.city(this).substringBefore(",").ifBlank { I18n.tr(this, "Escribir ciudad") + " ›" }) })
+    col.addView(plate { fold(setlistPlate(), "apps") })
+    col.addView(plate { fold(agendaDataPlate(), "agenda", if (Extras.hasCalendar(this)) "Permiso dado ✓" else "Sin permiso") })
     col.addView(ui.plateCard().apply {
         addView(ui.actionRow("Fechas especiales", R.drawable.ic_calendar, I18n.tr(this@widgetCenter, "Cumpleaños y aniversarios: en Estilo › Automático")).apply {
             setOnClickListener { styleTab = "auto"; goTab(2) }
@@ -180,6 +180,9 @@ internal fun MainActivity.openFicha(id: String) {
     build(); scroll?.post { scroll?.scrollTo(0, 0) }
 }
 
+/** Widgets que, al tocarlos en el inicio, abren su ficha (los demás son botones). */
+internal val TAP_OPENS_FICHA = setOf("full", "clock", "mini", "week", "agenda", "pixel", "headline", "poster", "golden", "band")
+
 internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
     val k = WidgetCatalog.byId(id) ?: run { screen = "main"; col.post { build() }; return }
     val on = k.placed(this)
@@ -198,7 +201,8 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         if (!on || k.id == "apps") addView(ui.primary(if (on) "Agregar otra copia" else "Agregar a mi pantalla").apply {
             setOnClickListener { addWidget(k.cls) }
         }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
-        else addView(ui.note("Para quitarlo: mantenlo presionado en tu inicio › Quitar."),
+        else addView(ui.note(if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."
+            else "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Sus botones controlan la música o el temporizador."),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
     // Lo que necesita (IA-3, IA-8: se resuelve aquí mismo)
@@ -208,15 +212,15 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
     })
     // Sus ajustes
     when (k.id) {
-        "full" -> { col.addView(designPlate()); col.addView(headerExtrasPlate()); col.addView(setlistPlate()) }
-        "clock" -> col.addView(clockWidgetPlate())
-        "apps" -> { if (on) col.addView(appsWidgetsPlate()); col.addView(setlistPlate()); col.addView(iconStylePlate()) }
-        "player" -> { col.addView(playerWidgetPlate()); col.addView(ui.plateCard().apply {
+        "full" -> { col.addView(plate { designPlate() }); col.addView(plate { headerExtrasPlate() }); col.addView(plate { setlistPlate() }) }
+        "clock" -> col.addView(plate { clockWidgetPlate() })
+        "apps" -> { if (on) col.addView(plate { appsWidgetsPlate() }); col.addView(plate { setlistPlate() }); col.addView(plate { iconStylePlate() }) }
+        "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(ui.plateCard().apply {
             addView(ui.actionRow("Color y aspecto del reproductor", R.drawable.ic_music, I18n.tr(this@fichaView, "En Música")).apply { setOnClickListener { goTab(3) } }) }) }
-        "week" -> col.addView(weekPlate())
-        "poster" -> col.addView(posterPlate())
-        "headline", "pedal" -> col.addView(newExtrasPlate())
-        "sleep" -> col.addView(sleepPlate())
+        "week" -> col.addView(plate { weekPlate() })
+        "poster" -> col.addView(plate { posterPlate() })
+        "headline", "pedal" -> col.addView(plate { newExtrasPlate() })
+        "sleep" -> col.addView(plate { sleepPlate() })
         "band" -> packageManager.getLaunchIntentForPackage(Player.DEFAULT_MUSIC_APP)?.let { rp ->
             col.addView(ui.plateCard().apply { addView(ui.actionRow("Descubrir más bandas en RockPlay", R.drawable.ic_music).apply {
                 setOnClickListener {

@@ -25,9 +25,7 @@ object FullExtra {
             else I18n.tr(ctx, "Pronóstico de 3 días"))
         v.setViewVisibility(R.id.extra_card, View.VISIBLE)
         v.setViewVisibility(R.id.middle, View.VISIBLE)
-        if (!preview) v.setOnClickPendingIntent(R.id.extra_card, PendingIntent.getActivity(ctx, 360,
-            Intent(ctx, MainActivity::class.java).putExtra("tab", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        if (!preview) v.setOnClickPendingIntent(R.id.extra_card, Kit.openApp(ctx, 360) { putExtra("ficha", "full") })
     }
 
     private fun eventCard(ctx: Context, th: Theme, event: String, w: Int): Bitmap {

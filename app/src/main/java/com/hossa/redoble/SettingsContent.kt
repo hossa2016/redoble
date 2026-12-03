@@ -114,7 +114,7 @@ internal fun MainActivity.weatherPlate(): View {
     }
     // Unidad y voz
     card.addView(ui.segmented(listOf(false to "°C Celsius", true to "°F Fahrenheit"), Prefs.tempF(this)) { f ->
-        Prefs.setTempF(this, f); WeatherWorker.runNow(this, force = true); onUiDelayed(4000) { build() }; build()
+        Prefs.setTempF(this, f); WeatherWorker.runNow(this, force = true); onUiDelayed(4000) { refreshCard(card) }; refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
     return card
 }
@@ -165,7 +165,7 @@ internal fun MainActivity.setlistPlate(): View {
     card.addView(ui.sectionTitle("Apps y grupos", if (appsWidget) "${Prefs.groupName(this, group)} · " + I18n.tr(this, if (filled == 1) "{} app" else "{} apps").replace("{}", filled.toString())
         else "$filled de $used · ${Prefs.perRow(this)} por fila"))
     if (appsWidget) {
-        card.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.groupName(this, it) }, group) { appsGroup = it; build() },
+        card.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.groupName(this, it) }, group) { appsGroup = it; refreshCard(card) },
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
         card.addView(ui.note(if (group == 0) I18n.tr(this, "«{}» también las usa el widget Completo.").replace("{}", Prefs.groupName(this, 0))
             else "Para usar este grupo en una copia del widget Apps: Widgets › Apps › Tus copias › toca una."),
@@ -178,7 +178,7 @@ internal fun MainActivity.setlistPlate(): View {
                     setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
                 }
                 ui.sheet("Nombre del grupo", content = field, actions = listOf("Guardar" to {
-                    Prefs.setGroupName(this@setlistPlate, group, field.text.toString()); Widgets.updateKind(this@setlistPlate, Widgets.APPS); build()
+                    Prefs.setGroupName(this@setlistPlate, group, field.text.toString()); Widgets.updateKind(this@setlistPlate, Widgets.APPS); refreshCard(card)
                 }))
             }
         }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { bottomMargin = ui.dp(6) })
@@ -194,7 +194,7 @@ internal fun MainActivity.setlistPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     // Cuántas por fila: 3 (más grandes) o 4 (más apps a la mano)
     card.addView(ui.segmented(listOf(3 to "3 por fila", 4 to "4 por fila"), Prefs.perRow(this)) { n ->
-        Prefs.setPerRow(this, n); RockWidget.updateAll(this); build()
+        Prefs.setPerRow(this, n); RockWidget.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(12) })
     // Las apps llenas, y después una sola fila «+ Agregar app» (antes, una fila por cada espacio vacío)
     val free = (0 until used).count { Prefs.app(this, it, group).isBlank() }
@@ -208,7 +208,7 @@ internal fun MainActivity.setlistPlate(): View {
         if (isEmpty) addShown = true
     }
     if (appsWidget && !extraFilled) card.addView(ui.textButton(if (moreSlots) "Mostrar menos lugares" else I18n.tr(this, "Más lugares para widgets grandes (hasta {})").replace("{}", Prefs.GROUP_SLOTS.toString())).apply {
-        setOnClickListener { moreSlots = !moreSlots; build() }
+        setOnClickListener { moreSlots = !moreSlots; refreshCard(card) }
     }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
     return card
 }
@@ -303,9 +303,9 @@ internal fun MainActivity.designPlate(): View {
     card.addView(ui.segmented(names.entries.map { it.key to it.value }, preset) { k ->
         // Se aplica de una vez y se puede deshacer (WG-5: antes preguntaba con una ventana del sistema)
         val before = Backup.shareCode(this)
-        Prefs.applyPreset(this, k); RockWidget.updateAll(this); build()
+        Prefs.applyPreset(this, k); RockWidget.updateAll(this); refreshCard(card)
         if (touched) undoBar(I18n.tr(this, "Plantilla aplicada: se quitaron tus ajustes del editor")) {
-            Backup.restoreStyle(this, before); RockWidget.updateAll(this); build()
+            Backup.restoreStyle(this, before); RockWidget.updateAll(this); refreshCard(card)
         }
     })
     val pr = Prefs.perRow(this)
@@ -363,16 +363,16 @@ internal fun MainActivity.headerExtrasPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Fecha, alarma y agenda"))
     card.addView(switchRow("Fecha estilo afiche", Prefs.poster(this)) { on ->
-        Prefs.setPoster(this, on); RockWidget.updateAll(this); build()
+        Prefs.setPoster(this, on); RockWidget.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note("«${Extras.posterLine(this)}», como un afiche de concierto."))
     card.addView(switchRow("Próxima alarma", Prefs.showAlarm(this)) { on ->
-        Prefs.setShowAlarm(this, on); RockWidget.updateAll(this); build()
+        Prefs.setShowAlarm(this, on); RockWidget.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note("Si suena en las próximas 24 horas."))
     card.addView(switchRow("Próximo evento de la agenda", Prefs.showAgenda(this) && Extras.hasCalendar(this)) { on ->
         if (on && !Extras.hasCalendar(this)) { calForHeader = true; calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
-        else { Prefs.setShowAgenda(this, on); RockWidget.updateAll(this); build() }
+        else { Prefs.setShowAgenda(this, on); RockWidget.updateAll(this); refreshCard(card) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note(if (Extras.hasCalendar(this)) "Permiso del calendario dado ✓" else "Pide permiso para leer tu calendario.",
         "Solo se lee en el teléfono; nada sale de él."))

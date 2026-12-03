@@ -16,7 +16,7 @@ internal fun MainActivity.clockWidgetPlate(): View {
         "Bajito: solo la hora. Mediano: hora, fecha y clima. Alto: todo lo que elijas aquí."))
     listOf("dia" to "Día y fecha", "clima" to "Clima actual", "manana" to "Pronóstico de mañana", "bateria" to "Batería").forEach { (k, label) ->
         card.addView(switchRow(label, Prefs.cw(this, k)) { on ->
-            Prefs.setCw(this, k, on); Widgets.updateKind(this, Widgets.CLOCK); build()
+            Prefs.setCw(this, k, on); Widgets.updateKind(this, Widgets.CLOCK); refreshCard(card)
         })
     }
     return card
@@ -81,7 +81,7 @@ internal fun MainActivity.playerWidgetPlate(): View {
     card.addView(ui.text("Sin música, mostrar", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf("last" to "Última canción", "none" to "Nada sonando"), Prefs.pwIdle(this)) {
-        Prefs.setPwIdle(this, it); Widgets.updateKind(this, Widgets.PLAYER); build()
+        Prefs.setPwIdle(this, it); Widgets.updateKind(this, Widgets.PLAYER); refreshCard(card)
     })
     return card
 }
@@ -154,7 +154,7 @@ internal fun MainActivity.dreamPlate(): View {
     card.addView(ui.text("Fondo", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro"), Prefs.dreamBg(this)) {
-        Prefs.setDreamBg(this, it); build()
+        Prefs.setDreamBg(this, it); refreshCard(card)
     })
     val open = ui.primary("Activarlo en el teléfono")
     open.setOnClickListener {

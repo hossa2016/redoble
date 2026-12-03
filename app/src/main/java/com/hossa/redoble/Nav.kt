@@ -129,7 +129,7 @@ internal fun MainActivity.goBack() {
 internal fun MainActivity.homeView(col: LinearLayout) {
     col.addView(topBar())
     val hasWidget = WidgetCatalog.placedCount(this) > 0
-    if (!hasWidget) col.addView(widgetPlate())
+    if (!hasWidget) col.addView(plate { widgetPlate() })
     // Estado: «Todo listo» o «2 cosas por revisar ›»
     val pending = Ready.pending(this)
     col.addView(ui.plateCard().apply {
@@ -213,12 +213,12 @@ internal fun MainActivity.styleView(col: LinearLayout) {
     if (styleSnap == null) styleSnap = Backup.shareCode(this)
     col.setPadding(0, ui.dp(12), 0, ui.dp(24))
     when (styleTab) {
-        "acento" -> col.addView(accentPlate())
-        "fondo" -> { col.addView(wallpaperPlate()); col.addView(depthPlate()); col.addView(widgetBgPlate()) }
-        "iconos" -> { col.addView(iconStylePlate()); col.addView(phoneIconsPlate()) }
-        "letra" -> col.addView(themePlate("letra"))
-        "auto" -> col.addView(rulesPlate())
-        else -> col.addView(themePlate("tema"))
+        "acento" -> col.addView(plate { accentPlate() })
+        "fondo" -> { col.addView(plate { wallpaperPlate() }); col.addView(plate { depthPlate() }); col.addView(plate { widgetBgPlate() }) }
+        "iconos" -> { col.addView(plate { iconStylePlate() }); col.addView(plate { phoneIconsPlate() }) }
+        "letra" -> col.addView(plate { themePlate("letra") })
+        "auto" -> col.addView(plate { rulesPlate() })
+        else -> col.addView(plate { themePlate("tema") })
     }
 }
 
@@ -249,7 +249,7 @@ internal fun MainActivity.iconStylePlate(): View {
             setOnClickListener {
                 if (on) return@setOnClickListener
                 Prefs.setIconMode(this@iconStylePlate, m); Graphics.clearIcons()
-                RockWidget.updateAll(this@iconStylePlate); Widgets.updateKind(this@iconStylePlate, Widgets.APPS); build()
+                RockWidget.updateAll(this@iconStylePlate); Widgets.updateKind(this@iconStylePlate, Widgets.APPS); refreshCard(card)
             }
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (m > 0) marginStart = ui.dp(4) })
     }
@@ -261,12 +261,12 @@ internal fun MainActivity.iconStylePlate(): View {
 
 internal fun MainActivity.musicView(col: LinearLayout) {
     col.addView(tabHeader("Música", if (Player.enabled(this)) I18n.tr(this, "Conectada") else I18n.tr(this, "Falta conectar")))
-    col.addView(fold(playerPlate(), "reproductor", if (Player.enabled(this)) Apps.label(this, Prefs.musicApp(this)).ifBlank { "Activo" } else "Conectar ›"))
-    col.addView(fold(sleepPlate(), "temporizador", if (SleepTimer.left(this) > 0) I18n.tr(this, "{} min").replace("{}", SleepTimer.left(this).toString()) else "Apagado"))
-    col.addView(fold(stagePlate(), "fondovivo", if (Prefs.liveStage(this)) "Encendido" else "Apagado"))
-    col.addView(fold(weekPlate(), "semana", if (Prefs.tourLog(this)) I18n.tr(this, "{} min esta semana").replace("{}", TourLog.week(this).minutes.toString()) else "Apagado"))
-    col.addView(fold(sharePlate(), "comparte", "Entrada, afiches y diseño"))
-    col.addView(fold(concertsPlate(), "conciertos", "Tus artistas en tu ciudad"))
+    col.addView(plate { fold(playerPlate(), "reproductor", if (Player.enabled(this)) Apps.label(this, Prefs.musicApp(this)).ifBlank { "Activo" } else "Conectar ›") })
+    col.addView(plate { fold(sleepPlate(), "temporizador", if (SleepTimer.left(this) > 0) I18n.tr(this, "{} min").replace("{}", SleepTimer.left(this).toString()) else "Apagado") })
+    col.addView(plate { fold(stagePlate(), "fondovivo", if (Prefs.liveStage(this)) "Encendido" else "Apagado") })
+    col.addView(plate { fold(weekPlate(), "semana", if (Prefs.tourLog(this)) I18n.tr(this, "{} min esta semana").replace("{}", TourLog.week(this).minutes.toString()) else "Apagado") })
+    col.addView(plate { fold(sharePlate(), "comparte", "Entrada, afiches y diseño") })
+    col.addView(plate { fold(concertsPlate(), "conciertos", "Tus artistas en tu ciudad") })
 }
 
 internal fun MainActivity.settingsView(col: LinearLayout) {
@@ -277,13 +277,13 @@ internal fun MainActivity.settingsView(col: LinearLayout) {
             if (pending == 0) I18n.tr(this@settingsView, "Permisos y diagnóstico al día")
             else I18n.tr(this@settingsView, "{} por revisar").replace("{}", pending.toString())).apply { setOnClickListener { openReady() } })
     })
-    col.addView(fold(appearancePlate(true), "apariencia", when (Prefs.uiMode(this)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }))
-    col.addView(fold(performancePlate(), "rendimiento", if (Prefs.liveUpdates(this)) "Encendida" else "Normal"))
-    col.addView(fold(tilesPlate(), "botones", "Dormir, música, estilo y panel"))
+    col.addView(plate { fold(appearancePlate(true), "apariencia", when (Prefs.uiMode(this)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) })
+    col.addView(plate { fold(performancePlate(), "rendimiento", if (Prefs.liveUpdates(this)) "Encendida" else "Normal") })
+    col.addView(plate { fold(tilesPlate(), "botones", "Dormir, música, estilo y panel") })
     if (Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) != null)
-        col.addView(fold(dreamPlate(), "dream", if (Prefs.dreamBg(this) == "black") "Fondo negro" else "Con tu fondo"))
-    col.addView(fold(helpPlate(), "ayuda", "Copias, guía y privacidad"))
-    col.addView(fold(labPlate(), "lab", "Panel de Prisma y tema de íconos"))
+        col.addView(plate { fold(dreamPlate(), "dream", if (Prefs.dreamBg(this) == "black") "Fondo negro" else "Con tu fondo") })
+    col.addView(plate { fold(helpPlate(), "ayuda", "Copias, guía y privacidad") })
+    col.addView(plate { fold(labPlate(), "lab", "Panel de Prisma y tema de íconos") })
 }
 
 /** Laboratorio (EX-1, EX-2): lo experimental aparte, con aviso y forma de opinar. */
@@ -343,4 +343,35 @@ internal fun MainActivity.undoBar(msg: String, undo: () -> Unit) {
     val bottom = (navBar?.height ?: 0) + ui.dp(12)
     host.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(ui.dp(16), 0, ui.dp(16), bottom) })
     bar.postDelayed({ host.removeView(bar) }, 8000)
+}
+
+// ------------------------------------------------------------------ RP-1: rehacer solo la tarjeta tocada
+
+/** Cómo volver a armar cada tarjeta de la pantalla (para rehacer solo esa). */
+internal val cardMakers = java.util.WeakHashMap<View, () -> View>()
+
+/** Arma una tarjeta y recuerda cómo rehacerla. */
+internal fun MainActivity.plate(make: () -> View): View = make().also { cardMakers[it] = make }
+
+/**
+ * Rehace solo la tarjeta que contiene [v] y actualiza la vista previa; el resto de la
+ * pantalla queda igual (sin parpadeo ni saltos). Si no se encuentra, se rehace todo.
+ */
+internal fun MainActivity.refreshCard(v: View) {
+    var cur: View? = v
+    while (cur != null && cardMakers[cur] == null) cur = cur.parent as? View
+    val old = cur
+    val make = old?.let { cardMakers[it] }
+    val parent = old?.parent as? android.view.ViewGroup
+    if (old == null || make == null || parent == null || !alive()) { build(); return }
+    val fresh = try { make() } catch (e: Exception) { ErrorLog.soft(this, e, "tarjeta"); build(); return }
+    cardMakers[fresh] = make
+    I18n.translateTree(this, fresh)
+    val idx = parent.indexOfChild(old)
+    val lp = old.layoutParams
+    parent.removeViewAt(idx)
+    if (lp != null) parent.addView(fresh, idx, lp) else parent.addView(fresh, idx)
+    // Lo que depende de todo: la vista previa y, en Estilo, la parte fija («Deshacer»)
+    if (preview != null) updatePreview()
+    if (screen == "main" && Prefs.navTab(this) == 2) stickyBox?.let { styleSticky(it); I18n.translateTree(this, it) }
 }

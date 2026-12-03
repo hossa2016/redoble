@@ -69,7 +69,7 @@ internal fun MainActivity.playerPlate(): View {
     // Qué música mostrar (con su etiqueta, igual que Posición)
     card.addView(ui.text("Qué música muestra", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf(true to "Solo tu app", false to "Cualquier app"), Prefs.onlyMusicApp(this)) { m ->
-        Prefs.setOnlyMusicApp(this, m); Player.updateAll(this); build()
+        Prefs.setOnlyMusicApp(this, m); Player.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
 
     // Color: el del tema o el de la carátula de cada canción
@@ -78,13 +78,13 @@ internal fun MainActivity.playerPlate(): View {
     val colorMode = when { !Prefs.coverColor(this) -> 0; Prefs.coverAll(this) -> 2; else -> 1 }
     card.addView(ui.segmented(listOf(0 to "Del tema", 1 to "Carátula", 2 to "Carátula en todo"), colorMode) { m ->
         Prefs.setCoverColor(this, m > 0); Prefs.setCoverAll(this, m == 2)
-        Stage.changed(this); RockWidget.updateAll(this); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); build()
+        Stage.changed(this); RockWidget.updateAll(this); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
     card.addView(ui.note("«Carátula en todo»: mientras suena, la hora y el clima también toman el color del disco.", sp = 14f))
     // Piel del reproductor
     card.addView(ui.text("Aspecto del reproductor", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf("normal" to "Carátula", "vinilo" to "Vinilo", "casete" to "Casete"), Prefs.playerSkin(this)) { s ->
-        Prefs.setPlayerSkin(this, s); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); build()
+        Prefs.setPlayerSkin(this, s); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); refreshCard(card)
     })
     card.addView(ui.note("Vinilo y Casete muestran cuánto va de la canción (se actualiza cada minuto)."))
     // Descubrir bandas: junto a la música (antes estaba en Más)
@@ -233,11 +233,11 @@ internal fun MainActivity.stagePlate(): View {
     card.addView(switchRow("El fondo sigue la música", Prefs.liveStage(this)) { on ->
         Prefs.setLiveStage(this, on); Stage.changed(this)
         if (on && Prefs.wallStyle(this) != "anim") toast("Funciona con el fondo «Animado» (Estilo › Fondo)")
-        build()
+        refreshCard(card)
     })
     card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))
     if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Escenario", "concierto" to "Concierto", "bateria" to "Batería"),
-        Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); build() },
+        Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
 }
@@ -259,7 +259,7 @@ internal fun MainActivity.sleepPlate(): View {
         if (m == 0) { SleepTimer.cancel(this); toast("Temporizador apagado") }
         else { Prefs.setSleepTotal(this, m); SleepTimer.start(this, m); toast(I18n.tr(this, "La música se pausa en {} min").replace("{}", m.toString())) }
         Kit.update(this, SleepWidget::class.java); Kit.update(this, PedalWidget::class.java)
-        build()
+        refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return card
 }
@@ -269,7 +269,7 @@ internal fun MainActivity.weekPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Tu semana"))
     card.addView(switchRow("Historial de escucha", Prefs.tourLog(this)) { on ->
-        Prefs.setTourLog(this, on); if (on) TourLog.changed(this); build()
+        Prefs.setTourLog(this, on); if (on) TourLog.changed(this); refreshCard(card)
     })
     card.addView(ui.note("Guarda solo en tu teléfono qué escuchas, para el widget Mi semana, la Banda del día y tus afiches."))
     if (Prefs.tourLog(this)) {
@@ -361,7 +361,7 @@ internal fun MainActivity.performancePlate(): View {
     card.addView(switchRow("Actualización en vivo", live) { on ->
         Prefs.setLiveUpdates(this, on)
         if (on) { askNotifications(); LiveService.start(this) } else LiveService.stop(this)
-        RockWidget.updateAll(this); build()
+        RockWidget.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note("Batería al instante (con una notificación fija).",
         "Mantiene la batería al día y permite la hora con la letra del tema. Android exige mostrar una " +
