@@ -384,7 +384,7 @@ class AppsWidgetConfig : AppCompatActivity() {
                 // Se guarda lo elegido y se abre la sección Apps con este grupo
                 Prefs.setAw(this@AppsWidgetConfig, widgetId, group, names, auto, cols, rows)
                 startActivity(Intent(this@AppsWidgetConfig, MainActivity::class.java)
-                    .putExtra("appsGroup", group).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    .putExtra("appsGroup", group).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
         }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
         label("Nombres")

@@ -43,6 +43,7 @@ object Gallery {
         }
         Prefs.applyPreset(ctx, l.preset)
         Prefs.setTheme(ctx, l.theme.coerceIn(0, Themes.ALL.size - 1))
+        Prefs.setOwnAccent(ctx, Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].id, false)
         Prefs.setWallStyle(ctx, "anim"); Prefs.setLiveScene(ctx, l.scene)
         Prefs.setAccentIndex(ctx, l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)); Prefs.setBgAccent(ctx, 0)
         Prefs.setPlayerSkin(ctx, l.skin)
@@ -109,7 +110,7 @@ internal fun MainActivity.openLook(l: Gallery.Look) {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             addView(ui.text(java.text.SimpleDateFormat("H:mm", java.util.Locale.US).format(java.util.Date()), ui.condLight, 54f, th.head).apply {
                 setShadowLayer(ui.dp(6).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })
-            addView(View(this@openLook).apply { background = ui.rect(Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)], 2f) },
+            addView(View(this@openLook).apply { background = ui.rect(Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].let { t -> if (t.usesUserAccent) Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)] else t.accentFixed() }, 2f) },
                 LinearLayout.LayoutParams(ui.dp(40), ui.dp(5)))
             addView(ui.text(th.name + " · " + I18n.tr(this@openLook, IconStyles.name(l.icons.coerceAtLeast(0))), ui.condSemi, 15f, th.head).apply {
                 setPadding(0, ui.dp(8), 0, 0); setShadowLayer(ui.dp(4).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })

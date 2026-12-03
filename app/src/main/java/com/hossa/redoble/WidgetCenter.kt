@@ -181,11 +181,11 @@ internal fun MainActivity.openFicha(id: String) {
 }
 
 internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
-    val k = WidgetCatalog.byId(id) ?: run { screen = "main"; return }
+    val k = WidgetCatalog.byId(id) ?: run { screen = "main"; col.post { build() }; return }
     val on = k.placed(this)
-    col.addView(backHeader(k.name, "Widgets"))
-    // Vista previa: el Completo en vivo; los demás, su diseño
-    if (k.id == "full") col.addView(previewPlate())
+    col.addView(backHeader(k.name, "Widgets"), 0)
+    // Vista previa: el Completo en vivo (si ya estaba puesta, se queda donde está); los demás, su diseño
+    if (k.id == "full") previewPlate().let { pv -> if (pv.parent !== col) { (pv.parent as? android.view.ViewGroup)?.removeView(pv); col.addView(pv) } }
     else col.addView(ui.plateCard().apply { addView(widgetPreview(k, 170)) })
     col.addView(ui.plateCard().apply {
         addView(LinearLayout(this@fichaView).apply {
@@ -198,7 +198,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         if (!on || k.id == "apps") addView(ui.primary(if (on) "Agregar otra copia" else "Agregar a mi pantalla").apply {
             setOnClickListener { addWidget(k.cls) }
         }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
-        else addView(ui.note("Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."),
+        else addView(ui.note("Para quitarlo: mantenlo presionado en tu inicio › Quitar."),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
     // Lo que necesita (IA-3, IA-8: se resuelve aquí mismo)
@@ -247,7 +247,7 @@ private fun MainActivity.needRow(u: String): View {
         if (!ok) addView(ui.textButton(if (u == "ciudad") "Escribir" else "Activar").apply {
             setTextColor(ui.accentText); setOnClickListener { fix() }
         }, LinearLayout.LayoutParams(-2, ui.dp(48)))
-        contentDescription = I18n.tr(this@needRow, label) + if (ok) ", listo" else ", falta"
+        contentDescription = I18n.tr(this@needRow, label) + ", " + I18n.tr(this@needRow, if (ok) "Listo" else "Falta")
     }
 }
 

@@ -32,7 +32,7 @@ internal fun MainActivity.onboardingView(): View {
     val (title, body) = when (step) {
         0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras."
         1 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."
-        2 -> "Agrega tu widget" to "El Completo junta hora, clima, música y apps. Hay 15 más para elegir después."
+        2 -> "Agrega tu widget" to "El Completo junta hora, clima, música y apps. Hay 14 más para elegir después."
         3 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
         else -> "Todo listo" to "Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras."
     }
@@ -62,7 +62,7 @@ internal fun MainActivity.onboardingView(): View {
             if (AddFlow.xiaomiShortcutAllowed(this) == false) content.addView(ui.note(
                 I18n.tr(this, "En {} primero se da un permiso: Prisma te lleva y lo agrega solo al volver.").replace("{}", AddFlow.brand())),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-            content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto. Tocar el widget abre sus ajustes."),
+            content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto."),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         }
         3 -> {

@@ -26,8 +26,9 @@ class Theme(
     val orbs: IntArray = intArrayOf(),
     val light: Boolean = false,
 ) {
-    fun accent(ctx: Context): Int = if (fixedAccent != null && !Prefs.ownAccent(ctx)) fixedAccent else Prefs.accent(ctx)
+    fun accent(ctx: Context): Int = if (fixedAccent != null && !Prefs.ownAccent(ctx, id)) fixedAccent else Prefs.accent(ctx)
     val usesUserAccent get() = fixedAccent == null
+    fun accentFixed(): Int = fixedAccent ?: Color.WHITE
     val hasOwnWallpaper get() = family != "rock"
 
     /** Mismo tema con otros colores de texto (para fondos claros u oscuros). */

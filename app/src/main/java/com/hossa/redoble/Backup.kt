@@ -68,7 +68,7 @@ object Backup {
         "workshopFont" to "s", "liveStage" to "b", "stageScene" to "s", "coverAll" to "b", "poster" to "b",
         "rockVoice" to "b", "amp11" to "b", "ruleRain" to "b", "ruleNight" to "b", "ruleHeadphones" to "b", "tempF" to "b",
         "ordenBloques" to "s", "ordenCabecera" to "s", "bgAccent" to "i",
-        "ruleWeekend" to "b", "ruleGig" to "b", "ruleCalm" to "b", "ownAccent" to "b",
+        "ruleWeekend" to "b", "ruleGig" to "b", "ruleCalm" to "b", "ownAccentIds" to "s",
     ) + Prefs.ELEMENTS.associate { "el_$it" to "b" } +
         Prefs.EDIT_PARTS.flatMap { listOf("es_$it" to "f", "ec_$it" to "i", "ef_$it" to "s") }
     private val SHAREABLE = SHARE_TYPES.keys
@@ -76,7 +76,7 @@ object Backup {
     fun toJson(ctx: Context, share: Boolean = false): JSONObject {
         val all = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all
         val prefs = JSONObject()
-        for ((k, v) in all) {
+        for ((k, v) in all.toSortedMap()) {
             if (share && k !in SHAREABLE) continue
             val o = JSONObject()
             when (v) {

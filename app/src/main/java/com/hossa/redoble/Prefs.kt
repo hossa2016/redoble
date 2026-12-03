@@ -495,8 +495,13 @@ object Prefs {
     fun navTab(ctx: Context) = p(ctx).getInt("navTab", 0)
     fun setNavTab(ctx: Context, v: Int) = p(ctx).edit().putInt("navTab", v).apply()
     /** Usar el color de acento propio también en los estilos que traen el suyo (Glaciar, Neón…). */
-    fun ownAccent(ctx: Context) = p(ctx).getBoolean("ownAccent", false)
-    fun setOwnAccent(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("ownAccent", v).apply()
+    /** Estilos con color propio en los que se usa el acento elegido (uno por estilo). */
+    fun ownAccent(ctx: Context, theme: Int) = theme.toString() in (p(ctx).getString("ownAccentIds", "") ?: "").split(',')
+    fun setOwnAccent(ctx: Context, theme: Int, v: Boolean) {
+        val ids = (p(ctx).getString("ownAccentIds", "") ?: "").split(',').filter { it.isNotBlank() }.toMutableSet()
+        if (v) ids += theme.toString() else ids -= theme.toString()
+        p(ctx).edit().putString("ownAccentIds", ids.joinToString(",")).remove("ownAccent").apply()
+    }
     /** Nombre propio de un grupo de apps («Trabajo», «Música»). */
     fun groupName(ctx: Context, g: Int): String = p(ctx).getString("gName$g", null)?.takeIf { it.isNotBlank() } ?: GROUP_NAMES.getOrElse(g) { "Grupo" }
     fun setGroupName(ctx: Context, g: Int, v: String) = p(ctx).edit().putString("gName$g", v.trim().take(18)).apply()

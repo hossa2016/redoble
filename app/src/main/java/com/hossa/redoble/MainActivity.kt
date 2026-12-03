@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     // ---- navegación nueva (v19)
     /** "main", "ready" (Todo listo) o "w:<id>" (ficha de un widget). */
     internal var screen = "main"
+    internal var addingCls: Class<*>? = null
     internal var styleTab = "estilo"
     /** Foto del estilo al entrar a Estilo, para «Deshacer cambios». */
     internal var styleSnap: String? = null
@@ -217,6 +218,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()  // Android 15+ lo exige; los márgenes se ajustan en build()
         super.onCreate(savedInstanceState)
+        savedInstanceState?.let { screen = it.getString("screen", "main"); styleTab = it.getString("styleTab", "estilo") }
         // La foto se lee fuera del hilo principal para no trabar la apertura
         // reducida a ~4 MP por si una versión anterior guardó una foto más grande.
         if (photoFile.exists()) io.execute {
@@ -272,6 +274,11 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putString("screen", screen); out.putString("styleTab", styleTab)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -280,16 +287,6 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         maybeAskReview()
-        // Enlace prisma://galeria/<id> (desde la galería web): abre ese escenario
-        intent?.data?.takeIf { it.scheme == "prisma" && it.host == "galeria" }?.let { d ->
-            intent.data = null
-            Gallery.ALL.firstOrNull { it.id == d.lastPathSegment }?.let { openLook(it) }
-        }
-        if (intent?.getBooleanExtra("poster", false) == true) {
-            intent.removeExtra("poster")
-            io.execute { val f = ShareArt.save(this, ShareArt.poster(this, "SEMANA ${TourLog.weekNumber()}", "SETLIST DE LA SEMANA",
-                TourLog.week(this), ui.accent), "afiche"); onUi { ShareArt.share(this, f, "Afiche de la semana") } }
-        }
         if (intent?.getBooleanExtra("askCalendar", false) == true) {
             intent.removeExtra("askCalendar")
             if (!Extras.hasCalendar(this)) calendarPerm.launch(android.Manifest.permission.READ_CALENDAR)
@@ -302,7 +299,8 @@ class MainActivity : AppCompatActivity() {
         // Tocar un widget abre su ficha (WG-7)
         intent?.getStringExtra("ficha")?.let { id -> intent.removeExtra("ficha"); screen = "w:$id"; Prefs.setNavTab(this, 1) }
         // Desde un widget o un aviso: abrir una sección (Cartel, clima, panel…)
-        intent?.getStringExtra("section")?.let { sec -> intent.removeExtra("section"); openSectionIn(sec); return@let }
+        var opened = false
+        intent?.getStringExtra("section")?.let { sec -> intent.removeExtra("section"); openSectionIn(sec); opened = true }
         // Desde la ventana del widget de Apps: la ficha de Apps con ese grupo
         intent?.getIntExtra("appsGroup", -1)?.takeIf { it >= 0 }?.let { g ->
             appsGroup = g; screen = "w:apps"; Prefs.setNavTab(this, 1)
@@ -315,7 +313,18 @@ class MainActivity : AppCompatActivity() {
         BatteryMonitor.check(this)
         LiveService.start(this)
         PanelService.sync(this)
-        build()
+        if (!opened) build()
+        // Enlace prisma://galeria/<id> (desde la galería web): abre ese escenario
+        intent?.data?.takeIf { it.scheme == "prisma" && it.host == "galeria" }?.let { d ->
+            intent.data = null
+            Gallery.ALL.firstOrNull { it.id == d.lastPathSegment }?.let { openLook(it) }
+        }
+        if (intent?.getBooleanExtra("poster", false) == true) {
+            intent.removeExtra("poster")
+            val acc = ui.accent
+            io.execute { val f = ShareArt.save(this, ShareArt.poster(this, "SEMANA ${TourLog.weekNumber()}", "SETLIST DE LA SEMANA",
+                TourLog.week(this), acc), "afiche"); onUi { ShareArt.share(this, f, "Afiche de la semana") } }
+        }
     }
 
     // ==================================================================
@@ -325,24 +334,28 @@ class MainActivity : AppCompatActivity() {
         val th = Themes.saved(this)
         applyUiMode()
         // El acento de la interfaz es el real del widget (CV-3); como texto se usa ui.accentText (contraste)
-        val base = th.accent(this)
+        val base = if (th.light && th.usesUserAccent.not() && !Prefs.ownAccent(this, th.id))
+            Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else th.accent(this)
         // En modo claro los acentos muy claros (plata, ámbar, cian) se oscurecen para que se lean
         val accent = if (Ui.light && androidx.core.graphics.ColorUtils.calculateLuminance(base) > 0.4)
             androidx.core.graphics.ColorUtils.blendARGB(base, Color.BLACK, 0.35f) else base
         ui = Ui(this, accent)
+        if (scroll == null) setScreen(View(this), keepScroll = false)
         if (!Prefs.onboarded(this)) {
             stickyBox?.visibility = View.GONE; navBar?.visibility = View.GONE
-            setScreen(onboardingView(), keepScroll = false); return
+            setScreen(onboardingView(), keepScroll = false)
+            rootView?.let { ViewCompat.requestApplyInsets(it) }; return
         }
 
         val col = mainCol ?: LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { mainCol = it }
-        col.removeAllViews()
+        // La vista previa del Completo se deja puesta (sacarla reinicia el video)
+        val keepPv = if (screen == "w:full") preview?.card?.takeIf { it.parent === col } else null
+        for (i in col.childCount - 1 downTo 0) if (col.getChildAt(i) !== keepPv) col.removeViewAt(i)
         col.setPadding(0, ui.dp(6), 0, ui.dp(24))
         val tab = Prefs.navTab(this).coerceIn(0, 4)
         // La vista previa en vivo solo vive en Estilo (fija arriba) o en la ficha del Completo
         if (screen == "main" && tab == 2) {
-            val sticky = styleSticky()
-            stickyBox?.let { sb -> sb.removeAllViews(); sb.addView(sticky); sb.visibility = View.VISIBLE }
+            stickyBox?.let { sb -> styleSticky(sb); sb.visibility = View.VISIBLE }
         } else {
             stickyBox?.let { sb -> sb.removeAllViews(); sb.visibility = View.GONE }
         }
@@ -367,6 +380,7 @@ class MainActivity : AppCompatActivity() {
             if (parent != null && idx >= 0) { parent.removeViewAt(idx); parent.addView(nb, idx, LinearLayout.LayoutParams(-1, -2)) }
             navBar = nb
             applyNavInsets()
+            rootView?.let { ViewCompat.requestApplyInsets(it) }
         }
     }
 
@@ -452,7 +466,6 @@ class MainActivity : AppCompatActivity() {
         scroll = sv; stickyBox = sticky; navBar = nav; rootView = root
         setContentView(root)
         sv.post { sv.scrollTo(0, y) }
-        if (!onb) build()
     }
 
     /** La barra inferior queda por encima de la barra de gestos del sistema. */
@@ -529,7 +542,7 @@ class MainActivity : AppCompatActivity() {
         }
         val bottom = ViewCompat.getRootWindowInsets(host)?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
         host.addView(pill, android.widget.FrameLayout.LayoutParams(-2, -2,
-            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = bottom + ui.dp(24); marginStart = ui.dp(24); marginEnd = ui.dp(24) })
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = bottom + ui.dp(24) + (navBar?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0); marginStart = ui.dp(24); marginEnd = ui.dp(24) })
         pill.animate().alpha(1f).translationY(0f).setDuration(180).start()
         pill.postDelayed({
             pill.animate().alpha(0f).setDuration(250).withEndAction { host.removeView(pill) }.start()

@@ -386,10 +386,10 @@ internal fun MainActivity.accentPlate(): View {
     // Estilos con color propio (Glaciar, Ámbar, Esmeralda, Neón, Lujo): se puede usar el tuyo (PE-4)
     val th = Themes.saved(this)
     if (!th.usesUserAccent) {
-        card.addView(switchRow(I18n.tr(this, "Usar mi color en {}").replace("{}", th.name), Prefs.ownAccent(this)) { on ->
-            Prefs.setOwnAccent(this, on); RockWidget.updateAll(this); Kit.updateAll(this); build()
+        card.addView(switchRow(I18n.tr(this, "Usar mi color en {}").replace("{}", th.name), Prefs.ownAccent(this, th.id)) { on ->
+            Prefs.setOwnAccent(this, th.id, on); RockWidget.updateAll(this); Kit.updateAll(this); build()
         })
-        card.addView(ui.note(if (Prefs.ownAccent(this)) "Este estilo usa el color que elijas abajo." else "Este estilo trae su propio color. Enciende el interruptor para cambiarlo."),
+        card.addView(ui.note(if (Prefs.ownAccent(this, th.id)) "Este estilo usa el color que elijas abajo." else "Este estilo trae su propio color. Enciende el interruptor para cambiarlo."),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     }
     // Los 10 colores a la vista, en una cuadrícula de 5 × 2 (sin deslizar, PE-9)
@@ -399,7 +399,7 @@ internal fun MainActivity.accentPlate(): View {
         five.forEach { i -> row.addView(knob(i, i == sel), LinearLayout.LayoutParams(0, -2, 1f)) }
         card.addView(row, LinearLayout.LayoutParams(-1, -2))
     }
-    if (!th.usesUserAccent && !Prefs.ownAccent(this)) card.alpha = 1f
+    if (!th.usesUserAccent && !Prefs.ownAccent(this, th.id)) card.alpha = 1f
     card.addView(switchRow("Color de tu fondo", Prefs.bgAccent(this) != 0) { on ->
         if (!on) { Prefs.setBgAccent(this, 0); RockWidget.updateAll(this); build(); return@switchRow }
         io.execute {
@@ -475,7 +475,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
             animate().scaleX(0.96f).scaleY(0.96f).setDuration(80).withEndAction {
                 scaleX = 1f; scaleY = 1f
                 Prefs.setAccentIndex(this@knob, i)
-                if (!Themes.saved(this@knob).usesUserAccent) Prefs.setOwnAccent(this@knob, true)
+                Themes.saved(this@knob).let { t -> if (!t.usesUserAccent) Prefs.setOwnAccent(this@knob, t.id, true) }
                 RockWidget.updateAll(this@knob); Kit.updateAll(this@knob)
                 build()
             }.start()

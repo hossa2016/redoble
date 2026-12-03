@@ -135,7 +135,7 @@ internal fun MainActivity.homeView(col: LinearLayout) {
     col.addView(ui.plateCard().apply {
         addView(ui.actionRow(if (pending == 0) "Todo listo" else I18n.tr(this@homeView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
             .replace("{}", pending.toString()), if (pending == 0) R.drawable.ic_check else R.drawable.ic_warn,
-            I18n.tr(this@homeView, "Permisos, batería y {}").replace("{}", Reliable.label(this@homeView).lowercase(I18n.locale(this@homeView)))).apply {
+            if (!hasWidget) I18n.tr(this@homeView, "Permisos y diagnóstico al día") else I18n.tr(this@homeView, "Permisos, batería y {}").replace("{}", Reliable.label(this@homeView).lowercase(I18n.locale(this@homeView)))).apply {
             setOnClickListener { openReady() }
         })
     })
@@ -167,13 +167,24 @@ internal fun MainActivity.homeView(col: LinearLayout) {
 
 internal val STYLE_TABS = listOf("estilo" to "Estilo", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
 
-/** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas. */
-internal fun MainActivity.styleSticky(): View {
-    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.INK); setPadding(0, ui.dp(8), 0, 0) }
+/** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas.
+ *  La vista previa se deja puesta entre un toque y otro (sacarla reinicia el video). */
+internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     val pv = previewPlate(compact = true)
-    (pv.parent as? android.view.ViewGroup)?.removeView(pv)
-    val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    top.addView(pv, LinearLayout.LayoutParams(-2, -2))
+    var box = sb.getChildAt(0) as? LinearLayout
+    var top = box?.getChildAt(0) as? LinearLayout
+    if (box == null || top == null || top.getChildAt(0) !== pv) {
+        sb.removeAllViews()
+        (pv.parent as? android.view.ViewGroup)?.removeView(pv)
+        box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, ui.dp(8), 0, 0) }
+        top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(pv, LinearLayout.LayoutParams(-2, -2))
+        box.addView(top)
+        sb.addView(box)
+    }
+    box.setBackgroundColor(Ui.INK)
+    while (top.childCount > 1) top.removeViewAt(1)
+    while (box.childCount > 1) box.removeViewAt(1)
     val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, ui.dp(16), 0) }
     side.addView(ui.text(Themes.saved(this).name, ui.anton, 26f, Ui.HEAD))
     side.addView(ui.text("Toca la vista previa para verla en grande", ui.cond, 14f, Ui.DIM))
@@ -182,11 +193,11 @@ internal fun MainActivity.styleSticky(): View {
         setOnClickListener {
             Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
             RockWidget.updateAll(this@styleSticky); Widgets.updateKind(this@styleSticky, Widgets.APPS); Kit.updateAll(this@styleSticky)
+            Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
             toast("Estilo como estaba"); build()
         }
     }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(10) })
     top.addView(side, LinearLayout.LayoutParams(0, -2, 1f))
-    box.addView(top)
     val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(ui.dp(16), ui.dp(4), ui.dp(16), ui.dp(10)) }
     STYLE_TABS.forEach { (id, label) ->
         chips.addView(ui.option(label, id == styleTab).apply {
@@ -196,7 +207,6 @@ internal fun MainActivity.styleSticky(): View {
     }
     box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
     box.addView(View(this).apply { setBackgroundColor(Ui.veil(0x12)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
-    return box
 }
 
 internal fun MainActivity.styleView(col: LinearLayout) {

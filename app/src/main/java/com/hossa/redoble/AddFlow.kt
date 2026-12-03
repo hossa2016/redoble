@@ -32,7 +32,11 @@ object AddFlow {
         return try {
             val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
             val m = AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
-            (m.invoke(ops, 10017, Process.myUid(), ctx.packageName) as Int) == AppOpsManager.MODE_ALLOWED
+            when (m.invoke(ops, 10017, Process.myUid(), ctx.packageName) as Int) {
+                AppOpsManager.MODE_ALLOWED -> true
+                AppOpsManager.MODE_IGNORED, AppOpsManager.MODE_ERRORED -> false
+                else -> null  // «preguntar» u otro valor de HyperOS: se intenta igual
+            }
         } catch (e: Throwable) { null }
     }
 
@@ -46,24 +50,27 @@ internal fun MainActivity.widgetName(cls: Class<*>): String =
     WidgetCatalog.ALL.firstOrNull { it.cls == cls }?.let { I18n.tr(this, it.name) } ?: "Prisma"
 
 /** Agrega un widget (el flujo completo). Devuelve false si el teléfono no lo admite desde la app. */
-internal fun MainActivity.addWidget(cls: Class<*>): Boolean {
+internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Boolean {
+    if (addingCls != null) return true  // ya hay un intento esperando
     val mgr = AppWidgetManager.getInstance(this)
     if (!mgr.isRequestPinAppWidgetSupported) { showManualSteps(cls, unsupported = true); return false }
-    if (AddFlow.xiaomiShortcutAllowed(this) == false) { pendingPin = cls; showShortcutPermission(cls); return false }
+    if (!force && AddFlow.xiaomiShortcutAllowed(this) == false) { pendingPin = cls; showShortcutPermission(cls); return false }
     val before = AddFlow.count(this, cls)
     val ok = try { mgr.requestPinAppWidget(ComponentName(this, cls), null, null) } catch (e: Exception) { false }
     if (!ok) { showManualSteps(cls, unsupported = true); return false }
     pendingPin = null
+    addingCls = cls
     toast("Esperando a tu pantalla de inicio…")
     val started = System.currentTimeMillis()
     val pausedBefore = pausedAt
     fun check(n: Int) {
         onUiDelayed(1000) {
             val now = AddFlow.count(this, cls)
+            if (now > before || pausedAt <= pausedBefore && System.currentTimeMillis() - started > 4000 || n >= 30) addingCls = null
             when {
                 now > before -> { toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
                 // Salió la ventana del launcher (Prisma pasó a segundo plano): se espera sin molestar
-                pausedAt > pausedBefore -> if (n < 30) check(n + 1)
+                pausedAt > pausedBefore -> if (n < 30) check(n + 1) else addingCls = null
                 System.currentTimeMillis() - started > 4000 -> showManualSteps(cls, unsupported = false)
                 else -> check(n + 1)
             }
@@ -82,8 +89,10 @@ internal fun MainActivity.showShortcutPermission(cls: Class<*>) {
         "3. Activa «Accesos directos en la pantalla de inicio».\n\n" +
         "Al volver, Prisma lo agrega solo.",
         actions = listOf("Abrir permisos" to { openMiuiPermissions() },
-            "Ponerlo a mano" to { pendingPin = null; showManualSteps(cls, unsupported = false) }),
-        dismissLabel = "Ahora no")
+            "Intentar igual" to { pendingPin = null; addWidget(cls, force = true) },
+            "Ponerlo a mano" to { pendingPin = null; showManualSteps(cls, unsupported = false) },
+            "Ahora no" to { pendingPin = null }),
+        dismissLabel = null).setOnCancelListener { pendingPin = null }
 }
 
 /** Plan B: los pasos para ponerlo a mano (una sola hoja). */
