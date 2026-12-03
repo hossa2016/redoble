@@ -1127,3 +1127,61 @@ Conciertos	Concerts	Shows
 Al volver, Prisma lo agrega solo.	When you come back, Prisma adds it by itself.	Ao voltar, o Prisma adiciona sozinho.
 Elige la fecha	Pick the date	Escolha a data
 Elige la hora	Pick the time	Escolha a hora
+Hora, clima, música y apps, todo junto.	Time, weather, music and apps, all together.	Hora, clima, música e apps, tudo junto.
+El widget grande: cabecera con fecha y hora, clima, la canción que suena y tus apps. Se arma con plantillas o pieza por pieza.	The big widget: header with date and time, weather, the song playing and your apps. Build it from templates or piece by piece.	O widget grande: cabeçalho com data e hora, clima, a música que toca e seus apps. Monte com modelos ou peça por peça.
+Tus apps; se acomodan al tamaño.	Your apps; they fit the size.	Seus apps; se ajustam ao tamanho.
+Puedes poner varias copias, cada una con su grupo de apps (por ejemplo «Trabajo» y «Música»).	You can add several copies, each with its own app group (for example “Work” and “Music”).	Você pode colocar várias cópias, cada uma com seu grupo de apps (por exemplo «Trabalho» e «Música»).
+La canción que suena, con sus botones.	The song playing, with its buttons.	A música que toca, com seus botões.
+Lo que importa ahora: música, tu evento, tu show, dormir o la hora.	What matters now: music, your event, your show, sleep or the time.	O que importa agora: música, seu evento, seu show, dormir ou a hora.
+Cambia sola: música mientras suena, el temporizador de dormir, tu próximo evento (3 h antes), el Cartel cuando faltan 3 días o menos, y si no, la hora.	Changes by itself: music while playing, the sleep timer, your next event (3 h before), the Poster when 3 days or less are left, and otherwise the time.	Muda sozinha: música enquanto toca, o timer de dormir, seu próximo evento (3 h antes), o Cartaz quando faltam 3 dias ou menos e, se não, a hora.
+Reloj de puntos LED, batería y la canción.	LED dot clock, battery and the song.	Relógio de pontos LED, bateria e a música.
+El degradado de la hora sale con «Actualización en vivo» encendida (Ajustes); sin ella, la hora va en el color de acento.	The time gradient shows with “Live updates” on (Settings); without it, the time uses the accent color.	O degradê da hora aparece com «Atualização ao vivo» ligada (Ajustes); sem ela, a hora fica na cor de destaque.
+DIST = aleatorio · DELAY = repetir (todo o una) · REVERB = dormir en 30 min · BOOST = guardar la canción (y «me gusta» si tu app lo permite).	DIST = shuffle · DELAY = repeat (all or one) · REVERB = sleep in 30 min · BOOST = save the song (and “like” if your app allows it).	DIST = aleatório · DELAY = repetir (tudo ou uma) · REVERB = dormir em 30 min · BOOST = salvar a música (e «curtir» se o app permitir).
+Primero salen las parecidas a lo que más escuchas (si guardas tu historial). «Escuchar» la busca en tu app de música o en YouTube Music.	First come bands like what you listen to most (if you keep your history). “Listen” searches it in your music app or YouTube Music.	Primeiro aparecem as parecidas com o que você mais ouve (se guardar seu histórico). «Ouvir» busca no seu app de música ou no YouTube Music.
+Cuánta luz queda y cuándo empieza la hora dorada.	How much light is left and when golden hour starts.	Quanta luz resta e quando começa a hora dourada.
+Día, fecha, hora, clima y batería.	Day, date, time, weather and battery.	Dia, data, hora, clima e bateria.
+Día, fecha y batería en un cuadrito.	Day, date and battery in a small square.	Dia, data e bateria num quadradinho.
+Cuánto escuchaste y tu artista de la semana.	How much you listened and your artist of the week.	Quanto você ouviu e seu artista da semana.
+Tus eventos de hoy y mañana.	Your events for today and tomorrow.	Seus eventos de hoje e amanhã.
+La usan Agenda, Pila inteligente, Cartel y el Completo. Solo se lee en el teléfono.	Used by Calendar, Smart stack, Poster and Full. It's only read on your phone.	Usada por Agenda, Pilha inteligente, Cartaz e Completo. Só é lida no celular.
+Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.	Notification access: only for the song and its buttons. It doesn't read your messages.	Acesso às notificações: só para a música e seus botões. Não lê suas mensagens.
+Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir	Full, Player, Pixel, Pedalboard, Stack, Sleep	Completo, Player, Pixel, Pedaleira, Pilha, Para dormir
+Para el clima, el sol y la frase del Titular.	For the weather, the sun and the Headline phrase.	Para o clima, o sol e a frase do Manchete.
+Completo, Hora y clima, Titular, Hora dorada	Full, Time and weather, Headline, Golden hour	Completo, Hora e clima, Manchete, Hora dourada
+Para que HyperOS no congele el widget.	So HyperOS doesn't freeze the widget.	Para o HyperOS não congelar o widget.
+Xiaomi no deja saber si está activo: revísalo una vez.	Xiaomi doesn't tell if it's on: check it once.	A Xiaomi não deixa saber se está ativo: confira uma vez.
+Para tus eventos y el Cartel. Solo se lee en el teléfono.	For your events and the Poster. It's only read on your phone.	Para seus eventos e o Cartaz. Só é lida no celular.
+Agenda, Pila, Cartel, Completo	Calendar, Stack, Poster, Full	Agenda, Pilha, Cartaz, Completo
+Para la actualización en vivo y el aviso del domingo.	For live updates and the Sunday notice.	Para a atualização ao vivo e o aviso de domingo.
+Para la batería de tus audífonos.	For your earbuds' battery.	Para a bateria dos seus fones.
+Titular, panel	Headline, panel	Manchete, painel
+Para el Panel de Prisma (Laboratorio).	For the Prisma Panel (Lab).	Para o Painel do Prisma (Laboratório).
+Tu propio clip como fondo animado	Your own clip as animated wallpaper	Seu próprio clipe como fundo animado
+Temas no lo abrió: mira «Cómo importarlo»	Themes didn't open it: see “How to import it”	O Temas não abriu: veja «Como importar»
+Sin ciudad (puedes ponerla en Widgets › Tus datos)	No city (you can add it in Widgets › Your data)	Sem cidade (você pode colocar em Widgets › Seus dados)
+Widget en tu pantalla	Widget on your screen	Widget na sua tela
+Sin widget todavía	No widget yet	Sem widget ainda
+Música conectada	Music connected	Música conectada
+Música sin conectar (opcional)	Music not connected (optional)	Música não conectada (opcional)
+«{}» también las usa el widget Completo.	The Full widget also uses “{}”.	O widget Completo também usa «{}».
+Por ejemplo: Trabajo	For example: Work	Por exemplo: Trabalho
+Solo se lee en el teléfono; nada sale de él.	It's only read on your phone; nothing leaves it.	Só é lida no celular; nada sai dele.
+«concierto», «festival», «show», «toque» o «tour». Se muestra el más cercano.	“concert”, “festival”, “show”, “gig” or “tour”. The nearest one is shown.	«show», «festival», «concerto», «toque» ou «turnê». Mostra o mais próximo.
+Banda, festival o plan	Band, festival or plan	Banda, festival ou plano
+Lugar (opcional)	Place (optional)	Lugar (opcional)
+Buscar también en mi agenda	Also search my calendar	Buscar também na minha agenda
+Canciones guardadas	Saved songs	Músicas salvas
+Compartir la lista	Share the list	Compartilhar a lista
+Borrar la lista	Delete the list	Apagar a lista
+La hora detrás de la persona o el objeto de tu foto.	The time behind the person or object in your photo.	A hora atrás da pessoa ou do objeto da sua foto.
+Prisma en tu panel de accesos rápidos.	Prisma in your quick settings panel.	O Prisma no seu painel de acesso rápido.
+Falta un permiso: «Mostrar sobre otras apps».	A permission is missing: “Display over other apps”.	Falta uma permissão: «Mostrar sobre outros apps».
+Activa «Mostrar sobre otras apps» para Prisma	Turn on “Display over other apps” for Prisma	Ative «Mostrar sobre outros apps» para o Prisma
+Y el widget Banda del día	And the Band of the day widget	E o widget Banda do dia
+Para agregar desde aquí, {} pide un permiso: Prisma te lleva.	To add from here, {} asks for a permission: Prisma takes you there.	Para adicionar daqui, a {} pede uma permissão: o Prisma leva você.
+Batería al instante (con una notificación fija).	Instant battery (with a pinned notification).	Bateria na hora (com uma notificação fixa).
+Siete estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado.	Seven styles, each with its colors and fonts. You see the result under the preview.	Sete estilos, cada um com suas cores e fontes. Embaixo da prévia você vê o resultado.
+Ese botón ya está	That button is already there	Esse botão já está lá
+No se agregó	It wasn't added	Não foi adicionado
+Agrégalo desde Editar en el centro de control	Add it from Edit in the control center	Adicione pelo Editar na central de controle
+Ver la vista previa	Show the preview	Ver a prévia

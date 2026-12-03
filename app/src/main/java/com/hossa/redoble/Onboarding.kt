@@ -32,7 +32,6 @@ internal fun MainActivity.onboardingView(): View {
     col.addView(ui.text(stepText, ui.cond, 15f, Ui.MUTED).apply {
         // TalkBack anuncia el paso al cambiar (AC)
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        post { announceForAccessibility(stepText) }
     })
     val (title, body) = when (step) {
         0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras."

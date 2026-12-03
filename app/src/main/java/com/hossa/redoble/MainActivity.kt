@@ -227,7 +227,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()  // Android 15+ lo exige; los márgenes se ajustan en build()
         super.onCreate(savedInstanceState)
-        savedInstanceState?.let { screen = it.getString("screen", "main"); styleTab = it.getString("styleTab", "estilo") }
+        savedInstanceState?.let { b ->
+            screen = b.getString("screen", "main"); styleTab = b.getString("styleTab", "estilo")
+            b.getStringArrayList("navStack")?.forEach { e -> e.split("|").takeIf { it.size == 4 }?.let { p ->
+                navStack.add(NavPlace(p[0], p[1].toIntOrNull() ?: 0, p[2], p[3].toIntOrNull() ?: 0)) } }
+        }
         // Si la última vez se cerró o se trabó: primero la pantalla de rescate, con el informe
         if (savedInstanceState == null && Prefs.onboarded(this) && Rescue.check(this)) rescue = true
         // La foto se lee fuera del hilo principal para no trabar la apertura
@@ -256,7 +260,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
-                    screen != "main" -> goBack()
+                    screen != "main" || navStack.isNotEmpty() -> goBack()
                     Prefs.onboarded(this@MainActivity) && Prefs.navTab(this@MainActivity) != 0 -> goTab(0)
                     else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
                 }
@@ -298,6 +302,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putString("screen", screen); out.putString("styleTab", styleTab)
+        out.putStringArrayList("navStack", ArrayList(navStack.map { "${it.screen}|${it.tab}|${it.styleTab}|${it.y}" }))
     }
 
     override fun onNewIntent(intent: Intent) {

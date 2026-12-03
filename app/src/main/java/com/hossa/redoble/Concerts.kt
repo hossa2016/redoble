@@ -72,7 +72,7 @@ internal fun MainActivity.concertsPlate(): View {
         city.isBlank() -> "Falta tu ciudad para buscar cerca de ti."
         else -> I18n.tr(this, "Tus artistas más escuchados. Toca uno para ver sus fechas en {}.").replace("{}", city)
     }, sp = 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
-    if (city.isBlank()) card.addView(ui.secondary("Escribir mi ciudad").apply { setOnClickListener { openSectionIn("clima") } },
+    if (city.isBlank()) card.addView(ui.secondary("Escribir mi ciudad").apply { setOnClickListener { citySheet() } },
         LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
     arts.forEach { a ->
         val row = ui.actionRow(a, R.drawable.ic_ticket, I18n.tr(this, "Buscar fechas"))

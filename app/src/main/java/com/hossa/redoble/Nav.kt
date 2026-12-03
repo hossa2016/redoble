@@ -38,7 +38,7 @@ internal fun MainActivity.openSectionIn(sec0: String) {
     val ficha = mapOf("cartel" to "poster", "diseno" to "full", "cabecera" to "full", "w_clock" to "clock",
         "w_apps" to "apps", "w_new" to "headline", "w_player" to "player")
     when {
-        PAGES.any { it.key == sec } -> { goTab(PAGES.first { it.key == sec }.tab); openPage(sec) }
+        PAGES.any { it.key == sec } -> { navStack.clear(); screen = "main"; Prefs.setNavTab(this, PAGES.first { it.key == sec }.tab); openPage(sec) }
         sec in styleSub -> { styleTab = styleSub.getValue(sec); goTab(2) }
         sec in ficha -> openFicha(ficha.getValue(sec))
         else -> {
@@ -201,12 +201,23 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         sb.addView(box)
     }
     box.setBackgroundColor(Ui.INK)
-    // Al bajar, la vista previa se pliega y deja más espacio a los controles; al volver arriba, reaparece
+    // Al bajar, la vista previa se pliega y deja más espacio a los controles; al volver arriba, reaparece.
+    // Solo se pliega si sobra contenido, y se compensa el desplazamiento para que nada salte bajo el dedo (A2).
     val topRow = top
-    scroll?.setOnScrollChangeListener { _, _, y, _, _ ->
+    val boxRef = box
+    scroll?.setOnScrollChangeListener { v, _, y, _, _ ->
         if (screen != "main" || Prefs.navTab(this) != 2) return@setOnScrollChangeListener
-        if (y > ui.dp(48) && topRow.visibility == View.VISIBLE) topRow.visibility = View.GONE
-        else if (y < ui.dp(4) && topRow.visibility != View.VISIBLE) topRow.visibility = View.VISIBLE
+        val sv = v as android.widget.ScrollView
+        val h = topRow.height
+        val spare = (sv.getChildAt(0)?.height ?: 0) - sv.height
+        if (topRow.visibility == View.VISIBLE && h > 0 && y > h + ui.dp(48) && spare > h + ui.dp(96)) {
+            topRow.visibility = View.GONE
+            boxRef.findViewWithTag<View>("foldRow")?.visibility = View.VISIBLE
+            sv.post { sv.scrollBy(0, -h) }
+        } else if (topRow.visibility != View.VISIBLE && y < ui.dp(2)) {
+            topRow.visibility = View.VISIBLE
+            boxRef.findViewWithTag<View>("foldRow")?.visibility = View.GONE
+        }
     }
     if ((scroll?.scrollY ?: 0) < ui.dp(4)) top.visibility = View.VISIBLE
     while (top.childCount > 1) top.removeViewAt(1)
@@ -237,6 +248,23 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         }
     }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(10) })
     top.addView(side, LinearLayout.LayoutParams(0, -2, 1f))
+    // Plegado: el nombre del estilo, «Ver arriba» y «Deshacer» siguen a mano (B6)
+    box.addView(LinearLayout(this).apply {
+        tag = "foldRow"; orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        visibility = if (topRow.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        setPadding(ui.dp(16), 0, ui.dp(8), 0)
+        addView(ui.text(Themes.saved(this@styleSticky).name, ui.anton, 20f, Ui.HEAD).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(ui.textButton("Ver la vista previa").apply { setTextColor(ui.accentText)
+            setOnClickListener { v -> scroll?.scrollTo(0, 0); topRow.visibility = View.VISIBLE; (v.parent as? View)?.visibility = View.GONE } },
+            LinearLayout.LayoutParams(-2, ui.dp(48)))
+        if (snap != null && snap != Backup.shareCode(this@styleSticky)) addView(ui.textButton("Deshacer").apply { setTextColor(ui.accentText)
+            setOnClickListener {
+                Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
+                RockWidget.updateAll(this@styleSticky); Widgets.updateKind(this@styleSticky, Widgets.APPS); Kit.updateAll(this@styleSticky)
+                Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
+                toast("Estilo como estaba"); build()
+            } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    })
     // Las 6 pestañas en dos filas de 3 (todas a la vista, sin deslizar) y de 48 dp
     val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(14), ui.dp(4), ui.dp(14), ui.dp(8)) }
     STYLE_TABS.chunked(3).forEach { three ->

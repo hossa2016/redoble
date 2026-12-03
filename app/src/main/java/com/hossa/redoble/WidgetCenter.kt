@@ -88,9 +88,11 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     val (wDp, hWDp) = previewSize(k)
     val app = applicationContext
     io.execute {
-        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (System.currentTimeMillis() / 60_000)
+        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (System.currentTimeMillis() / 300_000)
         val rv = previewCache[k.id]?.takeIf { it.first == key }?.second
             ?: Kit.previewViews(app, k.id, wDp, hWDp)?.also { previewCache[k.id] = key to it }
+        // Solo se guarda lo del estilo de ahora: lo viejo se suelta
+        previewCache.entries.removeIf { !it.value.first.contains("|" + key.substringAfter("|")) }
         if (rv != null) onUi {
             try {
                 val real = rv.apply(app, frame)
@@ -105,6 +107,14 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
                     holder.translationX = (fw - wPx * sc) / 2f; holder.translationY = (fh - hPx * sc) / 2f
                     frame.removeAllViews()
                     frame.addView(holder, FrameLayout.LayoutParams(wPx, hPx))
+                    frame.addView(View(this).apply {
+                        translationZ = 10f; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        setOnClickListener {
+                            var p = frame.parent as? View
+                            while (p != null && !p.hasOnClickListeners()) p = p.parent as? View
+                            p?.performClick()
+                        }
+                    }, FrameLayout.LayoutParams(-1, -1))
                 }
             } catch (e: Throwable) { }
         }
@@ -283,7 +293,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
                 else -> "Abre esta ficha. Los horarios salen de tu ciudad."
             }))
             addView(ui.actionRow("Cambiar su estilo", R.drawable.ic_palette, I18n.tr(this@fichaView, "Tema, acento y letra")).apply {
-                setOnClickListener { styleTab = "estilo"; goTab(2) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+                setOnClickListener { pushNav(); val keep = ArrayList(navStack); styleTab = "estilo"; goTab(2); navStack.addAll(keep) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         })
         "poster" -> col.addView(plate { posterPlate() })
         "headline", "pedal" -> col.addView(plate { newExtrasPlate() })

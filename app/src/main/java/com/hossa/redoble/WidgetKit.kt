@@ -81,6 +81,7 @@ object Kit {
                 "mini" -> MiniWidget.update(ctx, mgr, -1)
                 "week" -> WeekWidget.update(ctx, mgr, -1)
                 "smart" -> SmartWidget.update(ctx, mgr, -1)
+                "agenda" -> AgendaWidget.update(ctx, mgr, -1)
                 else -> WidgetCatalog.byId(id)?.cls?.let { c ->
                     @Suppress("UNCHECKED_CAST")
                     if (CanvasWidget::class.java.isAssignableFrom(c))

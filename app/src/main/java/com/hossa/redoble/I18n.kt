@@ -59,6 +59,9 @@ object I18n {
         load(ctx)
         val i = if (l == "en") 0 else 1
         exact[s]?.let { return it[i] }
+        // Mismo texto con o sin punto final (la clave puede no llevarlo)
+        if (s.endsWith(".")) exact[s.dropLast(1)]?.let { return if (it[i].endsWith(".")) it[i] else it[i] + "." }
+        else exact["$s."]?.let { return it[i].removeSuffix(".") }
         // Mayúsculas (títulos de sección)
         if (s == s.uppercase() && s != s.lowercase()) {
             upper[s]?.let { return it[i].uppercase() }

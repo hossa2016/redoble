@@ -75,14 +75,23 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
     })
     fun refreshWidget() {
         val app = applicationContext
+        val chosen = previewChoice()
+        val d = resources.displayMetrics.density
+        val other = chosen !in setOf("full", "clock", "player", "apps")
+        val ck = WidgetCatalog.byId(chosen)
+        val (kw, kh) = ck?.let { previewSize(it) } ?: (340 to 520)
+        val oh = if (other) (wPx.toFloat() * kh / kw).toInt() else hPx
         io.execute {
-            val rv = try { RockWidget.buildViews(app, wPx, preview = true, hDp = RockWidget.fullHeightDp(app)) } catch (e: Throwable) { null }
+            val rv = try {
+                if (other || chosen == "clock" || chosen == "player") Kit.previewViews(app, chosen, (wPx / d).toInt(), (oh / d).toInt())
+                else RockWidget.buildViews(app, wPx, preview = true, hDp = RockWidget.fullHeightDp(app))
+            } catch (e: Throwable) { null }
             onUi {
                 try {
                     rv?.let {
                         val v = it.apply(app, holder)
                         systemFonts(v)
-                        holder.removeAllViews(); holder.addView(v, FrameLayout.LayoutParams(wPx, hPx))
+                        holder.removeAllViews(); holder.addView(v, FrameLayout.LayoutParams(wPx, if (other) oh else hPx))
                     }
                 } catch (e: Throwable) { }
             }
