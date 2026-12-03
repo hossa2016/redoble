@@ -27,7 +27,7 @@ internal fun MainActivity.previewPlate(compact: Boolean = false): View {
     preview?.takeIf { it.key == key }?.let { updatePreview(); return it.card }
     preview?.let { (it.card.parent as? android.view.ViewGroup)?.removeView(it.card) }
 
-    val card = if (compact) LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), 0, ui.dp(14), ui.dp(8)) }
+    val card = if (compact) LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), 0, ui.dp(12), ui.dp(4)) }
         else ui.plateCard()
     val rule = Rules.act(this).takeIf { it.isNotBlank() && Rules.scene(this) != null }
     if (!compact) card.addView(ui.sectionTitle("Vista previa", if (rule != null) I18n.tr(this, "Ahora manda: {}").replace("{}", rule) else "Así se ve en tu pantalla"))
@@ -38,7 +38,7 @@ internal fun MainActivity.previewPlate(compact: Boolean = false): View {
     val wPx = sw - (16 * dens).toInt()
     val hPx = (sh * 0.78f).toInt()
     // Unos 35 % del alto: las pestañas quedan a la vista al abrir (en grande: tocándola)
-    val boxW = (sw * (if (compact) 0.25f else 0.36f)).toInt()
+    val boxW = (sw * (if (compact) 0.17f else 0.36f)).toInt()
     val scale = boxW.toFloat() / sw
     val boxH = (sh * scale).toInt()
 

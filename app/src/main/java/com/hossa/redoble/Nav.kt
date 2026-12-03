@@ -176,7 +176,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     if (box == null || top == null || top.getChildAt(0) !== pv) {
         sb.removeAllViews()
         (pv.parent as? android.view.ViewGroup)?.removeView(pv)
-        box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, ui.dp(8), 0, 0) }
+        box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, ui.dp(6), 0, 0) }
         top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         top.addView(pv, LinearLayout.LayoutParams(-2, -2))
         box.addView(top)
@@ -186,8 +186,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     while (top.childCount > 1) top.removeViewAt(1)
     while (box.childCount > 1) box.removeViewAt(1)
     val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, ui.dp(16), 0) }
-    side.addView(ui.text(Themes.saved(this).name, ui.anton, 26f, Ui.HEAD))
-    side.addView(ui.text("Toca la vista previa para verla en grande", ui.cond, 14f, Ui.DIM))
+    side.addView(ui.text(Themes.saved(this).name, ui.anton, 22f, Ui.HEAD).apply { maxLines = 1 })
     val snap = styleSnap
     if (snap != null && snap != Backup.shareCode(this)) side.addView(ui.secondary("Deshacer cambios").apply {
         setOnClickListener {
@@ -196,14 +195,15 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
             Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
             toast("Estilo como estaba"); build()
         }
-    }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    }, LinearLayout.LayoutParams(-2, ui.dp(44)).apply { topMargin = ui.dp(6) })
     top.addView(side, LinearLayout.LayoutParams(0, -2, 1f))
-    val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(ui.dp(16), ui.dp(4), ui.dp(16), ui.dp(10)) }
+    val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(ui.dp(12), ui.dp(2), ui.dp(12), ui.dp(6)) }
     STYLE_TABS.forEach { (id, label) ->
         chips.addView(ui.option(label, id == styleTab).apply {
+            textSize = 15f; setPadding(ui.dp(12), 0, ui.dp(12), 0)
             contentDescription = I18n.tr(this@styleSticky, label) + if (id == styleTab) ", " + I18n.tr(this@styleSticky, "seleccionado") else ""
             setOnClickListener { styleTab = id; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
-        }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { marginEnd = ui.dp(6) })
+        }, LinearLayout.LayoutParams(-2, ui.dp(44)).apply { marginEnd = ui.dp(4) })
     }
     box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
     box.addView(View(this).apply { setBackgroundColor(Ui.veil(0x12)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
