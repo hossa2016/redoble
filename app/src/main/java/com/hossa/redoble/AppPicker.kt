@@ -83,7 +83,7 @@ class AppPicker(
         // Título
         val num = String.format("%02d", slot + 1)
         val title = SpannableString("APP $num").apply {
-            setSpan(ForegroundColorSpan(ui.accent), 4, 4 + num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(ui.accentText), 4, 4 + num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL

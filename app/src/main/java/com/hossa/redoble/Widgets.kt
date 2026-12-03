@@ -306,7 +306,7 @@ object Widgets {
         fun n(k: Int, one: String, many: String) = "$k " + if (k == 1) one else many
         val shape = n(g.cols, "columna", "columnas") + ", " + n(g.rows, "fila", "filas")
         val size = if (Prefs.awAuto(ctx, id)) "Automático: $shape" else shape
-        return "${Prefs.GROUP_NAMES[Prefs.awGroup(ctx, id)]} · $size"
+        return "${Prefs.groupName(ctx, Prefs.awGroup(ctx, id))} · $size"
     }
 }
 
@@ -378,8 +378,8 @@ class AppsWidgetConfig : AppCompatActivity() {
         fun label(t: String) = col.addView(ui.text(t, ui.cond, 16f, Ui.HEAD),
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(18); bottomMargin = ui.dp(6) })
         label("Apps")
-        col.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.GROUP_NAMES[it] }, group) { group = it; show() })
-        col.addView(ui.secondary("Elegir las apps de ${Prefs.GROUP_NAMES[group]}").apply {
+        col.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.groupName(this, it) }, group) { group = it; show() })
+        col.addView(ui.secondary("Elegir las apps de ${Prefs.groupName(this, group)}").apply {
             setOnClickListener {
                 // Se guarda lo elegido y se abre la sección Apps con este grupo
                 Prefs.setAw(this@AppsWidgetConfig, widgetId, group, names, auto, cols, rows)

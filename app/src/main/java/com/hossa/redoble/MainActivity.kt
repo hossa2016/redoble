@@ -53,6 +53,25 @@ class MainActivity : AppCompatActivity() {
     internal var moreSlots = false
     internal var lastPreviewBg: Bitmap? = null
 
+    // ---- navegación nueva (v19)
+    /** "main", "ready" (Todo listo) o "w:<id>" (ficha de un widget). */
+    internal var screen = "main"
+    internal var styleTab = "estilo"
+    /** Foto del estilo al entrar a Estilo, para «Deshacer cambios». */
+    internal var styleSnap: String? = null
+    internal var widgetFilter = "todos"
+    internal var stickyBox: android.widget.FrameLayout? = null
+    internal var navBar: View? = null
+    internal var rootView: LinearLayout? = null
+    internal var lastBottomInset = 0
+    /** Trabajos largos en curso y errores, por tarjeta (Profundidad, .mtz, videos…). */
+    internal val busy = HashMap<String, String>()
+    internal val failed = HashMap<String, String>()
+    /** Widget que quedó pendiente de agregar mientras se daba el permiso de Xiaomi. */
+    internal var pendingPin: Class<*>? = null
+    internal var pausedAt = 0L
+    internal var calForHeader = false
+
     internal val suggested = listOf(
         R.drawable.fondo_bateria to "Batería",
         R.drawable.fondo_neon to "Batería neón",
@@ -106,7 +125,7 @@ class MainActivity : AppCompatActivity() {
     /** Video propio para el fondo animado (selector del sistema: no pide permisos). */
     internal val pickVideo = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
-        toast("Preparando tu video…")
+        busy["video"] = I18n.tr(this, "Preparando tu video…"); failed.remove("video"); build()
         io.execute {
             val tmp = java.io.File(filesDir, "video_propio.tmp")
             val ok = try {
@@ -124,7 +143,8 @@ class MainActivity : AppCompatActivity() {
                 tmp.renameTo(java.io.File(filesDir, "video_propio.mp4"))
             } catch (e: Exception) { tmp.delete(); ErrorLog.soft(this, e, "video propio"); false }
             onUi {
-                if (!ok) { toast("Ese video es muy grande o no se pudo abrir (máximo 80 MB)"); return@onUi }
+                busy.remove("video")
+                if (!ok) { failed["video"] = I18n.tr(this, "Ese video es muy grande o no se pudo abrir (máximo 80 MB)."); build(); return@onUi }
                 Prefs.setLiveScene(this, "propio"); Prefs.setWallStyle(this, "anim")
                 RockWidget.updateAll(this)
                 val ours = android.app.WallpaperManager.getInstance(this).wallpaperInfo?.packageName == packageName
@@ -136,13 +156,15 @@ class MainActivity : AppCompatActivity() {
 
     /** Permiso opcional de la agenda (solo al activar «Próximo evento»). */
     internal val calendarPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        Prefs.setShowAgenda(this, ok)
-        if (!ok) toast("Sin permiso de la agenda no se puede mostrar el próximo evento")
-        RockWidget.updateAll(this); build()
+        // Un solo permiso de agenda para todo (PC-4); solo el interruptor del Completo enciende su línea
+        if (calForHeader) Prefs.setShowAgenda(this, ok)
+        calForHeader = false
+        if (!ok) toast("Sin permiso de la agenda no se ven tus eventos")
+        Poster.forget(); RockWidget.updateAll(this); Kit.updateAll(this); build()
     }
 
     /** Android 13+: permiso para que se vea la notificación del widget en vivo. */
-    internal val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    internal val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { if (Prefs.onboarded(this)) build() }
     /** Foto o captura con el QR de un diseño compartido. */
     internal val qrPick = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -172,12 +194,13 @@ class MainActivity : AppCompatActivity() {
     /** Foto para la Profundidad. */
     internal val depthPick = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
-        toast("Recortando el sujeto de tu foto…")
+        busy["depth"] = I18n.tr(this, "Recortando el sujeto de tu foto…"); failed.remove("depth"); build()
         DepthStore.make(this, uri) { ok, subject ->
             if (!alive()) return@make
+            busy.remove("depth")
             when {
-                !ok -> toast("No se pudo abrir esa foto")
-                subject -> toast("¡Listo! Ahora ponlo como fondo")
+                !ok -> failed["depth"] = I18n.tr(this, "No se pudo abrir esa foto. Prueba otra.")
+                subject -> toast("¡Listo! Ahora aplícalo como fondo")
                 else -> toast("No encontré un sujeto: la hora irá encima de la foto")
             }
             build()
@@ -216,9 +239,20 @@ class MainActivity : AppCompatActivity() {
             WeatherWorker.schedule(this)
             onUiDelayed(5000) { refreshCityStatus() }
         }
-        if (Prefs.onboarded(this) && Prefs.liveUpdates(this)) askNotifications()
+        // El permiso de notificaciones ya no se pide al abrir: solo al encender la función que lo usa (PC-3)
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when {
+                    screen != "main" -> goBack()
+                    Prefs.onboarded(this@MainActivity) && Prefs.navTab(this@MainActivity) != 0 -> goTab(0)
+                    else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
+                }
+            }
+        })
         // build() se hace en onResume (antes se construía dos veces al abrir)
     }
+
+    override fun onPause() { pausedAt = System.currentTimeMillis(); super.onPause() }
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
@@ -260,21 +294,21 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra("askCalendar")
             if (!Extras.hasCalendar(this)) calendarPerm.launch(android.Manifest.permission.READ_CALENDAR)
         }
+        // Pestañas viejas (Estilo 0, Widget 1, Música 2, Más 3) → destinos nuevos
         intent?.getIntExtra("tab", -1)?.takeIf { it in 0..3 }?.let { t ->
-            intent.removeExtra("tab"); Prefs.setSettingsTab(this, t); openSections.clear(); build()
+            intent.removeExtra("tab"); screen = "main"
+            Prefs.setNavTab(this, when (t) { 0 -> 2; 1 -> 1; 2 -> 3; else -> 4 }); openSections.clear()
         }
-        // Desde un widget nuevo: abrir su sección (Cartel, clima, panel…)
-        intent?.getStringExtra("section")?.let { sec ->
-            intent.removeExtra("section")
-            openSections.clear(); openSections.add(sec); Prefs.setOpenSections(this, openSections)
-            TAB_OF[sec]?.let { Prefs.setSettingsTab(this, it) }
-        }
-        // Desde la ventana del widget de Apps: abrir Apps con ese grupo
+        // Tocar un widget abre su ficha (WG-7)
+        intent?.getStringExtra("ficha")?.let { id -> intent.removeExtra("ficha"); screen = "w:$id"; Prefs.setNavTab(this, 1) }
+        // Desde un widget o un aviso: abrir una sección (Cartel, clima, panel…)
+        intent?.getStringExtra("section")?.let { sec -> intent.removeExtra("section"); openSectionIn(sec); return@let }
+        // Desde la ventana del widget de Apps: la ficha de Apps con ese grupo
         intent?.getIntExtra("appsGroup", -1)?.takeIf { it >= 0 }?.let { g ->
-            appsGroup = g
-            openSections.clear(); openSections.add("apps"); Prefs.setOpenSections(this, openSections)
+            appsGroup = g; screen = "w:apps"; Prefs.setNavTab(this, 1)
             intent.removeExtra("appsGroup")
         }
+        retryPendingPin()
         // El widget se redibuja fuera del hilo principal para que la app abra fluida
         val app = applicationContext
         io.execute { try { RockWidget.updateAll(app) } catch (e: Exception) { } }
@@ -290,138 +324,52 @@ class MainActivity : AppCompatActivity() {
     internal fun build() {
         val th = Themes.saved(this)
         applyUiMode()
-        // Temas sin color propio (Claro): el acento de la marca, para que la app no quede apagada
-        val base = if (th.light) Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else th.accent(this)
+        // El acento de la interfaz es el real del widget (CV-3); como texto se usa ui.accentText (contraste)
+        val base = th.accent(this)
         // En modo claro los acentos muy claros (plata, ámbar, cian) se oscurecen para que se lean
         val accent = if (Ui.light && androidx.core.graphics.ColorUtils.calculateLuminance(base) > 0.4)
             androidx.core.graphics.ColorUtils.blendARGB(base, Color.BLACK, 0.35f) else base
         ui = Ui(this, accent)
         if (!Prefs.onboarded(this)) {
-            findViewById<android.view.ViewGroup>(android.R.id.content)?.findViewWithTag<View>("pvPill")?.visibility = View.GONE
+            stickyBox?.visibility = View.GONE; navBar?.visibility = View.GONE
             setScreen(onboardingView(), keepScroll = false); return
         }
 
-        // La columna y la vista previa se conservan; se rehace solo lo demás
-        val col = mainCol ?: LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, ui.dp(14), 0, ui.dp(40))
-        }.also { mainCol = it }
-        val hasWidget = RockWidget.hasWidgets(this)
-        val pv = previewPlate()
-        for (i in col.childCount - 1 downTo 0) if (col.getChildAt(i) !== pv) col.removeViewAt(i)
-        if (pv.parent == null) col.addView(pv)
-        col.addView(topBar(), 0)
-        if (!hasWidget) col.addView(widgetPlate(), 1)
-
-        // Pestañas: la pantalla se parte en cuatro para no recorrer 15 secciones seguidas.
-        // Si hay una sección abierta (por ejemplo, desde la ventana de un widget), manda su pestaña.
-        var tab = Prefs.settingsTab(this)
-        openSections.firstOrNull()?.let { TAB_OF[it] }?.let { if (it != tab) { tab = it; Prefs.setSettingsTab(this, it) } }
-        val tabs = ui.segmented(TAB_NAMES, tab) { t -> selectTab(t) }
-        // TalkBack: cada opción se anuncia como «pestaña» (sin parada extra en el contenedor)
-        fun markTabs(v: View) {
-            if (v is android.widget.Button) {
-                ViewCompat.setAccessibilityDelegate(v, object : androidx.core.view.AccessibilityDelegateCompat() {
-                    override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
-                        super.onInitializeAccessibilityNodeInfo(host, info)
-                        info.roleDescription = "pestaña"
-                    }
-                })
-            } else if (v is android.view.ViewGroup) for (k in 0 until v.childCount) markTabs(v.getChildAt(k))
+        val col = mainCol ?: LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { mainCol = it }
+        col.removeAllViews()
+        col.setPadding(0, ui.dp(6), 0, ui.dp(24))
+        val tab = Prefs.navTab(this).coerceIn(0, 4)
+        // La vista previa en vivo solo vive en Estilo (fija arriba) o en la ficha del Completo
+        if (screen == "main" && tab == 2) {
+            val sticky = styleSticky()
+            stickyBox?.let { sb -> sb.removeAllViews(); sb.addView(sticky); sb.visibility = View.VISIBLE }
+        } else {
+            stickyBox?.let { sb -> sb.removeAllViews(); sb.visibility = View.GONE }
         }
-        markTabs(tabs)
-        tabsView = tabs
-        col.addView(tabs, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(ui.dp(16), 0, ui.dp(16), ui.dp(14))
-        })
-
-        val clockW = Widgets.has(this, Widgets.CLOCK); val appsW = Widgets.has(this, Widgets.APPS)
-        val playerW = Widgets.has(this, Widgets.PLAYER)
-        when (tab) {
-            0 -> {
-                col.addView(fold(galleryPlate(), "galeria", I18n.tr(this, "{} diseños").replace("{}", Gallery.ALL.size.toString())))
-                val ws = Prefs.wallStyle(this)
-                val wallName = when (ws) {
-                    "fade" -> "Degradado"; "solid" -> "Color"; "photo" -> "Foto"
-                    "anim" -> VideoScenes.find(Prefs.liveScene(this)).name; else -> "Del tema"
-                }
-                val widgetBgName = when (Prefs.widgetStyle(this)) { "fade" -> "Desvanecido"; "solid" -> "Fijo"; else -> "Sin fondo" }
-                col.addView(fold(themePlate(), "tema"))
-                col.addView(fold(wallpaperPlate(), "fondo", wallName))
-                col.addView(fold(widgetBgPlate(), "fondoWidget", widgetBgName))
-                col.addView(fold(rulesPlate(), "reglas", Rules.act(this).ifBlank {
-                    if (Prefs.ruleRain(this) || Prefs.ruleNight(this) || Prefs.ruleHeadphones(this) || Prefs.ruleWeekend(this) ||
-                        Prefs.ruleGig(this) || Prefs.ruleCalm(this))
-                        I18n.tr(this, "Ninguna regla ahora") + (if (Prefs.ruleNight(this)) " · " + I18n.tr(this, "De noche a las 8 p. m.") else "")
-                    else "Apagado" }))
-                if (th.usesUserAccent) col.addView(fold(accentPlate(), "acento",
-                    Prefs.NAMES[Prefs.accentIndex(this).coerceIn(0, Prefs.NAMES.size - 1)]))
-                col.addView(fold(depthPlate(), "profundidad", if (DepthStore.ready(this)) "Foto lista" else "La hora detrás de tu foto"))
-                col.addView(fold(phoneIconsPlate(), "iconos_tel", I18n.tr(this, IconStyles.name(Prefs.iconMode(this))) + " · " + I18n.tr(this, "experimental")))
-            }
-            1 -> {
-                // Dos grupos: el widget Completo y los demás widgets
-                col.addView(ui.label("WIDGET COMPLETO"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(6); topMargin = ui.dp(4); bottomMargin = ui.dp(6) })
-                if (Widgets.has(this, Widgets.FULL) || !hasWidget) col.addView(fold(designPlate(), "diseno"))
-                col.addView(fold(setlistPlate(), "apps"))
-                col.addView(fold(headerExtrasPlate(), "cabecera", listOfNotNull(
-                    "Cartel".takeIf { Prefs.poster(this) }, "Alarma".takeIf { Prefs.showAlarm(this) },
-                    "Agenda".takeIf { Prefs.showAgenda(this) }).joinToString(" · ").ifBlank { "Fecha normal" }))
-                col.addView(fold(weatherPlate(), "clima", Prefs.city(this).substringBefore(",").ifBlank { "Agregar ciudad ›" }))
-                col.addView(ui.label("OTROS WIDGETS"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(6); topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
-                val total = listOf(Widgets.has(this, Widgets.FULL), clockW, appsW, playerW, MiniWidget.placed(this), WeekWidget.placed(this),
-                    SmartWidget.placed(this), AgendaWidget.placed(this)).count { it } + Kit.NEW.count { Kit.placed(this, it) }
-                col.addView(fold(packPlate(), "w_pack", I18n.tr(this, "{} de {} en pantalla").replaceFirst("{}", total.toString())
-                    .replaceFirst("{}", (8 + Kit.NEW.size).toString())))
-                col.addView(fold(posterPlate(), "cartel", Poster.next(this)?.let { Poster.countdown(this, Poster.daysTo(it.at)).lowercase(I18n.locale(this)) } ?: "Sin show"))
-                if (Kit.placed(this, HeadlineWidget::class.java) || Kit.placed(this, PedalWidget::class.java) || Prefs.liked(this).isNotEmpty())
-                    col.addView(fold(newExtrasPlate(), "w_new", if (Prefs.btBattery(this)) "Audífonos" else null))
-                if (clockW) col.addView(fold(clockWidgetPlate(), "w_clock", listOfNotNull(
-                    "Día".takeIf { Prefs.cw(this, "dia") }, "Clima".takeIf { Prefs.cw(this, "clima") },
-                    "Mañana".takeIf { Prefs.cw(this, "manana") }, "Batería".takeIf { Prefs.cw(this, "bateria") }).joinToString(" · ")))
-                if (appsW) col.addView(fold(appsWidgetsPlate(), "w_apps", Widgets.ids(this, Widgets.APPS).size.let { if (it == 1) "1 widget" else "$it widgets" }))
-            }
-            2 -> {
-                col.addView(fold(playerPlate(), "reproductor", if (Player.enabled(this)) "Activo" else "Falta dar permiso ›"))
-                col.addView(fold(musicExtrasPlate(), "musica_extras", listOfNotNull(
-                    "Fondo musical".takeIf { Prefs.liveStage(this) }, "Temporizador".takeIf { SleepTimer.left(this) > 0 },
-                    "Historial".takeIf { Prefs.tourLog(this) }).joinToString(" · ").ifBlank { "Apagado" }))
-                if (playerW) col.addView(fold(playerWidgetPlate(), "w_player", if (Prefs.pwIdle(this) == "last") "Sin música: última canción" else "Sin música: nada sonando"))
-                col.addView(fold(sharePlate(), "comparte", "Entrada, afiches y diseño"))
-                col.addView(fold(concertsPlate(), "conciertos", "Tus artistas en tu ciudad"))
-            }
-            else -> {
-                col.addView(fold(appearancePlate(hasWidget), "apariencia",
-                    when (Prefs.uiMode(this)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }))
-                col.addView(fold(performancePlate(), "rendimiento", if (Prefs.liveUpdates(this)) "Actualización en vivo" else "Normal"))
-                // El protector de pantalla solo si el teléfono lo tiene
-                col.addView(fold(tilesPlate(), "botones", "Dormir, música, estilo y panel"))
-                col.addView(fold(panelPlate(), "panel", if (Prefs.panelOn(this) && PanelService.canDraw(this)) "Activo" else "Apagado · experimental"))
-                if (Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) != null)
-                    col.addView(fold(dreamPlate(), "dream", if (Prefs.dreamBg(this) == "black") "Fondo negro" else "Con tu fondo"))
-            }
+        when {
+            screen == "ready" -> readyView(col)
+            screen.startsWith("w:") -> fichaView(screen.removePrefix("w:"), col)
+            tab == 0 -> homeView(col)
+            tab == 1 -> widgetCenter(col)
+            tab == 2 -> styleView(col)
+            tab == 3 -> musicView(col)
+            else -> settingsView(col)
         }
-
-        col.addView(ui.text("Prisma Widgets " + BuildConfig.VERSION_NAME, ui.cond, 13f, Ui.DIM).apply { gravity = Gravity.CENTER },
+        col.addView(ui.text("Prisma Widgets " + BuildConfig.VERSION_NAME, ui.cond, 14f, Ui.DIM).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = ui.dp(6)
             })
         setScreen(col, keepScroll = true)
-        previewPill()
+        navBar?.let { old ->
+            val parent = old.parent as? android.view.ViewGroup
+            val idx = parent?.indexOfChild(old) ?: -1
+            val nb = bottomNav()
+            if (parent != null && idx >= 0) { parent.removeViewAt(idx); parent.addView(nb, idx, LinearLayout.LayoutParams(-1, -2)) }
+            navBar = nb
+            applyNavInsets()
+        }
     }
 
-    /** Cambia de pestaña y deja las pestañas a la vista. */
-    internal fun selectTab(t: Int) {
-        Prefs.setSettingsTab(this, t)
-        openSections.clear(); Prefs.setOpenSections(this, openSections)
-        build()
-        scroll?.let { sv -> sv.post { tabsView?.let { tv -> if (sv.scrollY > tv.top) sv.smoothScrollTo(0, (tv.top - ui.dp(8)).coerceAtLeast(0)) } } }
-    }
-
-    /**
-     * Barra fija arriba al bajar: miniatura del widget (tócala para verlo en grande)
-     * y las pestañas. Reemplaza al botón flotante, que tapaba los títulos.
-     */
     /** Foto actual de la vista previa para la miniatura de la barra fija. */
     internal fun snapThumb(thumb: android.widget.ImageView? = null) {
         val t = thumb ?: findViewById<android.view.ViewGroup>(android.R.id.content)?.findViewWithTag<android.widget.ImageView>("pvThumb") ?: return
@@ -434,67 +382,6 @@ class MainActivity : AppCompatActivity() {
             preview?.video?.frame()?.let { c.drawBitmap(it, null, android.graphics.Rect(0, 0, fr.width, fr.height), null) }
             fr.draw(c); t.setImageBitmap(bmp)
         } catch (e: Exception) { }
-    }
-
-    internal fun previewPill() {
-        val host = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        val sv = scroll ?: return
-        host.findViewWithTag<View>("pvPill")?.let { host.removeView(it) }
-        val thumb = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
-            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-            background = ui.rect(Ui.PLATE_TOP, 10f, Ui.headA(0x33), 1f)
-            clipToOutline = true
-            outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: android.graphics.Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, ui.dp(10).toFloat())
-                }
-            }
-            contentDescription = "Ver la vista previa del widget"
-            setOnClickListener { openFullPreview() }
-        }
-        val bar = LinearLayout(this).apply {
-            tag = "pvPill"
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Ui.INK)
-            elevation = ui.dp(4).toFloat()
-            setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(6))
-            visibility = View.GONE
-            addView(thumb, LinearLayout.LayoutParams(ui.dp(48), ui.dp(68)).apply { marginEnd = ui.dp(10) })
-            addView(ui.segmented(TAB_NAMES, Prefs.settingsTab(this@MainActivity)) { t -> selectTab(t) },
-                LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        host.addView(bar, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-        ViewCompat.setOnApplyWindowInsetsListener(bar) { v, ins ->
-            val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(ui.dp(12) + b.left, ui.dp(6) + b.top, ui.dp(12) + b.right, ui.dp(6)); ins
-        }
-        ViewCompat.requestApplyInsets(bar)
-        fun update() {
-            val tv = tabsView
-            val onMain = Prefs.onboarded(this) && sv.getChildAt(0) === mainCol
-            val want = if (onMain && !fullPreviewOpen && tv != null && tv.parent != null && sv.scrollY > tv.top) View.VISIBLE else View.GONE
-            if (bar.visibility != want) {
-                if (want == View.VISIBLE) {
-                    // Foto del momento de la vista previa para la miniatura
-                    snapThumb(thumb); bar.postDelayed({ snapThumb(thumb) }, 400)
-                    bar.alpha = 0f; bar.visibility = View.VISIBLE; bar.animate().alpha(1f).setDuration(150).start()
-                } else bar.visibility = View.GONE
-            }
-        }
-        thumb.tag = "pvThumb"
-        // Mientras se ve, la miniatura se renueva (la hora no se queda atrás)
-        val tick = object : Runnable {
-            override fun run() {
-                if (!bar.isAttachedToWindow) return
-                if (bar.visibility == View.VISIBLE) snapThumb(thumb)
-                // Justo al cambiar el minuto (la hora de la miniatura no se queda atrás)
-                bar.postDelayed(this, 60_500L - System.currentTimeMillis() % 60_000L)
-            }
-        }
-        bar.postDelayed(tick, 60_500L - System.currentTimeMillis() % 60_000L)
-        sv.setOnScrollChangeListener { _, _, _, _, _ -> update() }
-        sv.post { update() }
     }
 
     /** Aplica el modo claro u oscuro de la configuración (y los íconos de la barra de estado). */
@@ -510,21 +397,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Pone la pantalla dentro de un scroll que respeta barras del sistema y teclado. */
+    /** Pone la pantalla: parte fija arriba (Estilo), el contenido con scroll y la barra inferior. */
     internal fun setScreen(content: View, keepScroll: Boolean) {
         I18n.translateTree(this, content)
+        stickyBox?.let { I18n.translateTree(this, it) }
         val y = if (keepScroll) scroll?.scrollY ?: 0 else 0
-        // Si ya hay pantalla, solo se cambia su contenido (sin reemplazar la ventana
-        // ni saltar el scroll): así tocar un botón no produce destellos.
+        val onb = !Prefs.onboarded(this)
         scroll?.let { sv ->
-            // Misma pantalla: ya está puesta, no se toca (sin saltos ni parpadeos)
-            if (sv.parent != null && sv.getChildAt(0) === content) { sv.setBackgroundColor(Ui.INK); return }
             if (sv.parent != null) {
-                sv.setBackgroundColor(Ui.INK)
+                sv.setBackgroundColor(Ui.INK); rootView?.setBackgroundColor(Ui.INK)
+                navBar?.visibility = if (onb) View.GONE else View.VISIBLE
+                if (sv.getChildAt(0) === content) return
                 sv.removeAllViews()
+                (content.parent as? android.view.ViewGroup)?.removeView(content)
                 sv.addView(content)
-                // El scroll se ubica justo antes de dibujar, cuando el contenido nuevo ya
-                // tiene su alto (si se hace antes, Android lo lleva al principio).
                 val target = if (keepScroll) y else 0
                 sv.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
                     override fun onPreDraw(): Boolean {
@@ -539,17 +425,39 @@ class MainActivity : AppCompatActivity() {
         val sv = ScrollView(this).apply {
             setBackgroundColor(Ui.INK)
             isFillViewport = true
-            clipToPadding = true   // el contenido no pasa por detrás de la barra de estado
+            clipToPadding = true
             addView(content)
         }
-        ViewCompat.setOnApplyWindowInsetsListener(sv) { v, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
+        val sticky = android.widget.FrameLayout(this).apply { visibility = View.GONE }
+        val nav = View(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Ui.INK)
+            addView(sticky, LinearLayout.LayoutParams(-1, -2))
+            addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(nav, LinearLayout.LayoutParams(-1, -2))
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, 0)
+            lastBottomInset = b.bottom
+            // Con el teclado abierto, la barra inferior se esconde y el scroll deja espacio al teclado
+            val kb = ime.bottom > 0
+            navBar?.visibility = if (kb || !Prefs.onboarded(this)) View.GONE else View.VISIBLE
+            sv.setPadding(0, 0, 0, if (kb) ime.bottom else if (navBar?.visibility == View.VISIBLE) 0 else b.bottom)
+            applyNavInsets()
             insets
         }
-        scroll = sv
-        setContentView(sv)
+        scroll = sv; stickyBox = sticky; navBar = nav; rootView = root
+        setContentView(root)
         sv.post { sv.scrollTo(0, y) }
+        if (!onb) build()
+    }
+
+    /** La barra inferior queda por encima de la barra de gestos del sistema. */
+    internal fun applyNavInsets() {
+        navBar?.setPadding(ui.dp(6), ui.dp(4), ui.dp(6), ui.dp(4) + lastBottomInset)
     }
 
     internal fun topBar(): View {
@@ -587,18 +495,23 @@ class MainActivity : AppCompatActivity() {
                 minimumHeight = ui.dp(40)
                 addView(ui.dot(if (stale) Ui.ALERT else if (active) Ui.OK else Ui.DIM), LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)))
                 addView(ui.text(when { stale -> I18n.tr(this@MainActivity, "Widget sin actualizar · toca para arreglar")
-                    active -> Reliable.label(this@MainActivity); else -> I18n.tr(this@MainActivity, "Widget sin agregar") },
+                    active -> Reliable.label(this@MainActivity); else -> I18n.tr(this@MainActivity, "Widget sin agregar · toca para agregar") },
                     ui.cond, 14f, if (stale) Ui.HEAD else Ui.MUTED).apply { setPadding(ui.dp(6), 0, 0, 0) })
-                if (active) { isClickable = true; setOnClickListener { showReliable() } }
+                isClickable = true
+                setOnClickListener { if (stale) showReliable() else if (active) openReady() else goTab(1) }
             }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(6) })
         }
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(ui.dp(20), ui.dp(14), ui.dp(20), ui.dp(18))
+            setPadding(ui.dp(20), ui.dp(14), ui.dp(8), ui.dp(18))
             addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(gearButton())
         }
     }
+
+    /** Tema para los selectores de fecha y hora del sistema (oscuro o claro como la app). */
+    internal fun pickerTheme(): Int = if (Ui.light) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
 
     /** Aviso propio (píldora abajo que se desvanece), con el estilo de la app. */
     internal fun toast(msg0: String) {
@@ -627,14 +540,15 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         /** En qué pestaña vive cada sección. */
-        val TAB_NAMES = listOf(0 to "Estilo", 1 to "Widget", 2 to "Música", 3 to "Más")
+        /** Destino de cada sección: 0 Inicio, 1 Widgets, 2 Estilo, 3 Música, 4 Ajustes. */
         val TAB_OF = mapOf(
-            "galeria" to 0, "tema" to 0, "fondo" to 0, "fondoWidget" to 0, "reglas" to 0, "acento" to 0,
-            "diseno" to 1, "apps" to 1, "cabecera" to 1, "clima" to 1,
+            "galeria" to 0, "tema" to 2, "fondo" to 2, "fondoWidget" to 2, "reglas" to 2, "acento" to 2,
+            "profundidad" to 2, "iconos_tel" to 2,
+            "diseno" to 1, "apps" to 1, "cabecera" to 1, "clima" to 1, "agenda" to 1,
             "w_pack" to 1, "w_clock" to 1, "w_apps" to 1, "cartel" to 1, "w_new" to 1,
-            "profundidad" to 0, "iconos_tel" to 0, "botones" to 3, "panel" to 3,
-            "reproductor" to 2, "musica_extras" to 2, "w_player" to 2, "comparte" to 2, "conciertos" to 2,
-            "apariencia" to 3, "rendimiento" to 3, "dream" to 3)
+            "reproductor" to 3, "musica_extras" to 3, "temporizador" to 3, "fondovivo" to 3, "semana" to 3,
+            "w_player" to 1, "comparte" to 3, "conciertos" to 3,
+            "apariencia" to 4, "rendimiento" to 4, "dream" to 4, "botones" to 4, "panel" to 4, "ayuda" to 4, "lab" to 4)
     }
     internal var permCelebrated = false
 }

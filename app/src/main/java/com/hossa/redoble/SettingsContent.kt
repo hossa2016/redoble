@@ -162,25 +162,35 @@ internal fun MainActivity.setlistPlate(): View {
     // Sin huecos: las apps suben a los primeros lugares (el número de la fila es su posición real)
     if (Prefs.compactApps(this, group, used)) RockWidget.updateAll(this)
     val filled = (0 until used).count { Prefs.app(this, it, group).isNotBlank() }
-    card.addView(ui.sectionTitle("Apps", if (appsWidget) "${Prefs.GROUP_NAMES[group]} · " + I18n.tr(this, if (filled == 1) "{} app" else "{} apps").replace("{}", filled.toString())
+    card.addView(ui.sectionTitle("Apps y grupos", if (appsWidget) "${Prefs.groupName(this, group)} · " + I18n.tr(this, if (filled == 1) "{} app" else "{} apps").replace("{}", filled.toString())
         else "$filled de $used · ${Prefs.perRow(this)} por fila"))
     if (appsWidget) {
-        card.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.GROUP_NAMES[it] }, group) { appsGroup = it; build() },
+        card.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.groupName(this, it) }, group) { appsGroup = it; build() },
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
-        card.addView(ui.note(if (group == 0) "«Mis apps» también las usa el widget Completo."
-            else "Elige este grupo en un widget de Apps con «Cambiar», en Tus widgets."),
-            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
+        card.addView(ui.note(if (group == 0) I18n.tr(this, "«{}» también las usa el widget Completo.").replace("{}", Prefs.groupName(this, 0))
+            else "Para usar este grupo en una copia del widget Apps: Widgets › Apps › Tus copias › toca una."),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
+        card.addView(ui.textButton(I18n.tr(this, "Ponerle nombre a «{}»").replace("{}", Prefs.groupName(this, group))).apply {
+            setTextColor(ui.accentText)
+            setOnClickListener {
+                val field = android.widget.EditText(this@setlistPlate).apply {
+                    setText(Prefs.groupName(this@setlistPlate, group)); setSingleLine(); hint = "Por ejemplo: Trabajo"
+                    setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
+                }
+                ui.sheet("Nombre del grupo", content = field, actions = listOf("Guardar" to {
+                    Prefs.setGroupName(this@setlistPlate, group, field.text.toString()); Widgets.updateKind(this@setlistPlate, Widgets.APPS); build()
+                }))
+            }
+        }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { bottomMargin = ui.dp(6) })
     }
-    card.addView(ui.bodyText("Toca una app para cambiarla, renombrarla o quitarla.", Ui.MUTED, 13f).apply {
+    card.addView(ui.bodyText("Toca una app para cambiarla, renombrarla o quitarla.", Ui.MUTED, 14f).apply {
         setPadding(0, 0, 0, ui.dp(8))
     })
 
-    // Íconos: silueta o color original de cada app
-    card.addView(ui.segmented(listOf(0 to "Silueta", 1 to "Color", 2 to "Tinte"), Prefs.iconMode(this).takeIf { it <= 2 } ?: -1) { m ->
-        Prefs.setIconMode(this, m); Graphics.clearIcons(); RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS); build()
-    }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf(3 to "Cristal", 4 to "Neón"), Prefs.iconMode(this).takeIf { it >= 3 } ?: -1) { m ->
-        Prefs.setIconMode(this, m); Graphics.clearIcons(); RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS); build()
+    // Estilo de los íconos: un solo control con muestras (Estilo › Íconos y la ficha de Apps)
+    card.addView(ui.actionRow(I18n.tr(this, "Íconos: {}").replace("{}", I18n.tr(this, IconStyles.name(Prefs.iconMode(this)))), R.drawable.ic_image,
+        I18n.tr(this, "Silueta, color, tinte, cristal o neón")).apply {
+        setOnClickListener { styleTab = "iconos"; goTab(2) }
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     // Cuántas por fila: 3 (más grandes) o 4 (más apps a la mano)
     card.addView(ui.segmented(listOf(3 to "3 por fila", 4 to "4 por fila"), Prefs.perRow(this)) { n ->
@@ -237,12 +247,12 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
         gravity = Gravity.CENTER_VERTICAL
         background = ui.rowBg()
         setPadding(ui.dp(6), 0, ui.dp(6), 0)
-        addView(ui.text("%02d".format(i + 1), ui.condMedium, 14f, ui.accent), LinearLayout.LayoutParams(ui.dp(20), -2))
+        addView(ui.text("%02d".format(i + 1), ui.condMedium, 14f, ui.accentText), LinearLayout.LayoutParams(ui.dp(20), -2))
         addView(ui.appHolder(pkg, 38, 19).apply {
             (layoutParams as LinearLayout.LayoutParams).marginStart = ui.dp(10)
         })
         addView(ui.ellipsize(ui.text(if (empty) I18n.tr(this@slotRow, "Agregar app") else Prefs.displayName(this@slotRow, i, group), ui.cond, 19f,
-            if (empty) ui.accent else Ui.HEAD)),
+            if (empty) ui.accentText else Ui.HEAD)),
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(14) })
         // Una sola acción por fila: vacía, elegir app; con app, una hoja con las opciones
         if (empty && free > 0) addView(ui.text(I18n.tr(this@slotRow, if (free == 1) "1 libre" else "{} libres").replace("{}", free.toString()), ui.cond, 15f, Ui.DIM))
@@ -291,12 +301,12 @@ internal fun MainActivity.designPlate(): View {
     val touched = Prefs.editorTouched(this)
     card.addView(ui.sectionTitle("Diseño del Completo", (names[preset] ?: "Personalizado").let { if (touched) I18n.tr(this, it) + " + " + I18n.tr(this, "tus ajustes") else it }))
     card.addView(ui.segmented(names.entries.map { it.key to it.value }, preset) { k ->
-        fun go() { Prefs.applyPreset(this, k); RockWidget.updateAll(this); build() }
-        if (!touched) go()
-        else android.app.AlertDialog.Builder(this)
-            .setMessage(I18n.tr(this, "La plantilla quita lo que cambiaste en el editor (orden, tamaños, letras y colores). ¿Seguir?"))
-            .setPositiveButton(I18n.tr(this, "Usar plantilla")) { _, _ -> go() }
-            .setNegativeButton(I18n.tr(this, "Cancelar")) { _, _ -> build() }.show()
+        // Se aplica de una vez y se puede deshacer (WG-5: antes preguntaba con una ventana del sistema)
+        val before = Backup.shareCode(this)
+        Prefs.applyPreset(this, k); RockWidget.updateAll(this); build()
+        if (touched) undoBar(I18n.tr(this, "Plantilla aplicada: se quitaron tus ajustes del editor")) {
+            Backup.restoreStyle(this, before); RockWidget.updateAll(this); build()
+        }
     })
     val pr = Prefs.perRow(this)
     val (short, longDesc) = when (preset) {
@@ -352,7 +362,7 @@ internal fun MainActivity.switchRow(label: String, on: Boolean, onChange: (Boole
 internal fun MainActivity.headerExtrasPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Fecha, alarma y agenda"))
-    card.addView(switchRow("Fecha estilo cartel", Prefs.poster(this)) { on ->
+    card.addView(switchRow("Fecha estilo afiche", Prefs.poster(this)) { on ->
         Prefs.setPoster(this, on); RockWidget.updateAll(this); build()
     })
     card.addView(ui.note("«${Extras.posterLine(this)}», como un afiche de concierto."))
@@ -361,7 +371,7 @@ internal fun MainActivity.headerExtrasPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note("Si suena en las próximas 24 horas."))
     card.addView(switchRow("Próximo evento de la agenda", Prefs.showAgenda(this) && Extras.hasCalendar(this)) { on ->
-        if (on && !Extras.hasCalendar(this)) calendarPerm.launch(android.Manifest.permission.READ_CALENDAR)
+        if (on && !Extras.hasCalendar(this)) { calForHeader = true; calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
         else { Prefs.setShowAgenda(this, on); RockWidget.updateAll(this); build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note(if (Extras.hasCalendar(this)) "Permiso del calendario dado ✓" else "Pide permiso para leer tu calendario.",

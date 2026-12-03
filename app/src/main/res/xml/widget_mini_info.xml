@@ -8,6 +8,7 @@
     android:maxResizeHeight="200dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
+    android:previewLayout="@layout/preview_mini"
     android:initialLayout="@layout/widget_mini"
     android:description="@string/w_mini_desc"
     android:widgetCategory="home_screen" />

@@ -14,7 +14,7 @@ internal fun MainActivity.fold(card: View, key: String, summary: String? = null)
     if (summary != null && title.findViewWithTag<View>("hint") == null) {
         title.findViewWithTag<LinearLayout>("titleCol")?.addView(ui.hintText(summary).apply {
             // Algo pendiente (sin ciudad, sin permiso): en color de acento, como invitación
-            if (summary.endsWith("›")) setTextColor(ui.accent)
+            if (summary.endsWith("›")) setTextColor(ui.accentText)
         })
     }
     // Flecha dibujada en dp (no en letra): no se corta con letra grande del sistema

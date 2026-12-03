@@ -48,7 +48,7 @@ class AgendaWidget : AppWidgetProvider() {
             v.setPendingIntentTemplate(R.id.agenda_list, PendingIntent.getActivity(ctx, 330,
                 Intent(ctx, OpenEventActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-            val app = PendingIntent.getActivity(ctx, 331, Intent(ctx, MainActivity::class.java).putExtra("tab", 1)
+            val app = PendingIntent.getActivity(ctx, 331, Intent(ctx, MainActivity::class.java).putExtra("ficha", "agenda")
                 .putExtra("askCalendar", !Extras.hasCalendar(ctx))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.agenda_head, app)

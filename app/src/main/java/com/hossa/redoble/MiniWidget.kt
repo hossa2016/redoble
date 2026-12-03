@@ -45,7 +45,7 @@ class MiniWidget : AppWidgetProvider() {
             val loc = I18n.locale(ctx)
             v.setContentDescription(R.id.mini_img, java.text.SimpleDateFormat("EEEE d", loc).format(java.util.Date()) +
                 ", " + I18n.tr(ctx, "Batería") + " " + BatteryMonitor.level(ctx) + " %")
-            val open = PendingIntent.getActivity(ctx, 300, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            val open = PendingIntent.getActivity(ctx, 300, Intent(ctx, MainActivity::class.java).putExtra("ficha", "mini").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.mini_root, open)
             mgr.updateAppWidget(id, v)

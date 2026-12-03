@@ -21,15 +21,16 @@ internal class PreviewParts(
     var video: VideoPreview? = null
 }
 
-internal fun MainActivity.previewPlate(): View {
-    // Se rehace solo si cambia el modo claro/oscuro o el color de acento (cambian sus bordes)
-    val key = "${Ui.light}-${ui.accent}"
+internal fun MainActivity.previewPlate(compact: Boolean = false): View {
+    // Se rehace solo si cambia el modo claro/oscuro, el color de acento (cambian sus bordes) o el tamaño
+    val key = "${Ui.light}-${ui.accent}-$compact"
     preview?.takeIf { it.key == key }?.let { updatePreview(); return it.card }
     preview?.let { (it.card.parent as? android.view.ViewGroup)?.removeView(it.card) }
 
-    val card = ui.plateCard()
+    val card = if (compact) LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), 0, ui.dp(14), ui.dp(8)) }
+        else ui.plateCard()
     val rule = Rules.act(this).takeIf { it.isNotBlank() && Rules.scene(this) != null }
-    card.addView(ui.sectionTitle("Vista previa", if (rule != null) I18n.tr(this, "Ahora manda: {}").replace("{}", rule) else "Así se ve en tu pantalla"))
+    if (!compact) card.addView(ui.sectionTitle("Vista previa", if (rule != null) I18n.tr(this, "Ahora manda: {}").replace("{}", rule) else "Así se ve en tu pantalla"))
 
     val (sw, sh) = screenSize()
     val dens = resources.displayMetrics.density
@@ -37,7 +38,7 @@ internal fun MainActivity.previewPlate(): View {
     val wPx = sw - (16 * dens).toInt()
     val hPx = (sh * 0.78f).toInt()
     // Unos 35 % del alto: las pestañas quedan a la vista al abrir (en grande: tocándola)
-    val boxW = (sw * 0.36f).toInt()
+    val boxW = (sw * (if (compact) 0.25f else 0.36f)).toInt()
     val scale = boxW.toFloat() / sw
     val boxH = (sh * scale).toInt()
 
@@ -70,7 +71,7 @@ internal fun MainActivity.previewPlate(): View {
     }, FrameLayout.LayoutParams(-1, -1))
     card.addView(frame, LinearLayout.LayoutParams(boxW, boxH).apply { gravity = Gravity.CENTER_HORIZONTAL })
     // Editor visual: solo para el widget Completo (o si aún no hay ninguno)
-    if (Widgets.has(this, Widgets.FULL) || !RockWidget.hasWidgets(this))
+    if (!compact && (Widgets.has(this, Widgets.FULL) || !RockWidget.hasWidgets(this)))
         card.addView(ui.actionRow("Editar el widget a mano", R.drawable.ic_edit, "Toca cada parte: orden, tamaño, letra y color").apply {
             setOnClickListener { openEditor() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })

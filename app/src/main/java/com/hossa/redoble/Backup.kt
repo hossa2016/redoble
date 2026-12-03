@@ -68,7 +68,7 @@ object Backup {
         "workshopFont" to "s", "liveStage" to "b", "stageScene" to "s", "coverAll" to "b", "poster" to "b",
         "rockVoice" to "b", "amp11" to "b", "ruleRain" to "b", "ruleNight" to "b", "ruleHeadphones" to "b", "tempF" to "b",
         "ordenBloques" to "s", "ordenCabecera" to "s", "bgAccent" to "i",
-        "ruleWeekend" to "b", "ruleGig" to "b", "ruleCalm" to "b",
+        "ruleWeekend" to "b", "ruleGig" to "b", "ruleCalm" to "b", "ownAccent" to "b",
     ) + Prefs.ELEMENTS.associate { "el_$it" to "b" } +
         Prefs.EDIT_PARTS.flatMap { listOf("es_$it" to "f", "ec_$it" to "i", "ef_$it" to "s") }
     private val SHAREABLE = SHARE_TYPES.keys
@@ -166,5 +166,13 @@ object Backup {
         val gz = Base64.decode(raw, Base64.NO_WRAP or Base64.URL_SAFE)
         val text = java.util.zip.GZIPInputStream(gz.inputStream()).use { it.readBytes().toString(Charsets.UTF_8) }
         return apply(ctx, JSONObject(text), SHAREABLE)
+    }
+
+    /** Vuelve el aspecto a una foto tomada con [shareCode] (para «Deshacer cambios»). */
+    fun restoreStyle(ctx: Context, code: String): Int {
+        val e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        SHAREABLE.forEach { e.remove(it) }
+        e.commit()
+        return applyCode(ctx, code)
     }
 }

@@ -10,6 +10,7 @@
     android:maxResizeHeight="600dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
+    android:previewLayout="@layout/preview_smart"
     android:initialLayout="@layout/widget_week"
     android:description="@string/w_smart_desc"
     android:widgetCategory="home_screen" />

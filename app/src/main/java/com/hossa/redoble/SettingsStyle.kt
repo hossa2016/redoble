@@ -125,7 +125,7 @@ internal fun MainActivity.wallpaperPlate(): View {
         animSection(card)
     } else if (ws != "photo") {
         // Mismo nombre de acción en todos los fondos: "Ver y aplicar" lleva a la pantalla completa, donde se aplica
-        val apply = ui.primary("Ver y aplicar")
+        val apply = ui.primary("Aplicar")
         apply.setOnClickListener { openFullPreview() }
         card.addView(apply, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
     } else {
@@ -160,18 +160,27 @@ internal fun MainActivity.animSection(card: LinearLayout) {
         val mb = Math.round(missing.sumOf { VideoStore.sizeMb(it) }).toInt().coerceAtLeast(1)
         val row = ui.actionRow("Descargar todos los fondos", R.drawable.ic_video,
             I18n.tr(this, "{} por bajar · {} MB · para usarlos sin internet").replaceFirst("{}", missing.size.toString()).replaceFirst("{}", mb.toString()))
-        row.setOnClickListener {
-            row.isEnabled = false
+        // Progreso y error dentro de la tarjeta (RP-2), no en un aviso que desaparece
+        fun download() {
             var left = missing.size; var fails = 0
-            toast(I18n.tr(this, "Descargando {} fondos…").replace("{}", missing.size.toString()))
+            busy["fondos"] = I18n.tr(this, "Descargando {} fondos…").replace("{}", missing.size.toString()); failed.remove("fondos"); build()
             missing.forEach { s -> VideoStore.fetch(this, s, done = { ok -> onUi {
                 left--; if (!ok) fails++
-                if (left == 0) { toast(if (fails == 0) "Fondos descargados" else "Algunos no se pudieron bajar: revisa tu internet"); build() }
+                busy["fondos"] = I18n.tr(this, "Descargando {} fondos…").replace("{}", left.toString())
+                if (left == 0) {
+                    busy.remove("fondos")
+                    if (fails == 0) toast("Fondos descargados") else failed["fondos"] = I18n.tr(this, "{} no se pudieron bajar: revisa tu internet.").replace("{}", fails.toString())
+                    build()
+                }
             } }) }
         }
+        row.isEnabled = busy["fondos"] == null
+        row.setOnClickListener { download() }
         card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+        busyRow("fondos") { download() }?.let { card.addView(it) }
     }
     // Mi video: un clip propio como fondo animado (va con los demás fondos)
+    busyRow("video")?.let { card.addView(it) }
     val hasOwn = java.io.File(filesDir, "video_propio.mp4").exists()
     card.addView(ui.actionRow(if (hasOwn) "Cambiar mi video" else "Usar un video mío", R.drawable.ic_video,
         if (hasOwn && info.id == "propio") "En uso" else "Hasta 80 MB · los cortos van mejor").apply {
@@ -287,10 +296,10 @@ internal fun MainActivity.photoSection(card: LinearLayout) {
         }
     }
 
-    val pick = ui.secondary("Foto del celular").apply {
+    val pick = ui.secondary("Elegir una foto").apply {
         setOnClickListener { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     }
-    val apply = ui.primary("Ver y aplicar")
+    val apply = ui.primary("Aplicar")
     apply.setOnClickListener { openFullPreview() }
     card.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -373,27 +382,24 @@ internal fun MainActivity.fader(maxValue: Int = 85): SeekBar {
 
 internal fun MainActivity.accentPlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Color de acento"))
-    val row = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        setPadding(ui.dp(2), 0, ui.dp(2), 0)
+    card.addView(ui.sectionTitle("Acento"))
+    // Estilos con color propio (Glaciar, Ámbar, Esmeralda, Neón, Lujo): se puede usar el tuyo (PE-4)
+    val th = Themes.saved(this)
+    if (!th.usesUserAccent) {
+        card.addView(switchRow(I18n.tr(this, "Usar mi color en {}").replace("{}", th.name), Prefs.ownAccent(this)) { on ->
+            Prefs.setOwnAccent(this, on); RockWidget.updateAll(this); Kit.updateAll(this); build()
+        })
+        card.addView(ui.note(if (Prefs.ownAccent(this)) "Este estilo usa el color que elijas abajo." else "Este estilo trae su propio color. Enciende el interruptor para cambiarlo."),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     }
+    // Los 10 colores a la vista, en una cuadrícula de 5 × 2 (sin deslizar, PE-9)
     val sel = Prefs.accentIndex(this).coerceIn(0, Prefs.ACCENTS.size - 1)
-    for (i in Prefs.ACCENTS.indices) {
-        row.addView(knob(i, i == sel), LinearLayout.LayoutParams(ui.dp(88), -2))
+    Prefs.ACCENTS.indices.chunked(5).forEach { five ->
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        five.forEach { i -> row.addView(knob(i, i == sel), LinearLayout.LayoutParams(0, -2, 1f)) }
+        card.addView(row, LinearLayout.LayoutParams(-1, -2))
     }
-    val scroller = android.widget.HorizontalScrollView(this).apply {
-        isHorizontalScrollBarEnabled = false
-        overScrollMode = View.OVER_SCROLL_NEVER
-        addView(row)
-    }
-    card.addView(scroller, LinearLayout.LayoutParams(-1, -2))
-    // El nombre del color ya se ve bajo el título de la sección: aquí solo la pista
-    card.addView(ui.text("Desliza para ver más colores", ui.cond, 13f, Ui.DIM).apply {
-        gravity = Gravity.CENTER; setPadding(0, ui.dp(8), 0, 0)
-    }, LinearLayout.LayoutParams(-1, -2))
-    // Llevar el color elegido a la vista
-    scroller.post { scroller.scrollTo((ui.dp(88) * sel - scroller.width / 2 + ui.dp(44)).coerceAtLeast(0), 0) }
+    if (!th.usesUserAccent && !Prefs.ownAccent(this)) card.alpha = 1f
     card.addView(switchRow("Color de tu fondo", Prefs.bgAccent(this) != 0) { on ->
         if (!on) { Prefs.setBgAccent(this, 0); RockWidget.updateAll(this); build(); return@switchRow }
         io.execute {
@@ -425,11 +431,11 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
     val outer = FrameLayout(this)
     if (selected) {
         outer.addView(View(this).apply {
-            background = ui.oval(Color.TRANSPARENT, (color and 0x00FFFFFF) or 0x1F000000, 6f)
-        }, FrameLayout.LayoutParams(ui.dp(72), ui.dp(72), Gravity.CENTER))
+            background = ui.oval(Color.TRANSPARENT, (color and 0x00FFFFFF) or 0x1F000000, 5f)
+        }, FrameLayout.LayoutParams(ui.dp(62), ui.dp(62), Gravity.CENTER))
         outer.addView(View(this).apply {
             background = ui.oval(Color.TRANSPARENT, color, 1.5f)
-        }, FrameLayout.LayoutParams(ui.dp(64), ui.dp(64), Gravity.CENTER))
+        }, FrameLayout.LayoutParams(ui.dp(56), ui.dp(56), Gravity.CENTER))
     }
     val cap = FrameLayout(this).apply {
         background = GradientDrawable().apply {
@@ -452,15 +458,15 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
         }
         addView(gem, FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
     }
-    outer.addView(cap, FrameLayout.LayoutParams(ui.dp(56), ui.dp(56), Gravity.CENTER))
+    outer.addView(cap, FrameLayout.LayoutParams(ui.dp(48), ui.dp(48), Gravity.CENTER))
 
     return LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
-        addView(outer, LinearLayout.LayoutParams(ui.dp(76), ui.dp(76)))
-        addView(ui.text(Prefs.NAMES[i], if (selected) ui.condSemi else ui.cond, 15f, if (selected) Ui.HEAD else Ui.MUTED).apply {
+        addView(outer, LinearLayout.LayoutParams(ui.dp(64), ui.dp(64)))
+        addView(ui.text(Prefs.NAMES[i], if (selected) ui.condSemi else ui.cond, 14f, if (selected) Ui.HEAD else Ui.MUTED).apply {
             gravity = Gravity.CENTER
-            ui.fitText(this, 15)
+            ui.fitText(this, 14, 10)
             setPadding(ui.dp(2), ui.dp(4), ui.dp(2), 0)
         }, LinearLayout.LayoutParams(-1, ui.dp(26)))
         isClickable = true
@@ -469,17 +475,19 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
             animate().scaleX(0.96f).scaleY(0.96f).setDuration(80).withEndAction {
                 scaleX = 1f; scaleY = 1f
                 Prefs.setAccentIndex(this@knob, i)
-                RockWidget.updateAll(this@knob)
+                if (!Themes.saved(this@knob).usesUserAccent) Prefs.setOwnAccent(this@knob, true)
+                RockWidget.updateAll(this@knob); Kit.updateAll(this@knob)
                 build()
             }.start()
         }
     }
 }
 
-internal fun MainActivity.themePlate(): View {
+internal fun MainActivity.themePlate(part: String = "all"): View {
     val card = ui.plateCard()
     val cur = Themes.saved(this)
-    card.addView(ui.sectionTitle("Tema", cur.name))
+    if (part == "letra") return fontSection(card, true)
+    card.addView(ui.sectionTitle("Estilo", cur.name))
     val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     Themes.ALL.forEach { t ->
         strip.addView(themeTile(t, t.id == cur.id) {
@@ -494,16 +502,36 @@ internal fun MainActivity.themePlate(): View {
         val idx = Themes.ALL.indexOfFirst { it.id == cur.id }
         post { strip.getChildAt(idx)?.let { c -> scrollTo((c.left - (width - c.width) / 2).coerceAtLeast(0), 0) } }
     })
+    if (part == "tema") {
+        card.addView(ui.note("Siete estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado."),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+        return card
+    }
+    return fontSection(card, false)
+}
+
+/** Letra del widget, con muestra en la hora y aviso antes de encender la hora dibujada (PE-6). */
+internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
+    if (own) card.addView(ui.sectionTitle("Letra"))
     // Una sola decisión de letra: del sistema, la del tema o una del Taller (antes eran tres ajustes que se pisaban)
     val fonts = Prefs.themeFonts(this)
     val liveOn = Prefs.liveUpdates(this)
-    card.addView(ui.text("Letra del widget", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(16); bottomMargin = ui.dp(6) })
+    if (!own) card.addView(ui.text("Letra del widget", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(16); bottomMargin = ui.dp(6) })
     var chosen: View? = null
     val curFont = if (!fonts) "sistema" else Prefs.workshopFont(this)
+    // Muestra de la letra elegida en una hora de ejemplo
+    val sampleId = TextArt.WORKSHOP_FONTS.firstOrNull { it.first == curFont }?.second?.takeIf { it != 0 }
+        ?: if (curFont == "tema") TextArt.spec(Themes.saved(this).family).time else 0
+    card.addView(ui.text(java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "H:mm" else "h:mm", java.util.Locale.US)
+        .format(java.util.Date()) + "  " + java.text.SimpleDateFormat("EEE d", I18n.locale(this)).format(java.util.Date()),
+        if (sampleId != 0) ui.font(sampleId) else android.graphics.Typeface.DEFAULT, 40f, Ui.HEAD).apply {
+        gravity = Gravity.CENTER; background = ui.rect(Ui.WELL, 12f); setPadding(0, ui.dp(10), 0, ui.dp(10))
+        contentDescription = I18n.tr(this@fontSection, "Muestra de la letra")
+    }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     card.addView(HorizontalScrollView(this).apply {
         isHorizontalScrollBarEnabled = false
         post { chosen?.let { c -> smoothScrollTo((c.left - ui.dp(16)).coerceAtLeast(0), 0) } }
-        addView(LinearLayout(this@themePlate).apply {
+        addView(LinearLayout(this@fontSection).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, 0, ui.dp(24), 0)
             (listOf("sistema" to 0) + TextArt.WORKSHOP_FONTS).forEach { (name, id) ->
@@ -511,9 +539,9 @@ internal fun MainActivity.themePlate(): View {
                     if (id != 0) typeface = ui.font(id)
                     if (name == curFont) chosen = this
                     setOnClickListener {
-                        if (name == "sistema") { Prefs.setThemeFonts(this@themePlate, false); Prefs.setThemeClock(this@themePlate, false) }
-                        else { Prefs.setThemeFonts(this@themePlate, true); Prefs.setWorkshopFont(this@themePlate, name) }
-                        RockWidget.updateAll(this@themePlate); build()
+                        if (name == "sistema") { Prefs.setThemeFonts(this@fontSection, false); Prefs.setThemeClock(this@fontSection, false) }
+                        else { Prefs.setThemeFonts(this@fontSection, true); Prefs.setWorkshopFont(this@fontSection, name) }
+                        RockWidget.updateAll(this@fontSection); build()
                     }
                 }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { marginEnd = ui.dp(8) })
             }
@@ -526,10 +554,17 @@ internal fun MainActivity.themePlate(): View {
     }))
     if (fonts) {
         card.addView(switchRow("La hora y la fecha también", Prefs.themeClock(this) && liveOn) { on ->
-            Prefs.setThemeClock(this, on)
-            if (on && !liveOn) { Prefs.setLiveUpdates(this, true); askNotifications(); LiveService.start(this) }
-            RockWidget.updateAll(this); build()
-            if (on) showKeepAliveSteps()
+            fun go() {
+                Prefs.setThemeClock(this, on)
+                if (on && !liveOn) { Prefs.setLiveUpdates(this, true); askNotifications(); LiveService.start(this) }
+                RockWidget.updateAll(this); build()
+                if (on) showKeepAliveSteps()
+            }
+            // Antes de encender: qué implica (notificación fija y permisos de Xiaomi)
+            if (on && !liveOn) ui.sheet("Hora con esta letra",
+                "Para dibujar la hora cada minuto, Prisma enciende la actualización en vivo, que muestra una notificación fija. " +
+                "En Xiaomi conviene además dar Inicio automático.", actions = listOf("Encender" to { go() }), dismissLabel = "Cancelar")
+            else go()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
         card.addView(ui.note(if (Prefs.themeClock(this) && liveOn) "Se dibuja cada minuto."
             else if (curFont != "tema") "Apagado: la hora no usa esta letra. Enciéndelo para que todo combine."
@@ -555,7 +590,7 @@ internal fun MainActivity.showKeepAliveSteps() {
         "Batería" to { openAppInfo() }), dismissLabel = "Luego")
 }
 
-private fun MainActivity.openAppInfo() {
+internal fun MainActivity.openAppInfo() {
     try {
         startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             android.net.Uri.fromParts("package", packageName, null)))
@@ -563,7 +598,7 @@ private fun MainActivity.openAppInfo() {
 }
 
 /** Pantalla de Inicio automático de Xiaomi; en otros teléfonos, la información de la app. */
-private fun MainActivity.openAutostart() {
+internal fun MainActivity.openAutostart() {
     try {
         startActivity(Intent().setComponent(android.content.ComponentName(
             "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")))
@@ -587,11 +622,11 @@ internal fun MainActivity.colorSwatches(cur: Int, onPick: (Int) -> Unit): View {
                     background = ui.oval(c, if (on) ring else Ui.veil(0x33), if (on) 3f else 1f)
                 }, FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
                 background = ui.rowBg()
-                contentDescription = "$title, color ${i + 1}" + if (on) ", elegido" else ""
+                contentDescription = I18n.tr(this@colorSwatches, colorName(c)) + if (on) ", " + I18n.tr(this@colorSwatches, "elegido") else ""
                 setOnClickListener { onPick(c) }
-            }, LinearLayout.LayoutParams(0, ui.dp(44), 1f))
+            }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
         }
-        box.addView(row, LinearLayout.LayoutParams(-1, ui.dp(44)).apply { topMargin = ui.dp(2) })
+        box.addView(row, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(2) })
     }
     line("Oscuros", Prefs.DARK_TONES)
     line("Claros", Prefs.LIGHT_TONES)
@@ -721,7 +756,10 @@ internal fun MainActivity.rulesPlate(): View {
     rule("Fin de semana", "ruleWeekend", Prefs.ruleWeekend(this), "Sábado y domingo: fondo Escenario.")
     rule("Concierto en tu agenda", "ruleGig", Prefs.ruleGig(this),
         if (Extras.hasCalendar(this)) "Si hoy hay un concierto o festival en tu calendario: fondo Concierto."
-        else "Necesita leer tu calendario: enciende «Próximo evento de la agenda» en Widget.")
+        else "Necesita leer tu agenda.")
+    if (Prefs.ruleGig(this) && !Extras.hasCalendar(this)) card.addView(ui.secondary("Dar permiso de la agenda").apply {
+        setOnClickListener { calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
     rule("Calma", "ruleCalm", Prefs.ruleCalm(this), "Con batería baja o «No molestar», el fondo animado va más lento para ahorrar.")
 
     // Encore: fechas especiales
@@ -740,7 +778,7 @@ internal fun MainActivity.rulesPlate(): View {
     card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
         setOnClickListener {
             val c = java.util.Calendar.getInstance()
-            android.app.DatePickerDialog(this@rulesPlate, { _, _, m, d ->
+            android.app.DatePickerDialog(this@rulesPlate, pickerTheme(), { _, _, m, d ->
                 val field = android.widget.EditText(this@rulesPlate).apply {
                     hint = "Por ejemplo: Mi primer concierto"; setSingleLine()
                     setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
@@ -754,4 +792,15 @@ internal fun MainActivity.rulesPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
 
     return card
+}
+
+
+/** Nombre de cada muestra de color para TalkBack (AC-3). */
+internal fun colorName(c: Int): String {
+    val names = mapOf(
+        "#0E3B5C" to "Azul noche", "#0B4F57" to "Azul petróleo", "#0F4A33" to "Verde bosque", "#5A1622" to "Vino",
+        "#6B3A1E" to "Café", "#6E5520" to "Mostaza oscuro", "#24343B" to "Pizarra", "#2A2A2E" to "Grafito",
+        "#F2C6D2" to "Rosa claro", "#D6DCE0" to "Gris perla", "#C6EBD9" to "Menta", "#C7E2F5" to "Celeste",
+        "#F7D3BC" to "Durazno", "#F3EBD8" to "Crema", "#E4D9CC" to "Arena", "#CFDCC8" to "Salvia")
+    return names.entries.firstOrNull { android.graphics.Color.parseColor(it.key) == c }?.value ?: "Color"
 }

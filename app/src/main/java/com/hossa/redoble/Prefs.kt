@@ -18,10 +18,10 @@ object Prefs {
         Color.parseColor("#FF6A2B"), // Naranja fuego
         Color.parseColor("#C6F03D"), // Lima neón (antes Morado neón: mismo lugar para no mover los guardados)
         Color.parseColor("#3FD0E0"), // Cian eléctrico
-        Color.parseColor("#FF3D7F")  // Magenta punk
+        Color.parseColor("#FF4A3D")  // Rojo neón (antes Magenta punk: mismo lugar para no mover los guardados)
     )
     val NAMES = arrayOf("Carmín", "Azul", "Plata", "Rojo rock", "Ámbar", "Verde vúmetro",
-        "Naranja fuego", "Lima neón", "Cian eléctrico", "Magenta punk")
+        "Naranja fuego", "Lima neón", "Cian eléctrico", "Rojo neón")
 
     // Apps por defecto (solo se muestran si están instaladas)
     private val DEFAULT_APPS = listOf(
@@ -489,4 +489,15 @@ object Prefs {
     /** Altura de la manija del panel (0..100, de arriba hacia abajo). */
     fun panelPos(ctx: Context) = p(ctx).getInt("panelPos", 22)
     fun setPanelPos(ctx: Context, v: Int) = p(ctx).edit().putInt("panelPos", v).apply()
+
+    // ---------------------------------------------------------------- v19: navegación nueva
+    /** Pestaña de abajo: 0 Inicio, 1 Widgets, 2 Estilo, 3 Música, 4 Ajustes. */
+    fun navTab(ctx: Context) = p(ctx).getInt("navTab", 0)
+    fun setNavTab(ctx: Context, v: Int) = p(ctx).edit().putInt("navTab", v).apply()
+    /** Usar el color de acento propio también en los estilos que traen el suyo (Glaciar, Neón…). */
+    fun ownAccent(ctx: Context) = p(ctx).getBoolean("ownAccent", false)
+    fun setOwnAccent(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("ownAccent", v).apply()
+    /** Nombre propio de un grupo de apps («Trabajo», «Música»). */
+    fun groupName(ctx: Context, g: Int): String = p(ctx).getString("gName$g", null)?.takeIf { it.isNotBlank() } ?: GROUP_NAMES.getOrElse(g) { "Grupo" }
+    fun setGroupName(ctx: Context, g: Int, v: String) = p(ctx).edit().putString("gName$g", v.trim().take(18)).apply()
 }

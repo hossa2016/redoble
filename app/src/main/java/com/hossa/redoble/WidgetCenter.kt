@@ -1,0 +1,276 @@
+package com.hossa.redoble
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+
+/**
+ * Centro de widgets (auditoría IA-1…4, WG-2, WG-4, WG-7): las 15 piezas siempre
+ * visibles con su vista previa y estado, y una ficha por widget con TODO lo suyo.
+ */
+object WidgetCatalog {
+    class Kind(
+        val id: String, val name: String, val desc: String, val size: String, val cats: Set<String>,
+        val cls: Class<*>, val preview: Int, val uses: List<String> = emptyList(), val more: String = ""
+    ) {
+        fun placed(ctx: Context) = AddFlow.count(ctx, cls) > 0
+    }
+
+    val ALL: List<Kind> = listOf(
+        Kind("full", "Completo", "Hora, clima, música y apps, todo junto.", "4×4", setOf("hora", "musica", "util"),
+            RockWidget::class.java, R.layout.preview_full, listOf("ciudad", "musica"),
+            "El widget grande: cabecera con fecha y hora, clima, la canción que suena y tus apps. Se arma con plantillas o pieza por pieza."),
+        Kind("clock", "Hora y clima", "Día, fecha, hora, clima y batería.", "4×2", setOf("hora"),
+            ClockWidget::class.java, R.layout.preview_clock, listOf("ciudad")),
+        Kind("apps", "Apps", "Tus apps; se acomodan al tamaño.", "4×1 a 4×4", setOf("util"),
+            AppsWidget::class.java, R.layout.preview_apps, emptyList(),
+            "Puedes poner varias copias, cada una con su grupo de apps (por ejemplo «Trabajo» y «Música»)."),
+        Kind("player", "Reproductor", "La canción que suena, con sus botones.", "4×1 a 4×2", setOf("musica"),
+            PlayerWidget::class.java, R.layout.preview_player, listOf("musica")),
+        Kind("mini", "Mini", "Día, fecha y batería en un cuadrito.", "1×1", setOf("hora"),
+            MiniWidget::class.java, R.layout.preview_mini),
+        Kind("week", "Mi semana", "Cuánto escuchaste y tu artista de la semana.", "4×2", setOf("musica"),
+            WeekWidget::class.java, R.layout.preview_week, listOf("musica", "historial")),
+        Kind("smart", "Pila inteligente", "Lo que importa ahora: música, tu evento, tu show, dormir o la hora.", "4×2", setOf("util", "musica"),
+            SmartWidget::class.java, R.layout.preview_smart, listOf("musica", "agenda"),
+            "Cambia sola: música mientras suena, el temporizador de dormir, tu próximo evento (3 h antes), el Cartel cuando faltan 3 días o menos, y si no, la hora."),
+        Kind("agenda", "Agenda", "Tus eventos de hoy y mañana.", "4×2", setOf("util"),
+            AgendaWidget::class.java, R.layout.preview_agenda, listOf("agenda")),
+        Kind("pixel", "Píxel", "Reloj de puntos LED, batería y la canción.", "4×2", setOf("hora"),
+            PixelWidget::class.java, R.layout.preview_pixel, listOf("musica")),
+        Kind("headline", "Titular", "Hora con degradado y el clima en una frase.", "4×2", setOf("hora"),
+            HeadlineWidget::class.java, R.layout.preview_headline, listOf("ciudad"),
+            "El degradado de la hora sale con «Actualización en vivo» encendida (Ajustes); sin ella, la hora va en el color de acento."),
+        Kind("poster", "Cartel · Próximo show", "Cuenta regresiva para tu próximo concierto.", "4×2", setOf("util", "musica"),
+            PosterWidget::class.java, R.layout.preview_poster, listOf("agenda")),
+        Kind("pedal", "Pedalera", "Aleatorio, repetir, dormir y me gusta como pedales.", "4×2", setOf("musica"),
+            PedalWidget::class.java, R.layout.preview_pedal, listOf("musica"),
+            "DIST = aleatorio · DELAY = repetir (todo o una) · REVERB = dormir en 30 min · BOOST = guardar la canción (y «me gusta» si tu app lo permite)."),
+        Kind("band", "Banda del día", "Una banda nueva de rock cada día.", "4×2", setOf("musica"),
+            BandWidget::class.java, R.layout.preview_band, emptyList(),
+            "Primero salen las parecidas a lo que más escuchas (si guardas tu historial). «Escuchar» la busca en tu app de música o en YouTube Music."),
+        Kind("golden", "Hora dorada", "Cuánta luz queda y cuándo empieza la hora dorada.", "4×2", setOf("hora"),
+            GoldenWidget::class.java, R.layout.preview_golden, listOf("ciudad")),
+        Kind("sleep", "Para dormir", "Música hasta dormir: 15, 30 o 45 minutos.", "2×2", setOf("musica"),
+            SleepWidget::class.java, R.layout.preview_sleep, listOf("musica")))
+
+    fun byId(id: String) = ALL.firstOrNull { it.id == id }
+    fun placedCount(ctx: Context) = ALL.count { it.placed(ctx) }
+}
+
+/** Vista previa de un widget (el mismo diseño que muestra la lista de widgets del teléfono). */
+internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
+    val frame = FrameLayout(this).apply {
+        background = ui.rect(if (Ui.light) Color.parseColor("#2A2521") else Color.parseColor("#0A0807"), 14f, Ui.veil(0x14), 1f)
+        clipToOutline = true
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) { outline.setRoundRect(0, 0, view.width, view.height, ui.dp(14).toFloat()) }
+        }
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8))
+    }
+    try {
+        val v = LayoutInflater.from(this).inflate(k.preview, frame, false)
+        val square = k.size == "1×1" || k.size == "2×2"
+        frame.addView(v, FrameLayout.LayoutParams(if (square) ui.dp(hDp - 16) else -1, -1, Gravity.CENTER))
+    } catch (e: Exception) { }
+    frame.layoutParams = LinearLayout.LayoutParams(-1, ui.dp(hDp))
+    return frame
+}
+
+internal fun MainActivity.statusChip(on: Boolean): View = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+    addView(ui.dot(if (on) Ui.OK else Ui.GROOVE), LinearLayout.LayoutParams(ui.dp(8), ui.dp(8)))
+    addView(ui.text(if (on) "En tu pantalla" else "No está puesto", ui.cond, 14f, if (on) Ui.OK else Ui.DIM).apply { setPadding(ui.dp(6), 0, 0, 0) })
+}
+
+// ------------------------------------------------------------------ pestaña Widgets
+
+internal fun MainActivity.widgetCenter(col: LinearLayout) {
+    col.addView(tabHeader("Widgets", I18n.tr(this, "{} de {} en tu pantalla").replaceFirst("{}", WidgetCatalog.placedCount(this).toString())
+        .replaceFirst("{}", WidgetCatalog.ALL.size.toString())))
+    // Aviso de HyperOS ANTES del primer intento (WG-1)
+    if (AddFlow.xiaomiShortcutAllowed(this) == false) col.addView(ui.plateCard().apply {
+        addView(LinearLayout(this@widgetCenter).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(ImageView(this@widgetCenter).apply { setImageResource(R.drawable.ic_warn); imageTintList = android.content.res.ColorStateList.valueOf(ui.accentText) },
+                LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)))
+            addView(ui.text(I18n.tr(this@widgetCenter, "Para agregar desde aquí, Prisma necesita un permiso de {}").replace("{}", AddFlow.brand()),
+                ui.condSemi, 17f, Ui.HEAD).apply { setPadding(ui.dp(10), 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+        })
+        addView(ui.note("«Accesos directos en la pantalla de inicio», en Otros permisos."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+        addView(ui.primary("Dar el permiso").apply { setOnClickListener { openMiuiPermissions() } },
+            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    })
+    // Filtros
+    val filters = listOf("todos" to "Todos", "puestos" to "En pantalla", "hora" to "Hora", "musica" to "Música", "util" to "Utilidad")
+    col.addView(ui.segmented(filters, widgetFilter) { widgetFilter = it; build() },
+        LinearLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(16), 0, ui.dp(16), ui.dp(14)) })
+    val shown = WidgetCatalog.ALL.filter { k ->
+        when (widgetFilter) { "todos" -> true; "puestos" -> k.placed(this); else -> widgetFilter in k.cats }
+    }
+    if (shown.isEmpty()) col.addView(ui.plateCard().apply {
+        addView(ui.text("Todavía no tienes widgets en tu pantalla.", ui.cond, 17f, Ui.HEAD))
+        addView(ui.secondary("Ver todos").apply { setOnClickListener { widgetFilter = "todos"; build() } },
+            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    })
+    shown.forEach { k -> col.addView(widgetCard(k)) }
+
+    // Datos que comparten varios widgets (IA-4)
+    col.addView(ui.label("TUS DATOS"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(22); topMargin = ui.dp(10); bottomMargin = ui.dp(8) })
+    col.addView(fold(weatherPlate(), "clima", Prefs.city(this).substringBefore(",").ifBlank { I18n.tr(this, "Escribir ciudad") + " ›" }))
+    col.addView(fold(setlistPlate(), "apps"))
+    col.addView(fold(agendaDataPlate(), "agenda", if (Extras.hasCalendar(this)) "Permiso dado ✓" else "Sin permiso"))
+    col.addView(ui.plateCard().apply {
+        addView(ui.actionRow("Fechas especiales", R.drawable.ic_calendar, I18n.tr(this@widgetCenter, "Cumpleaños y aniversarios: en Estilo › Automático")).apply {
+            setOnClickListener { styleTab = "auto"; goTab(2) }
+        })
+    })
+}
+
+private fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
+    val card = ui.plateCard()
+    val on = k.placed(this)
+    card.addView(widgetPreview(k, 118))
+    card.addView(LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        addView(ui.text(k.name, ui.condSemi, 20f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
+        addView(ui.text(k.size, ui.cond, 14f, Ui.DIM))
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    card.addView(ui.text(k.desc, ui.cond, 15f, Ui.MUTED))
+    card.addView(statusChip(on), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(6) })
+    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    if (!on || k.id == "apps") row.addView(ui.primary(if (on) "Otra copia" else "Agregar").apply {
+        contentDescription = I18n.tr(this@widgetCard, "Agregar") + " " + I18n.tr(this@widgetCard, k.name)
+        setOnClickListener { addWidget(k.cls) }
+    }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { marginEnd = ui.dp(8) })
+    row.addView(ui.secondary("Ajustar").apply {
+        contentDescription = I18n.tr(this@widgetCard, "Ajustar") + " " + I18n.tr(this@widgetCard, k.name)
+        setOnClickListener { openFicha(k.id) }
+    }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
+    card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+    card.isClickable = true
+    card.setOnClickListener { openFicha(k.id) }
+    return card
+}
+
+/** Agenda como dato compartido (Agenda, Pila, Cartel y Completo la usan). */
+internal fun MainActivity.agendaDataPlate(): View {
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Agenda"))
+    card.addView(ui.note("La usan Agenda, Pila inteligente, Cartel y el Completo. Solo se lee en el teléfono."))
+    if (!Extras.hasCalendar(this)) card.addView(ui.primary("Dar permiso de la agenda").apply {
+        setOnClickListener { calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
+    else card.addView(ui.text("Permiso dado ✓", ui.cond, 16f, Ui.OK), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10) })
+    return card
+}
+
+// ------------------------------------------------------------------ ficha
+
+internal fun MainActivity.openFicha(id: String) {
+    screen = "w:$id"; Prefs.setNavTab(this, 1)
+    build(); scroll?.post { scroll?.scrollTo(0, 0) }
+}
+
+internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
+    val k = WidgetCatalog.byId(id) ?: run { screen = "main"; return }
+    val on = k.placed(this)
+    col.addView(backHeader(k.name, "Widgets"))
+    // Vista previa: el Completo en vivo; los demás, su diseño
+    if (k.id == "full") col.addView(previewPlate())
+    else col.addView(ui.plateCard().apply { addView(widgetPreview(k, 170)) })
+    col.addView(ui.plateCard().apply {
+        addView(LinearLayout(this@fichaView).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(statusChip(on), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(ui.text(k.size, ui.cond, 15f, Ui.DIM))
+        })
+        addView(ui.text(k.desc, ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        if (k.more.isNotBlank()) addView(ui.bodyText(k.more, Ui.MUTED, 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+        if (!on || k.id == "apps") addView(ui.primary(if (on) "Agregar otra copia" else "Agregar a mi pantalla").apply {
+            setOnClickListener { addWidget(k.cls) }
+        }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
+        else addView(ui.note("Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    })
+    // Lo que necesita (IA-3, IA-8: se resuelve aquí mismo)
+    if (k.uses.isNotEmpty()) col.addView(ui.plateCard().apply {
+        addView(ui.sectionTitle("Lo que usa"))
+        k.uses.forEach { u -> addView(needRow(u), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) }) }
+    })
+    // Sus ajustes
+    when (k.id) {
+        "full" -> { col.addView(designPlate()); col.addView(headerExtrasPlate()); col.addView(setlistPlate()) }
+        "clock" -> col.addView(clockWidgetPlate())
+        "apps" -> { if (on) col.addView(appsWidgetsPlate()); col.addView(setlistPlate()); col.addView(iconStylePlate()) }
+        "player" -> { col.addView(playerWidgetPlate()); col.addView(ui.plateCard().apply {
+            addView(ui.actionRow("Color y aspecto del reproductor", R.drawable.ic_music, I18n.tr(this@fichaView, "En Música")).apply { setOnClickListener { goTab(3) } }) }) }
+        "week" -> col.addView(weekPlate())
+        "poster" -> col.addView(posterPlate())
+        "headline", "pedal" -> col.addView(newExtrasPlate())
+        "sleep" -> col.addView(sleepPlate())
+        "band" -> packageManager.getLaunchIntentForPackage(Player.DEFAULT_MUSIC_APP)?.let { rp ->
+            col.addView(ui.plateCard().apply { addView(ui.actionRow("Descubrir más bandas en RockPlay", R.drawable.ic_music).apply {
+                setOnClickListener {
+                    val deep = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("rockplay://descubrir")).setPackage(Player.DEFAULT_MUSIC_APP)
+                    try { startActivity(deep) } catch (e: Exception) { startActivity(rp) }
+                } }) })
+        }
+    }
+}
+
+/** Fila de una dependencia: estado y botón para resolverla ahí mismo. */
+private fun MainActivity.needRow(u: String): View {
+    val (label, ok, fix) = when (u) {
+        "ciudad" -> Triple(if (Prefs.city(this).isBlank()) "Tu ciudad (para el clima)" else I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")),
+            Prefs.city(this).isNotBlank()) { openSectionIn("clima") }
+        "musica" -> Triple("Ver la música que suena", Player.enabled(this)) { askNotificationAccess(ui) }
+        "agenda" -> Triple("Leer tu agenda", Extras.hasCalendar(this)) { calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+        else -> Triple("Historial de escucha", Prefs.tourLog(this)) { Prefs.setTourLog(this, true); TourLog.changed(this); build() }
+    }
+    return LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = ui.dp(52)
+        addView(ImageView(this@needRow).apply {
+            setImageResource(if (ok) R.drawable.ic_check else R.drawable.ic_warn)
+            imageTintList = android.content.res.ColorStateList.valueOf(if (ok) Ui.OK else ui.accentText)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(ui.dp(20), ui.dp(20)))
+        addView(ui.text(label, ui.cond, 17f, Ui.HEAD).apply { setPadding(ui.dp(10), 0, ui.dp(8), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+        if (!ok) addView(ui.textButton(if (u == "ciudad") "Escribir" else "Activar").apply {
+            setTextColor(ui.accentText); setOnClickListener { fix() }
+        }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+        contentDescription = I18n.tr(this@needRow, label) + if (ok) ", listo" else ", falta"
+    }
+}
+
+// ------------------------------------------------------------------ Inicio: tus widgets
+
+internal fun MainActivity.placedCarousel(): View? {
+    val placed = WidgetCatalog.ALL.filter { it.placed(this) }
+    if (placed.isEmpty()) return null
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Tus widgets", I18n.tr(this, "{} en tu pantalla · toca uno para ajustarlo").replace("{}", placed.size.toString())))
+    val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    placed.forEach { k ->
+        strip.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true; background = ui.rowBg()
+            setPadding(ui.dp(4), ui.dp(4), ui.dp(4), ui.dp(4))
+            contentDescription = I18n.tr(this@placedCarousel, k.name) + ", " + I18n.tr(this@placedCarousel, "ajustar")
+            addView(widgetPreview(k, 96).apply { layoutParams = LinearLayout.LayoutParams(ui.dp(150), ui.dp(96)) })
+            addView(ui.text(k.name, ui.condSemi, 15f, Ui.HEAD).apply { maxLines = 1; setPadding(ui.dp(2), ui.dp(6), 0, 0) },
+                LinearLayout.LayoutParams(ui.dp(150), -2))
+            setOnClickListener { openFicha(k.id) }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ui.dp(8) })
+    }
+    card.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
+    return card
+}

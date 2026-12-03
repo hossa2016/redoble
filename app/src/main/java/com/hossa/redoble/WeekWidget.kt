@@ -46,7 +46,7 @@ class WeekWidget : AppWidgetProvider() {
             v.setContentDescription(R.id.week_img, describe(ctx))
             // Tocar abre la pestaña Música (con los afiches para compartir)
             val open = PendingIntent.getActivity(ctx, 310, Intent(ctx, MainActivity::class.java)
-                .putExtra("tab", 2).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                .putExtra("ficha", "week").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.week_root, open)
             mgr.updateAppWidget(id, v)

@@ -24,6 +24,15 @@ object IconStyles {
     fun name(mode: Int) = NAMES.getOrElse(mode) { NAMES[0] }
 
     private val cache = android.util.LruCache<String, Bitmap>(40)
+
+    /** Ícono de una app con el estilo [mode] (también para las muestras del selector). */
+    fun render(ctx: Context, pkg: String, mode: Int, monoSizePx: Int, colorSizePx: Int, mono: Int): Bitmap? = when (mode) {
+        1 -> Graphics.colorIcon(ctx, pkg, colorSizePx)
+        2 -> Graphics.monoIcon(ctx, pkg, accent(ctx), monoSizePx)
+        3 -> Graphics.colorIcon(ctx, pkg, colorSizePx)?.let { glass(it) }
+        4 -> Graphics.monoIcon(ctx, pkg, accent(ctx), monoSizePx)?.let { glow(it, accent(ctx)) }
+        else -> Graphics.monoIcon(ctx, pkg, mono, monoSizePx)
+    }
     fun clear() = cache.evictAll()
 
     fun accent(ctx: Context): Int = try {

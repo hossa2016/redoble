@@ -96,19 +96,37 @@ internal fun MainActivity.galleryPlate(): View {
 
 /** Abre la hoja de un escenario (desde la galería o desde un enlace prisma://galeria/<id>). */
 internal fun MainActivity.openLook(l: Gallery.Look) {
-    ui.sheet(l.name, l.desc, actions = listOf("Aplicar" to {
-                    val undo = Gallery.apply(this@openLook, l)
-                    RockWidget.updateAll(this@openLook); Player.updateAll(this@openLook)
-                    build()
-                    val ours = try { android.app.WallpaperManager.getInstance(this@openLook).wallpaperInfo?.packageName == packageName } catch (e: Exception) { true }
-                    ui.sheet("Escenario aplicado", I18n.tr(this@openLook, "Si no te convence, vuelve a como estaba.") +
-                            (if (ours) "" else "\n\n" + I18n.tr(this@openLook, "Para ver el fondo animado, ponlo como fondo de pantalla.")),
-                        actions = (if (ours) emptyList() else listOf("Poner fondo animado" to { launchLiveWallpaper() })) +
-                            listOf("Deshacer" to {
-                                undo()
-                                RockWidget.updateAll(this@openLook); build()
-                            }), dismissLabel = "Me gusta")
-                }))
+    // Vista de cómo queda antes de aplicar (PE-7): la escena con el acento y el estilo
+    val th = Themes.ALL.firstOrNull { it.id == l.theme } ?: Themes.saved(this)
+    val look = FrameLayout(this).apply {
+        clipToOutline = true; background = ui.rect(Ui.WELL, 16f)
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, ui.dp(16).toFloat()) }
+        }
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        VideoScenes.thumb(l.scene)?.let { addView(ImageView(this@openLook).apply { setImageResource(it); scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1)) }
+        addView(LinearLayout(this@openLook).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            addView(ui.text(java.text.SimpleDateFormat("H:mm", java.util.Locale.US).format(java.util.Date()), ui.condLight, 54f, th.head).apply {
+                setShadowLayer(ui.dp(6).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })
+            addView(View(this@openLook).apply { background = ui.rect(Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)], 2f) },
+                LinearLayout.LayoutParams(ui.dp(40), ui.dp(5)))
+            addView(ui.text(th.name + " · " + I18n.tr(this@openLook, IconStyles.name(l.icons.coerceAtLeast(0))), ui.condSemi, 15f, th.head).apply {
+                setPadding(0, ui.dp(8), 0, 0); setShadowLayer(ui.dp(4).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })
+        }, FrameLayout.LayoutParams(-1, -1))
+        layoutParams = LinearLayout.LayoutParams(-1, ui.dp(220))
+    }
+    ui.sheet(l.name, l.desc, content = look, actions = listOf("Aplicar" to {
+        val undo = Gallery.apply(this@openLook, l)
+        RockWidget.updateAll(this@openLook); Player.updateAll(this@openLook)
+        build()
+        val ours = try { android.app.WallpaperManager.getInstance(this@openLook).wallpaperInfo?.packageName == packageName } catch (e: Exception) { true }
+        if (!ours) ui.sheet("Escenario aplicado", I18n.tr(this@openLook, "Para ver el fondo animado, ponlo como fondo de pantalla."),
+            actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
+        undoBar(I18n.tr(this@openLook, "«{}» aplicado").replace("{}", I18n.tr(this@openLook, l.name))) {
+            undo(); Graphics.clearIcons(); RockWidget.updateAll(this@openLook); build()
+        }
+    }))
 }
 
 /** Lee un código PRISMA: de una foto o captura con QR (sin cámara ni permisos). */

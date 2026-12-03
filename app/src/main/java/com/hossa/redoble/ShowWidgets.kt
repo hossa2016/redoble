@@ -100,7 +100,7 @@ class PosterWidget : CanvasWidget() {
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, show))
         v.setContentDescription(R.id.canvas_img, show?.let { it.title + ", " + Poster.countdown(ctx, Poster.daysTo(it.at)) }
             ?: I18n.tr(ctx, "Elige tu próximo show"))
-        v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 480) { putExtra("section", "cartel") })
+        v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 480) { putExtra("ficha", "poster") })
         mgr.updateAppWidget(id, v)
     }
 
@@ -544,7 +544,7 @@ class GoldenWidget : CanvasWidget() {
         val (bmp, desc) = draw(ctx, sz)
         v.setImageViewBitmap(R.id.canvas_img, bmp)
         v.setContentDescription(R.id.canvas_img, desc)
-        v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 510) { putExtra("section", "clima") })
+        v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 510) { putExtra("ficha", "golden") })
         mgr.updateAppWidget(id, v)
     }
 
@@ -672,7 +672,7 @@ class BandWidget : CanvasWidget() {
         val b = Bands.today(ctx)
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, b))
         val listen = b?.let { PendingIntent.getActivity(ctx, 521, Bands.listen(ctx, it), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
-        Kit.hot(v, Kit.openApp(ctx, 520) { putExtra("tab", 2) }, listOf(listen, Kit.action(ctx, 522, NewActions.BAND_NEXT)))
+        Kit.hot(v, Kit.openApp(ctx, 520) { putExtra("ficha", "band") }, listOf(listen, Kit.action(ctx, 522, NewActions.BAND_NEXT)))
         v.setContentDescription(R.id.hot_top, b?.let { I18n.tr(ctx, "Banda del día") + ": " + it.name + ", " + it.genre } ?: "")
         v.setContentDescription(R.id.hot0, I18n.tr(ctx, "Escuchar"))
         v.setContentDescription(R.id.hot1, I18n.tr(ctx, "Otra banda"))

@@ -336,13 +336,7 @@ object Graphics {
 
     /** Elige silueta o color original según el ajuste. */
     fun appIcon(ctx: Context, pkg: String, monoSizePx: Int = 48, colorSizePx: Int = 96, mono: Int = HEAD): Bitmap? =
-        when (Prefs.iconMode(ctx)) {
-            1 -> colorIcon(ctx, pkg, colorSizePx)
-            2 -> monoIcon(ctx, pkg, IconStyles.accent(ctx), monoSizePx)
-            3 -> colorIcon(ctx, pkg, colorSizePx)?.let { IconStyles.glass(it) }
-            4 -> monoIcon(ctx, pkg, IconStyles.accent(ctx), monoSizePx)?.let { IconStyles.glow(it, IconStyles.accent(ctx)) }
-            else -> monoIcon(ctx, pkg, mono, monoSizePx)
-        }
+        IconStyles.render(ctx, pkg, Prefs.iconMode(ctx), monoSizePx, colorSizePx, mono)
 
     private fun lum(c: Int) =
         (0.2126f * Color.red(c) + 0.7152f * Color.green(c) + 0.0722f * Color.blue(c)) / 255f

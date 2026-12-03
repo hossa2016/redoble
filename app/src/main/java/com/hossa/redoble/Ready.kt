@@ -1,0 +1,99 @@
+package com.hossa.redoble
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+
+/**
+ * «Todo listo» (auditoría PC-1…5): los permisos y ajustes del sistema en un solo lugar,
+ * con su estado, para qué sirven, qué widget los usa y un botón para arreglarlo.
+ */
+object Ready {
+    /** estado: "ok", "falta" u "opcional" */
+    class Check(val title: String, val why: String, val usedBy: String, val state: String, val fix: String?, val act: (MainActivity) -> Unit)
+
+    fun checks(a: MainActivity): List<Check> {
+        val out = ArrayList<Check>()
+        val anyWidget = WidgetCatalog.placedCount(a) > 0
+        out += Check("Un widget en tu pantalla", "Sin widget, Prisma no se ve en tu inicio.", "Todos",
+            if (anyWidget) "ok" else "falta", "Ver los widgets") { it.goTab(1) }
+        AddFlow.xiaomiShortcutAllowed(a)?.let { ok ->
+            out += Check("Agregar widgets desde la app", "Permiso de Xiaomi «Accesos directos en la pantalla de inicio».", "Agregar",
+                if (ok) "ok" else "falta", "Abrir permisos") { it.openMiuiPermissions() }
+        }
+        out += Check("Ver la música que suena", "Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.",
+            "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
+            if (Player.enabled(a)) "ok" else "falta", "Dar acceso") { it.askNotificationAccess(it.ui) }
+        out += Check("Tu ciudad", "Para el clima, el sol y la frase del Titular.", "Completo, Hora y clima, Titular, Hora dorada",
+            if (Prefs.city(a).isNotBlank()) "ok" else "falta", "Escribir ciudad") { it.openSectionIn("clima") }
+        out += Check("Batería sin restricciones", "Para que HyperOS no congele el widget.", "Todos",
+            if (Reliable.batteryFree(a)) "ok" else "falta", "Quitar restricción") {
+            try { it.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) { it.openAppInfo() }
+        }
+        if (AddFlow.isXiaomi()) out += Check("Inicio automático", "Xiaomi no deja saber si está activo: revísalo una vez.", "Todos",
+            "opcional", "Revisar") { it.openAutostart() }
+        out += Check("Tu agenda", "Para tus eventos y el Cartel. Solo se lee en el teléfono.", "Agenda, Pila, Cartel, Completo",
+            if (Extras.hasCalendar(a)) "ok" else "opcional", "Dar permiso") { it.calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+        if (Build.VERSION.SDK_INT >= 33) {
+            val needs = Prefs.liveUpdates(a) || Prefs.weeklyPoster(a)
+            val ok = a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            out += Check("Notificaciones", "Para la actualización en vivo y el aviso del domingo.", "Actualización en vivo",
+                if (ok) "ok" else if (needs) "falta" else "opcional", "Permitir") { it.notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+        }
+        if (Prefs.btBattery(a)) out += Check("Dispositivos cercanos", "Para la batería de tus audífonos.", "Titular, panel",
+            if (BtBattery.hasPermission(a)) "ok" else "falta", "Permitir") {
+            if (Build.VERSION.SDK_INT >= 31) it.btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+        }
+        if (Prefs.panelOn(a)) out += Check("Mostrar sobre otras apps", "Para el Panel de Prisma (Laboratorio).", "Panel",
+            if (PanelService.canDraw(a)) "ok" else "falta", "Permitir") {
+            try { it.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${it.packageName}"))) } catch (e: Exception) { }
+        }
+        if (anyWidget) out += Check("Widget al día", Reliable.label(a), "Todos",
+            if (Reliable.stale(a)) "falta" else "ok", "Reparar") { it.showReliable() }
+        return out
+    }
+
+    fun pending(a: MainActivity) = checks(a).count { it.state == "falta" }
+}
+
+internal fun MainActivity.readyView(col: LinearLayout) {
+    col.addView(backHeader("Todo listo", "Volver"))
+    val list = Ready.checks(this)
+    val pending = list.count { it.state == "falta" }
+    col.addView(ui.plateCard().apply {
+        addView(ui.text(if (pending == 0) "Todo listo" else I18n.tr(this@readyView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
+            .replace("{}", pending.toString()), ui.anton, 30f, if (pending == 0) Ui.OK else Ui.HEAD))
+        addView(ui.note("Permisos y ajustes del teléfono que usa Prisma. Nada sale de tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+    })
+    val card = ui.plateCard()
+    list.forEachIndexed { i, c ->
+        if (i > 0) card.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0F)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, ui.dp(12), 0, ui.dp(12))
+            addView(ImageView(this@readyView).apply {
+                setImageResource(if (c.state == "ok") R.drawable.ic_check else R.drawable.ic_warn)
+                imageTintList = android.content.res.ColorStateList.valueOf(when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM })
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)).apply { gravity = Gravity.TOP; topMargin = ui.dp(4) })
+            addView(LinearLayout(this@readyView).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(ui.dp(12), 0, ui.dp(8), 0)
+                addView(ui.text(c.title, ui.condSemi, 18f, Ui.HEAD))
+                addView(ui.text(c.why, ui.cond, 15f, Ui.MUTED))
+                addView(ui.text(I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy)), ui.cond, 14f, Ui.DIM))
+                if (c.state != "ok" && c.fix != null) addView(ui.secondary(c.fix).apply { setOnClickListener { c.act(this@readyView) } },
+                    LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(8) })
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(ui.text(when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }, ui.condSemi, 14f,
+                when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM }))
+            contentDescription = I18n.tr(this@readyView, c.title) + ": " + I18n.tr(this@readyView, when (c.state) { "ok" -> "listo"; "falta" -> "falta"; else -> "opcional" })
+        })
+    }
+    col.addView(card)
+}
+
+internal fun MainActivity.openReady() { screen = "ready"; build(); scroll?.post { scroll?.scrollTo(0, 0) } }

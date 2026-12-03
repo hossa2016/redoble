@@ -359,12 +359,8 @@ internal fun MainActivity.openEditor() {
             panel.addView(ui.textButton("Volver al diseño original").apply {
                 setTextColor(Ui.ALERT)
                 setOnClickListener {
-                    android.app.AlertDialog.Builder(this@openEditor)
-                        .setMessage(I18n.tr(this@openEditor, "¿Deshacer todos los cambios del editor (orden, tamaños, letras y colores)?"))
-                        .setPositiveButton(I18n.tr(this@openEditor, "Deshacer")) { _, _ ->
-                            Prefs.resetEditor(this@openEditor); sel = null; fillPanel(); changed()
-                        }
-                        .setNegativeButton(I18n.tr(this@openEditor, "Cancelar"), null).show()
+                    ui.sheet("Volver al diseño original", "¿Quitar todos los cambios del editor (orden, tamaños, letras y colores)?",
+                        actions = listOf("Volver al original" to { Prefs.resetEditor(this@openEditor); sel = null; fillPanel(); changed() }))
                 }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         } else {

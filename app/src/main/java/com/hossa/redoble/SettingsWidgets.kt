@@ -165,7 +165,7 @@ internal fun MainActivity.dreamPlate(): View {
             "2. Elige Prisma Widgets.\n" +
             "3. En «Cuándo empezar», elige «Mientras se carga».\n\n" +
             "Si tu versión de HyperOS no tiene esa opción, el teléfono no admite protectores de pantalla.",
-            dismissLabel = "Entendido")
+            dismissLabel = "Listo")
     }
     card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
     return card

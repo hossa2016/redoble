@@ -32,7 +32,7 @@ internal fun MainActivity.posterPlate(): View {
     val now = Poster.next(this)
     card.addView(ui.text(now?.let { "${it.title} · " + java.text.SimpleDateFormat("EEE d MMM", I18n.locale(this)).format(java.util.Date(it.at)) +
         " · " + Poster.countdown(this, Poster.daysTo(it.at)).lowercase(I18n.locale(this)) } ?: I18n.tr(this, "Sin show por ahora"),
-        ui.condSemi, 16f, if (now != null) ui.accent else Ui.DIM),
+        ui.condSemi, 16f, if (now != null) ui.accentText else Ui.DIM),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(8) })
     val title = field(Prefs.posterTitle(this), "Banda, festival o plan")
     val place = field(Prefs.posterPlace(this), "Lugar (opcional)")
@@ -42,10 +42,14 @@ internal fun MainActivity.posterPlate(): View {
     val dateBtn = ui.secondary(if (at > 0) java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at)) else I18n.tr(this, "Elegir fecha y hora"))
     dateBtn.setOnClickListener {
         val cal = java.util.Calendar.getInstance().apply { if (at > 0) timeInMillis = at }
-        android.app.DatePickerDialog(this, { _, y, m, d ->
-            android.app.TimePickerDialog(this, { _, hh, mm ->
+        android.app.DatePickerDialog(this, pickerTheme(), { _, y, m, d ->
+            android.app.TimePickerDialog(this, pickerTheme(), { _, hh, mm ->
                 cal.set(y, m, d, hh, mm, 0); at = cal.timeInMillis
                 dateBtn.text = java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at))
+                if (title.text.isNotBlank()) {
+                    Prefs.setPosterShow(this, title.text.toString(), place.text.toString(), at)
+                    PosterWidget.updateAll(this); SmartWidget.updateAll(this); toast("Listo: está en el Cartel"); build()
+                }
             }, cal.get(java.util.Calendar.HOUR_OF_DAY).takeIf { at > 0 } ?: 20, cal.get(java.util.Calendar.MINUTE).takeIf { at > 0 } ?: 0,
                 android.text.format.DateFormat.is24HourFormat(this)).show()
         }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).apply {
@@ -54,6 +58,15 @@ internal fun MainActivity.posterPlate(): View {
     }
     card.addView(dateBtn, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
     val save = ui.primary("Guardar en el Cartel")
+    val watcher = object : android.text.TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun afterTextChanged(e: android.text.Editable?) {
+            val dirty = title.text.toString().trim() != Prefs.posterTitle(this@posterPlate) || place.text.toString().trim() != Prefs.posterPlace(this@posterPlate)
+            save.text = I18n.tr(this@posterPlate, if (dirty) "Guardar cambios" else "Guardar en el Cartel")
+        }
+    }
+    title.addTextChangedListener(watcher); place.addTextChangedListener(watcher)
     save.setOnClickListener {
         if (title.text.isBlank() || at <= 0) { toast("Escribe el nombre y elige la fecha"); return@setOnClickListener }
         Prefs.setPosterShow(this, title.text.toString(), place.text.toString(), at)
@@ -62,7 +75,7 @@ internal fun MainActivity.posterPlate(): View {
     card.addView(save, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     if (Prefs.posterAt(this) > 0) card.addView(ui.textButton("Quitar el show escrito").apply {
         setOnClickListener { Prefs.setPosterShow(this@posterPlate, "", "", 0L); PosterWidget.updateAll(this@posterPlate); build() }
-    }, LinearLayout.LayoutParams(-1, ui.dp(44)))
+    }, LinearLayout.LayoutParams(-1, ui.dp(48)))
     card.addView(switchRow("Buscar también en mi agenda", Prefs.posterCalendar(this) && Extras.hasCalendar(this)) { on ->
         Prefs.setPosterCalendar(this, on)
         if (on && !Extras.hasCalendar(this)) posterCalPerm.launch(android.Manifest.permission.READ_CALENDAR)
@@ -74,7 +87,7 @@ internal fun MainActivity.posterPlate(): View {
 /** Extras de los widgets nuevos: batería de audífonos y canciones guardadas con BOOST. */
 internal fun MainActivity.newExtrasPlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Titular, Pedalera y más"))
+    card.addView(ui.sectionTitle("Audífonos y canciones guardadas"))
     card.addView(switchRow("Batería de tus audífonos", Prefs.btBattery(this) && BtBattery.hasPermission(this)) { on ->
         Prefs.setBtBattery(this, on)
         if (on && !BtBattery.hasPermission(this) && Build.VERSION.SDK_INT >= 31) btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
@@ -84,7 +97,7 @@ internal fun MainActivity.newExtrasPlate(): View {
     card.addView(ui.note(if (devs.isEmpty()) "Se ve en el Titular y en el panel cuando unos audífonos conectados informan su batería."
         else devs.joinToString("  ·  ") { "${it.first} ${it.second} %" }, sp = 14f))
     val liked = Prefs.liked(this)
-    val row = ui.actionRow("Canciones guardadas con BOOST", R.drawable.ic_music,
+    val row = ui.actionRow("Canciones guardadas (pedal BOOST)", R.drawable.ic_music,
         if (liked.isEmpty()) I18n.tr(this, "Pisa BOOST en la Pedalera para guardar la que suena") else I18n.tr(this, "{} canciones").replace("{}", liked.size.toString()))
     row.setOnClickListener {
         if (liked.isEmpty()) return@setOnClickListener
@@ -93,7 +106,7 @@ internal fun MainActivity.newExtrasPlate(): View {
             "Compartir la lista" to {
                 try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), I18n.tr(this, "Compartir"))) } catch (e: Exception) { }
             },
-            "Borrar la lista" to { Prefs.setLiked(this, emptyList()); PedalWidget.updateAll(this); build() }), dismissLabel = "Cerrar")
+            "Borrar la lista" to { Prefs.setLiked(this, emptyList()); PedalWidget.updateAll(this); build() }), dismissLabel = "Listo")
     }
     card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
@@ -117,12 +130,15 @@ internal fun MainActivity.depthPlate(): View {
         if (!DepthStore.hasSubject(this)) card.addView(ui.note("No se pudo recortar el sujeto de esta foto: la hora va encima. Prueba otra foto o espera a que Google Play baje el recorte.",
             color = Ui.ALERT, sp = 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     }
+    busyRow("depth") { depthPick.launch(androidx.activity.result.PickVisualMediaRequest(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }?.let { card.addView(it) }
     val pick = if (DepthStore.ready(this)) ui.secondary("Cambiar la foto") else ui.primary("Elegir una foto")
+    pick.isEnabled = busy["depth"] == null
     pick.setOnClickListener { depthPick.launch(androidx.activity.result.PickVisualMediaRequest(
         androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     card.addView(pick, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
     if (!DepthStore.ready(this)) return card
-    val apply = ui.primary("Poner como fondo de pantalla")
+    val apply = ui.primary("Aplicar como fondo")
     apply.setOnClickListener { launchDepthWallpaper() }
     card.addView(apply, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
     card.addView(ui.actionRow(I18n.tr(this, "Letra: {}").replace("{}", I18n.tr(this, DepthArt.FONTS.firstOrNull { it.first == Prefs.depthFont(this) }?.second ?: "Anton")),
@@ -136,15 +152,9 @@ internal fun MainActivity.depthPlate(): View {
     card.addView(switchRow("Altura automática", Prefs.depthY(this) < 0) { on ->
         Prefs.setDepthY(this, if (on) -1 else DepthStore.autoY(this)); build()
     })
-    if (Prefs.depthY(this) >= 0) card.addView(SeekBar(this).apply {
-        max = 50; progress = Prefs.depthY(this@depthPlate).coerceIn(0, 50)
-        contentDescription = I18n.tr(this@depthPlate, "Altura de la hora")
-        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {}
-            override fun onStartTrackingTouch(s: SeekBar?) {}
-            override fun onStopTrackingTouch(s: SeekBar?) { Prefs.setDepthY(this@depthPlate, s?.progress ?: 20); build() }
-        })
-    }, LinearLayout.LayoutParams(-1, ui.dp(44)))
+    if (Prefs.depthY(this) >= 0) card.addView(sliderRow("Altura de la hora", Prefs.depthY(this).coerceIn(0, 50), 50, "%") { v, done ->
+        if (done) { Prefs.setDepthY(this, v); build() }
+    })
     return card
 }
 
@@ -156,26 +166,79 @@ internal fun MainActivity.launchDepthWallpaper() {
     }
 }
 
-/** Íconos de todo el teléfono como tema de Xiaomi (.mtz), con el estilo de íconos elegido. */
+/** Íconos de todo el teléfono como tema de Xiaomi (.mtz): guía en 3 pasos con su estado. */
 internal fun MainActivity.phoneIconsPlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Íconos del teléfono"))
-    card.addView(ui.note("Experimental: un tema de íconos de Xiaomi con tu estilo.",
-        "Prisma dibuja el ícono de cada app con el estilo que elegiste en Apps (silueta, tinte, cristal o neón) y arma un " +
-        "tema .mtz. Lo guarda en Descargas e intenta abrirlo con la app Temas de Xiaomi. Algunas versiones de HyperOS solo " +
-        "aceptan temas de la tienda: si no lo aplica, ábrelo desde Temas › Mi cuenta › Importar, o con una app de temas MTZ."))
-    card.addView(ui.text(I18n.tr(this, "Estilo actual: {}").replace("{}", I18n.tr(this, IconStyles.name(Prefs.iconMode(this)))),
-        ui.cond, 16f, Ui.HEAD), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    val go = ui.primary("Crear tema de íconos")
-    go.setOnClickListener {
-        toast("Dibujando los íconos…")
+    card.addView(ui.sectionTitle("Íconos del teléfono", I18n.tr(this, "Experimental")))
+    card.addView(ui.note("Un tema de íconos de Xiaomi con el estilo de arriba. Puede no funcionar en todas las versiones de HyperOS."))
+    val last = MtzExport.lastFile(this)
+    fun step(n: Int, title: String, sub: String?, done: Boolean) = card.addView(LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(10), 0, ui.dp(4))
+        addView(ui.text(if (done) "✓" else "$n", ui.condSemi, 15f, if (done) Ui.OK else ui.accentText).apply {
+            gravity = Gravity.CENTER; background = ui.oval(Color.TRANSPARENT, if (done) Ui.OK else ui.accentLine, 1f)
+        }, LinearLayout.LayoutParams(ui.dp(28), ui.dp(28)))
+        addView(LinearLayout(this@phoneIconsPlate).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(ui.dp(12), 0, 0, 0)
+            addView(ui.text(title, ui.condSemi, 17f, Ui.HEAD))
+            if (sub != null) addView(ui.text(sub, ui.cond, 15f, Ui.MUTED))
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+    })
+    step(1, I18n.tr(this, "Crear con el estilo {}").replace("{}", I18n.tr(this, IconStyles.name(Prefs.iconMode(this)))), null, last != null)
+    val makeIt = {
+        busy["mtz"] = I18n.tr(this, "Dibujando los íconos…"); failed.remove("mtz"); build()
         io.execute {
             val f = try { MtzExport.build(this) } catch (e: Exception) { ErrorLog.soft(this, e, "mtz"); null }
-            onUi { if (f == null) toast("No se pudo crear el tema") else MtzExport.open(this, f) }
+            val saved = f?.let { MtzExport.toDownloads(this, it) }
+            onUi {
+                busy.remove("mtz")
+                if (f == null) failed["mtz"] = I18n.tr(this, "No se pudo crear el tema.")
+                else { MtzExport.remember(this, f, saved); MtzExport.tryApply(this, saved) }
+                build()
+            }
         }
     }
-    card.addView(go, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    busyRow("mtz") { makeIt() }?.let { card.addView(it) }
+    card.addView((if (last == null) ui.primary("Crear tema de íconos") else ui.secondary("Crearlo de nuevo")).apply {
+        isEnabled = busy["mtz"] == null; setOnClickListener { makeIt() }
+    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    step(2, "Guardado en tu teléfono", last?.let { I18n.tr(this, "Descargas › Prisma › {}").replace("{}", it.second) } ?: "Descargas › Prisma", last != null)
+    if (last != null) card.addView(ui.textButton("Copiar la ruta").apply {
+        setOnClickListener {
+            (getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
+                ?.setPrimaryClip(android.content.ClipData.newPlainText("mtz", last.first))
+            toast("Ruta copiada")
+        }
+    }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    step(3, "Aplicar", "Con la app Temas de Xiaomi", false)
+    if (last != null) {
+        card.addView(ui.primary("Abrir Temas").apply { setOnClickListener { MtzExport.tryApply(this@phoneIconsPlate, last.first) } },
+            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+        card.addView(ui.textButton("Si no se aplica: cómo importarlo").apply { setOnClickListener {
+            ui.sheet("Importar el tema",
+                "1. Abre Temas › Mi cuenta (abajo a la derecha) › Temas.\n" +
+                "2. Baja hasta el final: si aparece «Importar», elige el archivo de Descargas › Prisma y aplícalo.\n" +
+                "3. En la versión global de HyperOS suele no estar: usa una app de temas MTZ de la Play Store (por ejemplo, un «Theme Editor» para HyperOS).\n\n" +
+                "Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.",
+                actions = listOf("Compartir el archivo" to { MtzExport.share(this@phoneIconsPlate) }), dismissLabel = "Listo")
+        } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    }
     return card
+}
+
+/** Dibujo pequeño de cómo se ve el panel, antes de encenderlo. */
+internal fun MainActivity.panelMock(): View = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    background = ui.rect(Color.parseColor("#0A0908"), 16f, Ui.veil(0x1A), 1f)
+    setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
+    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    addView(ui.text("9:41  ·  mié 3 dic", ui.condSemi, 20f, Color.parseColor("#F5F2EC")))
+    addView(LinearLayout(this@panelMock).apply {
+        orientation = LinearLayout.HORIZONTAL; setPadding(0, ui.dp(8), 0, ui.dp(8))
+        listOf("◠", "⇅", "ᛒ", "✦").forEach { g -> addView(ui.text(g, ui.cond, 16f, Color.parseColor("#F5F2EC")).apply {
+            gravity = Gravity.CENTER; background = ui.oval(Color.parseColor("#33FFFFFF")) }, LinearLayout.LayoutParams(ui.dp(34), ui.dp(34)).apply { marginEnd = ui.dp(8) }) }
+    })
+    addView(ui.text("♪  Sonnet · The Verve", ui.cond, 15f, Color.parseColor("#B9B2A7")))
+    addView(ui.text("WhatsApp · 3   ·   Mensajes · 2", ui.cond, 15f, Color.parseColor("#B9B2A7")))
 }
 
 /** Botones de Prisma para el centro de control. */
@@ -188,7 +251,7 @@ internal fun MainActivity.tilesPlate(): View {
     Tiles.ALL.forEach { (cls, name, icon) ->
         val row = ui.actionRow(name, icon, if (Build.VERSION.SDK_INT >= 33) I18n.tr(this, "Toca para agregarlo") else null)
         row.setOnClickListener { if (Build.VERSION.SDK_INT >= 33) Tiles.requestAdd(this, cls, name, icon) else ui.sheet(name,
-            "Desliza el centro de control, toca Editar y busca «$name» de Prisma.", dismissLabel = "Entendido") }
+            "Desliza el centro de control, toca Editar y busca «$name» de Prisma.", dismissLabel = "Listo") }
         card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     }
     return card
@@ -204,6 +267,13 @@ internal fun MainActivity.panelPlate(): View {
         "deja que otras apps enciendan el Wi-Fi o los datos con un toque, así que esos botones abren su ajuste. Necesita el " +
         "permiso «Mostrar sobre otras apps» y, para las notificaciones, el acceso que ya usa el reproductor."))
     val can = PanelService.canDraw(this)
+    card.addView(panelMock(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(6) })
+    if (Prefs.panelOn(this) && !can) {
+        card.addView(ui.note("Falta un permiso: «Mostrar sobre otras apps».", color = Ui.MUTED))
+        card.addView(ui.primary("Dar permiso").apply { setOnClickListener {
+            try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (e: Exception) { }
+        } }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    }
     card.addView(switchRow("Panel de Prisma", Prefs.panelOn(this) && can) { on ->
         Prefs.setPanelOn(this, on)
         if (on && !PanelService.canDraw(this)) {
@@ -217,14 +287,9 @@ internal fun MainActivity.panelPlate(): View {
         card.addView(ui.segmented(listOf("izq" to "Borde izquierdo", "der" to "Borde derecho"), Prefs.panelSide(this)) {
             Prefs.setPanelSide(this, it); PanelService.sync(this); build()
         })
-        card.addView(SeekBar(this).apply {
-            max = 100; progress = Prefs.panelPos(this@panelPlate); contentDescription = I18n.tr(this@panelPlate, "Altura de la manija")
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {}
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) { Prefs.setPanelPos(this@panelPlate, s?.progress ?: 22); PanelService.sync(this@panelPlate) }
-            })
-        }, LinearLayout.LayoutParams(-1, ui.dp(44)).apply { topMargin = ui.dp(8) })
+        card.addView(sliderRow("Altura de la manija", Prefs.panelPos(this), 100, "%") { v, done ->
+            if (done) { Prefs.setPanelPos(this, v); PanelService.sync(this) }
+        })
         card.addView(ui.secondary("Abrir el panel ahora").apply { setOnClickListener { PanelService.open(this@panelPlate) } },
             LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
     }

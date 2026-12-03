@@ -85,6 +85,13 @@ class Ui(val ctx: Context, val accent: Int) {
         }
         onAccent = text; btnBase = base
     }
+    /** El acento usado como TEXTO: se aclara u oscurece hasta 4,5:1 sobre las tarjetas. */
+    val accentText: Int = run {
+        var c = accent; var k = 0
+        val toward = if (light) Color.BLACK else Color.WHITE
+        while (k < 20 && ColorUtils.calculateContrast(c, PLATE_TOP) < 4.5) { c = ColorUtils.blendARGB(c, toward, 0.08f); k++ }
+        c
+    }
     val accentSoft = ColorUtils.setAlphaComponent(accent, 0x29)
     val accentLine = ColorUtils.setAlphaComponent(accent, 0x8C)
     val accentDark = ColorUtils.blendARGB(btnBase, Color.BLACK, 0.18f)
@@ -276,7 +283,7 @@ class Ui(val ctx: Context, val accent: Int) {
      * Ayuda 15 cond MUTED (una o dos líneas; lo largo va al ⓘ) · Pie 12 DIM.
      * Espacios: 4 / 8 / 12 / 16 / 24 dp.
      */
-    fun caption(s: String) = text(s, cond, 12f, DIM)
+    fun caption(s: String) = text(s, cond, 14f, DIM)
 
     /**
      * Acción dentro de una sección: fila de 56 dp con ícono, texto y flecha
@@ -302,7 +309,7 @@ class Ui(val ctx: Context, val accent: Int) {
             setPadding(dp(12), 0, dp(8), 0)
             addView(text(label, cond, 17f, HEAD).also { it.maxLines = 2; it.ellipsize = android.text.TextUtils.TruncateAt.END
                 it.setLineSpacing(0f, 0.92f) }, LinearLayout.LayoutParams(-1, -2))
-            if (sub != null) addView(text(sub, cond, 13f, DIM))
+            if (sub != null) addView(text(sub, cond, 14f, DIM))
         }, LinearLayout.LayoutParams(0, -2, 1f))
         addView(ImageView(ctx).apply {
             setImageResource(R.drawable.ic_chevron); imageTintList = ColorStateList.valueOf(DIM)
@@ -325,7 +332,7 @@ class Ui(val ctx: Context, val accent: Int) {
                 background = rowBg()
                 contentDescription = "Más información: $short"
                 setOnClickListener {
-                    sheet(null, more, dismissLabel = "Entendido")
+                    sheet(null, more, dismissLabel = "Listo")
                 }
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
@@ -416,7 +423,7 @@ class Ui(val ctx: Context, val accent: Int) {
     fun groupHeader(title: String): View = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(16), dp(20), dp(10))
-        addView(text(title, condSemi, 15f, accent, 0.04f))
+        addView(text(title, condSemi, 15f, accentText, 0.04f))
         isFocusable = false
         accessibilityHeading()
     }

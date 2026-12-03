@@ -9,10 +9,10 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.Toast
 
-// Guía de inicio en 4 pasos para quien abre la app por primera vez:
-// 1) elegir tema → 2) agregar el widget → 3) permiso para la música → 4) cómo se configura.
+// Primer uso en 5 pasos (auditoría ON-1…6):
+// 1) estilo → 2) ciudad → 3) agregar widget → 4) música (opcional) → 5) todo listo.
 
-private const val LAST = 3
+private const val LAST = 4
 
 internal fun MainActivity.onboardingView(): View {
     val col = LinearLayout(this).apply {
@@ -21,7 +21,6 @@ internal fun MainActivity.onboardingView(): View {
     }
     val step = onbStep.coerceIn(0, LAST)
 
-    // Progreso: 1 · 2 · 3
     col.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         for (i in 0..LAST) addView(View(this@onboardingView).apply {
@@ -29,13 +28,13 @@ internal fun MainActivity.onboardingView(): View {
         }, LinearLayout.LayoutParams(0, ui.dp(4), 1f).apply { if (i > 0) marginStart = ui.dp(6) })
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(24) })
 
-    col.addView(ui.text("Paso ${step + 1} de ${LAST + 1}", ui.cond, 15f, Ui.MUTED))
+    col.addView(ui.text(I18n.tr(this, "Paso {} de {}").replaceFirst("{}", (step + 1).toString()).replaceFirst("{}", (LAST + 1).toString()), ui.cond, 15f, Ui.MUTED))
     val (title, body) = when (step) {
-        0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus propias letras. Puedes cambiarlo cuando quieras."
-        1 -> "Agrega el widget" to "Ponlo en tu pantalla de inicio y estíralo para que ocupe el ancho y casi todo el alto."
-        3 -> "Así lo configuras" to "Todo se cambia desde esta app y el widget se actualiza al instante."
-        else -> "Muestra tu música" to "Para ver la canción y los botones ⏮ ⏯ ⏭ en el widget, Android pide el acceso a notificaciones. " +
-            "Prisma Widgets solo lo usa para leer la música que suena; no lee ni guarda tus mensajes."
+        0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras."
+        1 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."
+        2 -> "Agrega tu widget" to "El Completo junta hora, clima, música y apps. Hay 15 más para elegir después."
+        3 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
+        else -> "Todo listo" to "Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras."
     }
     col.addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply { setPadding(0, ui.dp(6), 0, ui.dp(10)) })
     col.addView(ui.bodyText(body, Ui.MUTED, 16f))
@@ -43,55 +42,34 @@ internal fun MainActivity.onboardingView(): View {
     val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     when (step) {
         0 -> {
+            // Cuadrícula de 2 columnas: se ven los 7 sin deslizar (ON-4)
             val cur = Themes.saved(this)
-            val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            Themes.ALL.forEach { t -> strip.addView(themeTile(t, t.id == cur.id) {
-                Prefs.setTheme(this, t.id); RockWidget.updateAll(this); build()
-            }) }
-            content.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
-        }
-        1 -> {
-            val has = RockWidget.hasWidgets(this)
-            val add = if (has) ui.secondary("Widget agregado ✓") else ui.primary("Agregar widget")
-            add.setOnClickListener {
-                if (!tryPin()) showAddWidgetSteps()
+            Themes.ALL.chunked(2).forEach { pair ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                pair.forEach { t -> row.addView(themeTile(t, t.id == cur.id, wide = true) {
+                    Prefs.setTheme(this, t.id); RockWidget.updateAll(this); build()
+                }, LinearLayout.LayoutParams(0, -2, 1f)) }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
             }
+        }
+        1 -> content.addView(weatherPlate().apply { (layoutParams as? LinearLayout.LayoutParams)?.setMargins(0, 0, 0, 0) })
+        2 -> {
+            val has = RockWidget.hasWidgets(this)
+            val add = if (has) ui.secondary("Widget agregado ✓") else ui.primary("Agregar el Completo")
+            add.setOnClickListener { if (!has) addWidget(RockWidget::class.java) }
             content.addView(add, LinearLayout.LayoutParams(-1, ui.dp(52)))
-            content.addView(howTo(listOf(
-                "Toca Agregar widget y confirma. Si tu teléfono no lo permite desde aquí:",
-                "Mantén presionado un espacio vacío de la pantalla de inicio y toca Widgets.",
-                "Busca Prisma Widgets y arrástralo a la pantalla.",
-                "Mantenlo presionado y usa los bordes para estirarlo: a lo ancho y casi todo el alto.",
-                "Si quieres cambiar algo después, toca la hora en el widget y se abren estos ajustes."
-            )), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+            if (AddFlow.xiaomiShortcutAllowed(this) == false) content.addView(ui.note(
+                I18n.tr(this, "En {} primero se da un permiso: Prisma te lleva y lo agrega solo al volver.").replace("{}", AddFlow.brand())),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+            content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto. Tocar el widget abre sus ajustes."),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         }
         3 -> {
-            // Solo lo esencial; cada sección tiene su propia explicación (ⓘ) en la app
-            val tips = listOf(
-                "Vista previa" to "Arriba ves tu widget. Tócala para verla a pantalla completa con el fondo.",
-                "Secciones" to "Arriba eliges Estilo, Widget, Música o Más. Toca un título para abrirlo; ⓘ explica cada opción.",
-                "Fondos" to "Toca un fondo para verlo en grande, desliza para ver los demás y toca Aplicar.",
-                "Más widgets" to "Además del Completo hay Hora y clima, Apps y Reproductor. Agrégalos desde la lista de widgets del teléfono."
-            )
-            tips.forEach { (t, d) ->
-                content.addView(LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    background = ui.rect(Ui.WELL, 12f, Ui.veil(0x12), 1f)
-                    setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
-                    addView(ui.text(t, ui.condSemi, 17f, Ui.HEAD))
-                    addView(ui.bodyText(d, Ui.MUTED, 14f).apply { setPadding(0, ui.dp(4), 0, 0) })
-                }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
-            }
-            content.addView(ui.bodyText("Puedes volver a ver esta guía en Más → Apariencia y ayuda → «Ver la guía de inicio».", Ui.DIM, 14f).apply {
-                setPadding(0, ui.dp(6), 0, 0)
-            })
-        }
-        else -> {
             val on = Player.enabled(this)
-            val give = if (on) ui.secondary("Permiso dado ✓") else ui.primary("Dar permiso")
-            give.setOnClickListener { askNotificationAccess(ui) }
+            val give = if (on) ui.secondary("Música conectada ✓") else ui.primary("Conectar música")
+            give.setOnClickListener { if (!on) askNotificationAccess(ui) }
             content.addView(give, LinearLayout.LayoutParams(-1, ui.dp(52)))
-            // Permiso recién dado: el botón «late» una vez, con vibración
             if (on && !permCelebrated) {
                 permCelebrated = true
                 give.scaleX = 0.92f; give.scaleY = 0.92f
@@ -99,24 +77,34 @@ internal fun MainActivity.onboardingView(): View {
                     .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
                 give.tick()
             }
-            content.addView(ui.bodyText("Puedes hacerlo después en la pestaña Música.", Ui.DIM, 14f).apply {
-                setPadding(0, ui.dp(12), 0, 0)
-            })
+        }
+        else -> {
+            fun done(ok: Boolean, text: String) = content.addView(ui.text((if (ok) "✓  " else "·  ") + I18n.tr(this, text), ui.cond, 18f,
+                if (ok) Ui.HEAD else Ui.MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
+            done(true, I18n.tr(this, "Estilo: {}").replace("{}", Themes.saved(this).name))
+            done(Prefs.city(this).isNotBlank(), if (Prefs.city(this).isNotBlank()) I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")) else "Sin ciudad (puedes ponerla en Widgets › Tus datos)")
+            done(RockWidget.hasWidgets(this), if (RockWidget.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")
+            done(Player.enabled(this), if (Player.enabled(this)) "Música conectada" else "Música sin conectar (opcional)")
+            content.addView(ui.secondary("Ver los 15 widgets").apply {
+                setOnClickListener { Prefs.setNavTab(this@onboardingView, 1); finishOnboarding() }
+            }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
         }
     }
     col.addView(content, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) })
 
-    // Navegación
+    // Navegación: los pasos opcionales dicen «Ahora no» (ON-5); «Saltar» lleva a agregar el widget (ON-6)
     val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    nav.addView(ui.textButton(if (step == 0) "Saltar" else "Atrás").apply {
-        setOnClickListener {
-            if (step == 0) finishOnboarding() else { onbStep = step - 1; build() }
-        }
+    nav.addView(ui.textButton(when (step) { 0 -> "Saltar"; else -> "Atrás" }).apply {
+        setOnClickListener { onbStep = if (step == 0) 2 else step - 1; build() }
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1f))
-    nav.addView(ui.primary(if (step == LAST) "Empezar" else "Siguiente").apply {
-        setOnClickListener {
-            if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() }
-        }
+    val nextLabel = when {
+        step == LAST -> "Empezar"
+        step == 1 && Prefs.city(this).isBlank() -> "Ahora no"
+        step == 3 && !Player.enabled(this) -> "Ahora no"
+        else -> "Siguiente"
+    }
+    nav.addView(ui.primary(nextLabel).apply {
+        setOnClickListener { if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() } }
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1.4f).apply { marginStart = ui.dp(10) })
     col.addView(nav, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(36) })
     return col
@@ -131,7 +119,7 @@ internal fun MainActivity.howTo(items: List<String>): View = LinearLayout(this).
         addView(LinearLayout(this@howTo).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, ui.dp(8), 0, ui.dp(8))
-            addView(ui.text("${n + 1}", ui.condSemi, 14f, ui.accent).apply {
+            addView(ui.text("${n + 1}", ui.condSemi, 14f, ui.accentText).apply {
                 gravity = Gravity.CENTER
                 background = ui.oval(Color.TRANSPARENT, ui.accentLine, 1f)
             }, LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)))
@@ -143,6 +131,7 @@ internal fun MainActivity.howTo(items: List<String>): View = LinearLayout(this).
 internal fun MainActivity.finishOnboarding() {
     Prefs.setOnboarded(this, true)
     onbStep = 0
+    screen = "main"
     build()
 }
 
@@ -154,8 +143,9 @@ internal fun MainActivity.restartOnboarding() {
 }
 
 /** Miniatura de un tema con su hora de muestra; la elegida lleva borde y chip "✓". */
-internal fun MainActivity.themeTile(t: Theme, on: Boolean, onPick: () -> Unit): View {
-    val tw = ui.dp(84); val thH = ui.dp(130)
+internal fun MainActivity.themeTile(t: Theme, on: Boolean, wide: Boolean = false, onPick: () -> Unit): View {
+    val tw = if (wide) (resources.displayMetrics.widthPixels - ui.dp(40 + 10)) / 2 - ui.dp(10) else ui.dp(84)
+    val thH = if (wide) ui.dp(110) else ui.dp(130)
     val tile = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
@@ -165,8 +155,7 @@ internal fun MainActivity.themeTile(t: Theme, on: Boolean, onPick: () -> Unit): 
     }
     val img = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
         scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-        setImageBitmap(if (t.family == "rock") thumb(R.drawable.fondo_bateria)
-            else themeThumbs.getOrPut(t.id) { Themes.wallpaper(t, tw, thH) })
+        setImageBitmap(themeThumbs.getOrPut(t.id * 10 + (if (wide) 1 else 0)) { Themes.wallpaper(t, tw, thH) })
         clipToOutline = true
         outlineProvider = object : android.view.ViewOutlineProvider() {
             override fun getOutline(view: View, outline: android.graphics.Outline) {

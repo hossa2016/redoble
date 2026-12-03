@@ -17,7 +17,7 @@ import android.widget.Toast
 
 internal fun MainActivity.playerPlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Música"))
+    card.addView(ui.sectionTitle("Conexión y aspecto"))
     card.addView(ui.note("Muestra la canción que suena.", "Cuando suena música, el widget muestra la canción con los botones ⏮ ⏯ ⏭. Sin música se oculta."))
 
     val on = Player.enabled(this)
@@ -28,16 +28,14 @@ internal fun MainActivity.playerPlate(): View {
         addView(ui.dot(if (on) Ui.OK else Ui.ALERT), LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)))
         addView(ui.text(
             if (on) "Activo: puede ver qué suena."
-            else "Falta un permiso de Android.",
+            else "Para ver la canción y los botones en tus widgets. Prisma no lee tus mensajes.",
             ui.cond, 15f, Ui.MUTED
         ).apply { setPadding(ui.dp(8), 0, 0, 0) })
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
 
-    if (!on) {
-        card.addView(ui.note("No lee ni guarda tus mensajes.", "Android pide este permiso para mostrar la música en un widget. Prisma Widgets solo lo usa para " +
-            "leer la canción y los controles; no lee ni guarda tus mensajes."),
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    }
+    if (!on) card.addView(ui.textButton("Leer la política de privacidad").apply {
+        setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/hossa2016/redoble/blob/main/PRIVACY.md"))) } catch (e: Exception) { } }
+    }, LinearLayout.LayoutParams(-2, ui.dp(48)))
     // El botón solo aparece cuando falta el permiso (con permiso basta el punto verde)
     if (!on) {
         val btn = ui.primary("Dar permiso")
@@ -59,7 +57,7 @@ internal fun MainActivity.playerPlate(): View {
             addView(ui.text("Tu app de música", ui.cond, 15f, Ui.MUTED))
             addView(ui.ellipsize(ui.text(favName, ui.condMedium, 18f, Ui.HEAD)))
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(ui.text("Cambiar", ui.cond, 15f, ui.accent))
+        addView(ui.text("Cambiar", ui.cond, 15f, ui.accentText))
         addView(ui.text("›", ui.condLight, 22f, Ui.MUTED).apply { setPadding(ui.dp(8), 0, 0, ui.dp(2)) })
         contentDescription = "Tu app de música: $favName. Cambiar"
         setOnClickListener { pickMusicApp() }
@@ -84,21 +82,35 @@ internal fun MainActivity.playerPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
     card.addView(ui.note("«Carátula en todo»: mientras suena, la hora y el clima también toman el color del disco.", sp = 14f))
     // Piel del reproductor
-    card.addView(ui.text("Piel del reproductor", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
+    card.addView(ui.text("Aspecto del reproductor", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf("normal" to "Carátula", "vinilo" to "Vinilo", "casete" to "Casete"), Prefs.playerSkin(this)) { s ->
         Prefs.setPlayerSkin(this, s); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); build()
     })
     card.addView(ui.note("Vinilo y Casete muestran cuánto va de la canción (se actualiza cada minuto)."))
-
+    // Descubrir bandas: junto a la música (antes estaba en Más)
+    packageManager.getLaunchIntentForPackage(Player.DEFAULT_MUSIC_APP)?.let { rp ->
+        card.addView(ui.actionRow("Descubrir bandas en RockPlay", R.drawable.ic_music, "Y el widget Banda del día").apply {
+            setOnClickListener {
+                val deep = Intent(Intent.ACTION_VIEW, Uri.parse("rockplay://descubrir")).setPackage(Player.DEFAULT_MUSIC_APP)
+                try { startActivity(deep) } catch (e: Exception) { startActivity(rp) }
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+    }
     return card
 }
 
 /** Lista de apps instaladas para elegir tu app de música. */
 internal fun MainActivity.pickMusicApp() {
     io.execute {
-        val apps = Apps.launchable(this)
+        val all = Apps.launchable(this)
+        // Las que reproducen música primero (RockPlay arriba si está), después las demás
+        val music = try {
+            packageManager.queryIntentActivities(Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH), 0).map { it.activityInfo.packageName }.toSet() +
+                packageManager.queryIntentServices(Intent("android.media.browse.MediaBrowserService"), 0).map { it.serviceInfo.packageName }
+        } catch (e: Exception) { emptySet() }
+        val apps = all.sortedWith(compareBy({ it.pkg != Player.DEFAULT_MUSIC_APP }, { it.pkg !in music }, { it.label.lowercase() }))
         onUi {
-            ui.sheet("Tu app de música", items = apps.map { it.label }, onItem = { i ->
+            ui.sheet("Tu app de música", items = apps.map { (if (it.pkg in music || it.pkg == Player.DEFAULT_MUSIC_APP) "♪  " else "") + it.label }, onItem = { i ->
                 Prefs.setMusicApp(this, apps[i].pkg)
                 Player.updateAll(this)
                 build()
@@ -107,122 +119,31 @@ internal fun MainActivity.pickMusicApp() {
     }
 }
 
+/** Tarjeta de Inicio cuando todavía no hay ningún widget puesto. */
 internal fun MainActivity.widgetPlate(): View {
     val card = ui.plateCard()
-    card.layoutTransition = LayoutTransition()
-    card.addView(ui.sectionTitle("Widget"))
-    card.addView(ui.note("Agrégalo a tu pantalla de inicio.", "Toca Agregar widget. Si tu teléfono no lo permite desde aquí, agrégalo tú en cuatro pasos."))
-
-    val steps = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        background = ui.rect(Ui.WELL, 12f, Ui.veil(0x12), 1f)
-        setPadding(ui.dp(14), ui.dp(14), ui.dp(14), ui.dp(4))
-        visibility = View.GONE
-    }
-    val texts = listOf(
-        "Mantén presionado un espacio vacío de la pantalla de inicio.",
-        "Toca Widgets.",
-        "Busca Prisma Widgets en la lista.",
-        "Arrástralo a la pantalla y estíralo hasta ocupar el ancho."
-    )
-    texts.forEachIndexed { n, t ->
-        if (n > 0) steps.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0D)) },
-            LinearLayout.LayoutParams(-1, ui.dp(1)))
-        steps.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, ui.dp(9), 0, ui.dp(9))
-            addView(ui.text("${n + 1}", ui.condSemi, 14f, ui.accent).apply {
-                gravity = Gravity.CENTER
-                background = ui.oval(Color.TRANSPARENT, ui.accentLine, 1f)
-            }, LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)))
-            addView(ui.bodyText(t, Ui.HEAD, 15f), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(12) })
-        })
-    }
-
-    val add = ui.primary("Agregar widget")
-    add.setOnClickListener {
-        val before = RockWidget.hasWidgets(this)
-        val ok = tryPin()
-        if (!ok) {
-            steps.visibility = View.VISIBLE
-        } else {
-            onUiDelayed(3000) {
-                if (RockWidget.hasWidgets(this) == before) steps.visibility = View.VISIBLE
-            }
-        }
-    }
-    card.addView(add, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(12) })
-    card.addView(steps, LinearLayout.LayoutParams(-1, -2))
+    card.addView(ui.sectionTitle("Agrega tu primer widget"))
+    card.addView(ui.note("Hay 15 para elegir. El Completo junta hora, clima, música y apps."))
+    if (AddFlow.xiaomiShortcutAllowed(this) == false) card.addView(ui.note(
+        I18n.tr(this, "Para agregar desde aquí, {} pide un permiso: Prisma te lleva.").replace("{}", AddFlow.brand()), color = Ui.MUTED),
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    row.addView(ui.primary("Agregar el Completo").apply { setOnClickListener { addWidget(RockWidget::class.java) } },
+        LinearLayout.LayoutParams(0, ui.dp(48), 1.3f))
+    row.addView(ui.secondary("Ver los 15").apply { setOnClickListener { goTab(1) } },
+        LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { marginStart = ui.dp(8) })
+    card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
     return card
 }
 
-/**
- * Cómo agregar el widget. Muchos teléfonos (Xiaomi/HyperOS, por ejemplo) no dejan que
- * una app lo agregue sola: entonces se explican los pasos para hacerlo a mano.
- */
-internal fun MainActivity.showAddWidgetSteps(offerPin: Boolean = false) {
-    val msg = "1. Mantén presionado un espacio vacío de la pantalla de inicio.\n" +
-        "2. Toca Widgets.\n" +
-        "3. Busca Prisma Widgets.\n" +
-        "4. Arrástralo a la pantalla y estíralo a lo ancho."
-    val pin = offerPin && AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported
-    ui.sheet("Agregar el widget", msg, actions = if (pin) listOf("Probar agregarlo" to {
-        if (!tryPin()) toast("Tu teléfono no lo permite desde aquí; usa los pasos.")
+internal fun MainActivity.showAddWidgetSteps(offerPin: Boolean = false) = showManualSteps(RockWidget::class.java, unsupported = false)
+internal fun MainActivity.tryPin(): Boolean = addWidget(RockWidget::class.java)
+internal fun MainActivity.pinWidget(cls: Class<*>): Boolean = addWidget(cls)
 
-    }) else emptyList(), dismissLabel = "Entendido")
-}
-
-internal fun MainActivity.tryPin(): Boolean = pinWidget(RockWidget::class.java)
-
-/**
- * Pide al launcher poner un widget. HyperOS a veces dice que sí pero no hace nada
- * (le falta a Prisma el permiso «Accesos directos en la pantalla de inicio»): si a los
- * pocos segundos no apareció ni la ventana para confirmar ni el widget, se explica cómo arreglarlo.
- */
-internal fun MainActivity.pinWidget(cls: Class<*>): Boolean {
-    val mgr = AppWidgetManager.getInstance(this)
-    val before = try { mgr.getAppWidgetIds(ComponentName(this, cls)).size } catch (e: Exception) { 0 }
-    val ok = try {
-        mgr.isRequestPinAppWidgetSupported && mgr.requestPinAppWidget(ComponentName(this, cls), null, null)
-    } catch (e: Exception) { false }
-    if (!ok) { showPinBlocked(); return false }
-    onUiDelayed(3500) {
-        val after = try { mgr.getAppWidgetIds(ComponentName(this, cls)).size } catch (e: Exception) { 0 }
-        // Si salió la ventana del launcher, Prisma pierde el foco: entonces no se molesta
-        if (after <= before && hasWindowFocus()) showPinBlocked()
-        else if (after > before) build()
-    }
-    return true
-}
-
-/** Xiaomi no dejó poner el widget desde la app: el permiso que falta y los pasos a mano. */
-internal fun MainActivity.showPinBlocked() {
-    ui.sheet("Tu Xiaomi no dejó ponerlo",
-        "HyperOS bloquea que las apps pongan widgets en el inicio hasta que les das permiso.\n\n" +
-        "1. Toca «Abrir permisos de Prisma».\n" +
-        "2. Entra a «Otros permisos».\n" +
-        "3. Activa «Accesos directos en la pantalla de inicio» (o «Crear accesos directos»).\n" +
-        "4. Vuelve aquí y toca «Agregar» otra vez.\n\n" +
-        "También puedes ponerlo a mano: mantén presionado un espacio vacío del inicio › Widgets › " +
-        "baja hasta «Prisma Widgets».",
-        actions = listOf("Abrir permisos de Prisma" to { openMiuiPermissions() }), dismissLabel = "Entendido")
-}
-
-internal fun MainActivity.openMiuiPermissions() {
-    val tries = listOf(
-        Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter",
-            "com.miui.permcenter.permissions.PermissionsEditorActivity").putExtra("extra_pkgname", packageName),
-        Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", packageName),
-        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
-    for (i in tries) { try { startActivity(i); return } catch (e: Exception) { } }
-}
-
-/** Modo claro u oscuro de esta pantalla de configuración (no cambia el widget). */
 internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Apariencia y ayuda"))
-    card.addView(ui.note("Solo cambia esta pantalla, no el widget."))
+    card.addView(ui.sectionTitle("Apariencia e idioma"))
+    card.addView(ui.note("Modo de esta app (no cambia el widget)."))
     card.addView(ui.segmented(listOf("system" to "Sistema", "dark" to "Oscuro", "light" to "Claro"), Prefs.uiMode(this)) {
         Prefs.setUiMode(this, it)
         build()
@@ -237,9 +158,13 @@ internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
         recreate()
     })
 
-    // Ayuda y datos de la app, en un solo lugar
-    card.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0F)) },
-        LinearLayout.LayoutParams(-1, ui.dp(1)).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(4) })
+    return card
+}
+
+/** Copias, ayuda y más (antes dentro de «Apariencia y ayuda»). */
+internal fun MainActivity.helpPlate(): View {
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Copias, ayuda y más"))
     fun link(label: String, icon: Int = R.drawable.ic_open, action: () -> Unit) = card.addView(ui.actionRow(label, icon).apply {
         setOnClickListener { action() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
@@ -251,13 +176,6 @@ internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
     if (ErrorLog.has(this)) link("Enviar informe de errores", R.drawable.ic_info) {
         ui.sheet("Informe de errores", "Prisma guardó en tu teléfono el detalle de algunos cierres. No incluye datos personales. ¿Quieres compartirlo?",
             actions = listOf("Compartir" to { ErrorLog.share(this) }, "Borrar el informe" to { ErrorLog.clear(this); build() }))
-    }
-    // De la misma familia de apps (antes aparecía dentro de Comparte, como un anuncio)
-    packageManager.getLaunchIntentForPackage(Player.DEFAULT_MUSIC_APP)?.let { rp ->
-        link("Descubrir bandas en RockPlay IA") {
-            val deep = Intent(Intent.ACTION_VIEW, Uri.parse("rockplay://descubrir")).setPackage(Player.DEFAULT_MUSIC_APP)
-            try { startActivity(deep) } catch (e: Exception) { startActivity(rp) }
-        }
     }
     link("Atajos para Tasker y Automate", R.drawable.ic_bolt) {
         val on = Prefs.automation(this)
@@ -272,7 +190,7 @@ internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
             actions = listOf((if (on) "Apagar atajos" else "Permitir atajos") to {
                 Prefs.setAutomation(this, !on)
                 toast(I18n.tr(this, if (on) "Atajos apagados" else "Atajos permitidos"))
-            }), dismissLabel = "Cerrar")
+            }), dismissLabel = "Listo")
     }
     link("Ver la guía de inicio", R.drawable.ic_help) { restartOnboarding() }
     link("Política de privacidad") {
@@ -308,39 +226,52 @@ internal fun MainActivity.askSetupCode() {
 }
 
 
-/** Extras de la música: fondo que sigue la música, temporizador de sueño e historial. */
-internal fun MainActivity.musicExtrasPlate(): View {
+/** Fondo vivo: el fondo animado pasa a modo concierto mientras suena música. */
+internal fun MainActivity.stagePlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Extras de música"))
-    // Fondo que sigue la música (Escenario Vivo)
-    card.addView(switchRow("Fondo que sigue la música", Prefs.liveStage(this)) { on ->
+    card.addView(ui.sectionTitle("Fondo vivo"))
+    card.addView(switchRow("El fondo sigue la música", Prefs.liveStage(this)) { on ->
         Prefs.setLiveStage(this, on); Stage.changed(this)
-        if (on && Prefs.wallStyle(this) != "anim") toast("Funciona con el fondo «Animado»")
+        if (on && Prefs.wallStyle(this) != "anim") toast("Funciona con el fondo «Animado» (Estilo › Fondo)")
         build()
     })
-    card.addView(ui.note("Con música, el fondo pasa a modo concierto.",
-        "Con música, el fondo animado pasa a una escena de concierto teñida con el color de la carátula. Al pausar, vuelve a tu escena."))
+    card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))
     if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Escenario", "concierto" to "Concierto", "bateria" to "Batería"),
         Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); build() },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    return card
+}
 
-    // Temporizador de sueño (Bajar el Telón)
-    card.addView(ui.text("Temporizador de sueño", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(16) })
+/** Temporizador: el único lugar para dormir con música (lo usan Para dormir, la Pedalera y el botón del centro de control). */
+internal fun MainActivity.sleepPlate(): View {
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Temporizador"))
     val left = SleepTimer.left(this)
-    card.addView(ui.note(if (left > 0) I18n.tr(this, "La música se pausa en unos {} min.").replace("{}", left.toString()) else "Pausa la música para dormir."))
-    card.addView(ui.segmented(listOf(15 to "15 min", 30 to "30 min", 45 to "45 min", 0 to "Apagado"), if (left > 0) -1 else 0) { m ->
+    card.addView(ui.note(if (left > 0) I18n.tr(this, "La música se pausa en unos {} min.").replace("{}", left.toString())
+        else "Pausa la música para dormir. También desde el widget Para dormir, el pedal REVERB o el botón «Dormir» del centro de control."))
+    if (!Player.enabled(this)) {
+        card.addView(ui.note("Necesita ver la música que suena.", color = Ui.MUTED), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        card.addView(ui.primary("Dar acceso a la música").apply { setOnClickListener { askNotificationAccess(ui) } },
+            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+        return card
+    }
+    card.addView(ui.segmented(listOf(15 to "15 min", 30 to "30 min", 45 to "45 min", 0 to "Apagado"), if (left > 0) Prefs.sleepTotal(this) else 0) { m ->
         if (m == 0) { SleepTimer.cancel(this); toast("Temporizador apagado") }
-        else if (!Player.enabled(this)) toast("Primero da el acceso a notificaciones (en Música)")
-        else { SleepTimer.start(this, m); toast(I18n.tr(this, "La música se pausa en {} min").replace("{}", m.toString())) }
+        else { Prefs.setSleepTotal(this, m); SleepTimer.start(this, m); toast(I18n.tr(this, "La música se pausa en {} min").replace("{}", m.toString())) }
+        Kit.update(this, SleepWidget::class.java); Kit.update(this, PedalWidget::class.java)
         build()
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    return card
+}
 
-    // Historial de escucha (Bitácora de Gira)
+/** Tu semana: historial de escucha, aviso del domingo y resumen. */
+internal fun MainActivity.weekPlate(): View {
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Tu semana"))
     card.addView(switchRow("Historial de escucha", Prefs.tourLog(this)) { on ->
         Prefs.setTourLog(this, on); if (on) TourLog.changed(this); build()
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) })
-    card.addView(ui.note("Se guarda solo en tu teléfono.",
-        "Guarda en tu teléfono qué escuchas, para armar tu setlist de la semana y el afiche del año. Nada sale del teléfono."))
+    })
+    card.addView(ui.note("Guarda solo en tu teléfono qué escuchas, para el widget Mi semana, la Banda del día y tus afiches."))
     if (Prefs.tourLog(this)) {
         card.addView(switchRow("Aviso del afiche cada domingo", Prefs.weeklyPoster(this)) { on ->
             Prefs.setWeeklyPoster(this, on)
@@ -349,16 +280,15 @@ internal fun MainActivity.musicExtrasPlate(): View {
                 notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         val wk = TourLog.week(this)
-        // Tarjeta de estadística pequeña (no compite con los títulos)
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = ui.rect(Ui.veil(0x0A), 12f)
             setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10))
             if (wk.minutes > 0) {
-                addView(ui.caption(I18n.tr(this@musicExtrasPlate, "SEMANA {}").replace("{}", TourLog.weekNumber().toString())))
+                addView(ui.text(I18n.tr(this@weekPlate, "SEMANA {}").replace("{}", TourLog.weekNumber().toString()), ui.cond, 14f, Ui.DIM))
                 addView(ui.text("${wk.minutes} min", ui.condSemi, 22f, Ui.HEAD))
                 val top = wk.topArtist.ifBlank { wk.topTrack }.replace("\"", "").replace("“", "").replace("”", "").trim()
-                if (top.isNotBlank()) addView(ui.text(I18n.tr(this@musicExtrasPlate, " · Más tocada: {}").replace("{}", top).removePrefix(" · "),
+                if (top.isNotBlank()) addView(ui.text(I18n.tr(this@weekPlate, " · Más tocada: {}").replace("{}", top).removePrefix(" · "),
                     ui.cond, 15f, Ui.MUTED).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             } else addView(ui.text("Aún no hay escucha esta semana.", ui.cond, 15f, Ui.MUTED))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
@@ -394,7 +324,7 @@ internal fun MainActivity.sharePlate(): View {
     }
     row("Compartir mi diseño", R.drawable.ic_share, "Código y QR con tu tema y colores") {
         val code = Backup.shareCode(this)
-        val text = I18n.tr(this@sharePlate, "Mi escenario en Prisma Widgets. Para usarlo: Prisma › Más › Usar un diseño compartido, y pega este código:\n\n{}").replace("{}", code)
+        val text = I18n.tr(this@sharePlate, "Mi escenario en Prisma Widgets. Para usarlo: Prisma › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}").replace("{}", code)
         io.execute {
             // Imagen con el QR (se escanea con la cámara y se pega el texto en Prisma)
             val f = Gallery.qr(code, 900)?.let { q ->
@@ -405,7 +335,7 @@ internal fun MainActivity.sharePlate(): View {
                     color = android.graphics.Color.BLACK; textSize = 56f; textAlign = android.graphics.Paint.Align.CENTER; typeface = ui.condSemi }
                 c.drawText("PRISMA WIDGETS", 500f, 1050f, p)
                 p.textSize = 34f; p.typeface = ui.cond
-                c.drawText(I18n.tr(this@sharePlate, "Escanéalo y pégalo en Más › Usar un diseño compartido"), 500f, 1110f, p)
+                c.drawText(I18n.tr(this@sharePlate, "Escanéalo y pégalo en Ajustes › Usar un diseño compartido"), 500f, 1110f, p)
                 ShareArt.save(this@sharePlate, out, "diseno_qr")
             }
             onUi {
@@ -426,7 +356,7 @@ internal fun MainActivity.sharePlate(): View {
 /** Rendimiento: hora con la letra del tema y actualización en vivo. */
 internal fun MainActivity.performancePlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Rendimiento"))
+    card.addView(ui.sectionTitle("Actualización en vivo y Modo confiable"))
     val live = Prefs.liveUpdates(this)
     card.addView(switchRow("Actualización en vivo", live) { on ->
         Prefs.setLiveUpdates(this, on)

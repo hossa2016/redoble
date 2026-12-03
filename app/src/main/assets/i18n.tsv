@@ -857,3 +857,144 @@ Abriendo Temas de Xiaomi…	Opening Xiaomi Themes…	Abrindo Temas da Xiaomi…
 Botón agregado	Button added	Botão adicionado
 Tu Xiaomi no dejó ponerlo	Your Xiaomi didn't allow it	Seu Xiaomi não permitiu
 Abrir permisos de Prisma	Open Prisma permissions	Abrir permissões do Prisma
+# ---- 19.0: navegación nueva y auditoría UX
+Inicio	Home	Início
+Ajustes	Settings	Ajustes
+Acento	Accent	Destaque
+Íconos	Icons	Ícones
+Todo listo	All set	Tudo pronto
+{} cosas por revisar	{} things to check	{} coisas para revisar
+1 cosa por revisar	1 thing to check	1 coisa para revisar
+{} por revisar	{} to check	{} para revisar
+Permisos y diagnóstico al día	Permissions and diagnostics up to date	Permissões e diagnóstico em dia
+Permisos, batería y {}	Permissions, battery and {}	Permissões, bateria e {}
+Permisos y ajustes del teléfono que usa Prisma. Nada sale de tu teléfono.	Phone permissions and settings Prisma uses. Nothing leaves your phone.	Permissões e ajustes do celular que o Prisma usa. Nada sai do seu celular.
+Lo usa: {}	Used by: {}	Usado por: {}
+Falta	Missing	Falta
+Opcional	Optional	Opcional
+Volver a {}	Back to {}	Voltar para {}
+Ajustar	Adjust	Ajustar
+Otra copia	Another copy	Outra cópia
+Agregar a mi pantalla	Add to my screen	Adicionar à tela
+Agregar otra copia	Add another copy	Adicionar outra cópia
+En tu pantalla	On your screen	Na sua tela
+No está puesto	Not placed	Não colocado
+Todos	All	Todos
+Utilidad	Utility	Utilidade
+{} de {} en tu pantalla	{} of {} on your screen	{} de {} na sua tela
+TUS DATOS	YOUR DATA	SEUS DADOS
+Lo que usa	What it uses	O que usa
+Tu ciudad (para el clima)	Your city (for weather)	Sua cidade (para o clima)
+Ciudad: {}	City: {}	Cidade: {}
+Ver la música que suena	See the music playing	Ver a música que toca
+Leer tu agenda	Read your calendar	Ler sua agenda
+Escribir	Type	Escrever
+Activar	Turn on	Ativar
+Escribir ciudad	Type city	Escrever cidade
+Ver todos	See all	Ver todos
+Todavía no tienes widgets en tu pantalla.	You don't have widgets on your screen yet.	Você ainda não tem widgets na tela.
+Para agregar desde aquí, Prisma necesita un permiso de {}	To add from here, Prisma needs a {} permission	Para adicionar daqui, o Prisma precisa de uma permissão da {}
+Dar el permiso	Grant permission	Dar a permissão
+Esperando a tu pantalla de inicio…	Waiting for your home screen…	Esperando sua tela inicial…
+¡Listo! {} está en tu pantalla	Done! {} is on your screen	Pronto! {} está na sua tela
+Un permiso de {} para agregar widgets	A {} permission to add widgets	Uma permissão da {} para adicionar widgets
+Abrir permisos	Open permissions	Abrir permissões
+Ponerlo a mano	Add it by hand	Colocar à mão
+Revisar el permiso	Check the permission	Revisar a permissão
+Agregar {}	Add {}	Adicionar {}
+Tu teléfono no deja agregarlo desde la app. Hazlo así:	Your phone doesn't allow adding it from the app. Do this:	Seu celular não deixa adicionar pelo app. Faça assim:
+No apareció. Puede faltar un permiso o hacerlo a mano:	It didn't appear. A permission may be missing, or add it by hand:	Não apareceu. Pode faltar uma permissão ou faça à mão:
+Agrega tu primer widget	Add your first widget	Adicione seu primeiro widget
+Hay 15 para elegir. El Completo junta hora, clima, música y apps.	There are 15 to choose from. Full brings time, weather, music and apps together.	São 15 para escolher. O Completo junta hora, clima, música e apps.
+Agregar el Completo	Add Full	Adicionar o Completo
+Ver los 15	See all 15	Ver os 15
+Ver los 15 widgets	See the 15 widgets	Ver os 15 widgets
+{} en tu pantalla · toca uno para ajustarlo	{} on your screen · tap one to adjust it	{} na sua tela · toque em um para ajustar
+Cambiar estilo	Change style	Mudar estilo
+Escenarios	Scenes	Cenários
+Deshacer cambios	Undo changes	Desfazer mudanças
+Estilo como estaba	Style restored	Estilo como estava
+Toca la vista previa para verla en grande	Tap the preview to see it big	Toque na prévia para ver em tamanho grande
+Conectada	Connected	Conectada
+Falta conectar	Not connected	Falta conectar
+Conectar ›	Connect ›	Conectar ›
+Conexión y aspecto	Connection and look	Conexão e aparência
+Aspecto del reproductor	Player look	Aparência do player
+Fondo vivo	Live background	Fundo vivo
+Tu semana	Your week	Sua semana
+El fondo sigue la música	Background follows the music	O fundo segue a música
+Descubrir bandas en RockPlay	Discover bands in RockPlay	Descobrir bandas no RockPlay
+Apariencia e idioma	Appearance and language	Aparência e idioma
+Copias, ayuda y más	Backups, help and more	Cópias, ajuda e mais
+Copias, guía y privacidad	Backups, guide and privacy	Cópias, guia e privacidade
+Actualización en vivo y Modo confiable	Live updates and Reliable mode	Atualização ao vivo e Modo confiável
+Laboratorio	Lab	Laboratório
+Panel de Prisma y tema de íconos	Prisma panel and icon theme	Painel do Prisma e tema de ícones
+Funciones en prueba: pueden fallar en algunos teléfonos. Puedes apagarlas cuando quieras.	Features in testing: they may fail on some phones. You can turn them off anytime.	Funções em teste: podem falhar em alguns celulares. Você pode desligá-las quando quiser.
+Tema de íconos para todo el teléfono	Icon theme for the whole phone	Tema de ícones para o celular todo
+Contar cómo te fue	Tell us how it went	Contar como foi
+Abre una nota en GitHub	Opens a note on GitHub	Abre uma nota no GitHub
+Encendida	On	Ligada
+Encendido	On	Ligado
+Experimental	Experimental	Experimental
+Crearlo de nuevo	Create it again	Criar de novo
+Guardado en tu teléfono	Saved on your phone	Salvo no seu celular
+Copiar la ruta	Copy the path	Copiar o caminho
+Ruta copiada	Path copied	Caminho copiado
+Abrir Temas	Open Themes	Abrir Temas
+Si no se aplica: cómo importarlo	If it doesn't apply: how to import it	Se não aplicar: como importar
+Importar el tema	Import the theme	Importar o tema
+Compartir el archivo	Share the file	Compartilhar o arquivo
+No se pudo crear el tema.	Couldn't create the theme.	Não foi possível criar o tema.
+Aplicar como fondo	Apply as wallpaper	Aplicar como papel de parede
+Altura automática	Automatic height	Altura automática
+Fecha encima de la hora	Date above the time	Data acima da hora
+Letra de la hora	Clock font	Fonte da hora
+Muestra de la letra	Font sample	Amostra da fonte
+Hora con esta letra	Time in this font	Hora com esta fonte
+Encender	Turn on	Ligar
+Usar mi color en {}	Use my color in {}	Usar minha cor em {}
+Íconos: {}	Icons: {}	Ícones: {}
+Íconos {}	{} icons	Ícones {}
+Silueta, color, tinte, cristal o neón	Silhouette, color, tint, glass or neon	Silhueta, cor, tom, cristal ou neon
+Para el Completo y los widgets de Apps (y el tema del teléfono, abajo).	For Full and the Apps widgets (and the phone theme, below).	Para o Completo e os widgets de Apps (e o tema do celular, abaixo).
+Apps y grupos	Apps and groups	Apps e grupos
+Nombre del grupo	Group name	Nome do grupo
+Ponerle nombre a «{}»	Name “{}”	Dar nome a «{}»
+Plantilla aplicada: se quitaron tus ajustes del editor	Template applied: your editor tweaks were removed	Modelo aplicado: seus ajustes do editor foram removidos
+«{}» aplicado	“{}” applied	«{}» aplicado
+Fecha estilo afiche	Poster-style date	Data estilo cartaz
+Audífonos y canciones guardadas	Earbuds and saved songs	Fones e músicas salvas
+Canciones guardadas (pedal BOOST)	Saved songs (BOOST pedal)	Músicas salvas (pedal BOOST)
+Guardar cambios	Save changes	Salvar mudanças
+Fechas especiales	Special dates	Datas especiais
+Dar permiso de la agenda	Grant calendar access	Dar permissão da agenda
+Sin permiso	No permission	Sem permissão
+Escribir mi ciudad	Type my city	Escrever minha cidade
+Falta tu ciudad para buscar cerca de ti.	Your city is missing to search near you.	Falta sua cidade para buscar perto de você.
+¿Dónde estás?	Where are you?	Onde você está?
+Agrega tu widget	Add your widget	Adicione seu widget
+Conecta tu música	Connect your music	Conecte sua música
+Conectar música	Connect music	Conectar música
+Música conectada ✓	Music connected ✓	Música conectada ✓
+Un widget en tu pantalla	A widget on your screen	Um widget na sua tela
+Tu ciudad	Your city	Sua cidade
+Tu agenda	Your calendar	Sua agenda
+Notificaciones	Notifications	Notificações
+Dispositivos cercanos	Nearby devices	Dispositivos próximos
+Mostrar sobre otras apps	Display over other apps	Mostrar sobre outros apps
+Dar acceso	Grant access	Dar acesso
+Quitar restricción	Remove restriction	Remover restrição
+Revisar	Check	Revisar
+Permitir	Allow	Permitir
+Reparar	Repair	Reparar
+Ver los widgets	See the widgets	Ver os widgets
+Widget sin agregar · toca para agregar	No widget yet · tap to add	Sem widget · toque para adicionar
+Manija	Handle	Alça
+Borde izquierdo	Left edge	Borda esquerda
+Borde derecho	Right edge	Borda direita
+Descubrir más bandas en RockPlay	Discover more bands in RockPlay	Descobrir mais bandas no RockPlay
+Color y aspecto del reproductor	Player color and look	Cor e aparência do player
+En Música	In Music	Em Música
+seleccionado	selected	selecionado
+elegido	selected	escolhido

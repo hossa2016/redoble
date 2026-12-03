@@ -50,7 +50,7 @@ object MtzExport {
             baos.toByteArray()
         }
         val dir = File(ctx.cacheDir, "temas").apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
+        dir.listFiles()?.forEach { it.delete() }  // solo se guarda el último
         val name = "Prisma_" + IconStyles.name(mode).replace(" ", "_") + "_" +
             java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(java.util.Date()) + "_" + (System.currentTimeMillis() % 100000) + ".mtz"
         val out = File(dir, name)
@@ -78,7 +78,7 @@ object MtzExport {
 """
 
     /** Copia a Descargas/Prisma y devuelve la ruta (para la app Temas), o null si no se pudo. */
-    private fun toDownloads(ctx: Context, f: File): String? {
+    fun toDownloads(ctx: Context, f: File): String? {
         if (Build.VERSION.SDK_INT < 29) return null
         return try {
             val cv = ContentValues().apply {
@@ -93,9 +93,21 @@ object MtzExport {
         } catch (e: Exception) { null }
     }
 
-    /** Intenta abrirlo con la app Temas de Xiaomi; si no, ofrece abrirlo o compartirlo. */
-    fun open(a: MainActivity, f: File) {
-        val path = toDownloads(a, f)
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("mtz", Context.MODE_PRIVATE)
+
+    /** Recuerda el último tema creado: (ruta para Temas, nombre del archivo). */
+    fun remember(ctx: Context, f: File, downloadsPath: String?) = prefs(ctx).edit()
+        .putString("cache", f.absolutePath).putString("path", downloadsPath ?: f.absolutePath).putString("name", f.name).apply()
+
+    fun lastFile(ctx: Context): Pair<String, String>? {
+        val p = prefs(ctx); val path = p.getString("path", null) ?: return null; val name = p.getString("name", null) ?: return null
+        val cache = p.getString("cache", null)
+        if (cache == null || !File(cache).exists()) return null
+        return path to name
+    }
+
+    /** Intenta abrirlo con la app Temas de Xiaomi; si no se puede, explica cómo importarlo. */
+    fun tryApply(a: MainActivity, path: String?) {
         if (path != null) {
             val apply = Intent().setComponent(ComponentName("com.android.thememanager", "com.android.thememanager.ApplyThemeForScreenshot"))
                 .putExtra("api_called_from", "com.android.thememanager").putExtra("theme_file_path", path)
@@ -103,16 +115,14 @@ object MtzExport {
             val ok = try { if (apply.resolveActivity(a.packageManager) != null) { a.startActivity(apply); true } else false } catch (e: Exception) { false }
             if (ok) { a.toast("Abriendo Temas de Xiaomi…"); return }
         }
-        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
-        val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/octet-stream").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        a.toast("Temas no lo abrió: mira «Cómo importarlo»")
+    }
+
+    fun share(a: MainActivity) {
+        val cache = prefs(a).getString("cache", null)?.let { File(it) }?.takeIf { it.exists() } ?: return
+        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", cache)
         val send = Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        a.ui.sheet("Tema de íconos listo",
-            (if (path != null) I18n.tr(a, "Quedó en Descargas › Prisma.") + "\n\n" else "") +
-                I18n.tr(a, "Tu versión de HyperOS no dejó aplicarlo directo. Ábrelo con Temas o con una app de temas MTZ."),
-            actions = listOf(
-                "Abrir con…" to { try { a.startActivity(Intent.createChooser(view, I18n.tr(a, "Abrir tema"))) } catch (e: Exception) { a.toast("Ninguna app abre temas .mtz") } },
-                "Compartir" to { try { a.startActivity(Intent.createChooser(send, I18n.tr(a, "Compartir tema"))) } catch (e: Exception) { } }),
-            dismissLabel = "Cerrar")
+        try { a.startActivity(Intent.createChooser(send, I18n.tr(a, "Compartir tema"))) } catch (e: Exception) { }
     }
 }
