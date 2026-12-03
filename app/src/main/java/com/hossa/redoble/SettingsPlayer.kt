@@ -169,18 +169,53 @@ internal fun MainActivity.showAddWidgetSteps(offerPin: Boolean = false) {
     val pin = offerPin && AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported
     ui.sheet("Agregar el widget", msg, actions = if (pin) listOf("Probar agregarlo" to {
         if (!tryPin()) toast("Tu teléfono no lo permite desde aquí; usa los pasos.")
-        else toast("Si no aparece una ventana para confirmar, usa los pasos.")
+
     }) else emptyList(), dismissLabel = "Entendido")
 }
 
-internal fun MainActivity.tryPin(): Boolean {
+internal fun MainActivity.tryPin(): Boolean = pinWidget(RockWidget::class.java)
+
+/**
+ * Pide al launcher poner un widget. HyperOS a veces dice que sí pero no hace nada
+ * (le falta a Prisma el permiso «Accesos directos en la pantalla de inicio»): si a los
+ * pocos segundos no apareció ni la ventana para confirmar ni el widget, se explica cómo arreglarlo.
+ */
+internal fun MainActivity.pinWidget(cls: Class<*>): Boolean {
     val mgr = AppWidgetManager.getInstance(this)
-    return try {
-        mgr.isRequestPinAppWidgetSupported &&
-            mgr.requestPinAppWidget(ComponentName(this, RockWidget::class.java), null, null)
-    } catch (e: Exception) {
-        false
+    val before = try { mgr.getAppWidgetIds(ComponentName(this, cls)).size } catch (e: Exception) { 0 }
+    val ok = try {
+        mgr.isRequestPinAppWidgetSupported && mgr.requestPinAppWidget(ComponentName(this, cls), null, null)
+    } catch (e: Exception) { false }
+    if (!ok) { showPinBlocked(); return false }
+    onUiDelayed(3500) {
+        val after = try { mgr.getAppWidgetIds(ComponentName(this, cls)).size } catch (e: Exception) { 0 }
+        // Si salió la ventana del launcher, Prisma pierde el foco: entonces no se molesta
+        if (after <= before && hasWindowFocus()) showPinBlocked()
+        else if (after > before) build()
     }
+    return true
+}
+
+/** Xiaomi no dejó poner el widget desde la app: el permiso que falta y los pasos a mano. */
+internal fun MainActivity.showPinBlocked() {
+    ui.sheet("Tu Xiaomi no dejó ponerlo",
+        "HyperOS bloquea que las apps pongan widgets en el inicio hasta que les das permiso.\n\n" +
+        "1. Toca «Abrir permisos de Prisma».\n" +
+        "2. Entra a «Otros permisos».\n" +
+        "3. Activa «Accesos directos en la pantalla de inicio» (o «Crear accesos directos»).\n" +
+        "4. Vuelve aquí y toca «Agregar» otra vez.\n\n" +
+        "También puedes ponerlo a mano: mantén presionado un espacio vacío del inicio › Widgets › " +
+        "baja hasta «Prisma Widgets».",
+        actions = listOf("Abrir permisos de Prisma" to { openMiuiPermissions() }), dismissLabel = "Entendido")
+}
+
+internal fun MainActivity.openMiuiPermissions() {
+    val tries = listOf(
+        Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter",
+            "com.miui.permcenter.permissions.PermissionsEditorActivity").putExtra("extra_pkgname", packageName),
+        Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", packageName),
+        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+    for (i in tries) { try { startActivity(i); return } catch (e: Exception) { } }
 }
 
 /** Modo claro u oscuro de esta pantalla de configuración (no cambia el widget). */

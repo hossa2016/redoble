@@ -130,14 +130,7 @@ internal fun MainActivity.packPlate(): View {
                 LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
             if (!on || kindIdx == 2) side.addView(ui.textButton(if (on) "+ Otro" else "Agregar").apply {
                 contentDescription = I18n.tr(this@packPlate, "Agregar") + " " + I18n.tr(this@packPlate, nd.first)
-                setOnClickListener {
-                    val ok = try {
-                        val mgr = android.appwidget.AppWidgetManager.getInstance(this@packPlate)
-                        mgr.isRequestPinAppWidgetSupported &&
-                            mgr.requestPinAppWidget(android.content.ComponentName(this@packPlate, providers[kindIdx]), null, null)
-                    } catch (e: Exception) { false }
-                    if (!ok) showAddWidgetSteps()
-                }
+                setOnClickListener { pinWidget(providers[kindIdx]) }
             }, LinearLayout.LayoutParams(-2, ui.dp(44)))
         }, LinearLayout.LayoutParams(-1, -2))
     }
