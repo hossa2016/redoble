@@ -1,0 +1,94 @@
+package com.hossa.redoble
+
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
+import android.content.Context
+import android.graphics.Color
+import android.os.Build
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+/**
+ * Pantalla de rescate: si Prisma se cerró o se trabó la última vez, al abrir se muestra
+ * esta pantalla sencilla (sin vista previa ni widgets) con el informe para compartirlo.
+ */
+object Rescue {
+    /** Revisa por qué terminó la app las últimas veces; guarda cierres y bloqueos en el registro. */
+    fun check(ctx: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 30) return false
+        val sp = ctx.getSharedPreferences("rescue", Context.MODE_PRIVATE)
+        val seen = sp.getLong("seen", 0L)
+        var found = false
+        try {
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val list = am.getHistoricalProcessExitReasons(ctx.packageName, 0, 5)
+            var newest = seen
+            for (r in list) {
+                if (r.timestamp <= seen) continue
+                newest = maxOf(newest, r.timestamp)
+                val kind = when (r.reason) {
+                    ApplicationExitInfo.REASON_ANR -> "bloqueo (no responde)"
+                    ApplicationExitInfo.REASON_CRASH -> "cierre"
+                    ApplicationExitInfo.REASON_CRASH_NATIVE -> "cierre nativo"
+                    else -> null
+                } ?: continue
+                val recent = System.currentTimeMillis() - r.timestamp < 15 * 60_000L
+                if (recent) found = true
+                val trace = if (r.reason == ApplicationExitInfo.REASON_ANR) try {
+                    r.traceInputStream?.bufferedReader()?.use { rd ->
+                        // Solo el hilo principal: es el que se trabó
+                        val all = rd.readText()
+                        val i = all.indexOf("\"main\"")
+                        if (i >= 0) all.substring(i).substringBefore("\n\n").take(5000) else all.take(5000)
+                    }
+                } catch (e: Throwable) { null } else null
+                appendNote(ctx, "=== ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(r.timestamp))}" +
+                    " · $kind · Prisma ${BuildConfig.VERSION_NAME} · ${r.description ?: ""}\n" + (trace ?: "") + "\n")
+            }
+            sp.edit().putLong("seen", newest).apply()
+        } catch (e: Throwable) { }
+        return found
+    }
+
+    private fun appendNote(ctx: Context, s: String) {
+        val f = ErrorLog.file(ctx)
+        val old = if (f.exists()) f.readText() else ""
+        f.writeText((old + s).takeLast(40_000))
+    }
+
+    /** La pantalla, hecha con vistas simples para que no falle aunque falle lo demás. */
+    fun show(a: MainActivity, onOpen: (safe: Boolean) -> Unit) {
+        val d = a.resources.displayMetrics.density
+        fun dp(v: Int) = (v * d).toInt()
+        val col = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(72), dp(24), dp(48))
+            setBackgroundColor(Color.parseColor("#0E0D0C"))
+        }
+        fun text(s: String, size: Float, c: Int) = TextView(a).apply { text = s; textSize = size; setTextColor(c); setPadding(0, 0, 0, dp(14)) }
+        col.addView(text(I18n.tr(a, "Prisma se cerró la última vez"), 26f, Color.WHITE))
+        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló."), 17f, Color.parseColor("#BDB6AE")))
+        fun button(label: String, primary: Boolean, click: () -> Unit) = Button(a).apply {
+            text = I18n.tr(a, label); isAllCaps = false; textSize = 17f
+            setTextColor(if (primary) Color.BLACK else Color.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat(); setColor(if (primary) Color.parseColor("#E58272") else Color.parseColor("#2A2724"))
+            }
+            setOnClickListener { click() }
+        }.also { col.addView(it, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(10) }) }
+        button("Compartir el informe", true) { try { ErrorLog.share(a) } catch (e: Throwable) { } }
+        button("Abrir Prisma en Inicio", false) { onOpen(true) }
+        button("Abrir como estaba", false) { onOpen(false) }
+        val log = if (ErrorLog.has(a)) ErrorLog.file(a).readText().takeLast(3000) else ""
+        if (log.isNotBlank()) col.addView(TextView(a).apply {
+            text = log; textSize = 11f; setTextColor(Color.parseColor("#8A837B")); typeface = android.graphics.Typeface.MONOSPACE
+            setPadding(0, dp(20), 0, 0); setTextIsSelectable(true)
+        })
+        a.setContentView(ScrollView(a).apply { setBackgroundColor(Color.parseColor("#0E0D0C")); addView(col) })
+        col.gravity = Gravity.TOP
+        col.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+}

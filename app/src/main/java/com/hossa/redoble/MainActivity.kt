@@ -219,6 +219,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()  // Android 15+ lo exige; los márgenes se ajustan en build()
         super.onCreate(savedInstanceState)
         savedInstanceState?.let { screen = it.getString("screen", "main"); styleTab = it.getString("styleTab", "estilo") }
+        // Si la última vez se cerró o se trabó: primero la pantalla de rescate, con el informe
+        if (savedInstanceState == null && Prefs.onboarded(this) && Rescue.check(this)) rescue = true
         // La foto se lee fuera del hilo principal para no trabar la apertura
         // reducida a ~4 MP por si una versión anterior guardó una foto más grande.
         if (photoFile.exists()) io.execute {
@@ -252,6 +254,16 @@ class MainActivity : AppCompatActivity() {
             }
         })
         // build() se hace en onResume (antes se construía dos veces al abrir)
+        if (rescue) showRescue()
+    }
+
+    internal var rescue = false
+    private fun showRescue() {
+        Rescue.show(this) { safe ->
+            rescue = false
+            if (safe) { screen = "main"; Prefs.setNavTab(this, 0) }
+            recreate()
+        }
     }
 
     override fun onPause() { pausedAt = System.currentTimeMillis(); super.onPause() }
@@ -286,6 +298,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (rescue) return
         maybeAskReview()
         if (intent?.getBooleanExtra("askCalendar", false) == true) {
             intent.removeExtra("askCalendar")
@@ -313,7 +326,7 @@ class MainActivity : AppCompatActivity() {
         BatteryMonitor.check(this)
         LiveService.start(this)
         PanelService.sync(this)
-        if (!opened) build()
+        if (!opened) try { build() } catch (e: Throwable) { ErrorLog.write(this, e, "pantalla"); rescue = true; showRescue(); return }
         // Enlace prisma://galeria/<id> (desde la galería web): abre ese escenario
         intent?.data?.takeIf { it.scheme == "prisma" && it.host == "galeria" }?.let { d ->
             intent.data = null
