@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista en la lista de widgets del teléfono -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_player" android:orientation="vertical" android:gravity="center" android:padding="12dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MAR 2 DIC"
+        android:fontFamily="@font/doto_bold" android:textSize="13sp" android:textColor="#FFB5AA9F" android:singleLine="true" />
+    <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="h:mm" android:format24Hour="HH:mm"
+        android:fontFamily="@font/doto_black" android:textSize="60sp" android:textColor="#FFEDE6DC" android:includeFontPadding="false" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●●●●●●○○○○ 62%"
+        android:fontFamily="@font/doto_bold" android:textSize="12sp" android:textColor="#FFD2483F" android:singleLine="true" />
+</LinearLayout>

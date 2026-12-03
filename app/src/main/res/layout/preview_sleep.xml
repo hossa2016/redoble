@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista en la lista de widgets del teléfono -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_player" android:orientation="vertical" android:gravity="center" android:padding="12dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30"
+        android:fontFamily="@font/anton_regular" android:textSize="44sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="min para dormir"
+        android:fontFamily="@font/jakarta_regular" android:textSize="13sp" android:textColor="#FFB4C3CC" android:singleLine="true" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15′   30′   45′"
+        android:fontFamily="@font/jakarta_semibold" android:textSize="15sp" android:textColor="#FFF2B66B" android:singleLine="true" />
+</LinearLayout>

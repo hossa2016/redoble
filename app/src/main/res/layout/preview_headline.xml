@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista en la lista de widgets del teléfono -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_player" android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Martes · 2 dic"
+        android:fontFamily="@font/jakarta_semibold" android:textSize="13sp" android:textColor="#FFFFFFFF" android:singleLine="true" />
+    <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="h:mm" android:format24Hour="H:mm"
+        android:fontFamily="@font/jakarta_bold" android:textSize="58sp" android:textColor="#FFF2B66B" android:includeFontPadding="false" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Noche fresca en tu ciudad: 17°. Sin lluvia hasta mañana."
+        android:fontFamily="@font/jakarta_regular" android:textSize="13sp" android:textColor="#FFCDBFAE" android:singleLine="true" />
+</LinearLayout>

@@ -114,6 +114,83 @@
                 android:resource="@xml/widget_week_info" />
         </receiver>
         <receiver
+            android:name=".PixelWidget"
+            android:exported="true"
+            android:label="@string/w_pixel">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pixel_info" />
+        </receiver>
+        <receiver
+            android:name=".HeadlineWidget"
+            android:exported="true"
+            android:label="@string/w_headline">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_headline_info" />
+        </receiver>
+        <receiver
+            android:name=".PosterWidget"
+            android:exported="true"
+            android:label="@string/w_poster">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_poster_info" />
+        </receiver>
+        <receiver
+            android:name=".PedalWidget"
+            android:exported="true"
+            android:label="@string/w_pedal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pedal_info" />
+        </receiver>
+        <receiver
+            android:name=".BandWidget"
+            android:exported="true"
+            android:label="@string/w_band">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_band_info" />
+        </receiver>
+        <receiver
+            android:name=".GoldenWidget"
+            android:exported="true"
+            android:label="@string/w_golden">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_golden_info" />
+        </receiver>
+        <receiver
+            android:name=".SleepWidget"
+            android:exported="true"
+            android:label="@string/w_sleep">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sleep_info" />
+        </receiver>
+        <receiver
             android:name=".SmartWidget"
             android:exported="true"
             android:label="@string/w_smart">
@@ -203,6 +280,23 @@
                 android:name="android.service.wallpaper"
                 android:resource="@xml/prisma_wallpaper" />
         </service>
+
+        <service
+            android:name=".DepthWallpaper"
+            android:exported="true"
+            android:label="Prisma Widgets · Profundidad"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/depth_wallpaper" />
+        </service>
+        <!-- El modelo de recorte de ML Kit se baja al instalar la app -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="subject_segment" />
 
         <service
             android:name=".MediaListener"

@@ -73,7 +73,7 @@ class RockWidget : AppWidgetProvider() {
             intArrayOf(Widgets.FULL, Widgets.CLOCK, Widgets.APPS, Widgets.PLAYER).any { Widgets.has(ctx, it) } ||
                 listOf(MiniWidget::class.java, WeekWidget::class.java, SmartWidget::class.java, AgendaWidget::class.java).any {
                     try { AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, it)).isNotEmpty() } catch (e: Exception) { false }
-                }
+                } || Kit.anyPlaced(ctx)
 
         /** Alto real (dp) del primer widget Completo, para que las vistas previas sean fieles. */
         fun fullHeightDp(ctx: Context): Int = try {
@@ -95,6 +95,7 @@ class RockWidget : AppWidgetProvider() {
             WeekWidget.updateAll(ctx)
             SmartWidget.updateAll(ctx)
             AgendaWidget.updateAll(ctx)
+            Kit.updateAll(ctx)
             if (ok || !any) Prefs.setLastDraw(ctx)
         }
 
@@ -195,6 +196,9 @@ class RockWidget : AppWidgetProvider() {
          * vivo está activo (es quien la avanza cada minuto). Si no, se usa el reloj
          * del sistema, que avanza solo: así la hora nunca se queda congelada.
          */
+        /** ¿La hora va dibujada con la letra del tema y avanza con el servicio en vivo? */
+        fun liveClock(ctx: Context) = bitmapClock(ctx)
+
         private fun bitmapClock(ctx: Context) =
             Prefs.themeFonts(ctx) && Prefs.themeClock(ctx) && Prefs.liveUpdates(ctx) && LiveService.running
 
@@ -209,6 +213,7 @@ class RockWidget : AppWidgetProvider() {
             armClockCheck(ctx)
             // La Pila inteligente con la hora de la letra del tema también va al minuto
             try { if (screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { }
+            try { if (screenOn(ctx)) HeadlineWidget.tick(ctx) } catch (e: Exception) { }
             if (!(Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK)) || !screenOn(ctx)) return
             Prefs.setLastDraw(ctx)
             val mgr = AppWidgetManager.getInstance(ctx)
@@ -346,6 +351,8 @@ class RockWidget : AppWidgetProvider() {
         fun updatePlayer(ctx: Context) {
             Widgets.updateKind(ctx, Widgets.PLAYER)
             SmartWidget.updateAll(ctx)
+            // Widgets nuevos que muestran la canción
+            try { Kit.update(ctx, PedalWidget::class.java); Kit.update(ctx, PixelWidget::class.java) } catch (e: Exception) { }
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))
             if (ids.isEmpty()) return
@@ -810,6 +817,7 @@ class ActionReceiver : android.content.BroadcastReceiver() {
                     RockWidget.scheduleMidnight(ctx)
                 }
                 RockWidget.ACTION_CLOCK_CHECK -> RockWidget.onClockCheck(ctx)
+                else -> NewActions.handle(ctx, intent.action)
             }
         } catch (e: Exception) { }
     }

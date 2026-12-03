@@ -12,8 +12,8 @@ android {
         applicationId = "com.hossa.redoble"
         minSdk = 26
         targetSdk = 36
-        versionCode = 121
-        versionName = "17.5.1"
+        versionCode = 122
+        versionName = "18.0.0"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
         buildConfigField("String", "TM_KEY", "\"${System.getenv("TICKETMASTER_KEY") ?: ""}\"")
     }
@@ -66,6 +66,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     // Reseña dentro de la app (solo funciona si se instaló desde Google Play)
     implementation("com.google.android.play:review-ktx:2.0.2")
+    // Profundidad: recorte del sujeto de la foto en el teléfono (el modelo lo baja Google Play)
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core:1.6.1")

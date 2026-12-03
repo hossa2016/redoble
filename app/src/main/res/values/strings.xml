@@ -17,4 +17,19 @@
     <string name="w_smart_desc">Muestra lo que importa ahora: música, tu próximo evento o la hora.</string>
     <string name="w_agenda">Agenda</string>
     <string name="w_agenda_desc">Tus eventos de hoy y mañana.</string>
+    <string name="w_pixel">Píxel</string>
+    <string name="w_pixel_desc">Reloj de puntos LED con batería y la canción que suena.</string>
+    <string name="w_headline">Titular</string>
+    <string name="w_headline_desc">Hora grande con degradado, el clima en una frase y la batería.</string>
+    <string name="w_poster">Cartel · Próximo show</string>
+    <string name="w_poster_desc">Cuenta regresiva para tu próximo concierto, viaje o fecha especial.</string>
+    <string name="w_pedal">Pedalera</string>
+    <string name="w_pedal_desc">Pedales de guitarra para tu música: aleatorio, repetir, dormir y me gusta.</string>
+    <string name="w_band">Banda del día</string>
+    <string name="w_band_desc">Una banda nueva de rock cada día, lista para escuchar.</string>
+    <string name="w_golden">Hora dorada</string>
+    <string name="w_golden_desc">El arco del sol: cuánta luz queda y cuándo empieza la hora dorada.</string>
+    <string name="w_sleep">Para dormir</string>
+    <string name="w_sleep_desc">Temporizador de 15, 30 o 45 minutos que pausa la música.</string>
+    <string name="depth_desc">La hora detrás de la persona o el objeto de tu foto</string>
 </resources>

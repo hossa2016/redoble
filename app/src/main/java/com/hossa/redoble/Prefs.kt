@@ -427,4 +427,63 @@ object Prefs {
     fun clearAw(ctx: Context, id: Int) = p(ctx).edit().apply {
         listOf("group", "names", "auto", "cols", "rows", "name").forEach { remove("aw_${id}_$it") }
     }.apply()
+
+    // ---------------------------------------------------------------- v18: widgets nuevos
+
+    /** Cartel · Próximo show escrito a mano (título, lugar y fecha en milisegundos). */
+    fun posterTitle(ctx: Context) = p(ctx).getString("pTitle", "") ?: ""
+    fun posterPlace(ctx: Context) = p(ctx).getString("pPlace", "") ?: ""
+    fun posterAt(ctx: Context) = p(ctx).getLong("pAt", 0L)
+    fun setPosterShow(ctx: Context, title: String, place: String, at: Long) = p(ctx).edit()
+        .putString("pTitle", title.trim()).putString("pPlace", place.trim()).putLong("pAt", at).apply()
+    /** Usar también la agenda para el Cartel (eventos con «concierto», «festival»…). */
+    fun posterCalendar(ctx: Context) = p(ctx).getBoolean("pCal", true)
+    fun setPosterCalendar(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("pCal", v).apply()
+
+    /** Banda del día: cuántas veces se tocó «Otra» hoy. */
+    fun bandSkip(ctx: Context): Int {
+        val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+        return if (p(ctx).getString("bandDay", "") == today) p(ctx).getInt("bandSkip", 0) else 0
+    }
+    fun nextBand(ctx: Context) {
+        val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+        p(ctx).edit().putString("bandDay", today).putInt("bandSkip", bandSkip(ctx) + 1).apply()
+    }
+
+    /** Pedalera: lo que Prisma pidió a la app de música (el estado real no siempre se puede leer). */
+    fun pedalShuffle(ctx: Context) = p(ctx).getBoolean("pedShuffle", false)
+    fun setPedalShuffle(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("pedShuffle", v).apply()
+    /** 0 = sin repetir, 1 = repetir la canción, 2 = repetir todo. */
+    fun pedalRepeat(ctx: Context) = p(ctx).getInt("pedRepeat", 0)
+    fun setPedalRepeat(ctx: Context, v: Int) = p(ctx).edit().putInt("pedRepeat", v).apply()
+    /** Canciones guardadas con el pedal BOOST ("título|artista", la más nueva primero). */
+    fun liked(ctx: Context): List<String> = (p(ctx).getString("liked", "") ?: "").split("\n").filter { it.isNotBlank() }
+    fun setLiked(ctx: Context, l: List<String>) = p(ctx).edit().putString("liked", l.take(200).joinToString("\n")).apply()
+
+    /** Para dormir: minutos que se eligieron (para dibujar el anillo). */
+    fun sleepTotal(ctx: Context) = p(ctx).getInt("sleepTotal", 30)
+    fun setSleepTotal(ctx: Context, v: Int) = p(ctx).edit().putInt("sleepTotal", v).apply()
+
+    /** Profundidad: posición de la hora (-1 = automática), letra y color. */
+    fun depthY(ctx: Context) = p(ctx).getInt("depthY", -1)
+    fun setDepthY(ctx: Context, v: Int) = p(ctx).edit().putInt("depthY", v).apply()
+    fun depthFont(ctx: Context) = p(ctx).getString("depthFont", "anton") ?: "anton"
+    fun setDepthFont(ctx: Context, v: String) = p(ctx).edit().putString("depthFont", v).apply()
+    fun depthColor(ctx: Context) = p(ctx).getString("depthColor", "blanco") ?: "blanco"
+    fun setDepthColor(ctx: Context, v: String) = p(ctx).edit().putString("depthColor", v).apply()
+    fun depthDate(ctx: Context) = p(ctx).getBoolean("depthDate", true)
+    fun setDepthDate(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("depthDate", v).apply()
+
+    /** Batería de los audífonos y otros dispositivos Bluetooth en el Titular y el panel. */
+    fun btBattery(ctx: Context) = p(ctx).getBoolean("btBattery", false)
+    fun setBtBattery(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("btBattery", v).apply()
+
+    /** Panel propio (experimental): encendido y en qué borde va la manija. */
+    fun panelOn(ctx: Context) = p(ctx).getBoolean("panelOn", false)
+    fun setPanelOn(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("panelOn", v).apply()
+    fun panelSide(ctx: Context) = p(ctx).getString("panelSide", "der") ?: "der"
+    fun setPanelSide(ctx: Context, v: String) = p(ctx).edit().putString("panelSide", v).apply()
+    /** Altura de la manija del panel (0..100, de arriba hacia abajo). */
+    fun panelPos(ctx: Context) = p(ctx).getInt("panelPos", 22)
+    fun setPanelPos(ctx: Context, v: Int) = p(ctx).edit().putInt("panelPos", v).apply()
 }

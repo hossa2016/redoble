@@ -221,6 +221,7 @@ object SleepTimer {
         // Alarma no exacta (no pide permisos especiales); puede variar un par de minutos
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx))
         Prefs.setSleepAt(ctx, at)
+        armTick(ctx)
     }
 
     fun cancel(ctx: Context) {
@@ -241,5 +242,6 @@ class SleepReceiver : BroadcastReceiver() {
         Player.pause(ctx)
         Prefs.setSleepAt(ctx, 0L)
         RockWidget.updateAll(ctx)
+        try { Kit.update(ctx, SleepWidget::class.java); Kit.update(ctx, PedalWidget::class.java) } catch (e: Exception) { }
     }
 }
