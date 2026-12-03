@@ -95,7 +95,6 @@ internal fun MainActivity.showShortcutPermission(cls: Class<*>) {
         "3. Activa «Accesos directos en la pantalla de inicio».\n\n" +
         "Al volver, Prisma lo agrega solo.",
         actions = listOf("Abrir permisos" to { openMiuiPermissions() },
-            "Intentar igual" to { pendingPin = null; addWidget(cls, force = true) },
             "Ponerlo a mano" to { pendingPin = null; showManualSteps(cls, unsupported = false) },
             "Ahora no" to { pendingPin = null }),
         dismissLabel = null).setOnCancelListener { pendingPin = null }

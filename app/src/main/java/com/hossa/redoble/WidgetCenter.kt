@@ -76,13 +76,55 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8))
     }
+    // Mientras se dibuja el de verdad: el diseño de la lista del sistema, a escala fija (no crece con la letra grande)
     try {
-        val v = LayoutInflater.from(this).inflate(k.preview, frame, false)
+        val fixed = createConfigurationContext(android.content.res.Configuration(resources.configuration).apply { fontScale = 1f })
+        val v = LayoutInflater.from(fixed).inflate(k.preview, frame, false)
         val square = k.size == "1×1" || k.size == "2×2"
         frame.addView(v, FrameLayout.LayoutParams(if (square) ui.dp(hDp - 16) else -1, -1, Gravity.CENTER))
     } catch (e: Exception) { }
     frame.layoutParams = LinearLayout.LayoutParams(-1, ui.dp(hDp))
+    // El widget real, con tu estilo, tu acento y tus datos (WG: vistas previas que muestran tu personalización)
+    val (wDp, hWDp) = previewSize(k)
+    val app = applicationContext
+    io.execute {
+        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (System.currentTimeMillis() / 60_000)
+        val rv = previewCache[k.id]?.takeIf { it.first == key }?.second
+            ?: Kit.previewViews(app, k.id, wDp, hWDp)?.also { previewCache[k.id] = key to it }
+        if (rv != null) onUi {
+            try {
+                val real = rv.apply(app, frame)
+                val d = resources.displayMetrics.density
+                val wPx = (wDp * d).toInt(); val hPx = (hWDp * d).toInt()
+                val holder = FrameLayout(this).apply { pivotX = 0f; pivotY = 0f; addView(real, FrameLayout.LayoutParams(wPx, hPx)) }
+                frame.post {
+                    val fw = (frame.width - frame.paddingLeft - frame.paddingRight).coerceAtLeast(1)
+                    val fh = (frame.height - frame.paddingTop - frame.paddingBottom).coerceAtLeast(1)
+                    val sc = minOf(fw.toFloat() / wPx, fh.toFloat() / hPx)
+                    holder.scaleX = sc; holder.scaleY = sc
+                    holder.translationX = (fw - wPx * sc) / 2f; holder.translationY = (fh - hPx * sc) / 2f
+                    frame.removeAllViews()
+                    frame.addView(holder, FrameLayout.LayoutParams(wPx, hPx))
+                }
+            } catch (e: Throwable) { }
+        }
+    }
     return frame
+}
+
+/** Vistas previas reales ya dibujadas (se rehacen si cambia el estilo o pasa un minuto). */
+internal val previewCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, android.widget.RemoteViews>>()
+
+/** Tamaño típico en dp de cada widget según sus celdas (4×2, 1×1…). */
+internal fun previewSize(k: WidgetCatalog.Kind): Pair<Int, Int> {
+    val m = Regex("(\\d)×(\\d)").find(k.size)
+    val c = m?.groupValues?.get(1)?.toIntOrNull() ?: 4
+    val r = m?.groupValues?.get(2)?.toIntOrNull() ?: 2
+    return when {
+        k.id == "full" -> 340 to 520
+        c == 1 -> 90 to 90
+        else -> (c * 85) to (r * 85)
+    }
 }
 
 internal fun MainActivity.statusChip(on: Boolean): View = LinearLayout(this).apply {
@@ -167,7 +209,8 @@ private fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
         contentDescription = I18n.tr(this@widgetCard, "Ajustar") + " " + I18n.tr(this@widgetCard, k.name)
         setOnClickListener { openFicha(k.id) }
     }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
-    card.contentDescription = I18n.tr(this, k.name) + ". " + I18n.tr(this, k.desc)
+    card.contentDescription = I18n.tr(this, k.name) + ", " + I18n.tr(this, if (on) "En tu pantalla" else "No está puesto") +
+        ", " + k.size + ". " + I18n.tr(this, k.desc)
     card.isClickable = true
     card.setOnClickListener { openFicha(k.id) }
     return card
@@ -228,9 +271,20 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "full" -> { col.addView(plate { designPlate() }); col.addView(plate { headerExtrasPlate() }); col.addView(plate { setlistPlate() }) }
         "clock" -> col.addView(plate { clockWidgetPlate() })
         "apps" -> { if (on) col.addView(plate { appsWidgetsPlate() }); col.addView(plate { setlistPlate() }); col.addView(plate { iconStylePlate() }) }
-        "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(ui.plateCard().apply {
-            addView(ui.actionRow("Color y aspecto del reproductor", R.drawable.ic_music, I18n.tr(this@fichaView, "En Música")).apply { setOnClickListener { goTab(3) } }) }) }
+        "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(plate { playerPlate() }) }
         "week" -> col.addView(plate { weekPlate() })
+        "mini", "smart", "agenda", "pixel", "golden" -> col.addView(ui.plateCard().apply {
+            addView(ui.sectionTitle("Al tocarlo"))
+            addView(ui.note(when (k.id) {
+                "mini" -> "Abre esta ficha. Su color sale de tu estilo y tu acento."
+                "smart" -> "Toca lo que muestre: la música abre tu app, el evento tu agenda y el Cartel su ficha."
+                "agenda" -> "Toca un evento para abrirlo en tu agenda; la cabecera abre esta ficha."
+                "pixel" -> "La hora abre tus alarmas; la batería y la canción, tu app de música; el resto, esta ficha."
+                else -> "Abre esta ficha. Los horarios salen de tu ciudad."
+            }))
+            addView(ui.actionRow("Cambiar su estilo", R.drawable.ic_palette, I18n.tr(this@fichaView, "Tema, acento y letra")).apply {
+                setOnClickListener { styleTab = "estilo"; goTab(2) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        })
         "poster" -> col.addView(plate { posterPlate() })
         "headline", "pedal" -> col.addView(plate { newExtrasPlate() })
         "sleep" -> col.addView(plate { sleepPlate() })

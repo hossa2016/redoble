@@ -492,7 +492,7 @@ internal fun MainActivity.openEditor() {
                         if (c == 0) addView(ui.text("T", ui.condSemi, 15f, Ui.HEAD).apply { gravity = Gravity.CENTER },
                             FrameLayout.LayoutParams(-1, -1))
                         setOnClickListener { Prefs.setPartColor(this@openEditor, p, c); fillPanel(); changed() }
-                    }, LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)).apply { marginEnd = ui.dp(8) })
+                    }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)).apply { marginEnd = ui.dp(8) })
                 }
                 panel.addView(label("Color"), rowLp())
                 panel.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) }, rowLp(6))

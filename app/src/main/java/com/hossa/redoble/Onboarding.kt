@@ -28,7 +28,12 @@ internal fun MainActivity.onboardingView(): View {
         }, LinearLayout.LayoutParams(0, ui.dp(4), 1f).apply { if (i > 0) marginStart = ui.dp(6) })
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(24) })
 
-    col.addView(ui.text(I18n.tr(this, "Paso {} de {}").replaceFirst("{}", (step + 1).toString()).replaceFirst("{}", (LAST + 1).toString()), ui.cond, 15f, Ui.MUTED))
+    val stepText = I18n.tr(this, "Paso {} de {}").replaceFirst("{}", (step + 1).toString()).replaceFirst("{}", (LAST + 1).toString())
+    col.addView(ui.text(stepText, ui.cond, 15f, Ui.MUTED).apply {
+        // TalkBack anuncia el paso al cambiar (AC)
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        post { announceForAccessibility(stepText) }
+    })
     val (title, body) = when (step) {
         0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras."
         1 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."

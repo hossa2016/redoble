@@ -48,7 +48,7 @@ class MiniWidget : AppWidgetProvider() {
             val open = PendingIntent.getActivity(ctx, 300, Intent(ctx, MainActivity::class.java).putExtra("ficha", "mini").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.mini_root, open)
-            mgr.updateAppWidget(id, v)
+            Kit.push(mgr, id, v)
         }
 
         private fun draw(ctx: Context, s: Int): Bitmap {

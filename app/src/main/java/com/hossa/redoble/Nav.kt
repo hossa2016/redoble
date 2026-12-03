@@ -38,6 +38,7 @@ internal fun MainActivity.openSectionIn(sec0: String) {
     val ficha = mapOf("cartel" to "poster", "diseno" to "full", "cabecera" to "full", "w_clock" to "clock",
         "w_apps" to "apps", "w_new" to "headline", "w_player" to "player")
     when {
+        PAGES.any { it.key == sec } -> { goTab(PAGES.first { it.key == sec }.tab); openPage(sec) }
         sec in styleSub -> { styleTab = styleSub.getValue(sec); goTab(2) }
         sec in ficha -> openFicha(ficha.getValue(sec))
         else -> {
@@ -136,6 +137,7 @@ internal fun MainActivity.backLabel(): String {
     return when {
         p.screen == "ready" -> "Todo listo"
         p.screen.startsWith("w:") -> WidgetCatalog.byId(p.screen.removePrefix("w:"))?.name ?: "Widgets"
+        p.screen.startsWith("p:") -> PAGES.firstOrNull { it.key == p.screen.removePrefix("p:") }?.title ?: "Ajustes"
         else -> NAV.firstOrNull { it.first == p.tab }?.second ?: "Inicio"
     }
 }
@@ -199,11 +201,32 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         sb.addView(box)
     }
     box.setBackgroundColor(Ui.INK)
+    // Al bajar, la vista previa se pliega y deja más espacio a los controles; al volver arriba, reaparece
+    val topRow = top
+    scroll?.setOnScrollChangeListener { _, _, y, _, _ ->
+        if (screen != "main" || Prefs.navTab(this) != 2) return@setOnScrollChangeListener
+        if (y > ui.dp(48) && topRow.visibility == View.VISIBLE) topRow.visibility = View.GONE
+        else if (y < ui.dp(4) && topRow.visibility != View.VISIBLE) topRow.visibility = View.VISIBLE
+    }
+    if ((scroll?.scrollY ?: 0) < ui.dp(4)) top.visibility = View.VISIBLE
     while (top.childCount > 1) top.removeViewAt(1)
     while (box.childCount > 1) box.removeViewAt(1)
     val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, ui.dp(16), 0) }
     side.addView(ui.text(Themes.saved(this).name, ui.anton, 26f, Ui.HEAD).apply { maxLines = 1 })
     side.addView(ui.text("Toca la vista previa para verla en grande", ui.cond, 14f, Ui.DIM))
+    // Si tienes varios widgets puestos: cuál se ve en la vista previa
+    val placedKinds = WidgetCatalog.ALL.filter { it.placed(this) }
+    if (placedKinds.size > 1) {
+        val cur = WidgetCatalog.byId(previewChoice())
+        side.addView(ui.textButton(I18n.tr(this, "Ver: {}").replace("{}", I18n.tr(this, cur?.name ?: "Completo")) + " ›").apply {
+            setTextColor(ui.accentText)
+            setOnClickListener {
+                ui.sheet("¿Cuál widget ver?", items = placedKinds.map { I18n.tr(this@styleSticky, it.name) }, onItem = { i ->
+                    previewPick = placedKinds[i].id; updatePreview(); styleSticky(sb); I18n.translateTree(this@styleSticky, sb)
+                })
+            }
+        }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    }
     val snap = styleSnap
     if (snap != null && snap != Backup.shareCode(this)) side.addView(ui.secondary("Deshacer cambios").apply {
         setOnClickListener {
@@ -282,14 +305,64 @@ internal fun MainActivity.iconStylePlate(): View {
 
 // ------------------------------------------------------------------ Música y Ajustes
 
+/** Una sección de Música o Ajustes que se abre como pantalla propia (en vez de plegables). */
+internal class Page(val key: String, val tab: Int, val title: String, val icon: Int,
+                    val sub: (MainActivity) -> String, val make: (MainActivity) -> View)
+
+internal val PAGES: List<Page> = listOf(
+    Page("reproductor", 3, "Conexión y aspecto", R.drawable.ic_music,
+        { a -> if (Player.enabled(a)) Apps.label(a, Prefs.musicApp(a)).ifBlank { I18n.tr(a, "Activo") } else I18n.tr(a, "Conectar ›") }, { it.playerPlate() }),
+    Page("temporizador", 3, "Temporizador", R.drawable.ic_moon,
+        { a -> if (SleepTimer.left(a) > 0) I18n.tr(a, "{} min").replace("{}", SleepTimer.left(a).toString()) else I18n.tr(a, "Apagado") }, { it.sleepPlate() }),
+    Page("fondovivo", 3, "Fondo vivo", R.drawable.ic_video,
+        { a -> I18n.tr(a, if (Prefs.liveStage(a)) "Encendido" else "Apagado") }, { it.stagePlate() }),
+    Page("semana", 3, "Tu semana", R.drawable.ic_stat,
+        { a -> if (Prefs.tourLog(a)) I18n.tr(a, "{} min esta semana").replace("{}", TourLog.week(a).minutes.toString()) else I18n.tr(a, "Apagado") }, { it.weekPlate() }),
+    Page("comparte", 3, "Comparte", R.drawable.ic_share, { a -> I18n.tr(a, "Entrada, afiches y diseño") }, { it.sharePlate() }),
+    Page("conciertos", 3, "Conciertos", R.drawable.ic_ticket, { a -> I18n.tr(a, "Tus artistas en tu ciudad") }, { it.concertsPlate() }),
+    Page("apariencia", 4, "Apariencia e idioma", R.drawable.ic_palette,
+        { a -> I18n.tr(a, when (Prefs.uiMode(a)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) }, { it.appearancePlate(true) }),
+    Page("rendimiento", 4, "Actualización en vivo y Modo confiable", R.drawable.ic_bolt,
+        { a -> I18n.tr(a, if (Prefs.liveUpdates(a)) "Encendida" else "Normal") }, { it.performancePlate() }),
+    Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo y panel") }, { it.tilesPlate() }),
+    Page("dream", 4, "Pantalla al cargar", R.drawable.ic_moon,
+        { a -> I18n.tr(a, if (Prefs.dreamBg(a) == "black") "Fondo negro" else "Con tu fondo") }, { it.dreamPlate() }),
+    Page("ayuda", 4, "Copias, ayuda y más", R.drawable.ic_help, { a -> I18n.tr(a, "Copias, guía y privacidad") }, { it.helpPlate() }),
+    Page("lab", 4, "Laboratorio", R.drawable.ic_flask, { a -> I18n.tr(a, "Panel de Prisma y tema de íconos") }, { it.labPlate() }))
+
+/** Abre una sección como pantalla propia, recordando de dónde vienes. */
+internal fun MainActivity.openPage(key: String) {
+    val p = PAGES.firstOrNull { it.key == key } ?: return
+    if (screen != "p:$key") pushNav()
+    screen = "p:$key"; Prefs.setNavTab(this, p.tab)
+    build(); scroll?.post { scroll?.scrollTo(0, 0) }
+}
+
+internal fun MainActivity.pageView(key: String, col: LinearLayout) {
+    val p = PAGES.firstOrNull { it.key == key } ?: run { screen = "main"; col.post { build() }; return }
+    col.addView(backHeader(p.title, backLabel()))
+    col.addView(plate {
+        p.make(this).also { v ->
+            // El título ya está arriba: se oculta el de la tarjeta
+            (v as? LinearLayout)?.getChildAt(0)?.takeIf { it.findViewWithTag<View>("titleCol") != null }?.visibility = View.GONE
+        }
+    })
+}
+
+/** Lista de filas que abren cada sección (Música y Ajustes, IA-9). */
+private fun MainActivity.pageList(col: LinearLayout, tab: Int) {
+    val card = ui.plateCard()
+    PAGES.filter { it.tab == tab }.forEachIndexed { n, p ->
+        if (p.key == "dream" && Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) == null) return@forEachIndexed
+        if (n > 0) card.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0F)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
+        card.addView(ui.actionRow(p.title, p.icon, p.sub(this)).apply { setOnClickListener { openPage(p.key) } })
+    }
+    col.addView(card)
+}
+
 internal fun MainActivity.musicView(col: LinearLayout) {
     col.addView(tabHeader("Música", if (Player.enabled(this)) I18n.tr(this, "Conectada") else I18n.tr(this, "Falta conectar")))
-    col.addView(plate { fold(playerPlate(), "reproductor", if (Player.enabled(this)) Apps.label(this, Prefs.musicApp(this)).ifBlank { "Activo" } else "Conectar ›") })
-    col.addView(plate { fold(sleepPlate(), "temporizador", if (SleepTimer.left(this) > 0) I18n.tr(this, "{} min").replace("{}", SleepTimer.left(this).toString()) else "Apagado") })
-    col.addView(plate { fold(stagePlate(), "fondovivo", if (Prefs.liveStage(this)) "Encendido" else "Apagado") })
-    col.addView(plate { fold(weekPlate(), "semana", if (Prefs.tourLog(this)) I18n.tr(this, "{} min esta semana").replace("{}", TourLog.week(this).minutes.toString()) else "Apagado") })
-    col.addView(plate { fold(sharePlate(), "comparte", "Entrada, afiches y diseño") })
-    col.addView(plate { fold(concertsPlate(), "conciertos", "Tus artistas en tu ciudad") })
+    pageList(col, 3)
 }
 
 internal fun MainActivity.settingsView(col: LinearLayout) {
@@ -300,13 +373,7 @@ internal fun MainActivity.settingsView(col: LinearLayout) {
             if (pending == 0) I18n.tr(this@settingsView, "Permisos y diagnóstico al día")
             else I18n.tr(this@settingsView, "{} por revisar").replace("{}", pending.toString())).apply { setOnClickListener { openReady() } })
     })
-    col.addView(plate { fold(appearancePlate(true), "apariencia", when (Prefs.uiMode(this)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) })
-    col.addView(plate { fold(performancePlate(), "rendimiento", if (Prefs.liveUpdates(this)) "Encendida" else "Normal") })
-    col.addView(plate { fold(tilesPlate(), "botones", "Dormir, música, estilo y panel") })
-    if (Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) != null)
-        col.addView(plate { fold(dreamPlate(), "dream", if (Prefs.dreamBg(this) == "black") "Fondo negro" else "Con tu fondo") })
-    col.addView(plate { fold(helpPlate(), "ayuda", "Copias, guía y privacidad") })
-    col.addView(plate { fold(labPlate(), "lab", "Panel de Prisma y tema de íconos") })
+    pageList(col, 4)
 }
 
 /** Laboratorio (EX-1, EX-2): lo experimental aparte, con aviso y forma de opinar. */

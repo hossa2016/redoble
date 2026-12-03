@@ -343,7 +343,7 @@ internal fun MainActivity.sliderRow(label: String, value: Int, max: Int, unit: S
         override fun onStartTrackingTouch(s: SeekBar) {}
         override fun onStopTrackingTouch(s: SeekBar) = onChange(s.progress, true)
     })
-    box.addView(sb, LinearLayout.LayoutParams(-1, ui.dp(40)))
+    box.addView(sb, LinearLayout.LayoutParams(-1, ui.dp(48)))
     if (showScale) box.addView(LinearLayout(this).apply {
         setPadding(ui.dp(9), 0, ui.dp(9), 0)
         addView(ui.text("0", ui.cond, 12f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
@@ -806,7 +806,7 @@ internal fun MainActivity.encoreSection(card: LinearLayout) {
     card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
         setOnClickListener {
             val c = java.util.Calendar.getInstance()
-            android.app.DatePickerDialog(this@encoreSection, pickerTheme(), { _, _, m, d ->
+            pickDate(c) { _, m, d ->
                 val field = android.widget.EditText(this@encoreSection).apply {
                     hint = "Por ejemplo: Mi primer concierto"; setSingleLine()
                     setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
@@ -815,7 +815,7 @@ internal fun MainActivity.encoreSection(card: LinearLayout) {
                     val t = field.text.toString().trim()
                     if (t.isNotEmpty()) { Encore.add(this@encoreSection, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); RockWidget.updateAll(this@encoreSection); refreshCard(card) }
                 }))
-            }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
+            }
         }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
 }

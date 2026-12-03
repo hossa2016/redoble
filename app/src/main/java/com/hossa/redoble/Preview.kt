@@ -121,12 +121,28 @@ internal fun MainActivity.updatePreview() {
     // Se muestra el widget que de verdad está puesto: el Completo si está (o si aún no hay
     // ninguno); si no, Hora y clima, Reproductor o Apps, en ese orden.
     val dens = resources.displayMetrics.density
-    val kind = when {
-        Widgets.has(this, Widgets.FULL) || !RockWidget.hasWidgets(this) -> Widgets.FULL
-        Widgets.has(this, Widgets.CLOCK) -> Widgets.CLOCK
-        Widgets.has(this, Widgets.PLAYER) -> Widgets.PLAYER
-        else -> Widgets.APPS
+    // El widget que de verdad tienes puesto (o el que elegiste ver con «Ver: …»)
+    val chosen = previewChoice()
+    if (chosen !in setOf("full", "clock", "player", "apps")) {
+        val k = WidgetCatalog.byId(chosen) ?: return
+        val (kw, kh) = previewSize(k)
+        val childW = p.wPx; val childH = (p.wPx.toFloat() * kh / kw).toInt()
+        io.execute {
+            val rv = Kit.previewViews(appCtx, chosen, (childW / dens).toInt(), (childH / dens).toInt())
+            onUi {
+                try {
+                    rv?.let {
+                        val fresh = it.apply(applicationContext, p.holder)
+                        p.holder.removeAllViews()
+                        p.holder.addView(fresh, FrameLayout.LayoutParams(childW, childH))
+                        fresh.post { snapThumb(); showPreviewError(p, null) }
+                    } ?: showPreviewError(p, "sin vista")
+                } catch (e: Throwable) { showPreviewError(p, e.javaClass.simpleName) }
+            }
+        }
+        return
     }
+    val kind = when (chosen) { "clock" -> Widgets.CLOCK; "player" -> Widgets.PLAYER; "apps" -> if (Widgets.has(this, Widgets.APPS)) Widgets.APPS else Widgets.FULL; else -> Widgets.FULL }
     // Widgets sueltos: al tamaño real del primero que esté puesto (como en la pantalla de inicio)
     val firstId = if (kind == Widgets.FULL) null else Widgets.ids(this, kind).firstOrNull()
     val real = firstId?.let { try { Widgets.sizeDp(this, android.appwidget.AppWidgetManager.getInstance(this), it) } catch (e: Exception) { null } }
@@ -185,7 +201,7 @@ internal fun MainActivity.showPreviewError(p: PreviewParts, msg: String?) {
         addView(ui.text(text, ui.body, 13f, Color.WHITE).apply { gravity = Gravity.CENTER })
         addView(ui.textButton("Reintentar").apply {
             setOnClickListener { showPreviewError(p, null); updatePreview() }
-        }, android.widget.LinearLayout.LayoutParams(-2, ui.dp(44)))
+        }, android.widget.LinearLayout.LayoutParams(-2, ui.dp(48)))
     }, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 }
 
@@ -200,4 +216,12 @@ internal fun systemFonts(v: android.view.View) {
         v.typeface = android.graphics.Typeface.create("sans-serif", if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
     }
     if (v is android.view.ViewGroup) for (i in 0 until v.childCount) systemFonts(v.getChildAt(i))
+}
+
+
+/** Qué widget se dibuja en la vista previa: el elegido con «Ver: …» o el primero que tengas puesto. */
+internal fun MainActivity.previewChoice(): String {
+    val placed = WidgetCatalog.ALL.filter { it.placed(this) }.map { it.id }
+    previewPick?.takeIf { it in placed }?.let { return it }
+    return listOf("full", "clock", "player", "apps").firstOrNull { it in placed } ?: placed.firstOrNull() ?: "full"
 }

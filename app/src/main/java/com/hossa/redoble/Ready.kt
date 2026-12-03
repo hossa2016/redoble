@@ -31,7 +31,7 @@ object Ready {
             "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
             if (Player.enabled(a)) "ok" else "falta", "Dar acceso") { it.askNotificationAccess(it.ui) }
         out += Check("Tu ciudad", "Para el clima, el sol y la frase del Titular.", "Completo, Hora y clima, Titular, Hora dorada",
-            if (Prefs.city(a).isNotBlank()) "ok" else "falta", "Escribir ciudad") { it.openSectionIn("clima") }
+            if (Prefs.city(a).isNotBlank()) "ok" else "falta", "Escribir ciudad") { it.citySheet() }
         out += Check("Batería sin restricciones", "Para que HyperOS no congele el widget.", "Todos",
             if (Reliable.batteryFree(a)) "ok" else "falta", "Quitar restricción") {
             try { it.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) { it.openAppInfo() }
@@ -92,7 +92,8 @@ internal fun MainActivity.readyView(col: LinearLayout) {
             }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(ui.text(when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }, ui.condSemi, 14f,
                 when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM }))
-            contentDescription = I18n.tr(this@readyView, c.title) + ": " + I18n.tr(this@readyView, when (c.state) { "ok" -> "listo"; "falta" -> "falta"; else -> "opcional" })
+            contentDescription = I18n.tr(this@readyView, c.title) + ": " + I18n.tr(this@readyView, when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }) +
+                ". " + I18n.tr(this@readyView, c.why) + ". " + I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy))
         })
     }
     col.addView(card)

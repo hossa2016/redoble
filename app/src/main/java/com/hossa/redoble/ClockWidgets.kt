@@ -105,7 +105,7 @@ class PixelWidget : CanvasWidget() {
         v.setOnClickPendingIntent(R.id.pixel_root, Kit.openApp(ctx, 400 + (id % 50)) { putExtra("ficha", "pixel") })
         v.setOnClickPendingIntent(R.id.pixel_time, Kit.alarms(ctx, 460))
         v.setOnClickPendingIntent(R.id.pixel_info, Kit.musicApp(ctx, 461))
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {
@@ -198,7 +198,7 @@ class HeadlineWidget : CanvasWidget() {
         if (tall) v.setImageViewBitmap(R.id.head_batt, battery(ctx, th, innerW, dens))
         v.setOnClickPendingIntent(R.id.head_root, Kit.openApp(ctx, 470) { putExtra("ficha", "headline") })
         v.setOnClickPendingIntent(R.id.head_time_box, Kit.alarms(ctx, 471))
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {

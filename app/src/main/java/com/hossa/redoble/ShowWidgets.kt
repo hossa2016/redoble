@@ -101,7 +101,7 @@ class PosterWidget : CanvasWidget() {
         v.setContentDescription(R.id.canvas_img, show?.let { it.title + ", " + Poster.countdown(ctx, Poster.daysTo(it.at)) }
             ?: I18n.tr(ctx, "Elige tu próximo show"))
         v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 480) { putExtra("ficha", "poster") })
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {
@@ -339,7 +339,7 @@ class PedalWidget : CanvasWidget() {
         val names = listOf("Aleatorio", "Repetir", "Dormir en 30 minutos", "Me gusta").map { I18n.tr(ctx, it) }
         intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3).forEachIndexed { i, h -> v.setContentDescription(h, names[i]) }
         v.setContentDescription(R.id.hot_top, I18n.tr(ctx, "Reproducir o pausar"))
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {
@@ -470,7 +470,7 @@ class SleepWidget : CanvasWidget() {
         v.setContentDescription(R.id.hot_top, if (left > 0) I18n.tr(ctx, "Faltan {} min. Toca para cancelar").replace("{}", left.toString())
             else I18n.tr(ctx, "Dormir en 30 minutos"))
         listOf(15, 30, 45).forEachIndexed { i, m -> v.setContentDescription(intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2)[i], "$m min") }
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {
@@ -545,7 +545,7 @@ class GoldenWidget : CanvasWidget() {
         v.setImageViewBitmap(R.id.canvas_img, bmp)
         v.setContentDescription(R.id.canvas_img, desc)
         v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 510) { putExtra("ficha", "golden") })
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {
@@ -676,7 +676,7 @@ class BandWidget : CanvasWidget() {
         v.setContentDescription(R.id.hot_top, b?.let { I18n.tr(ctx, "Banda del día") + ": " + it.name + ", " + it.genre } ?: "")
         v.setContentDescription(R.id.hot0, I18n.tr(ctx, "Escuchar"))
         v.setContentDescription(R.id.hot1, I18n.tr(ctx, "Otra banda"))
-        mgr.updateAppWidget(id, v)
+        Kit.push(mgr, id, v)
     }
 
     companion object {

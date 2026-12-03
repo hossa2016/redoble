@@ -60,6 +60,37 @@ object Kit {
 
     fun updateAll(ctx: Context) = NEW.forEach { update(ctx, it) }
 
+    /** Para las vistas previas: si hay una captura activa, el widget dibujado se entrega aquí y no al inicio. */
+    private val capture = ThreadLocal<((android.widget.RemoteViews) -> Unit)?>()
+    fun push(mgr: AppWidgetManager, id: Int, v: android.widget.RemoteViews) {
+        val cap = capture.get()
+        if (cap != null) cap(v) else mgr.updateAppWidget(id, v)
+    }
+
+    /** Dibuja un widget como si estuviera puesto (con tu estilo real), sin tocar la pantalla de inicio. */
+    fun previewViews(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? {
+        var out: android.widget.RemoteViews? = null
+        val mgr = AppWidgetManager.getInstance(ctx)
+        capture.set { out = it }
+        try {
+            when (id) {
+                "full" -> out = RockWidget.buildViews(ctx, (wDp * ctx.resources.displayMetrics.density).toInt(), preview = true, hDp = hDp)
+                "clock" -> out = RockWidget.buildViews(ctx, (wDp * ctx.resources.displayMetrics.density).toInt(), preview = true, kind = Widgets.CLOCK, hDp = hDp)
+                "player" -> out = Widgets.playerViews(ctx, wDp, hDp)
+                "apps" -> Widgets.ids(ctx, Widgets.APPS).firstOrNull()?.let { out = Widgets.appsViews(ctx, it, wDp, hDp) }
+                "mini" -> MiniWidget.update(ctx, mgr, -1)
+                "week" -> WeekWidget.update(ctx, mgr, -1)
+                "smart" -> SmartWidget.update(ctx, mgr, -1)
+                else -> WidgetCatalog.byId(id)?.cls?.let { c ->
+                    @Suppress("UNCHECKED_CAST")
+                    if (CanvasWidget::class.java.isAssignableFrom(c))
+                        (c.getDeclaredConstructor().newInstance() as CanvasWidget).render(ctx, mgr, -1)
+                }
+            }
+        } catch (e: Throwable) { out = null } finally { capture.set(null) }
+        return out
+    }
+
     /** Tamaño en píxeles (y en dp) de una copia del widget. */
     class Size(val wDp: Int, val hDp: Int, val w: Int, val h: Int)
     fun size(ctx: Context, mgr: AppWidgetManager, id: Int, defW: Int = 250, defH: Int = 110): Size {

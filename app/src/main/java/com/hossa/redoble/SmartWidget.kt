@@ -65,7 +65,7 @@ class SmartWidget : AppWidgetProvider() {
                 }
                 else -> RockWidget.buildViews(ctx, (w * dens).toInt(), kind = Widgets.CLOCK, hDp = h)
             }
-            mgr.updateAppWidget(id, v)
+            Kit.push(mgr, id, v)
         }
 
         private fun eventViews(ctx: Context, w: Int, h: Int): RemoteViews {

@@ -42,19 +42,16 @@ internal fun MainActivity.posterPlate(): View {
     val dateBtn = ui.secondary(if (at > 0) java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at)) else I18n.tr(this, "Elegir fecha y hora"))
     dateBtn.setOnClickListener {
         val cal = java.util.Calendar.getInstance().apply { if (at > 0) timeInMillis = at }
-        android.app.DatePickerDialog(this, pickerTheme(), { _, y, m, d ->
-            android.app.TimePickerDialog(this, pickerTheme(), { _, hh, mm ->
+        pickDate(cal, minNow = true) { y, m, d ->
+            pickTime(cal.get(java.util.Calendar.HOUR_OF_DAY).takeIf { at > 0 } ?: 20, cal.get(java.util.Calendar.MINUTE).takeIf { at > 0 } ?: 0) { hh, mm ->
                 cal.set(y, m, d, hh, mm, 0); at = cal.timeInMillis
                 dateBtn.text = java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at))
                 if (title.text.isNotBlank()) {
                     Prefs.setPosterShow(this, title.text.toString(), place.text.toString(), at)
                     PosterWidget.updateAll(this); SmartWidget.updateAll(this); toast("Listo: está en el Cartel"); refreshCard(card)
                 }
-            }, cal.get(java.util.Calendar.HOUR_OF_DAY).takeIf { at > 0 } ?: 20, cal.get(java.util.Calendar.MINUTE).takeIf { at > 0 } ?: 0,
-                android.text.format.DateFormat.is24HourFormat(this)).show()
-        }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).apply {
-            datePicker.minDate = System.currentTimeMillis() - 1000
-        }.show()
+            }
+        }
     }
     card.addView(dateBtn, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
     val save = ui.primary("Guardar en el Cartel")

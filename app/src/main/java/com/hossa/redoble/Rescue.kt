@@ -64,18 +64,25 @@ object Rescue {
     fun show(a: MainActivity, onOpen: (safe: Boolean) -> Unit) {
         val d = a.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
+        // Los colores y letras de la marca, respetando el modo claro
+        try { a.applyUiMode() } catch (e: Throwable) { }
+        val bg = Ui.INK; val head = Ui.HEAD; val muted = Ui.MUTED
+        val accent = try { Prefs.accent(a) } catch (e: Throwable) { Color.parseColor("#E58272") }
+        val ui = try { Ui(a, accent) } catch (e: Throwable) { null }
         val col = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(72), dp(24), dp(48))
-            setBackgroundColor(Color.parseColor("#0E0D0C"))
+            setBackgroundColor(bg)
         }
-        fun text(s: String, size: Float, c: Int) = TextView(a).apply { text = s; textSize = size; setTextColor(c); setPadding(0, 0, 0, dp(14)) }
-        col.addView(text(I18n.tr(a, "Prisma se cerró la última vez"), 26f, Color.WHITE))
-        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Prisma en Inicio."), 17f, Color.parseColor("#BDB6AE")))
+        fun text(s: String, size: Float, c: Int, face: android.graphics.Typeface? = ui?.cond) = TextView(a).apply {
+            text = s; textSize = size; setTextColor(c); setPadding(0, 0, 0, dp(14)); face?.let { typeface = it } }
+        col.addView(text(I18n.tr(a, "Prisma se cerró la última vez"), 30f, head, ui?.anton))
+        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Prisma en Inicio."), 17f, muted))
         fun button(label: String, primary: Boolean, click: () -> Unit) = Button(a).apply {
             text = I18n.tr(a, label); isAllCaps = false; textSize = 17f
-            setTextColor(if (primary) Color.BLACK else Color.WHITE)
+            ui?.condSemi?.let { typeface = it }
+            setTextColor(if (primary) Kit.onAccent(accent) else head)
             background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat(); setColor(if (primary) Color.parseColor("#E58272") else Color.parseColor("#2A2724"))
+                cornerRadius = dp(14).toFloat(); setColor(if (primary) accent else Ui.PLATE_TOP)
             }
             setOnClickListener { click() }
         }.also { col.addView(it, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(10) }) }
@@ -86,13 +93,13 @@ object Rescue {
         val log = if (ErrorLog.has(a)) ErrorLog.file(a).readText().takeLast(3000) else ""
         if (log.isNotBlank()) {
             val details = TextView(a).apply {
-                text = log; textSize = 13f; setTextColor(Color.parseColor("#BDB6AE")); typeface = android.graphics.Typeface.MONOSPACE
+                text = log; textSize = 13f; setTextColor(muted); typeface = android.graphics.Typeface.MONOSPACE
                 setPadding(0, dp(12), 0, 0); setTextIsSelectable(true); visibility = View.GONE
             }
             button("Ver detalles", false) { details.visibility = if (details.visibility == View.GONE) View.VISIBLE else View.GONE }
             col.addView(details)
         }
-        a.setContentView(ScrollView(a).apply { setBackgroundColor(Color.parseColor("#0E0D0C")); addView(col) })
+        a.setContentView(ScrollView(a).apply { setBackgroundColor(bg); addView(col) })
         col.gravity = Gravity.TOP
         col.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     }

@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     internal var addBefore = 0
     internal val navStack = ArrayList<NavPlace>()
     internal var fondoDepth = false
+    internal var previewPick: String? = null
     internal var cityField: android.widget.EditText? = null
     internal var citySave: (() -> Unit)? = null
     internal var styleTab = "estilo"
@@ -383,6 +384,7 @@ class MainActivity : AppCompatActivity() {
         when {
             screen == "ready" -> readyView(col)
             screen.startsWith("w:") -> fichaView(screen.removePrefix("w:"), col)
+            screen.startsWith("p:") -> pageView(screen.removePrefix("p:"), col)
             tab == 0 -> homeView(col)
             tab == 1 -> widgetCenter(col)
             tab == 2 -> styleView(col)
@@ -549,6 +551,25 @@ class MainActivity : AppCompatActivity() {
 
     /** Tema para los selectores de fecha y hora del sistema (oscuro o claro como la app). */
     internal fun pickerTheme(): Int = if (Ui.light) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
+
+    /** Fecha en una hoja propia de Prisma (no el diálogo del sistema). */
+    internal fun pickDate(initial: java.util.Calendar, minNow: Boolean = false, onPick: (Int, Int, Int) -> Unit) {
+        val themed = android.view.ContextThemeWrapper(this, if (Ui.light) android.R.style.Theme_DeviceDefault_Light else android.R.style.Theme_DeviceDefault)
+        val dp = android.widget.DatePicker(themed).apply {
+            init(initial.get(java.util.Calendar.YEAR), initial.get(java.util.Calendar.MONTH), initial.get(java.util.Calendar.DAY_OF_MONTH), null)
+            if (minNow) minDate = System.currentTimeMillis() - 1000
+        }
+        ui.sheet("Elige la fecha", content = dp, actions = listOf("Listo" to { onPick(dp.year, dp.month, dp.dayOfMonth) }), dismissLabel = "Cancelar")
+    }
+
+    /** Hora en una hoja propia de Prisma. */
+    internal fun pickTime(h: Int, m: Int, onPick: (Int, Int) -> Unit) {
+        val themed = android.view.ContextThemeWrapper(this, if (Ui.light) android.R.style.Theme_DeviceDefault_Light else android.R.style.Theme_DeviceDefault)
+        val tp = android.widget.TimePicker(themed).apply {
+            setIs24HourView(android.text.format.DateFormat.is24HourFormat(this@MainActivity)); hour = h; minute = m
+        }
+        ui.sheet("Elige la hora", content = tp, actions = listOf("Listo" to { onPick(tp.hour, tp.minute) }), dismissLabel = "Cancelar")
+    }
 
     /** Aviso propio (píldora abajo que se desvanece), con el estilo de la app. */
     internal fun toast(msg0: String) {

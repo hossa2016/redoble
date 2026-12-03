@@ -53,7 +53,7 @@ class AgendaWidget : AppWidgetProvider() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.agenda_head, app)
             v.setOnClickPendingIntent(R.id.agenda_empty, app)
-            mgr.updateAppWidget(id, v)
+            Kit.push(mgr, id, v)
         }
     }
 }

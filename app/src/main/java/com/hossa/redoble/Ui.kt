@@ -270,7 +270,8 @@ class Ui(val ctx: Context, val accent: Int) {
 
     /** El texto se achica (hasta 12 sp) solo si no cabe; si cabe, queda a su tamaño. */
     fun fitText(tv: TextView, maxSp: Int, minSp: Int = 12) {
-        tv.maxLines = 1
+        // Con la letra grande del sistema se permiten 2 líneas antes de achicar (AC: el texto crece, no se encoge)
+        tv.maxLines = if (ctx.resources.configuration.fontScale > 1.05f) 2 else 1
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
             tv, minSp, maxSp, 1, TypedValue.COMPLEX_UNIT_SP)
     }
@@ -452,9 +453,9 @@ class Ui(val ctx: Context, val accent: Int) {
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; tag = "titleCol" }
         col.addView(text(title, condSemi, 21f, HEAD, 0.01f).apply {
             tag = "titleText"
-            isSingleLine = true
-            fitText(this, 21, 15)
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34)))
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         if (hint != null) col.addView(hintText(hint))
         addView(col, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
         layoutParams = LinearLayout.LayoutParams(
