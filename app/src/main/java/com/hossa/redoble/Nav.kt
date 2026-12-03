@@ -160,7 +160,7 @@ internal fun MainActivity.homeView(col: LinearLayout) {
         orientation = LinearLayout.HORIZONTAL
         setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(14))
         listOf(Triple("Cambiar estilo", R.drawable.ic_palette) { goTab(2) },
-            if (Widgets.has(this, Widgets.FULL)) Triple("Ver widgets", R.drawable.ic_grid) { goTab(1) }
+            if (Widgets.has(this@homeView, Widgets.FULL)) Triple("Ver widgets", R.drawable.ic_grid) { goTab(1) }
             else Triple("Agregar el Completo", R.drawable.ic_add) { addWidget(RockWidget::class.java) },
             Triple("Escenarios", R.drawable.ic_image) { scroll?.let { sv -> col.findViewWithTag<View>("galeria")?.let { g -> sv.smoothScrollTo(0, g.top) } } })
             .forEachIndexed { n, (label, icon, act) ->
