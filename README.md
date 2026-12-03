@@ -11,6 +11,12 @@ Widget premium para la pantalla de inicio de Android, con fondos de pantalla ani
 - **Fondos animados** y fondos fijos a partir de tus fotos (recorte, zoom y oscurecido).
 - **Actualización en vivo** opcional: batería al instante y hora con la letra del tema (pide una notificación fija).
 
+## Nuevo en la 18
+- **7 widgets nuevos:** Píxel (reloj de puntos LED), Titular (hora con degradado y el clima en una frase), Cartel · Próximo show, Pedalera, Banda del día, Hora dorada y Para dormir.
+- **Profundidad:** fondo de pantalla con la hora detrás del sujeto de tu foto (recorte con ML Kit en el teléfono).
+- **Estilos de íconos:** silueta, color, tinte, cristal y neón; y un tema de íconos .mtz experimental para todo el teléfono.
+- **Botones del centro de control** (dormir, música, estilo y panel) y un **panel propio** experimental.
+
 ## Compilar
 GitHub Actions compila el APK y el paquete para Play Store (.aab) en cada cambio a `main` y los publica en **Releases**. Los layouts del widget se generan con `python3 tools/layouts.py`.
 

@@ -48,7 +48,8 @@ object Prefs {
     /** 0 = silueta (como ahora, en un solo tono), 1 = color original de cada app */
     fun iconMode(ctx: Context) = p(ctx).getInt("iconMode", 0)
     fun setIconMode(ctx: Context, v: Int) = p(ctx).edit().putInt("iconMode", v).apply()
-    fun originalIcons(ctx: Context) = iconMode(ctx) == 1
+    /** Íconos a color (original o cristal): usan el tamaño grande. */
+    fun originalIcons(ctx: Context) = iconMode(ctx) == 1 || iconMode(ctx) == 3
 
     fun dim(ctx: Context) = p(ctx).getInt("dim", 40)
     fun setDim(ctx: Context, v: Int) = p(ctx).edit().putInt("dim", v).apply()

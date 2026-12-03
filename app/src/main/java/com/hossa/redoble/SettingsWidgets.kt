@@ -97,9 +97,16 @@ internal fun MainActivity.packPlate(): View {
         MiniWidget.placed(this) to ("Mini 1×1" to "Día, fecha y batería en un cuadrito"),
         WeekWidget.placed(this) to ("Mi semana" to "Cuánto escuchaste y tu artista de la semana"),
         SmartWidget.placed(this) to ("Pila inteligente" to "Música, tu próximo evento o la hora, según el momento"),
-        AgendaWidget.placed(this) to ("Agenda" to "Tus eventos de hoy y mañana"))
+        AgendaWidget.placed(this) to ("Agenda" to "Tus eventos de hoy y mañana"),
+        Kit.placed(this, PixelWidget::class.java) to ("Píxel" to "Reloj de puntos LED, batería y canción"),
+        Kit.placed(this, HeadlineWidget::class.java) to ("Titular" to "Hora con degradado y el clima en una frase"),
+        Kit.placed(this, PosterWidget::class.java) to ("Cartel · Próximo show" to "Cuenta regresiva para tu próximo concierto"),
+        Kit.placed(this, PedalWidget::class.java) to ("Pedalera" to "Aleatorio, repetir, dormir y me gusta como pedales"),
+        Kit.placed(this, BandWidget::class.java) to ("Banda del día" to "Una banda nueva de rock cada día"),
+        Kit.placed(this, GoldenWidget::class.java) to ("Hora dorada" to "Cuánta luz queda y la hora dorada"),
+        Kit.placed(this, SleepWidget::class.java) to ("Para dormir" to "Música hasta dormir: 15, 30 o 45 minutos"))
     val providers = listOf(RockWidget::class.java, ClockWidget::class.java, AppsWidget::class.java, PlayerWidget::class.java,
-        MiniWidget::class.java, WeekWidget::class.java, SmartWidget::class.java, AgendaWidget::class.java)
+        MiniWidget::class.java, WeekWidget::class.java, SmartWidget::class.java, AgendaWidget::class.java) + Kit.NEW
     val placed = list.count { it.first }
     card.addView(ui.sectionTitle("Tus widgets"))
     card.addView(ui.note("Ponlos juntos o por separado; todos usan tu tema."))

@@ -84,7 +84,12 @@ internal fun MainActivity.concertsPlate(): View {
                 val shows = Concerts.nearby(this, a)
                 onUi { shows.forEach { s ->
                     holder.addView(ui.actionRow("${s.date} · ${s.place}", R.drawable.ic_ticket, s.name).apply {
-                        setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.url))) } catch (e: Exception) { } }
+                        setOnClickListener { ui.sheet(s.name, "${s.date} · ${s.place}", actions = listOf(
+                            "Ver entradas" to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.url))) } catch (e: Exception) { } },
+                            "Poner en el Cartel" to {
+                                val at = try { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).parse(s.date + " 20:00")?.time ?: 0L } catch (e: Exception) { 0L }
+                                if (at > 0) { Prefs.setPosterShow(this@concertsPlate, s.name, s.place, at); PosterWidget.updateAll(this@concertsPlate); toast("Listo: está en el Cartel") }
+                            })) }
                     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4); marginStart = ui.dp(16) })
                 } }
             }

@@ -176,8 +176,11 @@ internal fun MainActivity.setlistPlate(): View {
     })
 
     // Íconos: silueta o color original de cada app
-    card.addView(ui.segmented(listOf(0 to "Silueta", 1 to "Color original"), Prefs.iconMode(this)) { m ->
-        Prefs.setIconMode(this, m); RockWidget.updateAll(this); build()
+    card.addView(ui.segmented(listOf(0 to "Silueta", 1 to "Color", 2 to "Tinte"), Prefs.iconMode(this).takeIf { it <= 2 } ?: -1) { m ->
+        Prefs.setIconMode(this, m); Graphics.clearIcons(); RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS); build()
+    }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(6) })
+    card.addView(ui.segmented(listOf(3 to "Cristal", 4 to "Neón"), Prefs.iconMode(this).takeIf { it >= 3 } ?: -1) { m ->
+        Prefs.setIconMode(this, m); Graphics.clearIcons(); RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS); build()
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     // Cuántas por fila: 3 (más grandes) o 4 (más apps a la mano)
     card.addView(ui.segmented(listOf(3 to "3 por fila", 4 to "4 por fila"), Prefs.perRow(this)) { n ->

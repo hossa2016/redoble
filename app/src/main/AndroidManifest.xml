@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Opcional: solo si el usuario activa «Próximo evento de la agenda» -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Panel de Prisma (opcional): va encima de las apps -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Batería de audífonos (opcional, se pide al activarla) -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
@@ -298,6 +302,67 @@
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="subject_segment" />
 
+        <service
+            android:name=".SleepTile"
+            android:exported="true"
+            android:icon="@drawable/ic_moon"
+            android:label="Dormir"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <service
+            android:name=".PlayTile"
+            android:exported="true"
+            android:icon="@drawable/ic_music"
+            android:label="Música"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <service
+            android:name=".ThemeTile"
+            android:exported="true"
+            android:icon="@drawable/ic_eye"
+            android:label="Estilo de Prisma"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".PanelTile"
+            android:exported="true"
+            android:icon="@drawable/ic_open"
+            android:label="Panel de Prisma"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".PanelService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Panel propio de accesos rápidos encima de las apps, abierto desde una manija en el borde" />
+        </service>
+        <activity
+            android:name=".PanelOpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".MediaListener"
             android:exported="true"

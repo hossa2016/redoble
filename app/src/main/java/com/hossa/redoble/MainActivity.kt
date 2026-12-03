@@ -158,6 +158,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Batería de audífonos (Android 12+ pide el permiso de dispositivos cercanos). */
+    internal val btPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) { Prefs.setBtBattery(this, false); toast("Sin ese permiso no se puede leer la batería de los audífonos") }
+        HeadlineWidget.updateAll(this); build()
+    }
+    /** Agenda para el Cartel (sin tocar el «próximo evento» de la cabecera). */
+    internal val posterCalPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) { Prefs.setPosterCalendar(this, false); toast("Sin permiso de la agenda el Cartel usa solo el show que escribas") }
+        PosterWidget.updateAll(this); build()
+    }
+    /** Foto para la Profundidad. */
+    internal val depthPick = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        toast("Recortando el sujeto de tu foto…")
+        DepthStore.make(this, uri) { ok, subject ->
+            if (!alive()) return@make
+            when {
+                !ok -> toast("No se pudo abrir esa foto")
+                subject -> toast("¡Listo! Ahora ponlo como fondo")
+                else -> toast("No encontré un sujeto: la hora irá encima de la foto")
+            }
+            build()
+        }
+    }
+
     internal fun askNotifications() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -237,6 +262,12 @@ class MainActivity : AppCompatActivity() {
         intent?.getIntExtra("tab", -1)?.takeIf { it in 0..3 }?.let { t ->
             intent.removeExtra("tab"); Prefs.setSettingsTab(this, t); openSections.clear(); build()
         }
+        // Desde un widget nuevo: abrir su sección (Cartel, clima, panel…)
+        intent?.getStringExtra("section")?.let { sec ->
+            intent.removeExtra("section")
+            openSections.clear(); openSections.add(sec); Prefs.setOpenSections(this, openSections)
+            TAB_OF[sec]?.let { Prefs.setSettingsTab(this, it) }
+        }
         // Desde la ventana del widget de Apps: abrir Apps con ese grupo
         intent?.getIntExtra("appsGroup", -1)?.takeIf { it >= 0 }?.let { g ->
             appsGroup = g
@@ -248,6 +279,7 @@ class MainActivity : AppCompatActivity() {
         io.execute { try { RockWidget.updateAll(app) } catch (e: Exception) { } }
         BatteryMonitor.check(this)
         LiveService.start(this)
+        PanelService.sync(this)
         build()
     }
 
@@ -323,6 +355,8 @@ class MainActivity : AppCompatActivity() {
                     else "Apagado" }))
                 if (th.usesUserAccent) col.addView(fold(accentPlate(), "acento",
                     Prefs.NAMES[Prefs.accentIndex(this).coerceIn(0, Prefs.NAMES.size - 1)]))
+                col.addView(fold(depthPlate(), "profundidad", if (DepthStore.ready(this)) "Foto lista" else "La hora detrás de tu foto"))
+                col.addView(fold(phoneIconsPlate(), "iconos_tel", I18n.tr(this, IconStyles.name(Prefs.iconMode(this))) + " · " + I18n.tr(this, "experimental")))
             }
             1 -> {
                 // Dos grupos: el widget Completo y los demás widgets
@@ -335,8 +369,12 @@ class MainActivity : AppCompatActivity() {
                 col.addView(fold(weatherPlate(), "clima", Prefs.city(this).substringBefore(",").ifBlank { "Agregar ciudad ›" }))
                 col.addView(ui.label("OTROS WIDGETS"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(6); topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
                 val total = listOf(Widgets.has(this, Widgets.FULL), clockW, appsW, playerW, MiniWidget.placed(this), WeekWidget.placed(this),
-                    SmartWidget.placed(this), AgendaWidget.placed(this)).count { it }
-                col.addView(fold(packPlate(), "w_pack", I18n.tr(this, "{} de 8 en pantalla").replace("{}", total.toString())))
+                    SmartWidget.placed(this), AgendaWidget.placed(this)).count { it } + Kit.NEW.count { Kit.placed(this, it) }
+                col.addView(fold(packPlate(), "w_pack", I18n.tr(this, "{} de {} en pantalla").replaceFirst("{}", total.toString())
+                    .replaceFirst("{}", (8 + Kit.NEW.size).toString())))
+                col.addView(fold(posterPlate(), "cartel", Poster.next(this)?.let { Poster.countdown(this, Poster.daysTo(it.at)).lowercase(I18n.locale(this)) } ?: "Sin show"))
+                if (Kit.placed(this, HeadlineWidget::class.java) || Kit.placed(this, PedalWidget::class.java) || Prefs.liked(this).isNotEmpty())
+                    col.addView(fold(newExtrasPlate(), "w_new", if (Prefs.btBattery(this)) "Audífonos" else null))
                 if (clockW) col.addView(fold(clockWidgetPlate(), "w_clock", listOfNotNull(
                     "Día".takeIf { Prefs.cw(this, "dia") }, "Clima".takeIf { Prefs.cw(this, "clima") },
                     "Mañana".takeIf { Prefs.cw(this, "manana") }, "Batería".takeIf { Prefs.cw(this, "bateria") }).joinToString(" · ")))
@@ -356,6 +394,8 @@ class MainActivity : AppCompatActivity() {
                     when (Prefs.uiMode(this)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }))
                 col.addView(fold(performancePlate(), "rendimiento", if (Prefs.liveUpdates(this)) "Actualización en vivo" else "Normal"))
                 // El protector de pantalla solo si el teléfono lo tiene
+                col.addView(fold(tilesPlate(), "botones", "Dormir, música, estilo y panel"))
+                col.addView(fold(panelPlate(), "panel", if (Prefs.panelOn(this) && PanelService.canDraw(this)) "Activo" else "Apagado · experimental"))
                 if (Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) != null)
                     col.addView(fold(dreamPlate(), "dream", if (Prefs.dreamBg(this) == "black") "Fondo negro" else "Con tu fondo"))
             }
@@ -590,7 +630,8 @@ class MainActivity : AppCompatActivity() {
         val TAB_OF = mapOf(
             "galeria" to 0, "tema" to 0, "fondo" to 0, "fondoWidget" to 0, "reglas" to 0, "acento" to 0,
             "diseno" to 1, "apps" to 1, "cabecera" to 1, "clima" to 1,
-            "w_pack" to 1, "w_clock" to 1, "w_apps" to 1,
+            "w_pack" to 1, "w_clock" to 1, "w_apps" to 1, "cartel" to 1, "w_new" to 1,
+            "profundidad" to 0, "iconos_tel" to 0, "botones" to 3, "panel" to 3,
             "reproductor" to 2, "musica_extras" to 2, "w_player" to 2, "comparte" to 2, "conciertos" to 2,
             "apariencia" to 3, "rendimiento" to 3, "dream" to 3)
     }

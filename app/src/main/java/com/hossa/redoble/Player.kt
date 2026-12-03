@@ -770,8 +770,14 @@ class MediaListener : NotificationListenerService() {
         override fun onAudioDevicesRemoved(removed: Array<out android.media.AudioDeviceInfo>?) { Rules.forget(); Rules.check(this@MediaListener) }
     }
 
+    companion object {
+        /** El servicio conectado (lo usa el panel de Prisma para ver las notificaciones). */
+        @Volatile var instance: MediaListener? = null
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
+        instance = this
         try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).registerAudioDeviceCallback(audioCb, handler) } catch (e: Exception) { }
         val m = getSystemService(MEDIA_SESSION_SERVICE) as MediaSessionManager
         msm = m
@@ -784,6 +790,7 @@ class MediaListener : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        instance = null
         try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).unregisterAudioDeviceCallback(audioCb) } catch (e: Exception) { }
         try { msm?.removeOnActiveSessionsChangedListener(sessions) } catch (e: Exception) { }
         detach()

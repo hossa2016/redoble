@@ -40,8 +40,10 @@ class SmartWidget : AppWidgetProvider() {
 
         /** Qué mostrar ahora: "music", "event" o "clock". */
         fun mode(ctx: Context): String = when {
-            Player.nowTrack(ctx) != null && Player.playingNow(ctx) -> "music"
+            Player.nowTrack(ctx) != null && Player.playingNow(ctx) && SleepTimer.left(ctx) <= 0 -> "music"
+            SleepTimer.left(ctx) > 0 -> "sleep"
             Extras.minutesToNextEvent(ctx) in 0..180 -> "event"
+            Poster.next(ctx)?.let { Poster.daysTo(it.at) in 0..3 } == true -> "show"
             else -> "clock"
         }
 
@@ -51,6 +53,16 @@ class SmartWidget : AppWidgetProvider() {
             val v = when (mode(ctx)) {
                 "music" -> Widgets.playerViews(ctx, w, h)
                 "event" -> eventViews(ctx, (w * dens).toInt(), (h * dens).toInt())
+                "sleep" -> RemoteViews(ctx.packageName, R.layout.widget_canvas_hot2).also { v ->
+                    val sz = Kit.size(ctx, mgr, id, w, h)
+                    v.setImageViewBitmap(R.id.canvas_img, SleepWidget.draw(ctx, sz))
+                    Kit.hot(v, Kit.action(ctx, 330, NewActions.SLEEP), listOf(Kit.action(ctx, 331, NewActions.SLEEP_15),
+                        Kit.action(ctx, 332, NewActions.SLEEP_30), Kit.action(ctx, 333, NewActions.SLEEP_45)))
+                }
+                "show" -> RemoteViews(ctx.packageName, R.layout.widget_canvas).also { v ->
+                    v.setImageViewBitmap(R.id.canvas_img, PosterWidget.draw(ctx, Kit.size(ctx, mgr, id, w, h), Poster.next(ctx)))
+                    v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 334) { putExtra("section", "cartel") })
+                }
                 else -> RockWidget.buildViews(ctx, (w * dens).toInt(), kind = Widgets.CLOCK, hDp = h)
             }
             mgr.updateAppWidget(id, v)

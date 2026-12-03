@@ -15,7 +15,7 @@ import android.widget.LinearLayout
  */
 object Gallery {
     class Look(val id: String, val name: String, val desc: String, val theme: Int, val scene: String,
-               val preset: String, val accent: Int, val skin: String)
+               val preset: String, val accent: Int, val skin: String, val icons: Int = -1)
 
     val ALL = listOf(
         Look("garaje", "Garaje", "Rock crudo: batería entre humo, letra marcada y vinilo.", 0, "bateria", "completo", 0, "vinilo"),
@@ -26,14 +26,17 @@ object Gallery {
         Look("bosque", "Bosque", "Esmeralda con hojas y gotas.", 3, "hojas", "completo", 5, "normal"),
         Look("gala", "Gala", "Lujo dorado con polvo de oro.", 6, "oro", "minimal", 3, "vinilo"),
         Look("cafe", "Café y lluvia", "Ventana con café humeante, apps a la mano.", 1, "cafe", "completo", 8, "casete"),
+        Look("aqua", "Aqua", "Ámbar y cristal líquido, íconos de vidrio: para el Titular.", 2, "estallido", "minimal", 3, "normal", 3),
+        Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "neon", "completo", 7, "normal", 4),
     )
 
     /** Aplica un escenario y devuelve cómo deshacerlo (todo lo que toca, aunque estuviera de fábrica). */
     fun apply(ctx: android.content.Context, l: Look): () -> Unit {
         val code = Backup.shareCode(ctx)
         val ws = Prefs.wallStyle(ctx); val sc = Prefs.liveScene(ctx); val ac = Prefs.accentIndex(ctx)
-        val bg = Prefs.bgAccent(ctx); val sk = Prefs.playerSkin(ctx)
+        val bg = Prefs.bgAccent(ctx); val sk = Prefs.playerSkin(ctx); val im = Prefs.iconMode(ctx)
         val undo = {
+            Prefs.setIconMode(ctx, im); Graphics.clearIcons()
             try { Backup.applyCode(ctx, code) } catch (e: Exception) { }
             Prefs.setWallStyle(ctx, ws); Prefs.setLiveScene(ctx, sc); Prefs.setAccentIndex(ctx, ac)
             Prefs.setBgAccent(ctx, bg); Prefs.setPlayerSkin(ctx, sk)
@@ -43,6 +46,7 @@ object Gallery {
         Prefs.setWallStyle(ctx, "anim"); Prefs.setLiveScene(ctx, l.scene)
         Prefs.setAccentIndex(ctx, l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)); Prefs.setBgAccent(ctx, 0)
         Prefs.setPlayerSkin(ctx, l.skin)
+        if (l.icons >= 0) { Prefs.setIconMode(ctx, l.icons); Graphics.clearIcons() }
         return undo
     }
 

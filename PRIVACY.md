@@ -79,3 +79,9 @@ Si esta política cambia, se actualizará en esta página con una nueva fecha.
 
 ## Contacto
 Para dudas sobre privacidad, abre un *issue* en el repositorio del proyecto en GitHub.
+
+
+## Novedades de la versión 18
+- **Panel de Prisma (opcional, apagado de fábrica):** si lo activas, muestra tus notificaciones dentro del panel usando el mismo acceso a notificaciones del reproductor. Se leen solo para mostrarlas en tu pantalla: no se guardan ni salen del teléfono. Pide el permiso «Mostrar sobre otras apps».
+- **Profundidad:** la foto que elijas se recorta en el teléfono con ML Kit (Google Play services). No se sube a ningún servidor.
+- **Batería de audífonos (opcional):** pide el permiso de dispositivos cercanos solo para leer el nivel de batería de lo que ya está conectado.

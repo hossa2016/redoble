@@ -727,3 +727,112 @@ De noche a las 8 p. m.	Night at 8 p.m.	À noite às 20h
 Tamaño del Completo: {} dp	Full widget size: {} dp	Tamanho do Completo: {} dp
 Apagado: la hora no usa esta letra. Enciéndelo para que todo combine.	Off: the time doesn't use this font. Turn it on so everything matches.	Desligado: a hora não usa esta fonte. Ligue para que tudo combine.
 Pronóstico de 3 días	3-day forecast	Previsão de 3 dias
+# ---- 18.0: widgets nuevos
+ALEATORIO	SHUFFLE	ALEATÓRIO
+REPETIR	REPEAT	REPETIR
+REPETIR 1	REPEAT 1	REPETIR 1
+DORMIR 30′	SLEEP 30′	DORMIR 30′
+ME GUSTA	LIKE	CURTIR
+PEDALERA	PEDALBOARD	PEDALEIRA
+Pon música y pisa un pedal	Play music and stomp a pedal	Toque música e pise num pedal
+Reproducir o pausar	Play or pause	Tocar ou pausar
+Dormir en 30 minutos	Sleep in 30 minutes	Dormir em 30 minutos
+Dormir	Sleep	Dormir
+Abrir el panel de Prisma	Open the Prisma panel	Abrir o painel do Prisma
+Panel de Prisma	Prisma panel	Painel do Prisma
+Toca para abrirlo	Tap to open it	Toque para abrir
+Toca para agregarlo	Tap to add it	Toque para adicionar
+BANDA DEL DÍA	BAND OF THE DAY	BANDA DO DIA
+Banda del día	Band of the day	Banda do dia
+Escuchar	Listen	Ouvir
+Otra	Another	Outra
+Otra banda	Another band	Outra banda
+Si te gusta {}	If you like {}	Se você curte {}
+PRÓXIMO SHOW	NEXT SHOW	PRÓXIMO SHOW
+Elige tu próximo show	Pick your next show	Escolha seu próximo show
+Toca para ponerlo o usa tu agenda	Tap to add it or use your calendar	Toque para adicionar ou use sua agenda
+Sin show por ahora	No show for now	Nenhum show por enquanto
+¡ES HOY!	IT'S TODAY!	É HOJE!
+ES MAÑANA	IT'S TOMORROW	É AMANHÃ
+FALTAN {} DÍAS	{} DAYS TO GO	FALTAM {} DIAS
+FALTAN	DAYS TO GO	FALTAM
+HOY	TODAY	HOJE
+DÍA	DAY	DIA
+DÍAS	DAYS	DIAS
+Faltan {} min. Toca para cancelar	{} min left. Tap to cancel	Faltam {} min. Toque para cancelar
+min para dormir	min to sleep	min para dormir
+música hasta dormir	music until you sleep	música até dormir
+ATARDECER	SUNSET	PÔR DO SOL
+AMANECER	SUNRISE	NASCER DO SOL
+para el amanecer	until sunrise	até o nascer do sol
+de luz · hora dorada en {}	of light · golden hour in {}	de luz · hora dourada em {}
+de luz · ¡hora dorada ahora!	of light · golden hour now!	de luz · hora dourada agora!
+Elige tu ciudad en Prisma para ver el sol	Pick your city in Prisma to see the sun	Escolha sua cidade no Prisma para ver o sol
+Elige tu ciudad en Prisma para ver el clima	Pick your city in Prisma to see the weather	Escolha sua cidade no Prisma para ver o clima
+{} en {}: {}°	{} in {}: {}°	{} em {}: {}°
+Madrugada fría	Cold early hours	Madrugada fria
+Madrugada fresca	Cool early hours	Madrugada fresca
+Madrugada agradable	Mild early hours	Madrugada agradável
+Madrugada calurosa	Warm early hours	Madrugada quente
+Mañana fría	Cold morning	Manhã fria
+Mañana fresca	Cool morning	Manhã fresca
+Mañana agradable	Pleasant morning	Manhã agradável
+Mañana calurosa	Hot morning	Manhã quente
+Tarde fría	Cold afternoon	Tarde fria
+Tarde fresca	Cool afternoon	Tarde fresca
+Tarde agradable	Pleasant afternoon	Tarde agradável
+Tarde calurosa	Hot afternoon	Tarde quente
+Noche fría	Cold night	Noite fria
+Noche fresca	Cool night	Noite fresca
+Noche agradable	Pleasant night	Noite agradável
+Noche calurosa	Warm night	Noite quente
+Hay tormenta: mejor bajo techo.	Stormy: better stay indoors.	Tempestade: melhor ficar abrigado.
+Está lloviendo: lleva paraguas.	It's raining: take an umbrella.	Está chovendo: leve guarda-chuva.
+Hay niebla: maneja con cuidado.	Foggy: drive carefully.	Neblina: dirija com cuidado.
+Mañana hay tormenta.	Storms tomorrow.	Amanhã tem tempestade.
+Mañana llueve: ten el paraguas listo.	Rain tomorrow: keep the umbrella handy.	Amanhã chove: deixe o guarda-chuva pronto.
+Mañana sube a {}°.	Up to {}° tomorrow.	Amanhã sobe para {}°.
+Sin lluvia hasta mañana.	No rain until tomorrow.	Sem chuva até amanhã.
+Atardece a las {}.	Sunset at {}.	O sol se põe às {}.
+Llévate algo de abrigo.	Bring a jacket.	Leve um agasalho.
+Hace calor: toma agua.	It's hot: drink water.	Está calor: beba água.
+NOTIFICACIONES	NOTIFICATIONS	NOTIFICAÇÕES
+Borrar todo	Clear all	Limpar tudo
+Descartar	Dismiss	Descartar
+Todo al día	All caught up	Tudo em dia
+Volumen	Volume	Volume
+{} más	{} more	mais {}
+{} canciones	{} songs	{} músicas
+Da a Prisma el acceso a notificaciones (el del reproductor) para verlas aquí.	Give Prisma notification access (the player one) to see them here.	Dê ao Prisma o acesso às notificações (o do player) para vê-las aqui.
+Pisa BOOST en la Pedalera para guardar la que suena	Stomp BOOST on the Pedalboard to save the song	Pise BOOST na Pedaleira para salvar a música
+Elegir fecha y hora	Pick date and time	Escolher data e hora
+Estilo actual: {}	Current style: {}	Estilo atual: {}
+Letra: {}	Font: {}	Fonte: {}
+Altura de la hora	Clock height	Altura da hora
+Altura de la manija	Handle height	Altura da alça
+Vista previa de Profundidad	Depth preview	Prévia da Profundidade
+Abrir tema	Open theme	Abrir tema
+Compartir tema	Share theme	Compartilhar tema
+Quedó en Descargas › Prisma.	Saved in Downloads › Prisma.	Ficou em Downloads › Prisma.
+Tu versión de HyperOS no dejó aplicarlo directo. Ábrelo con Temas o con una app de temas MTZ.	Your HyperOS version didn't apply it directly. Open it with Themes or an MTZ theme app.	Sua versão do HyperOS não aplicou direto. Abra com Temas ou um app de temas MTZ.
+Rock garage	Garage rock	Rock de garagem
+Rock alternativo	Alternative rock	Rock alternativo
+Rock psicodélico	Psychedelic rock	Rock psicodélico
+Metal alternativo	Alternative metal	Metal alternativo
+Rock fusión	Fusion rock	Rock fusão
+Punk fusión	Fusion punk	Punk fusão
+Cartel · Próximo show	Poster · Next show	Cartaz · Próximo show
+Titular, Pedalera y más	Headline, Pedalboard and more	Manchete, Pedaleira e mais
+Profundidad	Depth	Profundidade
+Íconos del teléfono	Phone icons	Ícones do celular
+Botones del centro de control	Control center buttons	Botões da central de controle
+Batería de tus audífonos	Your earbuds' battery	Bateria dos seus fones
+Canciones guardadas con BOOST	Songs saved with BOOST	Músicas salvas com BOOST
+Guardar en el Cartel	Save to the Poster	Salvar no Cartaz
+Poner en el Cartel	Put on the Poster	Colocar no Cartaz
+Elegir una foto	Pick a photo	Escolher uma foto
+Cambiar la foto	Change photo	Trocar foto
+Poner como fondo de pantalla	Set as wallpaper	Definir como papel de parede
+Crear tema de íconos	Create icon theme	Criar tema de ícones
+Abrir el panel ahora	Open the panel now	Abrir o painel agora
+Estilo de Prisma	Prisma style	Estilo do Prisma
