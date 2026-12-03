@@ -97,7 +97,7 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
     col.addView(tabHeader("Widgets", I18n.tr(this, "{} de {} en tu pantalla").replaceFirst("{}", WidgetCatalog.placedCount(this).toString())
         .replaceFirst("{}", WidgetCatalog.ALL.size.toString())))
     // Aviso de HyperOS ANTES del primer intento (WG-1)
-    if (AddFlow.xiaomiShortcutAllowed(this) == false) col.addView(ui.plateCard().apply {
+    if (AddFlow.isXiaomi() && AddFlow.xiaomiShortcutAllowed(this) != true) col.addView(ui.plateCard().apply {
         addView(LinearLayout(this@widgetCenter).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             addView(ImageView(this@widgetCenter).apply { setImageResource(R.drawable.ic_warn); imageTintList = android.content.res.ColorStateList.valueOf(ui.accentText) },
@@ -109,19 +109,8 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
         addView(ui.primary("Dar el permiso").apply { setOnClickListener { openMiuiPermissions() } },
             LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     })
-    // Filtros
-    val filters = listOf("todos" to "Todos", "puestos" to "En pantalla", "hora" to "Hora", "musica" to "Música", "util" to "Utilidad")
-    col.addView(ui.segmented(filters, widgetFilter) { widgetFilter = it; build() },
-        LinearLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(16), 0, ui.dp(16), ui.dp(14)) })
-    val shown = WidgetCatalog.ALL.filter { k ->
-        when (widgetFilter) { "todos" -> true; "puestos" -> k.placed(this); else -> widgetFilter in k.cats }
-    }
-    if (shown.isEmpty()) col.addView(ui.plateCard().apply {
-        addView(ui.text("Todavía no tienes widgets en tu pantalla.", ui.cond, 17f, Ui.HEAD))
-        addView(ui.secondary("Ver todos").apply { setOnClickListener { widgetFilter = "todos"; build() } },
-            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
-    })
-    shown.forEach { k -> col.addView(widgetCard(k)) }
+    // Filtros y lista: una sola tarjeta que se rehace sola al filtrar (N-6)
+    col.addView(plate { widgetList() })
 
     // Datos que comparten varios widgets (IA-4)
     col.addView(ui.label("TUS DATOS"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(22); topMargin = ui.dp(10); bottomMargin = ui.dp(8) })
@@ -129,33 +118,56 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
     col.addView(plate { fold(setlistPlate(), "apps") })
     col.addView(plate { fold(agendaDataPlate(), "agenda", if (Extras.hasCalendar(this)) "Permiso dado ✓" else "Sin permiso") })
     col.addView(ui.plateCard().apply {
-        addView(ui.actionRow("Fechas especiales", R.drawable.ic_calendar, I18n.tr(this@widgetCenter, "Cumpleaños y aniversarios: en Estilo › Automático")).apply {
-            setOnClickListener { styleTab = "auto"; goTab(2) }
+        addView(ui.actionRow("Fechas especiales", R.drawable.ic_calendar, I18n.tr(this@widgetCenter, "Cumpleaños y aniversarios")).apply {
+            setOnClickListener { ui.sheet(null, content = encorePlate(), dismissLabel = "Listo").setOnDismissListener { build() } }
         })
     })
 }
 
+/** Filtro y lista de widgets en dos columnas. */
+private fun MainActivity.widgetList(): View {
+    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val filters = listOf("todos" to "Todos", "puestos" to "En pantalla", "hora" to "Hora", "musica" to "Música", "util" to "Utilidad")
+    box.addView(ui.segmented(filters, widgetFilter) { widgetFilter = it; refreshCard(box) },
+        LinearLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(16), 0, ui.dp(16), ui.dp(10)) })
+    val shown = WidgetCatalog.ALL.filter { k ->
+        when (widgetFilter) { "todos" -> true; "puestos" -> k.placed(this); else -> widgetFilter in k.cats }
+    }
+    if (shown.isEmpty()) box.addView(ui.plateCard().apply {
+        addView(ui.text("Todavía no tienes widgets en tu pantalla.", ui.cond, 17f, Ui.HEAD))
+        addView(ui.secondary("Ver todos").apply { setOnClickListener { widgetFilter = "todos"; refreshCard(box) } },
+            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    })
+    shown.chunked(2).forEach { pair ->
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; setPadding(ui.dp(12), 0, ui.dp(12), 0) }
+        pair.forEachIndexed { n, k -> row.addView(widgetCard(k), LinearLayout.LayoutParams(0, -1, 1f).apply { if (n > 0) marginStart = ui.dp(8) }) }
+        if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = ui.dp(8) })
+        box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
+    }
+    return box
+}
+
+/** Tarjeta compacta de un widget (media columna). */
 private fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
-    val card = ui.plateCard()
+    val card = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; background = ui.plate(); setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10))
+    }
     val on = k.placed(this)
-    card.addView(widgetPreview(k, 118))
-    card.addView(LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        addView(ui.text(k.name, ui.condSemi, 20f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
-        addView(ui.text(k.size, ui.cond, 14f, Ui.DIM))
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    card.addView(ui.text(k.desc, ui.cond, 15f, Ui.MUTED))
-    card.addView(statusChip(on), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(6) })
-    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-    if (!on || k.id == "apps") row.addView(ui.primary(if (on) "Otra copia" else "Agregar").apply {
+    card.addView(widgetPreview(k, 84))
+    card.addView(ui.text(k.name, ui.condSemi, 17f, Ui.HEAD).apply { maxLines = 1; ui.fitText(this, 17, 13) },
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    card.addView(ui.text(k.size, ui.cond, 14f, Ui.DIM))
+    card.addView(statusChip(on), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(4) })
+    card.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+    if (!on || k.id == "apps") card.addView(ui.primary(if (on) "Otra copia" else "Agregar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Agregar") + " " + I18n.tr(this@widgetCard, k.name)
         setOnClickListener { addWidget(k.cls) }
-    }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { marginEnd = ui.dp(8) })
-    row.addView(ui.secondary("Ajustar").apply {
+    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    else card.addView(ui.secondary("Ajustar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Ajustar") + " " + I18n.tr(this@widgetCard, k.name)
         setOnClickListener { openFicha(k.id) }
-    }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
-    card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    card.contentDescription = I18n.tr(this, k.name) + ". " + I18n.tr(this, k.desc)
     card.isClickable = true
     card.setOnClickListener { openFicha(k.id) }
     return card
@@ -167,7 +179,7 @@ internal fun MainActivity.agendaDataPlate(): View {
     card.addView(ui.sectionTitle("Agenda"))
     card.addView(ui.note("La usan Agenda, Pila inteligente, Cartel y el Completo. Solo se lee en el teléfono."))
     if (!Extras.hasCalendar(this)) card.addView(ui.primary("Dar permiso de la agenda").apply {
-        setOnClickListener { calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+        setOnClickListener { askCalendar() }
     }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
     else card.addView(ui.text("Permiso dado ✓", ui.cond, 16f, Ui.OK), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10) })
     return card
@@ -176,6 +188,7 @@ internal fun MainActivity.agendaDataPlate(): View {
 // ------------------------------------------------------------------ ficha
 
 internal fun MainActivity.openFicha(id: String) {
+    if (screen != "w:$id") pushNav()
     screen = "w:$id"; Prefs.setNavTab(this, 1)
     build(); scroll?.post { scroll?.scrollTo(0, 0) }
 }
@@ -186,7 +199,7 @@ internal val TAP_OPENS_FICHA = setOf("full", "clock", "mini", "week", "agenda", 
 internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
     val k = WidgetCatalog.byId(id) ?: run { screen = "main"; col.post { build() }; return }
     val on = k.placed(this)
-    col.addView(backHeader(k.name, "Widgets"), 0)
+    col.addView(backHeader(k.name, backLabel()), 0)
     // Vista previa: el Completo en vivo (si ya estaba puesta, se queda donde está); los demás, su diseño
     if (k.id == "full") previewPlate().let { pv -> if (pv.parent !== col) { (pv.parent as? android.view.ViewGroup)?.removeView(pv); col.addView(pv) } }
     else col.addView(ui.plateCard().apply { addView(widgetPreview(k, 170)) })
@@ -235,9 +248,9 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
 private fun MainActivity.needRow(u: String): View {
     val (label, ok, fix) = when (u) {
         "ciudad" -> Triple(if (Prefs.city(this).isBlank()) "Tu ciudad (para el clima)" else I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")),
-            Prefs.city(this).isNotBlank()) { openSectionIn("clima") }
+            Prefs.city(this).isNotBlank()) { citySheet() }
         "musica" -> Triple("Ver la música que suena", Player.enabled(this)) { askNotificationAccess(ui) }
-        "agenda" -> Triple("Leer tu agenda", Extras.hasCalendar(this)) { calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+        "agenda" -> Triple("Leer tu agenda", Extras.hasCalendar(this)) { askCalendar() }
         else -> Triple("Historial de escucha", Prefs.tourLog(this)) { Prefs.setTourLog(this, true); TourLog.changed(this); build() }
     }
     return LinearLayout(this).apply {
@@ -277,4 +290,10 @@ internal fun MainActivity.placedCarousel(): View? {
     }
     card.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
     return card
+}
+
+
+/** La ciudad se escribe en una hoja, sin salir de donde estás (IA-8). */
+internal fun MainActivity.citySheet() {
+    ui.sheet(null, content = weatherPlate(), dismissLabel = "Listo").setOnDismissListener { build() }
 }

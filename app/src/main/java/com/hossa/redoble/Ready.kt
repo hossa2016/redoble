@@ -21,9 +21,11 @@ object Ready {
         val anyWidget = WidgetCatalog.placedCount(a) > 0
         out += Check("Un widget en tu pantalla", "Sin widget, Prisma no se ve en tu inicio.", "Todos",
             if (anyWidget) "ok" else "falta", "Ver los widgets") { it.goTab(1) }
-        AddFlow.xiaomiShortcutAllowed(a)?.let { ok ->
-            out += Check("Agregar widgets desde la app", "Permiso de Xiaomi «Accesos directos en la pantalla de inicio».", "Agregar",
-                if (ok) "ok" else "falta", "Abrir permisos") { it.openMiuiPermissions() }
+        if (AddFlow.isXiaomi()) {
+            val ok = AddFlow.xiaomiShortcutAllowed(a)
+            out += Check("Agregar widgets desde la app", "Permiso de Xiaomi «Accesos directos en la pantalla de inicio»." +
+                (if (ok == null) " " + I18n.tr(a, "HyperOS no dice si está activo (código {}): revísalo una vez.").replace("{}", AddFlow.lastOp.toString()) else ""),
+                "Agregar", when (ok) { true -> "ok"; false -> "falta"; null -> "opcional" }, "Abrir permisos") { it.openMiuiPermissions() }
         }
         out += Check("Ver la música que suena", "Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.",
             "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
@@ -37,7 +39,7 @@ object Ready {
         if (AddFlow.isXiaomi()) out += Check("Inicio automático", "Xiaomi no deja saber si está activo: revísalo una vez.", "Todos",
             "opcional", "Revisar") { it.openAutostart() }
         out += Check("Tu agenda", "Para tus eventos y el Cartel. Solo se lee en el teléfono.", "Agenda, Pila, Cartel, Completo",
-            if (Extras.hasCalendar(a)) "ok" else "opcional", "Dar permiso") { it.calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+            if (Extras.hasCalendar(a)) "ok" else "opcional", "Dar permiso de la agenda") { it.askCalendar() }
         if (Build.VERSION.SDK_INT >= 33) {
             val needs = Prefs.liveUpdates(a) || Prefs.weeklyPoster(a)
             val ok = a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -61,7 +63,7 @@ object Ready {
 }
 
 internal fun MainActivity.readyView(col: LinearLayout) {
-    col.addView(backHeader("Todo listo", "Volver"))
+    col.addView(backHeader("Todo listo", backLabel()))
     val list = Ready.checks(this)
     val pending = list.count { it.state == "falta" }
     col.addView(ui.plateCard().apply {
@@ -96,4 +98,4 @@ internal fun MainActivity.readyView(col: LinearLayout) {
     col.addView(card)
 }
 
-internal fun MainActivity.openReady() { screen = "ready"; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
+internal fun MainActivity.openReady() { if (screen != "ready") pushNav(); screen = "ready"; build(); scroll?.post { scroll?.scrollTo(0, 0) } }

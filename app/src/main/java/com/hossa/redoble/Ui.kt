@@ -345,8 +345,8 @@ class Ui(val ctx: Context, val accent: Int) {
     fun <T> segmented(options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit): LinearLayout {
         // Con 5 o más opciones van en dos filas (cada una ocupa todo el ancho) para que ningún texto se corte,
         // aunque el teléfono tenga la letra grande.
-        val longLabels = options.size >= 4 && options.sumOf { I18n.tr(ctx, it.second).length } > 28
-        val perRow = if (options.size >= 5 || longLabels) (options.size + 1) / 2 else options.size
+        val total = options.sumOf { I18n.tr(ctx, it.second).length }
+        val perRow = if (options.size >= 6 || (options.size >= 4 && total > 34)) (options.size + 1) / 2 else options.size
         val well = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = rect(WELL, 12f, veil(0x12), 1f)

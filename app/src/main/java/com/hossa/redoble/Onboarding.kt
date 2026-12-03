@@ -99,12 +99,24 @@ internal fun MainActivity.onboardingView(): View {
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1f))
     val nextLabel = when {
         step == LAST -> "Empezar"
-        step == 1 && Prefs.city(this).isBlank() -> "Ahora no"
+        step == 1 && Prefs.city(this).isBlank() && cityField?.text.isNullOrBlank() -> "Ahora no"
         step == 3 && !Player.enabled(this) -> "Ahora no"
         else -> "Siguiente"
     }
-    nav.addView(ui.primary(nextLabel).apply {
-        setOnClickListener { if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() } }
+    val nextBtn = ui.primary(nextLabel)
+    if (step == 1) cityField?.addTextChangedListener(object : android.text.TextWatcher {
+        override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun afterTextChanged(e: android.text.Editable?) {
+            nextBtn.text = I18n.tr(this@onboardingView, if (e.isNullOrBlank() && Prefs.city(this@onboardingView).isBlank()) "Ahora no" else "Siguiente")
+        }
+    })
+    nav.addView(nextBtn.apply {
+        setOnClickListener {
+            // Paso de la ciudad: lo escrito se guarda aunque no se haya tocado «Guardar» (N-9)
+            if (step == 1) cityField?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != Prefs.city(this@onboardingView) }?.let { citySave?.invoke() }
+            if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() }
+        }
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1.4f).apply { marginStart = ui.dp(10) })
     col.addView(nav, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(36) })
     return col

@@ -114,9 +114,18 @@ internal fun MainActivity.wallpaperPlate(): View {
     val th = Themes.saved(this)
     card.addView(ui.sectionTitle("Fondo de pantalla"))
     val ws = Prefs.wallStyle(this)
-    card.addView(ui.segmented(listOf("orig" to "Del tema", "fade" to "Degradado", "solid" to "Color", "photo" to "Foto", "anim" to "Animado"), ws) {
-        Prefs.setWallStyle(this, it); RockWidget.updateAll(this); refreshCard(card)
+    // Profundidad es un tipo más de fondo (PE-5)
+    card.addView(ui.segmented(listOf("orig" to "Del tema", "fade" to "Degradado", "solid" to "Color", "photo" to "Foto", "anim" to "Animado", "depth" to "Profundidad"),
+        if (fondoDepth) "depth" else ws) {
+        if (it == "depth") fondoDepth = true
+        else { fondoDepth = false; Prefs.setWallStyle(this, it); RockWidget.updateAll(this) }
+        refreshCard(card)
     })
+    if (fondoDepth) {
+        card.addView(depthPlate().apply { background = null; setPadding(0, ui.dp(6), 0, 0) },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        return card
+    }
 
     if (ws == "fade" || ws == "solid") {
         card.addView(colorSwatches(Prefs.wallColor(this)) { Prefs.setWallColor(this, it); RockWidget.updateAll(this); refreshCard(card) })
@@ -125,7 +134,7 @@ internal fun MainActivity.wallpaperPlate(): View {
         animSection(card)
     } else if (ws != "photo") {
         // Mismo nombre de acción en todos los fondos: "Ver y aplicar" lleva a la pantalla completa, donde se aplica
-        val apply = ui.primary("Aplicar")
+        val apply = ui.primary("Ver y aplicar")
         apply.setOnClickListener { openFullPreview() }
         card.addView(apply, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
     } else {
@@ -299,7 +308,7 @@ internal fun MainActivity.photoSection(card: LinearLayout) {
     val pick = ui.secondary("Elegir una foto").apply {
         setOnClickListener { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     }
-    val apply = ui.primary("Aplicar")
+    val apply = ui.primary("Ver y aplicar")
     apply.setOnClickListener { openFullPreview() }
     card.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -466,7 +475,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
         addView(outer, LinearLayout.LayoutParams(ui.dp(64), ui.dp(64)))
         addView(ui.text(Prefs.NAMES[i], if (selected) ui.condSemi else ui.cond, 14f, if (selected) Ui.HEAD else Ui.MUTED).apply {
             gravity = Gravity.CENTER
-            ui.fitText(this, 14, 10)
+            ui.fitText(this, 14, 12)
             setPadding(ui.dp(2), ui.dp(4), ui.dp(2), 0)
         }, LinearLayout.LayoutParams(-1, ui.dp(26)))
         isClickable = true
@@ -541,7 +550,7 @@ internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
                     setOnClickListener {
                         if (name == "sistema") { Prefs.setThemeFonts(this@fontSection, false); Prefs.setThemeClock(this@fontSection, false) }
                         else { Prefs.setThemeFonts(this@fontSection, true); Prefs.setWorkshopFont(this@fontSection, name) }
-                        RockWidget.updateAll(this@fontSection); build()
+                        RockWidget.updateAll(this@fontSection); refreshCard(card)
                     }
                 }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { marginEnd = ui.dp(8) })
             }
@@ -587,7 +596,7 @@ internal fun MainActivity.showKeepAliveSteps() {
         "Si HyperOS la cierra igual, el widget usa el reloj del sistema hasta que vuelvas a abrir la app."
     ui.sheet("Mantener la hora al día", msg, actions = listOf(
         "Inicio automático" to { openAutostart() },
-        "Batería" to { openAppInfo() }), dismissLabel = "Luego")
+        "Batería" to { openAppInfo() }), dismissLabel = "Ahora no")
 }
 
 internal fun MainActivity.openAppInfo() {
@@ -758,38 +767,11 @@ internal fun MainActivity.rulesPlate(): View {
         if (Extras.hasCalendar(this)) "Si hoy hay un concierto o festival en tu calendario: fondo Concierto."
         else "Necesita leer tu agenda.")
     if (Prefs.ruleGig(this) && !Extras.hasCalendar(this)) card.addView(ui.secondary("Dar permiso de la agenda").apply {
-        setOnClickListener { calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+        setOnClickListener { askCalendar() }
     }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
     rule("Calma", "ruleCalm", Prefs.ruleCalm(this), "Con batería baja o «No molestar», el fondo animado va más lento para ahorrar.")
 
-    // Encore: fechas especiales
-    card.addView(ui.label("FECHAS ESPECIALES"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(18); bottomMargin = ui.dp(4) })
-    card.addView(ui.note("Ese día el widget lo celebra."))
-    Encore.all(this).forEachIndexed { i, (md, text) ->
-        card.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-            minimumHeight = ui.dp(48)
-            val shown = try { java.text.SimpleDateFormat("d MMM", I18n.locale(this@rulesPlate))
-                .format(java.text.SimpleDateFormat("MM-dd", java.util.Locale.US).parse(md)!!) } catch (e: Exception) { md }
-            addView(ui.text("$shown · $text", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(ui.textButton("Quitar").apply { setOnClickListener { Encore.remove(this@rulesPlate, i); RockWidget.updateAll(this@rulesPlate); refreshCard(card) } })
-        })
-    }
-    card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
-        setOnClickListener {
-            val c = java.util.Calendar.getInstance()
-            android.app.DatePickerDialog(this@rulesPlate, pickerTheme(), { _, _, m, d ->
-                val field = android.widget.EditText(this@rulesPlate).apply {
-                    hint = "Por ejemplo: Mi primer concierto"; setSingleLine()
-                    setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
-                }
-                ui.sheet("¿Qué se celebra?", content = field, actions = listOf("Guardar" to {
-                    val t = field.text.toString().trim()
-                    if (t.isNotEmpty()) { Encore.add(this@rulesPlate, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); RockWidget.updateAll(this@rulesPlate); refreshCard(card) }
-                }))
-            }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
-        }
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+    encoreSection(card)
 
     return card
 }
@@ -803,4 +785,41 @@ internal fun colorName(c: Int): String {
         "#F2C6D2" to "Rosa claro", "#D6DCE0" to "Gris perla", "#C6EBD9" to "Menta", "#C7E2F5" to "Celeste",
         "#F7D3BC" to "Durazno", "#F3EBD8" to "Crema", "#E4D9CC" to "Arena", "#CFDCC8" to "Salvia")
     return names.entries.firstOrNull { android.graphics.Color.parseColor(it.key) == c }?.value ?: "Color"
+}
+
+
+/** Fechas especiales (Encore): en Estilo › Automático y en una hoja desde Widgets. */
+internal fun MainActivity.encoreSection(card: LinearLayout) {
+    // Encore: fechas especiales
+    card.addView(ui.label("FECHAS ESPECIALES"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(18); bottomMargin = ui.dp(4) })
+    card.addView(ui.note("Ese día el widget lo celebra."))
+    Encore.all(this).forEachIndexed { i, (md, text) ->
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            minimumHeight = ui.dp(48)
+            val shown = try { java.text.SimpleDateFormat("d MMM", I18n.locale(this@encoreSection))
+                .format(java.text.SimpleDateFormat("MM-dd", java.util.Locale.US).parse(md)!!) } catch (e: Exception) { md }
+            addView(ui.text("$shown · $text", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(ui.textButton("Quitar").apply { setOnClickListener { Encore.remove(this@encoreSection, i); RockWidget.updateAll(this@encoreSection); refreshCard(card) } })
+        })
+    }
+    card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
+        setOnClickListener {
+            val c = java.util.Calendar.getInstance()
+            android.app.DatePickerDialog(this@encoreSection, pickerTheme(), { _, _, m, d ->
+                val field = android.widget.EditText(this@encoreSection).apply {
+                    hint = "Por ejemplo: Mi primer concierto"; setSingleLine()
+                    setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
+                }
+                ui.sheet("¿Qué se celebra?", content = field, actions = listOf("Guardar" to {
+                    val t = field.text.toString().trim()
+                    if (t.isNotEmpty()) { Encore.add(this@encoreSection, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); RockWidget.updateAll(this@encoreSection); refreshCard(card) }
+                }))
+            }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
+        }
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+}
+
+internal fun MainActivity.encorePlate(): View = plate {
+    ui.plateCard().apply { addView(ui.sectionTitle("Fechas especiales")); encoreSection(this) }
 }

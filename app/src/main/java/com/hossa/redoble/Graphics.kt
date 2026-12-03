@@ -30,9 +30,9 @@ object Graphics {
     val DIM = Color.parseColor("#645A52")
     val INK = Color.parseColor("#0E0B09")
     val ALERT = Color.parseColor("#E24B4A")
-    /** Color de batería baja según el tema (ámbar en Lujo, magenta en Neón). */
+    /** Color de batería baja según el tema (ámbar en Lujo, rojo neón en Neón). */
     fun alert(ctx: Context): Int = when (Themes.current(ctx).family) {
-        "lujo" -> Color.parseColor("#E0A040"); "neon" -> Color.parseColor("#FF3DA5"); else -> ALERT
+        "lujo" -> Color.parseColor("#E0A040"); "neon" -> Color.parseColor("#FF4A3D"); else -> ALERT
     }
 
     /** Gradiente de metal pulido (con reflejo de madera). */

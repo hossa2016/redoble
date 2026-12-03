@@ -70,6 +70,8 @@ internal fun MainActivity.weatherPlate(): View {
                         WeatherWorker.schedule(this)
                         RockWidget.updateAll(this)
                         onUiDelayed(5000) { refreshCityStatus() }
+                        // En el primer uso, el botón pasa de «Ahora no» a «Siguiente»
+                        if (!Prefs.onboarded(this)) build()
                     }
                     when {
                         offline -> setStatus(Ui.ALERT, null, "Sin conexión. Inténtalo cuando vuelva la red.")
@@ -86,6 +88,7 @@ internal fun MainActivity.weatherPlate(): View {
         }
     }
     save.setOnClickListener { doSave() }
+    cityField = field; citySave = { doSave() }
     field.setOnEditorActionListener { _, action, _ ->
         if (action == EditorInfo.IME_ACTION_DONE) { doSave(); true } else false
     }
@@ -168,7 +171,7 @@ internal fun MainActivity.setlistPlate(): View {
         card.addView(ui.segmented(Prefs.GROUP_NAMES.indices.map { it to Prefs.groupName(this, it) }, group) { appsGroup = it; refreshCard(card) },
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
         card.addView(ui.note(if (group == 0) I18n.tr(this, "«{}» también las usa el widget Completo.").replace("{}", Prefs.groupName(this, 0))
-            else "Para usar este grupo en una copia del widget Apps: Widgets › Apps › Tus copias › toca una."),
+            else "Para usar este grupo en una copia del widget Apps: Widgets › Apps › «Widgets de Apps» › toca una."),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
         card.addView(ui.textButton(I18n.tr(this, "Ponerle nombre a «{}»").replace("{}", Prefs.groupName(this, group))).apply {
             setTextColor(ui.accentText)
@@ -188,7 +191,7 @@ internal fun MainActivity.setlistPlate(): View {
     })
 
     // Estilo de los íconos: un solo control con muestras (Estilo › Íconos y la ficha de Apps)
-    card.addView(ui.actionRow(I18n.tr(this, "Íconos: {}").replace("{}", I18n.tr(this, IconStyles.name(Prefs.iconMode(this)))), R.drawable.ic_image,
+    if (screen != "w:apps") card.addView(ui.actionRow(I18n.tr(this, "Íconos: {}").replace("{}", I18n.tr(this, IconStyles.name(Prefs.iconMode(this)))), R.drawable.ic_image,
         I18n.tr(this, "Silueta, color, tinte, cristal o neón")).apply {
         setOnClickListener { styleTab = "iconos"; goTab(2) }
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
@@ -371,7 +374,7 @@ internal fun MainActivity.headerExtrasPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note("Si suena en las próximas 24 horas."))
     card.addView(switchRow("Próximo evento de la agenda", Prefs.showAgenda(this) && Extras.hasCalendar(this)) { on ->
-        if (on && !Extras.hasCalendar(this)) { calForHeader = true; calendarPerm.launch(android.Manifest.permission.READ_CALENDAR) }
+        if (on && !Extras.hasCalendar(this)) { calForHeader = true; askCalendar() }
         else { Prefs.setShowAgenda(this, on); RockWidget.updateAll(this); refreshCard(card) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note(if (Extras.hasCalendar(this)) "Permiso del calendario dado ✓" else "Pide permiso para leer tu calendario.",

@@ -27,12 +27,15 @@ object AddFlow {
      * Permiso de Xiaomi para poner cosas en el inicio (operación interna 10017).
      * true = dado, false = falta, null = no se pudo saber (otros teléfonos o versiones).
      */
+    /** Valor crudo del permiso de Xiaomi (para el diagnóstico); -1 si no se pudo leer. */
+    var lastOp = -1; private set
+
     fun xiaomiShortcutAllowed(ctx: Context): Boolean? {
         if (!isXiaomi()) return null
         return try {
             val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
             val m = AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
-            when (m.invoke(ops, 10017, Process.myUid(), ctx.packageName) as Int) {
+            when ((m.invoke(ops, 10017, Process.myUid(), ctx.packageName) as Int).also { lastOp = it }) {
                 AppOpsManager.MODE_ALLOWED -> true
                 AppOpsManager.MODE_IGNORED, AppOpsManager.MODE_ERRORED -> false
                 else -> null  // «preguntar» u otro valor de HyperOS: se intenta igual
@@ -60,18 +63,21 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
     if (!ok) { showManualSteps(cls, unsupported = true); return false }
     pendingPin = null
     addingCls = cls
-    toast("Esperando a tu pantalla de inicio…")
     val started = System.currentTimeMillis()
+    addStartedAt = started; addBefore = before
     val pausedBefore = pausedAt
+    // Espera visible, con «Cancelar» (N-4)
+    actionBar("Esperando a tu pantalla de inicio…", "Cancelar", 30_000) { addingCls = null }
     fun check(n: Int) {
         onUiDelayed(1000) {
+            if (addingCls != cls) return@onUiDelayed
             val now = AddFlow.count(this, cls)
             if (now > before || pausedAt <= pausedBefore && System.currentTimeMillis() - started > 4000 || n >= 30) addingCls = null
             when {
-                now > before -> { toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
+                now > before -> { hideActionBar(); toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
                 // Salió la ventana del launcher (Prisma pasó a segundo plano): se espera sin molestar
                 pausedAt > pausedBefore -> if (n < 30) check(n + 1) else addingCls = null
-                System.currentTimeMillis() - started > 4000 -> showManualSteps(cls, unsupported = false)
+                System.currentTimeMillis() - started > 4000 -> { hideActionBar(); showManualSteps(cls, unsupported = false) }
                 else -> check(n + 1)
             }
         }
@@ -119,6 +125,14 @@ internal fun MainActivity.openMiuiPermissions() {
 
 /** Al volver de los permisos: si quedó un widget pendiente y ya hay permiso, se reintenta solo. */
 internal fun MainActivity.retryPendingPin() {
+    // Al volver de la ventana del inicio: se revisa una vez y se suelta la espera (no quedan 30 s bloqueados)
+    addingCls?.let { c ->
+        if (pausedAt > addStartedAt) onUiDelayed(1200) {
+            if (addingCls != c) return@onUiDelayed
+            addingCls = null; hideActionBar()
+            if (AddFlow.count(this, c) > addBefore) { toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(c))); build() }
+        }
+    }
     val cls = pendingPin ?: return
     if (AddFlow.xiaomiShortcutAllowed(this) == false) return
     pendingPin = null

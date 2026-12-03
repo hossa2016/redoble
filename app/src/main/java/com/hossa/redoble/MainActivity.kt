@@ -57,6 +57,12 @@ class MainActivity : AppCompatActivity() {
     /** "main", "ready" (Todo listo) o "w:<id>" (ficha de un widget). */
     internal var screen = "main"
     internal var addingCls: Class<*>? = null
+    internal var addStartedAt = 0L
+    internal var addBefore = 0
+    internal val navStack = ArrayList<NavPlace>()
+    internal var fondoDepth = false
+    internal var cityField: android.widget.EditText? = null
+    internal var citySave: (() -> Unit)? = null
     internal var styleTab = "estilo"
     /** Foto del estilo al entrar a Estilo, para «Deshacer cambios». */
     internal var styleSnap: String? = null
@@ -160,8 +166,9 @@ class MainActivity : AppCompatActivity() {
         // Un solo permiso de agenda para todo (PC-4); solo el interruptor del Completo enciende su línea
         if (calForHeader) Prefs.setShowAgenda(this, ok)
         calForHeader = false
+        calAfter?.invoke(ok); calAfter = null
         if (!ok) toast("Sin permiso de la agenda no se ven tus eventos")
-        Poster.forget(); RockWidget.updateAll(this); Kit.updateAll(this); build()
+        Poster.forget(); RockWidget.updateAll(this); Kit.updateAll(this); PosterWidget.updateAll(this); build()
     }
 
     /** Android 13+: permiso para que se vea la notificación del widget en vivo. */
@@ -186,11 +193,12 @@ class MainActivity : AppCompatActivity() {
         if (!ok) { Prefs.setBtBattery(this, false); toast("Sin ese permiso no se puede leer la batería de los audífonos") }
         HeadlineWidget.updateAll(this); build()
     }
-    /** Agenda para el Cartel (sin tocar el «próximo evento» de la cabecera). */
-    internal val posterCalPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (!ok) { Prefs.setPosterCalendar(this, false); toast("Sin permiso de la agenda el Cartel usa solo el show que escribas") }
-        Poster.forget()
-        PosterWidget.updateAll(this); build()
+    internal var calAfter: ((Boolean) -> Unit)? = null
+    /** El único pedido de agenda de la app (PC-4): mismo texto y mismo camino desde cualquier lugar. */
+    internal fun askCalendar(after: ((Boolean) -> Unit)? = null) {
+        if (Extras.hasCalendar(this)) { after?.invoke(true); return }
+        calAfter = after
+        calendarPerm.launch(android.Manifest.permission.READ_CALENDAR)
     }
     /** Foto para la Profundidad. */
     internal val depthPick = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -302,7 +310,7 @@ class MainActivity : AppCompatActivity() {
         maybeAskReview()
         if (intent?.getBooleanExtra("askCalendar", false) == true) {
             intent.removeExtra("askCalendar")
-            if (!Extras.hasCalendar(this)) calendarPerm.launch(android.Manifest.permission.READ_CALENDAR)
+            askCalendar()
         }
         // Pestañas viejas (Estilo 0, Widget 1, Música 2, Más 3) → destinos nuevos
         intent?.getIntExtra("tab", -1)?.takeIf { it in 0..3 }?.let { t ->
@@ -347,7 +355,7 @@ class MainActivity : AppCompatActivity() {
         val th = Themes.saved(this)
         applyUiMode()
         // El acento de la interfaz es el real del widget (CV-3); como texto se usa ui.accentText (contraste)
-        val base = if (th.light && th.usesUserAccent.not() && !Prefs.ownAccent(this, th.id))
+        val base = if (th.light && !Ui.light && th.usesUserAccent.not() && !Prefs.ownAccent(this, th.id))
             Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else th.accent(this)
         // En modo claro los acentos muy claros (plata, ámbar, cian) se oscurecen para que se lean
         val accent = if (Ui.light && androidx.core.graphics.ColorUtils.calculateLuminance(base) > 0.4)
@@ -513,18 +521,22 @@ class MainActivity : AppCompatActivity() {
             val active = RockWidget.hasWidgets(this@MainActivity)
             // Modo confiable: el chip dice si el widget está al día; si se congeló, lo avisa y lleva a arreglarlo
             val stale = active && Reliable.stale(this@MainActivity)
-            addView(LinearLayout(this@MainActivity).apply {
+            val pending = if (active) Ready.pending(this@MainActivity) else 0
+            if (active) addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 background = ui.rect(Ui.veil(0x0C), 12f, if (stale) Ui.ALERT else Ui.veil(0x1A), 1f)
                 setPadding(ui.dp(10), ui.dp(8), ui.dp(12), ui.dp(8))
                 minimumHeight = ui.dp(40)
-                addView(ui.dot(if (stale) Ui.ALERT else if (active) Ui.OK else Ui.DIM), LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)))
-                addView(ui.text(when { stale -> I18n.tr(this@MainActivity, "Widget sin actualizar · toca para arreglar")
-                    active -> Reliable.label(this@MainActivity); else -> I18n.tr(this@MainActivity, "Widget sin agregar · toca para agregar") },
-                    ui.cond, 14f, if (stale) Ui.HEAD else Ui.MUTED).apply { setPadding(ui.dp(6), 0, 0, 0) })
+                addView(ui.dot(if (stale) Ui.ALERT else if (pending > 0) ui.accentText else Ui.OK), LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)))
+                addView(ui.text(when {
+                    stale -> I18n.tr(this@MainActivity, "Widget sin actualizar · toca para arreglar")
+                    pending > 0 -> Reliable.label(this@MainActivity) + " · " + I18n.tr(this@MainActivity, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar").replace("{}", pending.toString()) + " ›"
+                    else -> Reliable.label(this@MainActivity) + " · " + I18n.tr(this@MainActivity, "Todo listo") },
+                    ui.cond, 14f, if (stale || pending > 0) Ui.HEAD else Ui.MUTED).apply { setPadding(ui.dp(6), 0, 0, 0) })
                 isClickable = true
-                setOnClickListener { if (stale) showReliable() else if (active) openReady() else goTab(1) }
+                contentDescription = null
+                setOnClickListener { if (stale) showReliable() else openReady() }
             }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(6) })
         }
         return LinearLayout(this).apply {
@@ -532,7 +544,6 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(ui.dp(20), ui.dp(14), ui.dp(8), ui.dp(18))
             addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(gearButton())
         }
     }
 

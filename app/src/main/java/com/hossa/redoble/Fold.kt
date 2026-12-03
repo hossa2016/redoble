@@ -62,9 +62,8 @@ internal fun MainActivity.fold(card: View, key: String, summary: String? = null)
         title.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         open = !open
         if (open) {
-            // Solo una abierta a la vez: se cierra la que estaba abierta
-            openSections.filter { it != key }.forEach { folds[it]?.invoke(false) }
-            openSections.clear(); openSections.add(key)
+            // Puedes tener varias abiertas a la vez (IA-9)
+            openSections.add(key)
         } else openSections.remove(key)
         Prefs.setOpenSections(this, openSections)
         show(open, true)

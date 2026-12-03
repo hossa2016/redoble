@@ -16,10 +16,11 @@ import android.widget.ProgressBar
 
 internal val NAV = listOf(
     Triple(0, "Inicio", R.drawable.ic_home), Triple(1, "Widgets", R.drawable.ic_grid),
-    Triple(2, "Estilo", R.drawable.ic_palette), Triple(3, "Música", R.drawable.ic_music))
+    Triple(2, "Estilo", R.drawable.ic_palette), Triple(3, "Música", R.drawable.ic_music), Triple(4, "Ajustes", R.drawable.ic_gear))
 
 /** Cambia de destino (y vuelve a la pantalla principal si había una ficha abierta). */
 internal fun MainActivity.goTab(t: Int) {
+    navStack.clear()
     if (t == 2 && Prefs.navTab(this) != 2) styleSnap = null   // al entrar a Estilo se toma la foto para «Deshacer»
     screen = "main"
     Prefs.setNavTab(this, t)
@@ -63,14 +64,15 @@ internal fun MainActivity.bottomNav(): View {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             minimumHeight = ui.dp(60); isClickable = true; background = ui.rowBg()
             contentDescription = I18n.tr(this@bottomNav, label) + if (on) ", " + I18n.tr(this@bottomNav, "seleccionado") else ""
+            tabRole(this)
             addView(FrameLayout(this@bottomNav).apply {
                 background = if (on) ui.rect(ui.accentSoft, 14f) else null
                 addView(ImageView(this@bottomNav).apply {
                     setImageResource(icon); imageTintList = ColorStateList.valueOf(if (on) ui.accentText else Ui.MUTED)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.CENTER))
-            }, LinearLayout.LayoutParams(ui.dp(56), ui.dp(30)))
-            addView(ui.text(label, if (on) ui.condSemi else ui.cond, 14f, if (on) Ui.HEAD else Ui.MUTED).apply { gravity = Gravity.CENTER })
+            }, LinearLayout.LayoutParams(ui.dp(52), ui.dp(30)))
+            addView(ui.text(label, if (on) ui.condSemi else ui.cond, 14f, if (on) Ui.HEAD else Ui.MUTED).apply { gravity = Gravity.CENTER; maxLines = 1; ui.fitText(this, 14, 12) })
             setOnClickListener { tick(); if (i != cur || screen != "main") goTab(i) else scroll?.smoothScrollTo(0, 0) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
     }
@@ -86,7 +88,6 @@ internal fun MainActivity.tabHeader(title: String, sub: String? = null): View = 
         addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply { if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true })
         if (sub != null) addView(ui.text(sub, ui.cond, 15f, Ui.MUTED))
     }, LinearLayout.LayoutParams(0, -2, 1f))
-    if (Prefs.navTab(this@tabHeader) != 4) addView(gearButton())
 }
 
 internal fun MainActivity.gearButton(): View = FrameLayout(this).apply {
@@ -120,8 +121,31 @@ internal fun MainActivity.backHeader(title: String, backLabel: String): View = L
     })
 }
 
+/** Lugar actual (pantalla, destino, pestaña de Estilo y desplazamiento). */
+internal class NavPlace(val screen: String, val tab: Int, val styleTab: String, val y: Int)
+
+/** Guarda dónde estás antes de abrir una ficha o «Todo listo» (N-2). */
+internal fun MainActivity.pushNav() {
+    navStack.add(NavPlace(screen, Prefs.navTab(this), styleTab, scroll?.scrollY ?: 0))
+    if (navStack.size > 12) navStack.removeAt(0)
+}
+
+/** Nombre del lugar al que lleva «Volver». */
+internal fun MainActivity.backLabel(): String {
+    val p = navStack.lastOrNull() ?: return "Inicio"
+    return when {
+        p.screen == "ready" -> "Todo listo"
+        p.screen.startsWith("w:") -> WidgetCatalog.byId(p.screen.removePrefix("w:"))?.name ?: "Widgets"
+        else -> NAV.firstOrNull { it.first == p.tab }?.second ?: "Inicio"
+    }
+}
+
+/** «Volver» y «Atrás»: al lugar de donde viniste, con su desplazamiento. */
 internal fun MainActivity.goBack() {
-    screen = "main"; build(); scroll?.post { scroll?.scrollTo(0, 0) }
+    val p = if (navStack.isEmpty()) null else navStack.removeAt(navStack.size - 1)
+    if (p == null) { screen = "main"; build(); scroll?.post { scroll?.scrollTo(0, 0) }; return }
+    screen = p.screen; styleTab = p.styleTab; Prefs.setNavTab(this, p.tab)
+    build(); scroll?.post { scroll?.scrollTo(0, p.y) }
 }
 
 // ------------------------------------------------------------------ Inicio
@@ -130,22 +154,14 @@ internal fun MainActivity.homeView(col: LinearLayout) {
     col.addView(topBar())
     val hasWidget = WidgetCatalog.placedCount(this) > 0
     if (!hasWidget) col.addView(plate { widgetPlate() })
-    // Estado: «Todo listo» o «2 cosas por revisar ›»
-    val pending = Ready.pending(this)
-    col.addView(ui.plateCard().apply {
-        addView(ui.actionRow(if (pending == 0) "Todo listo" else I18n.tr(this@homeView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
-            .replace("{}", pending.toString()), if (pending == 0) R.drawable.ic_check else R.drawable.ic_warn,
-            if (!hasWidget) I18n.tr(this@homeView, "Permisos y diagnóstico al día") else I18n.tr(this@homeView, "Permisos, batería y {}").replace("{}", Reliable.label(this@homeView).lowercase(I18n.locale(this@homeView)))).apply {
-            setOnClickListener { openReady() }
-        })
-    })
     placedCarousel()?.let { col.addView(it) }
     // Atajos
     col.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(14))
         listOf(Triple("Cambiar estilo", R.drawable.ic_palette) { goTab(2) },
-            Triple("Agregar widget", R.drawable.ic_add) { goTab(1) },
+            if (Widgets.has(this, Widgets.FULL)) Triple("Ver widgets", R.drawable.ic_grid) { goTab(1) }
+            else Triple("Agregar el Completo", R.drawable.ic_add) { addWidget(RockWidget::class.java) },
             Triple("Escenarios", R.drawable.ic_image) { scroll?.let { sv -> col.findViewWithTag<View>("galeria")?.let { g -> sv.smoothScrollTo(0, g.top) } } })
             .forEachIndexed { n, (label, icon, act) ->
                 addView(LinearLayout(this@homeView).apply {
@@ -165,7 +181,7 @@ internal fun MainActivity.homeView(col: LinearLayout) {
 
 // ------------------------------------------------------------------ Estilo (editor unificado)
 
-internal val STYLE_TABS = listOf("estilo" to "Estilo", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
+internal val STYLE_TABS = listOf("estilo" to "Tema", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
 
 /** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas.
  *  La vista previa se deja puesta entre un toque y otro (sacarla reinicia el video). */
@@ -186,7 +202,8 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     while (top.childCount > 1) top.removeViewAt(1)
     while (box.childCount > 1) box.removeViewAt(1)
     val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, ui.dp(16), 0) }
-    side.addView(ui.text(Themes.saved(this).name, ui.anton, 22f, Ui.HEAD).apply { maxLines = 1 })
+    side.addView(ui.text(Themes.saved(this).name, ui.anton, 26f, Ui.HEAD).apply { maxLines = 1 })
+    side.addView(ui.text("Toca la vista previa para verla en grande", ui.cond, 14f, Ui.DIM))
     val snap = styleSnap
     if (snap != null && snap != Backup.shareCode(this)) side.addView(ui.secondary("Deshacer cambios").apply {
         setOnClickListener {
@@ -195,17 +212,23 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
             Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
             toast("Estilo como estaba"); build()
         }
-    }, LinearLayout.LayoutParams(-2, ui.dp(44)).apply { topMargin = ui.dp(6) })
+    }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(10) })
     top.addView(side, LinearLayout.LayoutParams(0, -2, 1f))
-    val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(ui.dp(12), ui.dp(2), ui.dp(12), ui.dp(6)) }
-    STYLE_TABS.forEach { (id, label) ->
-        chips.addView(ui.option(label, id == styleTab).apply {
-            textSize = 15f; setPadding(ui.dp(12), 0, ui.dp(12), 0)
-            contentDescription = I18n.tr(this@styleSticky, label) + if (id == styleTab) ", " + I18n.tr(this@styleSticky, "seleccionado") else ""
-            setOnClickListener { styleTab = id; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
-        }, LinearLayout.LayoutParams(-2, ui.dp(44)).apply { marginEnd = ui.dp(4) })
+    // Las 6 pestañas en dos filas de 3 (todas a la vista, sin deslizar) y de 48 dp
+    val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(14), ui.dp(4), ui.dp(14), ui.dp(8)) }
+    STYLE_TABS.chunked(3).forEach { three ->
+        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        three.forEachIndexed { n, (id, label) ->
+            r.addView(ui.option(label, id == styleTab).apply {
+                textSize = 15f; setPadding(ui.dp(6), 0, ui.dp(6), 0); ui.fitText(this, 15, 12)
+                contentDescription = I18n.tr(this@styleSticky, label) + if (id == styleTab) ", " + I18n.tr(this@styleSticky, "seleccionado") else ""
+                tabRole(this)
+                setOnClickListener { styleTab = id; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
+            }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { if (n > 0) marginStart = ui.dp(6) })
+        }
+        chips.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     }
-    box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
+    box.addView(chips)
     box.addView(View(this).apply { setBackgroundColor(Ui.veil(0x12)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
 }
 
@@ -214,8 +237,8 @@ internal fun MainActivity.styleView(col: LinearLayout) {
     col.setPadding(0, ui.dp(12), 0, ui.dp(24))
     when (styleTab) {
         "acento" -> col.addView(plate { accentPlate() })
-        "fondo" -> { col.addView(plate { wallpaperPlate() }); col.addView(plate { depthPlate() }); col.addView(plate { widgetBgPlate() }) }
-        "iconos" -> { col.addView(plate { iconStylePlate() }); col.addView(plate { phoneIconsPlate() }) }
+        "fondo" -> { col.addView(plate { wallpaperPlate() }); col.addView(plate { widgetBgPlate() }) }
+        "iconos" -> { col.addView(plate { iconStylePlate() }); if (Prefs.labOn(this)) col.addView(plate { phoneIconsPlate() }) }
         "letra" -> col.addView(plate { themePlate("letra") })
         "auto" -> col.addView(plate { rulesPlate() })
         else -> col.addView(plate { themePlate("tema") })
@@ -245,7 +268,7 @@ internal fun MainActivity.iconStylePlate(): View {
                 }, FrameLayout.LayoutParams(ui.dp(if (m == 1 || m == 3) 40 else 24), ui.dp(if (m == 1 || m == 3) 40 else 24), Gravity.CENTER))
             }, LinearLayout.LayoutParams(ui.dp(46), ui.dp(46)))
             addView(ui.text(if (m == 1) "Color" else name, if (on) ui.condSemi else ui.cond, 14f, if (on) Ui.HEAD else Ui.MUTED).apply {
-                gravity = Gravity.CENTER; ui.fitText(this, 14, 10); setPadding(0, ui.dp(4), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
+                gravity = Gravity.CENTER; ui.fitText(this, 14, 12); setPadding(0, ui.dp(4), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
             setOnClickListener {
                 if (on) return@setOnClickListener
                 Prefs.setIconMode(this@iconStylePlate, m); Graphics.clearIcons()
@@ -291,12 +314,18 @@ internal fun MainActivity.labPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Laboratorio"))
     card.addView(ui.note("Funciones en prueba: pueden fallar en algunos teléfonos. Puedes apagarlas cuando quieras."))
+    card.addView(switchRow("Funciones experimentales", Prefs.labOn(this)) { on ->
+        Prefs.setLabOn(this, on)
+        if (!on) { Prefs.setPanelOn(this, false); PanelService.sync(this) }
+        refreshCard(card)
+    })
+    if (!Prefs.labOn(this)) { card.addView(ui.note("Apagadas: el Panel y el tema de íconos del teléfono no se muestran.")); return card }
     card.addView(panelPlate().apply { (layoutParams as? LinearLayout.LayoutParams)?.setMargins(0, ui.dp(12), 0, 0); background = ui.rect(Ui.WELL, 14f) })
     card.addView(ui.actionRow("Tema de íconos para todo el teléfono", R.drawable.ic_image, I18n.tr(this, "En Estilo › Íconos")).apply {
         setOnClickListener { styleTab = "iconos"; goTab(2) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    card.addView(ui.actionRow("Contar cómo te fue", R.drawable.ic_open, "Abre una nota en GitHub").apply {
-        setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/hossa2016/redoble/issues/new"))) } catch (e: Exception) { } }
+    card.addView(ui.actionRow("Contar cómo te fue", R.drawable.ic_share, "Por correo, WhatsApp o la app que quieras").apply {
+        setOnClickListener { feedbackSheet() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     return card
 }
@@ -329,7 +358,15 @@ internal fun MainActivity.busyRow(key: String, retry: (() -> Unit)? = null): Vie
 }
 
 /** Barra con «Deshacer» durante 8 s (escenarios, plantillas). */
-internal fun MainActivity.undoBar(msg: String, undo: () -> Unit) {
+internal fun MainActivity.undoBar(msg: String, undo: () -> Unit) = actionBar(msg, "Deshacer", 8000, undo)
+
+/** Quita la barra de abajo (deshacer o espera). */
+internal fun MainActivity.hideActionBar() {
+    findViewById<android.view.ViewGroup>(android.R.id.content)?.let { h -> h.findViewWithTag<View>("undo")?.let { h.removeView(it) } }
+}
+
+/** Barra de abajo con un mensaje y un botón (Deshacer, Cancelar…), sobre la barra de navegación. */
+internal fun MainActivity.actionBar(msg: String, label: String, ms: Long, act: () -> Unit) {
     val host = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
     host.findViewWithTag<View>("undo")?.let { host.removeView(it) }
     val bar = LinearLayout(this).apply {
@@ -338,11 +375,12 @@ internal fun MainActivity.undoBar(msg: String, undo: () -> Unit) {
         setPadding(ui.dp(18), ui.dp(4), ui.dp(6), ui.dp(4))
         addView(ui.text(msg, ui.condMedium, 16f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
     }
-    bar.addView(ui.textButton("Deshacer").apply { setTextColor(ui.accentText)
-        setOnClickListener { host.removeView(bar); undo() } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    bar.addView(ui.textButton(label).apply { setTextColor(ui.accentText)
+        setOnClickListener { host.removeView(bar); act() } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
     val bottom = (navBar?.height ?: 0) + ui.dp(12)
     host.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(ui.dp(16), 0, ui.dp(16), bottom) })
-    bar.postDelayed({ host.removeView(bar) }, 8000)
+    I18n.translateTree(this, bar)
+    bar.postDelayed({ host.removeView(bar) }, ms)
 }
 
 // ------------------------------------------------------------------ RP-1: rehacer solo la tarjeta tocada
@@ -374,4 +412,34 @@ internal fun MainActivity.refreshCard(v: View) {
     // Lo que depende de todo: la vista previa y, en Estilo, la parte fija («Deshacer»)
     if (preview != null) updatePreview()
     if (screen == "main" && Prefs.navTab(this) == 2) stickyBox?.let { styleSticky(it); I18n.translateTree(this, it) }
+}
+
+
+/** TalkBack anuncia el botón como «pestaña» (AC-5). */
+internal fun tabRole(v: View) {
+    androidx.core.view.ViewCompat.setAccessibilityDelegate(v, object : androidx.core.view.AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.roleDescription = I18n.tr(host.context, "pestaña")
+        }
+    })
+}
+
+
+/** Comentarios: se escriben aquí y se mandan por la app que elijas (N-15). */
+internal fun MainActivity.feedbackSheet() {
+    val field = android.widget.EditText(this).apply {
+        hint = I18n.tr(this@feedbackSheet, "Qué te gustó, qué falló o qué falta"); setHintTextColor(Ui.DIM); setTextColor(Ui.HEAD)
+        typeface = ui.cond; textSize = 17f; background = ui.field(); minLines = 4; gravity = Gravity.TOP
+        setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
+    }
+    ui.sheet("Contar cómo te fue", content = field, actions = listOf("Enviar" to {
+        val t = field.text.toString().trim()
+        if (t.isNotEmpty()) try {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "Prisma Widgets ${BuildConfig.VERSION_NAME}")
+                putExtra(Intent.EXTRA_TEXT, t + "\n\n— Prisma ${BuildConfig.VERSION_NAME} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}")
+            }, I18n.tr(this, "Enviar con")))
+        } catch (e: Exception) { }
+    }), dismissLabel = "Cancelar")
 }

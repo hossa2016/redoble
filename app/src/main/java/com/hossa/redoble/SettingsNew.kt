@@ -78,7 +78,7 @@ internal fun MainActivity.posterPlate(): View {
     }, LinearLayout.LayoutParams(-1, ui.dp(48)))
     card.addView(switchRow("Buscar también en mi agenda", Prefs.posterCalendar(this) && Extras.hasCalendar(this)) { on ->
         Prefs.setPosterCalendar(this, on)
-        if (on && !Extras.hasCalendar(this)) posterCalPerm.launch(android.Manifest.permission.READ_CALENDAR)
+        if (on && !Extras.hasCalendar(this)) askCalendar { ok -> if (!ok) Prefs.setPosterCalendar(this, false) }
         else { PosterWidget.updateAll(this); refreshCard(card) }
     })
     return card
@@ -261,7 +261,7 @@ internal fun MainActivity.tilesPlate(): View {
 internal fun MainActivity.panelPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Panel de Prisma"))
-    card.addView(ui.note("Experimental: tu propio panel, con tu estilo.",
+    card.addView(ui.note("Una manija en el borde abre tu panel: hora, música, linterna, volumen y notificaciones. Necesita «Mostrar sobre otras apps».",
         "Una manija fina en el borde de la pantalla abre un panel con la hora, la música, la linterna, el volumen, accesos " +
         "a Wi-Fi, datos y Bluetooth, y tus notificaciones. No reemplaza el de Xiaomi (eso pide root): va aparte. Android no " +
         "deja que otras apps enciendan el Wi-Fi o los datos con un toque, así que esos botones abren su ajuste. Necesita el " +

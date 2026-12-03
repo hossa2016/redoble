@@ -70,7 +70,7 @@ object Rescue {
         }
         fun text(s: String, size: Float, c: Int) = TextView(a).apply { text = s; textSize = size; setTextColor(c); setPadding(0, 0, 0, dp(14)) }
         col.addView(text(I18n.tr(a, "Prisma se cerró la última vez"), 26f, Color.WHITE))
-        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló."), 17f, Color.parseColor("#BDB6AE")))
+        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Prisma en Inicio."), 17f, Color.parseColor("#BDB6AE")))
         fun button(label: String, primary: Boolean, click: () -> Unit) = Button(a).apply {
             text = I18n.tr(a, label); isAllCaps = false; textSize = 17f
             setTextColor(if (primary) Color.BLACK else Color.WHITE)
@@ -80,13 +80,18 @@ object Rescue {
             setOnClickListener { click() }
         }.also { col.addView(it, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(10) }) }
         button("Compartir el informe", true) { try { ErrorLog.share(a) } catch (e: Throwable) { } }
-        button("Abrir Prisma en Inicio", false) { onOpen(true) }
-        button("Abrir como estaba", false) { onOpen(false) }
+        button("Volver a empezar", false) { onOpen(true) }
+        button("Seguir donde estaba", false) { onOpen(false) }
+        // El rastro técnico queda tras «Ver detalles» (N-12)
         val log = if (ErrorLog.has(a)) ErrorLog.file(a).readText().takeLast(3000) else ""
-        if (log.isNotBlank()) col.addView(TextView(a).apply {
-            text = log; textSize = 11f; setTextColor(Color.parseColor("#8A837B")); typeface = android.graphics.Typeface.MONOSPACE
-            setPadding(0, dp(20), 0, 0); setTextIsSelectable(true)
-        })
+        if (log.isNotBlank()) {
+            val details = TextView(a).apply {
+                text = log; textSize = 13f; setTextColor(Color.parseColor("#BDB6AE")); typeface = android.graphics.Typeface.MONOSPACE
+                setPadding(0, dp(12), 0, 0); setTextIsSelectable(true); visibility = View.GONE
+            }
+            button("Ver detalles", false) { details.visibility = if (details.visibility == View.GONE) View.VISIBLE else View.GONE }
+            col.addView(details)
+        }
         a.setContentView(ScrollView(a).apply { setBackgroundColor(Color.parseColor("#0E0D0C")); addView(col) })
         col.gravity = Gravity.TOP
         col.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO

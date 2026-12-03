@@ -1007,3 +1007,108 @@ Abrir como estaba	Open as it was	Abrir como estava
 Para quitarlo: mantenlo presionado en tu inicio › Quitar. Sus botones controlan la música o el temporizador.	To remove it: long-press it on your home screen › Remove. Its buttons control the music or the timer.	Para remover: mantenha pressionado na tela inicial › Remover. Os botões controlam a música ou o timer.
 Después, estíralo a lo ancho y casi todo el alto. Tocar su hora abre sus ajustes.	Then stretch it to full width and almost full height. Tapping its time opens its settings.	Depois, estique na largura e quase toda a altura. Tocar na hora abre os ajustes.
 Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha.	To remove it: long-press it on your home screen › Remove. Tapping it opens this page.	Para remover: mantenha pressionado na tela inicial › Remover. Tocar nele abre esta ficha.
+# ---- 19.2: reauditoría
+Para que Prisma ponga el widget en tu inicio, HyperOS pide un permiso aparte.\n\n1. Toca «Abrir permisos».\n2. Entra a «Otros permisos».\n3. Activa «Accesos directos en la pantalla de inicio».\n\nAl volver, Prisma lo agrega solo.	For Prisma to put the widget on your home screen, HyperOS asks for a separate permission.\n\n1. Tap “Open permissions”.\n2. Go to “Other permissions”.\n3. Turn on “Home screen shortcuts”.\n\nWhen you come back, Prisma adds it by itself.	Para o Prisma colocar o widget na sua tela inicial, o HyperOS pede uma permissão à parte.\n\n1. Toque em «Abrir permissões».\n2. Entre em «Outras permissões».\n3. Ative «Atalhos na tela inicial».\n\nAo voltar, o Prisma adiciona sozinho.
+1. Mantén presionado un espacio vacío de la pantalla de inicio.\n2. Toca Widgets.\n3. Baja hasta «Prisma Widgets» (en Xiaomi está al final, en «Apps con widgets»).\n4. Elige «{}» y arrástralo.	1. Long-press an empty spot on your home screen.\n2. Tap Widgets.\n3. Scroll to “Prisma Widgets” (on Xiaomi it's at the end, under “Apps with widgets”).\n4. Pick “{}” and drag it.	1. Mantenha pressionado um espaço vazio da tela inicial.\n2. Toque em Widgets.\n3. Desça até «Prisma Widgets» (na Xiaomi fica no final, em «Apps com widgets»).\n4. Escolha «{}» e arraste.
+Agregar widgets desde la app	Add widgets from the app	Adicionar widgets pelo app
+Permiso de Xiaomi «Accesos directos en la pantalla de inicio».	Xiaomi permission “Home screen shortcuts”.	Permissão da Xiaomi «Atalhos na tela inicial».
+HyperOS no dice si está activo (código {}): revísalo una vez.	HyperOS doesn't say if it's on (code {}): check it once.	O HyperOS não diz se está ativo (código {}): confira uma vez.
+«Accesos directos en la pantalla de inicio», en Otros permisos.	“Home screen shortcuts”, under Other permissions.	«Atalhos na tela inicial», em Outras permissões.
+En {} primero se da un permiso: Prisma te lleva y lo agrega solo al volver.	On {} you first grant a permission: Prisma takes you there and adds it when you come back.	Na {} primeiro se dá uma permissão: o Prisma leva você e adiciona sozinho ao voltar.
+Sin widget, Prisma no se ve en tu inicio.	Without a widget, Prisma doesn't show on your home screen.	Sem widget, o Prisma não aparece na tela inicial.
+El Completo junta hora, clima, música y apps. Hay 14 más para elegir después.	Full brings time, weather, music and apps together. There are 14 more to pick later.	O Completo junta hora, clima, música e apps. Há mais 14 para escolher depois.
+Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras.	Seven styles, each with its own colors and fonts. Change it anytime.	Sete estilos, cada um com suas cores e fontes. Mude quando quiser.
+Para el clima, el sol y la frase del día. Puedes saltarlo.	For the weather, the sun and the phrase of the day. You can skip it.	Para o clima, o sol e a frase do dia. Você pode pular.
+Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes.	To show the song and its buttons in your widgets. Prisma doesn't read or keep your messages.	Para ver a música e seus botões nos widgets. O Prisma não lê nem guarda suas mensagens.
+Para ver la canción y los botones en tus widgets. Prisma no lee tus mensajes.	To show the song and buttons in your widgets. Prisma doesn't read your messages.	Para ver a música e os botões nos widgets. O Prisma não lê suas mensagens.
+Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras.	This is what's set. Adjust the rest in the app anytime.	Isto é o que ficou. O resto você ajusta no app quando quiser.
+Este estilo trae su propio color. Enciende el interruptor para cambiarlo.	This style has its own color. Turn on the switch to change it.	Este estilo tem cor própria. Ligue o interruptor para mudar.
+Este estilo usa el color que elijas abajo.	This style uses the color you pick below.	Este estilo usa a cor que você escolher abaixo.
+Funciones experimentales	Experimental features	Funções experimentais
+Apagadas: el Panel y el tema de íconos del teléfono no se muestran.	Off: the Panel and the phone icon theme are hidden.	Desligadas: o Painel e o tema de ícones do celular não aparecem.
+Por correo, WhatsApp o la app que quieras	By email, WhatsApp or any app you like	Por e-mail, WhatsApp ou o app que quiser
+Qué te gustó, qué falló o qué falta	What you liked, what failed or what's missing	O que você gostou, o que falhou ou o que falta
+Enviar	Send	Enviar
+Enviar con	Send with	Enviar com
+Ver widgets	See widgets	Ver widgets
+Volver a empezar	Start over	Começar de novo
+Seguir donde estaba	Continue where I was	Continuar de onde estava
+Ver detalles	See details	Ver detalhes
+Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Prisma en Inicio.	Sorry. Share the report so we can fix it: it has no personal data, only where it failed. “Start over” opens Prisma on Home.	Desculpe. Compartilhe o relatório para podermos corrigir: não tem dados pessoais, só onde falhou. «Começar de novo» abre o Prisma no Início.
+Pégalo en Ajustes › Copias, ayuda y más › Usar un diseño compartido	Paste it in Settings › Backups, help and more › Use a shared design	Cole em Ajustes › Cópias, ajuda e mais › Usar um design compartilhado
+Mi escenario en Prisma Widgets. Para usarlo: Prisma › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}	My look in Prisma Widgets. To use it: Prisma › Settings › Backups, help and more › Use a shared design, and paste this code:\n\n{}	Meu visual no Prisma Widgets. Para usar: Prisma › Ajustes › Cópias, ajuda e mais › Usar um design compartilhado, e cole este código:\n\n{}
+Para usar este grupo en una copia del widget Apps: Widgets › Apps › «Widgets de Apps» › toca una.	To use this group in an Apps widget copy: Widgets › Apps › “Apps widgets” › tap one.	Para usar este grupo numa cópia do widget Apps: Widgets › Apps › «Widgets de Apps» › toque em uma.
+Cumpleaños y aniversarios	Birthdays and anniversaries	Aniversários e datas
+pestaña	tab	aba
+Una manija en el borde abre tu panel: hora, música, linterna, volumen y notificaciones. Necesita «Mostrar sobre otras apps».	A handle on the edge opens your panel: time, music, flashlight, volume and notifications. Needs “Display over other apps”.	Uma alça na borda abre seu painel: hora, música, lanterna, volume e notificações. Precisa de «Mostrar sobre outros apps».
+Dar acceso a la música	Grant music access	Dar acesso à música
+Necesita leer tu agenda.	Needs to read your calendar.	Precisa ler sua agenda.
+Necesita ver la música que suena.	Needs to see the music playing.	Precisa ver a música que toca.
+Sin permiso de la agenda no se ven tus eventos	Without calendar access your events won't show	Sem permissão da agenda seus eventos não aparecem
+Sin ese permiso no se puede leer la batería de los audífonos	Without that permission the earbuds battery can't be read	Sem essa permissão não dá para ler a bateria dos fones
+Ese video es muy grande o no se pudo abrir (máximo 80 MB).	That video is too big or couldn't be opened (80 MB max).	Esse vídeo é grande demais ou não abriu (máximo 80 MB).
+No se pudo abrir esa foto. Prueba otra.	Couldn't open that photo. Try another.	Não foi possível abrir essa foto. Tente outra.
+No se pudo recortar el sujeto de esta foto: la hora va encima. Prueba otra foto o espera a que Google Play baje el recorte.	Couldn't cut out the subject of this photo: the time goes on top. Try another photo or wait for Google Play to download the cutout.	Não deu para recortar o sujeito desta foto: a hora fica por cima. Tente outra foto ou espere o Google Play baixar o recorte.
+¡Listo! Ahora aplícalo como fondo	Done! Now apply it as wallpaper	Pronto! Agora aplique como papel de parede
+{} no se pudieron bajar: revisa tu internet.	{} couldn't be downloaded: check your internet.	{} não puderam ser baixados: verifique sua internet.
+Crear con el estilo {}	Create with the {} style	Criar com o estilo {}
+Con la app Temas de Xiaomi	With Xiaomi's Themes app	Com o app Temas da Xiaomi
+Descargas › Prisma	Downloads › Prisma	Downloads › Prisma
+Descargas › Prisma › {}	Downloads › Prisma › {}	Downloads › Prisma › {}
+Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.	If nothing works, the icon styles still show in your Prisma widgets.	Se nada funcionar, os estilos de ícones continuam nos seus widgets do Prisma.
+Un tema de íconos de Xiaomi con el estilo de arriba. Puede no funcionar en todas las versiones de HyperOS.	A Xiaomi icon theme with the style above. It may not work on every HyperOS version.	Um tema de ícones da Xiaomi com o estilo de cima. Pode não funcionar em todas as versões do HyperOS.
+Quitar el show escrito	Remove the typed show	Remover o show escrito
+La cuenta regresiva del widget Cartel.	The countdown of the Poster widget.	A contagem regressiva do widget Cartaz.
+Estilo: {}	Style: {}	Estilo: {}
+Modo de esta app (no cambia el widget).	This app's mode (doesn't change the widget).	Modo deste app (não muda o widget).
+Leer la política de privacidad	Read the privacy policy	Ler a política de privacidade
+Guarda solo en tu teléfono qué escuchas, para el widget Mi semana, la Banda del día y tus afiches.	Keeps what you listen to only on your phone, for My week, Band of the day and your posters.	Guarda só no seu celular o que você ouve, para Minha semana, a Banda do dia e seus cartazes.
+Pausa la música para dormir. También desde el widget Para dormir, el pedal REVERB o el botón «Dormir» del centro de control.	Pauses music to sleep. Also from the Sleep widget, the REVERB pedal or the “Sleep” button in the control center.	Pausa a música para dormir. Também pelo widget Para dormir, o pedal REVERB ou o botão «Dormir» da central de controle.
+Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve.	With music on, your animated wallpaper switches to a concert scene with the cover's color. When paused, it goes back.	Com música, seu fundo animado vira uma cena de show com a cor da capa. Ao pausar, volta.
+Funciona con el fondo «Animado» (Estilo › Fondo)	Works with the “Animated” wallpaper (Style › Background)	Funciona com o fundo «Animado» (Estilo › Fundo)
+Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería.	It only moves with the screen on and on the home screen; opening an app or locking the phone pauses it to save battery.	Só se move com a tela ligada e na tela inicial; ao abrir um app ou bloquear o celular, pausa para não gastar bateria.
+Se ve en el Titular y en el panel cuando unos audífonos conectados informan su batería.	Shows in Headline and the panel when connected earbuds report their battery.	Aparece no Manchete e no painel quando fones conectados informam a bateria.
+Se ve la foto entera; los bordes se funden con el negro.	The whole photo shows; the edges fade into black.	A foto aparece inteira; as bordas se fundem com o preto.
+La foto cubre toda la pantalla; con Posición eliges qué parte se ve.	The photo fills the screen; use Position to choose which part shows.	A foto cobre a tela toda; com Posição você escolhe que parte aparece.
+Si HyperOS la cierra igual, el widget usa el reloj del sistema hasta que vuelvas a abrir la app.	If HyperOS still closes it, the widget uses the system clock until you open the app again.	Se o HyperOS fechar mesmo assim, o widget usa o relógio do sistema até você abrir o app de novo.
+Si tu versión de HyperOS no tiene esa opción, el teléfono no admite protectores de pantalla.	If your HyperOS version doesn't have that option, the phone doesn't support screen savers.	Se sua versão do HyperOS não tem essa opção, o celular não aceita protetores de tela.
+En Xiaomi conviene además dar Inicio automático.	On Xiaomi, also allow Autostart.	Na Xiaomi, também vale ativar o Início automático.
+En Estilo › Íconos	In Style › Icons	Em Estilo › Ícones
+Ponlos juntos o por separado; todos usan tu tema.	Use them together or separately; they all use your theme.	Use juntos ou separados; todos usam seu tema.
+Volver al original	Back to original	Voltar ao original
+¿Quitar todos los cambios del editor (orden, tamaños, letras y colores)?	Remove all editor changes (order, sizes, fonts and colors)?	Remover todas as mudanças do editor (ordem, tamanhos, fontes e cores)?
+{} min	{} min	{} min
+{} min esta semana	{} min this week	{} min esta semana
+Rojo neón	Neon red	Vermelho neon
+Azul noche	Night blue	Azul noite
+Azul petróleo	Petrol blue	Azul petróleo
+Verde bosque	Forest green	Verde floresta
+Vino	Wine	Vinho
+Café	Brown	Marrom
+Mostaza oscuro	Dark mustard	Mostarda escuro
+Pizarra	Slate	Ardósia
+Grafito	Graphite	Grafite
+Rosa claro	Light pink	Rosa-claro
+Gris perla	Pearl gray	Cinza-pérola
+Menta	Mint	Menta
+Celeste	Sky blue	Azul-celeste
+Durazno	Peach	Pêssego
+Crema	Cream	Creme
+Arena	Sand	Areia
+Salvia	Sage	Sálvia
+Titular	Headline	Manchete
+Pedalera	Pedalboard	Pedaleira
+Píxel	Pixel	Pixel
+Hora dorada	Golden hour	Hora dourada
+Para dormir	Sleep	Para dormir
+Píxel neón	Neon pixel	Pixel neon
+Neón con lluvia e íconos que brillan: para el reloj Píxel.	Neon with rain and glowing icons: for the Pixel clock.	Neon com chuva e ícones que brilham: para o relógio Pixel.
+Ámbar y cristal líquido, íconos de vidrio: para el Titular.	Amber and liquid glass, glass icons: for Headline.	Âmbar e cristal líquido, ícones de vidro: para o Manchete.
+Reloj de puntos LED, batería y canción	LED dot clock, battery and song	Relógio de pontos LED, bateria e música
+Hora con degradado y el clima en una frase	Gradient time and the weather in one phrase	Hora com degradê e o clima numa frase
+Cuánta luz queda y la hora dorada	How much light is left and the golden hour	Quanta luz resta e a hora dourada
+Una banda nueva de rock cada día	A new rock band every day	Uma banda nova de rock por dia
+Cuenta regresiva para tu próximo concierto	Countdown to your next concert	Contagem regressiva para seu próximo show
+Música hasta dormir: 15, 30 o 45 minutos	Music until you fall asleep: 15, 30 or 45 minutes	Música até dormir: 15, 30 ou 45 minutos
+Aleatorio, repetir, dormir y me gusta como pedales	Shuffle, repeat, sleep and like as pedals	Aleatório, repetir, dormir e curtir como pedais
+Grande (casi cuadrado): carátula arriba, título y botones abajo.	Large (almost square): cover on top, title and buttons below.	Grande (quase quadrado): capa em cima, título e botões embaixo.

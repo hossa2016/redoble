@@ -76,14 +76,14 @@ internal fun MainActivity.playerPlate(): View {
     // Un solo ajuste de color (antes eran dos que se pisaban)
     card.addView(ui.text("Color", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
     val colorMode = when { !Prefs.coverColor(this) -> 0; Prefs.coverAll(this) -> 2; else -> 1 }
-    card.addView(ui.segmented(listOf(0 to "Del tema", 1 to "Carátula", 2 to "Carátula en todo"), colorMode) { m ->
+    card.addView(miniChoice(listOf(0 to "Del tema", 1 to "Carátula", 2 to "Carátula en todo"), colorMode, { m -> playerMini("normal", m) }) { m ->
         Prefs.setCoverColor(this, m > 0); Prefs.setCoverAll(this, m == 2)
         Stage.changed(this); RockWidget.updateAll(this); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
     card.addView(ui.note("«Carátula en todo»: mientras suena, la hora y el clima también toman el color del disco.", sp = 14f))
     // Piel del reproductor
     card.addView(ui.text("Aspecto del reproductor", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("normal" to "Carátula", "vinilo" to "Vinilo", "casete" to "Casete"), Prefs.playerSkin(this)) { s ->
+    card.addView(miniChoice(listOf("normal" to "Carátula", "vinilo" to "Vinilo", "casete" to "Casete"), Prefs.playerSkin(this), { k -> playerMini(k, colorMode) }) { s ->
         Prefs.setPlayerSkin(this, s); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); refreshCard(card)
     })
     card.addView(ui.note("Vinilo y Casete muestran cuánto va de la canción (se actualiza cada minuto)."))
@@ -335,7 +335,7 @@ internal fun MainActivity.sharePlate(): View {
                     color = android.graphics.Color.BLACK; textSize = 56f; textAlign = android.graphics.Paint.Align.CENTER; typeface = ui.condSemi }
                 c.drawText("PRISMA WIDGETS", 500f, 1050f, p)
                 p.textSize = 34f; p.typeface = ui.cond
-                c.drawText(I18n.tr(this@sharePlate, "Escanéalo y pégalo en Ajustes › Usar un diseño compartido"), 500f, 1110f, p)
+                c.drawText(I18n.tr(this@sharePlate, "Pégalo en Ajustes › Copias, ayuda y más › Usar un diseño compartido"), 500f, 1110f, p)
                 ShareArt.save(this@sharePlate, out, "diseno_qr")
             }
             onUi {
@@ -371,3 +371,68 @@ internal fun MainActivity.performancePlate(): View {
     return card
 }
 
+
+
+/** Opciones con una mini vista dibujada (MU-2): se ve el resultado antes de elegir. */
+internal fun <T> MainActivity.miniChoice(options: List<Pair<T, String>>, selected: T, draw: (T) -> android.graphics.Bitmap,
+                                        onPick: (T) -> Unit): View {
+    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    options.forEachIndexed { n, (value, label) ->
+        val on = value == selected
+        row.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL
+            isClickable = true; background = ui.rowBg(on); setPadding(ui.dp(4), ui.dp(8), ui.dp(4), ui.dp(6)); minimumHeight = ui.dp(48)
+            contentDescription = I18n.tr(this@miniChoice, label) + if (on) ", " + I18n.tr(this@miniChoice, "elegido") else ""
+            addView(android.widget.ImageView(this@miniChoice).apply {
+                setImageBitmap(draw(value)); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(-1, ui.dp(58)))
+            addView(ui.text(label, if (on) ui.condSemi else ui.cond, 14f, if (on) Ui.HEAD else Ui.MUTED).apply {
+                gravity = android.view.Gravity.CENTER; maxLines = 2; ui.fitText(this, 14, 12); setPadding(0, ui.dp(4), 0, 0)
+            }, LinearLayout.LayoutParams(-1, -2))
+            setOnClickListener { if (!on) { performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onPick(value) } }
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (n > 0) marginStart = ui.dp(6) })
+    }
+    return row
+}
+
+/** Mini reproductor dibujado: [skin] normal, vinilo o casete; [color] 0 tema, 1 carátula, 2 carátula en todo. */
+internal fun MainActivity.playerMini(skin: String, color: Int): android.graphics.Bitmap {
+    val d = resources.displayMetrics.density
+    val w = (104 * d).toInt(); val h = (58 * d).toInt()
+    val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(bmp)
+    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    val theme = ui.accent
+    val cover = android.graphics.Color.parseColor("#2FA8A0")   // color de una carátula de ejemplo
+    val playerInk = if (color == 0) theme else cover
+    val clockInk = if (color == 2) cover else android.graphics.Color.parseColor("#F2ECE4")
+    p.color = android.graphics.Color.parseColor("#1A1715")
+    c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 8 * d, 8 * d, p)
+    // la hora arriba (muestra si «en todo» la tiñe)
+    p.color = clockInk; p.textSize = 11 * d; p.typeface = ui.condSemi
+    c.drawText("12:30", 6 * d, 13 * d, p)
+    // la portada según el aspecto
+    val cx = 18 * d; val cy = 36 * d; val r = 13 * d
+    when (skin) {
+        "vinilo" -> {
+            p.color = android.graphics.Color.parseColor("#0B0A09"); c.drawCircle(cx, cy, r, p)
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 0.6f * d; p.color = android.graphics.Color.parseColor("#3A3532")
+            c.drawCircle(cx, cy, r * 0.75f, p); c.drawCircle(cx, cy, r * 0.55f, p); p.style = android.graphics.Paint.Style.FILL
+            p.color = cover; c.drawCircle(cx, cy, r * 0.35f, p)
+        }
+        "casete" -> {
+            p.color = android.graphics.Color.parseColor("#2A2623"); c.drawRoundRect(cx - r, cy - r * 0.7f, cx + r, cy + r * 0.7f, 2 * d, 2 * d, p)
+            p.color = cover; c.drawRect(cx - r * 0.8f, cy - r * 0.5f, cx + r * 0.8f, cy - r * 0.1f, p)
+            p.color = android.graphics.Color.parseColor("#E8E0D6"); c.drawCircle(cx - r * 0.45f, cy + r * 0.25f, r * 0.18f, p); c.drawCircle(cx + r * 0.45f, cy + r * 0.25f, r * 0.18f, p)
+        }
+        else -> { p.color = cover; c.drawRoundRect(cx - r, cy - r, cx + r, cy + r, 3 * d, 3 * d, p) }
+    }
+    // título, artista y barra con el color del reproductor
+    p.color = android.graphics.Color.parseColor("#F2ECE4"); c.drawRoundRect(36 * d, 27 * d, 84 * d, 30 * d, 2 * d, 2 * d, p)
+    p.color = android.graphics.Color.parseColor("#8A837B"); c.drawRoundRect(36 * d, 33 * d, 70 * d, 36 * d, 2 * d, 2 * d, p)
+    p.color = android.graphics.Color.parseColor("#3A3532"); c.drawRoundRect(36 * d, 43 * d, 98 * d, 45 * d, 1 * d, 1 * d, p)
+    p.color = playerInk; c.drawRoundRect(36 * d, 43 * d, 66 * d, 45 * d, 1 * d, 1 * d, p)
+    c.drawCircle(92 * d, 31 * d, 5 * d, p)
+    return bmp
+}

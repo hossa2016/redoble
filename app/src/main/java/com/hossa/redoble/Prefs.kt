@@ -482,6 +482,8 @@ object Prefs {
     fun setBtBattery(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("btBattery", v).apply()
 
     /** Panel propio (experimental): encendido y en qué borde va la manija. */
+    fun labOn(ctx: Context) = p(ctx).getBoolean("labOn", true)
+    fun setLabOn(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("labOn", v).apply()
     fun panelOn(ctx: Context) = p(ctx).getBoolean("panelOn", false)
     fun setPanelOn(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("panelOn", v).apply()
     fun panelSide(ctx: Context) = p(ctx).getString("panelSide", "der") ?: "der"
