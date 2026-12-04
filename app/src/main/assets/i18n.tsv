@@ -1166,7 +1166,6 @@ Música sin conectar (opcional)	Music not connected (optional)	Música não cone
 «{}» también las usa el widget Completo.	The Full widget also uses “{}”.	O widget Completo também usa «{}».
 Por ejemplo: Trabajo	For example: Work	Por exemplo: Trabalho
 Solo se lee en el teléfono; nada sale de él.	It's only read on your phone; nothing leaves it.	Só é lida no celular; nada sai dele.
-«concierto», «festival», «show», «toque» o «tour». Se muestra el más cercano.	“concert”, “festival”, “show”, “gig” or “tour”. The nearest one is shown.	«show», «festival», «concerto», «toque» ou «turnê». Mostra o mais próximo.
 Banda, festival o plan	Band, festival or plan	Banda, festival ou plano
 Lugar (opcional)	Place (optional)	Lugar (opcional)
 Buscar también en mi agenda	Also search my calendar	Buscar também na minha agenda
@@ -1185,3 +1184,49 @@ Ese botón ya está	That button is already there	Esse botão já está lá
 No se agregó	It wasn't added	Não foi adicionado
 Agrégalo desde Editar en el centro de control	Add it from Edit in the control center	Adicione pelo Editar na central de controle
 Ver la vista previa	Show the preview	Ver a prévia
+Escribe tu próximo concierto, viaje o fecha especial. Si activas la agenda, también usa eventos que digan «concierto», «festival», «show», «toque» o «tour». Se muestra el más cercano.	Type your next concert, trip or special date. If you turn on the calendar, it also uses events that say “concert”, “festival”, “show”, “gig” or “tour”. The nearest one is shown.	Escreva seu próximo show, viagem ou data especial. Se ativar a agenda, também usa eventos que digam «show», «festival», «concerto», «toque» ou «turnê». Mostra o mais próximo.
+Elige una foto con un sujeto claro (una persona, una montaña, una guitarra). Prisma lo recorta en tu teléfono, sin subir nada, y pone la hora entre el fondo y el sujeto. Es un fondo de pantalla propio: se redibuja una vez por minuto solo mientras lo ves. La primera vez, Google Play puede tardar un minuto en bajar el recorte.	Pick a photo with a clear subject (a person, a mountain, a guitar). Prisma cuts it out on your phone, without uploading anything, and puts the time between the background and the subject. It's its own wallpaper: it redraws once a minute only while you see it. The first time, Google Play may take a minute to download the cutout.	Escolha uma foto com um sujeito claro (uma pessoa, uma montanha, uma guitarra). O Prisma recorta no seu celular, sem enviar nada, e coloca a hora entre o fundo e o sujeito. É um papel de parede próprio: redesenha uma vez por minuto só enquanto você vê. Na primeira vez, o Google Play pode levar um minuto para baixar o recorte.
+1. Abre Temas › Mi cuenta (abajo a la derecha) › Temas.\n2. Baja hasta el final: si aparece «Importar», elige el archivo de Descargas › Prisma y aplícalo.\n3. En la versión global de HyperOS suele no estar: usa una app de temas MTZ de la Play Store (por ejemplo, un «Theme Editor» para HyperOS).\n\nSi nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.	1. Open Themes › My account (bottom right) › Themes.\n2. Scroll to the end: if “Import” shows up, pick the file in Downloads › Prisma and apply it.\n3. The global HyperOS version usually lacks it: use an MTZ theme app from the Play Store (for example, a “Theme Editor” for HyperOS).\n\nIf nothing works, the icon styles still show in your Prisma widgets.	1. Abra Temas › Minha conta (embaixo à direita) › Temas.\n2. Desça até o final: se aparecer «Importar», escolha o arquivo em Downloads › Prisma e aplique.\n3. Na versão global do HyperOS costuma não ter: use um app de temas MTZ da Play Store (por exemplo, um «Theme Editor» para HyperOS).\n\nSe nada funcionar, os estilos de ícones continuam nos seus widgets do Prisma.
+Desliza el centro de control, toca el lápiz (Editar) y arrastra los botones de Prisma. En Android 13 o más nuevo, también puedes agregarlos desde aquí.	Swipe down the control center, tap the pencil (Edit) and drag Prisma's buttons. On Android 13 or newer, you can also add them from here.	Deslize a central de controle, toque no lápis (Editar) e arraste os botões do Prisma. No Android 13 ou mais novo, também pode adicioná-los daqui.
+Una manija fina en el borde de la pantalla abre un panel con la hora, la música, la linterna, el volumen, accesos a Wi-Fi, datos y Bluetooth, y tus notificaciones. No reemplaza el de Xiaomi (eso pide root): va aparte. Android no deja que otras apps enciendan el Wi-Fi o los datos con un toque, así que esos botones abren su ajuste. Necesita el permiso «Mostrar sobre otras apps» y, para las notificaciones, el acceso que ya usa el reproductor.	A thin handle on the screen edge opens a panel with the time, music, flashlight, volume, shortcuts to Wi-Fi, data and Bluetooth, and your notifications. It doesn't replace Xiaomi's (that needs root): it's separate. Android doesn't let other apps turn Wi-Fi or data on with one tap, so those buttons open their setting. It needs the “Display over other apps” permission and, for notifications, the access the player already uses.	Uma alça fina na borda da tela abre um painel com a hora, a música, a lanterna, o volume, atalhos para Wi-Fi, dados e Bluetooth, e suas notificações. Não substitui o da Xiaomi (isso pede root): fica à parte. O Android não deixa outros apps ligarem o Wi-Fi ou os dados com um toque, então esses botões abrem o ajuste. Precisa da permissão «Mostrar sobre outros apps» e, para as notificações, do acesso que o player já usa.
+Tus ajustes no se tocan: al pasar el momento, todo vuelve. Si eliges algo a mano mientras una regla actúa, manda lo que elegiste hasta el próximo cambio. La noche y los audífonos se revisan solos; la lluvia, con cada dato del clima.	Your settings aren't touched: when the moment passes, everything goes back. If you pick something by hand while a rule is active, your choice wins until the next change. Night and earbuds are checked by themselves; rain, with each weather update.	Seus ajustes não são tocados: quando o momento passa, tudo volta. Se escolher algo à mão enquanto uma regra age, vale o que escolheu até a próxima mudança. A noite e os fones são verificados sozinhos; a chuva, a cada dado do clima.
+Guardián del widget	Widget guardian	Guardião do widget
+Nunca congelado	Never frozen	Nunca congelado
+HyperOS frenó a Prisma {} veces esta semana.	HyperOS stopped Prisma {} times this week.	O HyperOS travou o Prisma {} vezes esta semana.
+La prueba de 15 min salió bien.	The 15-min test went fine.	O teste de 15 min deu certo.
+Haz los pasos y la prueba de 15 min una vez.	Do the steps and the 15-min test once.	Faça os passos e o teste de 15 min uma vez.
+Info de la app › Ahorro de batería › Sin restricciones.	App info › Battery saver › No restrictions.	Informações do app › Economia de bateria › Sem restrições.
+Para que el sistema no congele el widget.	So the system doesn't freeze the widget.	Para o sistema não congelar o widget.
+Abrir	Open	Abrir
+Ver	View	Ver
+Busca «Ahorro de batería» y elige «Sin restricciones»	Find “Battery saver” and choose “No restrictions”	Procure «Economia de bateria» e escolha «Sem restrições»
+Tu widget estuvo quieto {}	Your widget was frozen for {}	Seu widget ficou parado {}
+HyperOS frenó a Prisma. Ya lo repararon; toca para que no vuelva a pasar.	HyperOS stopped Prisma. It's fixed now; tap so it doesn't happen again.	O HyperOS travou o Prisma. Já foi consertado; toque para não acontecer de novo.
+Prueba superada	Test passed	Teste aprovado
+La prueba llegó tarde	The test came late	O teste chegou atrasado
+HyperOS deja trabajar a Prisma: tu widget no se va a congelar.	HyperOS lets Prisma work: your widget won't freeze.	O HyperOS deixa o Prisma trabalhar: seu widget não vai congelar.
+HyperOS está frenando a Prisma. Toca para ver los pasos.	HyperOS is stopping Prisma. Tap to see the steps.	O HyperOS está travando o Prisma. Toque para ver os passos.
+Sin bloqueos en los últimos 7 días	No freezes in the last 7 days	Sem travamentos nos últimos 7 dias
+{} bloqueos esta semana (el más largo: {} min)	{} freezes this week (longest: {} min)	{} travamentos esta semana (o mais longo: {} min)
+Prueba de 15 min: superada	15-min test: passed	Teste de 15 min: aprovado
+Prueba de 15 min: HyperOS frenó a Prisma	15-min test: HyperOS stopped Prisma	Teste de 15 min: o HyperOS travou o Prisma
+Prueba en curso: faltan {} min	Test running: {} min left	Teste em andamento: faltam {} min
+Todavía no hiciste la prueba de 15 min	You haven't done the 15-min test yet	Você ainda não fez o teste de 15 min
+Haz estos pasos una vez. Después, la prueba te dice si quedó bien.	Do these steps once. Then the test tells you if it worked.	Faça estes passos uma vez. Depois, o teste diz se deu certo.
+1. Ahorro de batería: Sin restricciones	1. Battery saver: No restrictions	1. Economia de bateria: Sem restrições
+Info de la app › Ahorro de batería › Sin restricciones	App info › Battery saver › No restrictions	Informações do app › Economia de bateria › Sem restrições
+2. Inicio automático	2. Autostart	2. Início automático
+Actívalo para Prisma	Turn it on for Prisma	Ative para o Prisma
+3. Bloquear en Recientes	3. Lock in Recents	3. Bloquear em Recentes
+2. Bloquear en Recientes	2. Lock in Recents	2. Bloquear em Recentes
+Abre Recientes, mantén presionada la tarjeta de Prisma y toca el candado	Open Recents, long-press Prisma's card and tap the lock	Abra Recentes, mantenha pressionado o cartão do Prisma e toque no cadeado
+Probar 15 minutos	Test for 15 minutes	Testar 15 minutos
+Reiniciar la prueba	Restart the test	Reiniciar o teste
+Prueba iniciada: en 15 min te aviso cómo salió	Test started: in 15 min I'll tell you how it went	Teste iniciado: em 15 min aviso como foi
+Su aspecto	Its look	Aparência
+Propio	Custom	Próprio
+El de tu estilo	Your style's	O do seu estilo
+Solo para este widget: qué tan transparente es su fondo y qué tan redondas sus esquinas.	Only for this widget: how transparent its background is and how round its corners are.	Só para este widget: quão transparente é o fundo e quão redondos são os cantos.
+Opacidad del fondo	Background opacity	Opacidade do fundo
+Esquinas	Corners	Cantos
+Volver al de mi estilo	Back to my style's	Voltar ao do meu estilo

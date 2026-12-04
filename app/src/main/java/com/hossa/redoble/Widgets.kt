@@ -384,7 +384,7 @@ class AppsWidgetConfig : AppCompatActivity() {
                 startActivity(Intent(this@AppsWidgetConfig, MainActivity::class.java)
                     .putExtra("appsGroup", group).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
-        }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
         label("Nombres")
         col.addView(ui.segmented(listOf("auto" to "Automático", "on" to "Con nombres", "off" to "Sin nombres"), names) { names = it; show() })
         label("Tamaño")
@@ -406,7 +406,7 @@ class AppsWidgetConfig : AppCompatActivity() {
                 setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
                 finish()
             }
-        }, LinearLayout.LayoutParams(-1, ui.dp(52)).apply { topMargin = ui.dp(28) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(28) })
 
         val sv = ScrollView(this).apply { setBackgroundColor(Ui.INK); addView(col) }
         scroll = sv

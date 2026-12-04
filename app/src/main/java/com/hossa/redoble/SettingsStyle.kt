@@ -643,10 +643,10 @@ internal fun MainActivity.colorSwatches(cur: Int, onPick: (Int) -> Unit): View {
     val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     bottom.addView(ui.secondary(if (custom) "Personalizado ✓" else "Personalizado").apply {
         setOnClickListener { customColor(if (cur != 0) cur else Themes.defaultBg(th), onPick) }
-    }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
+    }, LinearLayout.LayoutParams(0, -2, 1f))
     bottom.addView(ui.secondary(if (cur == 0) "Del tema ✓" else "Del tema").apply {
         setOnClickListener { onPick(0) }
-    }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { marginStart = ui.dp(8) })
+    }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(8) })
     box.addView(bottom, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     return box
 }
@@ -768,7 +768,7 @@ internal fun MainActivity.rulesPlate(): View {
         else "Necesita leer tu agenda.")
     if (Prefs.ruleGig(this) && !Extras.hasCalendar(this)) card.addView(ui.secondary("Dar permiso de la agenda").apply {
         setOnClickListener { askCalendar() }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     rule("Calma", "ruleCalm", Prefs.ruleCalm(this), "Con batería baja o «No molestar», el fondo animado va más lento para ahorrar.")
 
     encoreSection(card)

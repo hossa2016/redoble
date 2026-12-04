@@ -30,8 +30,10 @@ internal fun MainActivity.onboardingView(): View {
 
     val stepText = I18n.tr(this, "Paso {} de {}").replaceFirst("{}", (step + 1).toString()).replaceFirst("{}", (LAST + 1).toString())
     col.addView(ui.text(stepText, ui.cond, 15f, Ui.MUTED).apply {
-        // TalkBack anuncia el paso al cambiar (AC)
-        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        // TalkBack anuncia el paso al cambiar (N9): título de panel y foco en el paso
+        if (android.os.Build.VERSION.SDK_INT >= 28) col.accessibilityPaneTitle = stepText
+        val me = this
+        col.postDelayed({ me.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }, 300)
     })
     val (title, body) = when (step) {
         0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras."
@@ -91,7 +93,7 @@ internal fun MainActivity.onboardingView(): View {
             done(Player.enabled(this), if (Player.enabled(this)) "Música conectada" else "Música sin conectar (opcional)")
             content.addView(ui.secondary("Ver los 15 widgets").apply {
                 setOnClickListener { Prefs.setNavTab(this@onboardingView, 1); finishOnboarding() }
-            }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         }
     }
     col.addView(content, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) })
@@ -100,7 +102,7 @@ internal fun MainActivity.onboardingView(): View {
     val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     nav.addView(ui.textButton(when (step) { 0 -> "Saltar"; else -> "Atrás" }).apply {
         setOnClickListener { onbStep = if (step == 0) 2 else step - 1; build() }
-    }, LinearLayout.LayoutParams(0, ui.dp(52), 1f))
+    }, LinearLayout.LayoutParams(0, -2, 1f))
     val nextLabel = when {
         step == LAST -> "Empezar"
         step == 1 && Prefs.city(this).isBlank() && cityField?.text.isNullOrBlank() -> "Ahora no"

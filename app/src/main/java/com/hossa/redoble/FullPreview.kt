@@ -77,13 +77,14 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
         val app = applicationContext
         val chosen = previewChoice()
         val d = resources.displayMetrics.density
-        val other = chosen !in setOf("full", "clock", "player", "apps")
+        // Misma regla que la vista pequeña: todo menos el Completo va a su tamaño real, escalado al ancho
+        val other = chosen != "full" && !(chosen == "apps" && !Widgets.has(this, Widgets.APPS))
         val ck = WidgetCatalog.byId(chosen)
-        val (kw, kh) = ck?.let { previewSize(it) } ?: (340 to 520)
-        val oh = if (other) (wPx.toFloat() * kh / kw).toInt() else hPx
+        val (kw, kh) = ck?.let { previewSize(it, this) } ?: (340 to 520)
+        val oh = if (other) (wPx.toFloat() * kh / kw).toInt().coerceAtMost(hPx) else hPx
         io.execute {
             val rv = try {
-                if (other || chosen == "clock" || chosen == "player") Kit.previewViews(app, chosen, (wPx / d).toInt(), (oh / d).toInt())
+                if (other) Kit.previewViews(app, chosen, (wPx / d).toInt(), (oh / d).toInt())
                 else RockWidget.buildViews(app, wPx, preview = true, hDp = RockWidget.fullHeightDp(app))
             } catch (e: Throwable) { null }
             onUi {
@@ -189,7 +190,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
                 Prefs.setWidgetColor(this, it); RockWidget.updateAll(this); refreshWidget(); fill()
             })
             panel.addView(ui.primary("Listo").apply { setOnClickListener { styleOpen = false; fill() } },
-                LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
         } else {
             val (name, desc) = if (anim) scenes[index].name to scenes[index].desc else when (style) {
                 "fade" -> "Desvanecido" to "Color que se funde hacia abajo."
@@ -208,10 +209,10 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
                 addView(ui.secondary("Fondo del widget").apply {
                     ui.fitText(this, 17, 12)
                     setOnClickListener { styleOpen = true; fill() }
-                }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
+                }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(ui.primary("Aplicar").apply {
                     setOnClickListener { if (anim) applyAnim() else applyStill() }
-                }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { marginStart = ui.dp(10) })
+                }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(10) })
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
         }
     }

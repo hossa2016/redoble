@@ -35,7 +35,7 @@ internal fun MainActivity.playerPlate(): View {
 
     if (!on) card.addView(ui.textButton("Leer la política de privacidad").apply {
         setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/hossa2016/redoble/blob/main/PRIVACY.md"))) } catch (e: Exception) { } }
-    }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    }, LinearLayout.LayoutParams(-2, -2))
     // El botón solo aparece cuando falta el permiso (con permiso basta el punto verde)
     if (!on) {
         val btn = ui.primary("Dar permiso")
@@ -129,9 +129,9 @@ internal fun MainActivity.widgetPlate(): View {
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     row.addView(ui.primary("Agregar el Completo").apply { setOnClickListener { addWidget(RockWidget::class.java) } },
-        LinearLayout.LayoutParams(0, ui.dp(48), 1.3f))
+        LinearLayout.LayoutParams(0, -2, 1.3f))
     row.addView(ui.secondary("Ver los 15").apply { setOnClickListener { goTab(1) } },
-        LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { marginStart = ui.dp(8) })
+        LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(8) })
     card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
     return card
 }
@@ -252,7 +252,7 @@ internal fun MainActivity.sleepPlate(): View {
     if (!Player.enabled(this)) {
         card.addView(ui.note("Necesita ver la música que suena.", color = Ui.MUTED), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         card.addView(ui.primary("Dar acceso a la música").apply { setOnClickListener { askNotificationAccess(ui) } },
-            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         return card
     }
     card.addView(ui.segmented(listOf(15 to "15 min", 30 to "30 min", 45 to "45 min", 0 to "Apagado"), if (left > 0) Prefs.sleepTotal(this) else 0) { m ->

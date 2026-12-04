@@ -28,12 +28,13 @@ abstract class CanvasWidget : AppWidgetProvider() {
     abstract fun render(ctx: Context, mgr: AppWidgetManager, id: Int)
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        ids.forEach { try { render(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, javaClass.simpleName) } }
+        val kind = WidgetLook.kindOf(javaClass)
+        ids.forEach { try { WidgetLook.with(kind) { render(ctx, mgr, it) } } catch (e: Exception) { ErrorLog.soft(ctx, e, javaClass.simpleName) } }
         try { RockWidget.scheduleMidnight(ctx) } catch (e: Exception) { }
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) {
-        try { render(ctx, mgr, id) } catch (e: Exception) { }
+        try { WidgetLook.with(WidgetLook.kindOf(javaClass)) { render(ctx, mgr, id) } } catch (e: Exception) { }
     }
 }
 
@@ -55,7 +56,8 @@ object Kit {
         val ids = ids(ctx, cls); if (ids.isEmpty()) return
         val mgr = AppWidgetManager.getInstance(ctx)
         val w = try { cls.getDeclaredConstructor().newInstance() } catch (e: Exception) { return }
-        ids.forEach { try { w.render(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, cls.simpleName) } }
+        val kind = WidgetLook.kindOf(cls)
+        ids.forEach { try { WidgetLook.with(kind) { w.render(ctx, mgr, it) } } catch (e: Exception) { ErrorLog.soft(ctx, e, cls.simpleName) } }
     }
 
     fun updateAll(ctx: Context) = NEW.forEach { update(ctx, it) }
@@ -78,14 +80,14 @@ object Kit {
                 "clock" -> out = RockWidget.buildViews(ctx, (wDp * ctx.resources.displayMetrics.density).toInt(), preview = true, kind = Widgets.CLOCK, hDp = hDp)
                 "player" -> out = Widgets.playerViews(ctx, wDp, hDp)
                 "apps" -> Widgets.ids(ctx, Widgets.APPS).firstOrNull()?.let { out = Widgets.appsViews(ctx, it, wDp, hDp) }
-                "mini" -> MiniWidget.update(ctx, mgr, -1)
-                "week" -> WeekWidget.update(ctx, mgr, -1)
-                "smart" -> SmartWidget.update(ctx, mgr, -1)
+                "mini" -> MiniWidget.update(ctx, mgr, ids(ctx, MiniWidget::class.java).firstOrNull() ?: -1)
+                "week" -> WeekWidget.update(ctx, mgr, ids(ctx, WeekWidget::class.java).firstOrNull() ?: -1)
+                "smart" -> SmartWidget.update(ctx, mgr, ids(ctx, SmartWidget::class.java).firstOrNull() ?: -1)
                 "agenda" -> AgendaWidget.update(ctx, mgr, -1)
                 else -> WidgetCatalog.byId(id)?.cls?.let { c ->
                     @Suppress("UNCHECKED_CAST")
                     if (CanvasWidget::class.java.isAssignableFrom(c))
-                        (c.getDeclaredConstructor().newInstance() as CanvasWidget).render(ctx, mgr, -1)
+                        WidgetLook.with(id) { (c.getDeclaredConstructor().newInstance() as CanvasWidget).render(ctx, mgr, ids(ctx, c).firstOrNull() ?: -1) }
                 }
             }
         } catch (e: Throwable) { out = null } finally { capture.set(null) }
@@ -143,10 +145,12 @@ object Kit {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val W = w.toFloat(); val H = h.toFloat()
-        val r = minOf(W, H) * 0.11f
+        // Aspecto propio del widget (★2), si se eligió en su ficha
+        val look = WidgetLook.current()
+        val r = minOf(W, H) * (look?.let { WidgetLook.radiusFrac(ctx, it) } ?: 0.11f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val base = Themes.widgetColor(ctx, th)
-        p.color = base; p.alpha = alpha
+        p.color = base; p.alpha = look?.let { WidgetLook.alpha(ctx, it, alpha) } ?: alpha
         c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
         // Luz suave del acento arriba a la izquierda (sensación de vidrio), y borde fino
         p.alpha = 255

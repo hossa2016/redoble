@@ -354,7 +354,7 @@ internal fun MainActivity.openEditor() {
             why.forEach { panel.addView(ui.note(it, sp = 14f), rowLp(10)) }
             // Salida clara, además de la flecha y el gesto de volver
             panel.addView(ui.primary("Listo").apply { setOnClickListener { d.dismiss() } },
-                LinearLayout.LayoutParams(-1, ui.dp(52)).apply { topMargin = ui.dp(24) })
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) })
             // Volver al diseño original: abajo, discreto y con confirmación
             panel.addView(ui.textButton("Volver al diseño original").apply {
                 setTextColor(Ui.ALERT)
@@ -499,7 +499,7 @@ internal fun MainActivity.openEditor() {
             }
 
             panel.addView(ui.secondary("Elegir otra parte").apply { setOnClickListener { sel = null; drawOverlay(); fillPanel() } },
-                LinearLayout.LayoutParams(-1, ui.dp(52)).apply { topMargin = ui.dp(18) })
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(18) })
         }
     }
 

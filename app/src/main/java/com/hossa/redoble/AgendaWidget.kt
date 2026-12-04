@@ -33,16 +33,26 @@ class AgendaWidget : AppWidgetProvider() {
         fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
             val th = Themes.widget(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_agenda)
-            v.setInt(R.id.agenda_root, "setBackgroundColor", (Themes.widgetColor(ctx, th) and 0x00FFFFFF) or 0xE6000000.toInt())
+            v.setInt(R.id.agenda_root, "setBackgroundColor", (Themes.widgetColor(ctx, th) and 0x00FFFFFF) or (WidgetLook.alpha(ctx, "agenda", 0xE6) shl 24))
+            if (android.os.Build.VERSION.SDK_INT >= 31) try {
+                v.setViewOutlinePreferredRadius(R.id.agenda_root, WidgetLook.radiusDp(ctx, "agenda", 22f), android.util.TypedValue.COMPLEX_UNIT_DIP)
+            } catch (e: Throwable) { }
             v.setTextViewText(R.id.agenda_head, I18n.tr(ctx, "AGENDA"))
             v.setTextColor(R.id.agenda_head, th.accent(ctx))
             v.setTextColor(R.id.agenda_empty, th.dim)
             v.setTextViewText(R.id.agenda_empty, I18n.tr(ctx,
                 if (Extras.hasCalendar(ctx)) "Nada en tu agenda hoy ni mañana" else "Toca para dar permiso al calendario"))
-            @Suppress("DEPRECATION")
-            v.setRemoteAdapter(R.id.agenda_list, Intent(ctx, AgendaService::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id); data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
-            })
+            if (id == -1 && android.os.Build.VERSION.SDK_INT >= 31) {
+                // Vista previa dentro de la app: la lista va armada (el servicio solo funciona en el inicio)
+                val b = RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(1).setHasStableIds(true)
+                AgendaService.rows(ctx).forEachIndexed { i, (key, rv) -> b.addItem(key + i, rv) }
+                v.setRemoteAdapter(R.id.agenda_list, b.build())
+            } else {
+                @Suppress("DEPRECATION")
+                v.setRemoteAdapter(R.id.agenda_list, Intent(ctx, AgendaService::class.java).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id); data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                })
+            }
             v.setEmptyView(R.id.agenda_list, R.id.agenda_empty)
             // Tocar un evento lo abre en tu calendario; sin permiso, abre Prisma
             v.setPendingIntentTemplate(R.id.agenda_list, PendingIntent.getActivity(ctx, 330,
@@ -60,6 +70,14 @@ class AgendaWidget : AppWidgetProvider() {
 
 class AgendaService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(applicationContext)
+
+    companion object {
+        /** Las filas ya armadas (para la vista previa dentro de la app). */
+        fun rows(ctx: Context): List<Pair<Long, RemoteViews>> = try {
+            val f = Factory(ctx); f.onDataSetChanged()
+            (0 until f.count).map { f.getItemId(it) to f.getViewAt(it) }
+        } catch (e: Exception) { emptyList() }
+    }
 
     private class Ev(val id: Long, val title: String, val begin: Long, val allDay: Boolean)
 

@@ -72,7 +72,7 @@ internal fun MainActivity.posterPlate(): View {
     card.addView(save, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     if (Prefs.posterAt(this) > 0) card.addView(ui.textButton("Quitar el show escrito").apply {
         setOnClickListener { Prefs.setPosterShow(this@posterPlate, "", "", 0L); PosterWidget.updateAll(this@posterPlate); refreshCard(card) }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)))
+    }, LinearLayout.LayoutParams(-1, -2))
     card.addView(switchRow("Buscar también en mi agenda", Prefs.posterCalendar(this) && Extras.hasCalendar(this)) { on ->
         Prefs.setPosterCalendar(this, on)
         if (on && !Extras.hasCalendar(this)) askCalendar { ok -> if (!ok) Prefs.setPosterCalendar(this, false) }
@@ -197,7 +197,7 @@ internal fun MainActivity.phoneIconsPlate(): View {
     busyRow("mtz") { makeIt() }?.let { card.addView(it) }
     card.addView((if (last == null) ui.primary("Crear tema de íconos") else ui.secondary("Crearlo de nuevo")).apply {
         isEnabled = busy["mtz"] == null; setOnClickListener { makeIt() }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     step(2, "Guardado en tu teléfono", last?.let { I18n.tr(this, "Descargas › Prisma › {}").replace("{}", it.second) } ?: "Descargas › Prisma", last != null)
     if (last != null) card.addView(ui.textButton("Copiar la ruta").apply {
         setOnClickListener {
@@ -205,11 +205,11 @@ internal fun MainActivity.phoneIconsPlate(): View {
                 ?.setPrimaryClip(android.content.ClipData.newPlainText("mtz", last.first))
             toast("Ruta copiada")
         }
-    }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+    }, LinearLayout.LayoutParams(-2, -2))
     step(3, "Aplicar", "Con la app Temas de Xiaomi", false)
     if (last != null) {
         card.addView(ui.primary("Abrir Temas").apply { setOnClickListener { MtzExport.tryApply(this@phoneIconsPlate, last.first) } },
-            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         card.addView(ui.textButton("Si no se aplica: cómo importarlo").apply { setOnClickListener {
             ui.sheet("Importar el tema",
                 "1. Abre Temas › Mi cuenta (abajo a la derecha) › Temas.\n" +
@@ -217,7 +217,7 @@ internal fun MainActivity.phoneIconsPlate(): View {
                 "3. En la versión global de HyperOS suele no estar: usa una app de temas MTZ de la Play Store (por ejemplo, un «Theme Editor» para HyperOS).\n\n" +
                 "Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.",
                 actions = listOf("Compartir el archivo" to { MtzExport.share(this@phoneIconsPlate) }), dismissLabel = "Listo")
-        } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+        } }, LinearLayout.LayoutParams(-2, -2))
     }
     return card
 }
@@ -269,7 +269,7 @@ internal fun MainActivity.panelPlate(): View {
         card.addView(ui.note("Falta un permiso: «Mostrar sobre otras apps».", color = Ui.MUTED))
         card.addView(ui.primary("Dar permiso").apply { setOnClickListener {
             try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (e: Exception) { }
-        } }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+        } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     }
     card.addView(switchRow("Panel de Prisma", Prefs.panelOn(this) && can) { on ->
         Prefs.setPanelOn(this, on)
@@ -288,7 +288,7 @@ internal fun MainActivity.panelPlate(): View {
             if (done) { Prefs.setPanelPos(this, v); PanelService.sync(this) }
         })
         card.addView(ui.secondary("Abrir el panel ahora").apply { setOnClickListener { PanelService.open(this@panelPlate) } },
-            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     }
     return card
 }

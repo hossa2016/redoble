@@ -136,7 +136,7 @@ internal fun MainActivity.packPlate(): View {
     }
     if (placed < list.size) card.addView(ui.secondary("Cómo agregar un widget").apply {
         setOnClickListener { showAddWidgetSteps() }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return card
 }
 

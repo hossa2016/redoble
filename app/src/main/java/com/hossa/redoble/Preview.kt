@@ -125,7 +125,7 @@ internal fun MainActivity.updatePreview() {
     val chosen = previewChoice()
     if (chosen !in setOf("full", "clock", "player", "apps")) {
         val k = WidgetCatalog.byId(chosen) ?: return
-        val (kw, kh) = previewSize(k)
+        val (kw, kh) = previewSize(k, this)
         val childW = p.wPx; val childH = (p.wPx.toFloat() * kh / kw).toInt()
         io.execute {
             val rv = Kit.previewViews(appCtx, chosen, (childW / dens).toInt(), (childH / dens).toInt())
@@ -201,7 +201,7 @@ internal fun MainActivity.showPreviewError(p: PreviewParts, msg: String?) {
         addView(ui.text(text, ui.body, 13f, Color.WHITE).apply { gravity = Gravity.CENTER })
         addView(ui.textButton("Reintentar").apply {
             setOnClickListener { showPreviewError(p, null); updatePreview() }
-        }, android.widget.LinearLayout.LayoutParams(-2, ui.dp(48)))
+        }, android.widget.LinearLayout.LayoutParams(-2, -2))
     }, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 }
 

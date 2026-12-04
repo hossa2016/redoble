@@ -143,6 +143,11 @@ internal fun MainActivity.backLabel(): String {
 }
 
 /** «Volver» y «Atrás»: al lugar de donde viniste, con su desplazamiento. */
+/** Cambia de destino sin perder el camino de vuelta (para enlaces dentro de una pantalla). */
+internal fun MainActivity.goTabKeep(t: Int) {
+    pushNav(); val keep = ArrayList(navStack); goTab(t); navStack.addAll(keep)
+}
+
 internal fun MainActivity.goBack() {
     val p = if (navStack.isEmpty()) null else navStack.removeAt(navStack.size - 1)
     if (p == null) { screen = "main"; build(); scroll?.post { scroll?.scrollTo(0, 0) }; return }
@@ -211,9 +216,12 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         val h = topRow.height
         val spare = (sv.getChildAt(0)?.height ?: 0) - sv.height
         if (topRow.visibility == View.VISIBLE && h > 0 && y > h + ui.dp(48) && spare > h + ui.dp(96)) {
-            topRow.visibility = View.GONE
-            boxRef.findViewWithTag<View>("foldRow")?.visibility = View.VISIBLE
-            sv.post { sv.scrollBy(0, -h) }
+            // Se compensa exacto (lo que se va menos la fila corta que aparece), en el mismo cuadro (N3)
+            val fold = boxRef.findViewWithTag<View>("foldRow")
+            fold?.measure(View.MeasureSpec.makeMeasureSpec(boxRef.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+            val delta = h - (fold?.measuredHeight ?: 0)
+            topRow.visibility = View.GONE; fold?.visibility = View.VISIBLE
+            sv.scrollBy(0, -delta)
         } else if (topRow.visibility != View.VISIBLE && y < ui.dp(2)) {
             topRow.visibility = View.VISIBLE
             boxRef.findViewWithTag<View>("foldRow")?.visibility = View.GONE
@@ -236,7 +244,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
                     previewPick = placedKinds[i].id; updatePreview(); styleSticky(sb); I18n.translateTree(this@styleSticky, sb)
                 })
             }
-        }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+        }, LinearLayout.LayoutParams(-2, -2))
     }
     val snap = styleSnap
     if (snap != null && snap != Backup.shareCode(this)) side.addView(ui.secondary("Deshacer cambios").apply {
@@ -246,24 +254,24 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
             Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
             toast("Estilo como estaba"); build()
         }
-    }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10) })
     top.addView(side, LinearLayout.LayoutParams(0, -2, 1f))
     // Plegado: el nombre del estilo, «Ver arriba» y «Deshacer» siguen a mano (B6)
     box.addView(LinearLayout(this).apply {
         tag = "foldRow"; orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         visibility = if (topRow.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         setPadding(ui.dp(16), 0, ui.dp(8), 0)
-        addView(ui.text(Themes.saved(this@styleSticky).name, ui.anton, 20f, Ui.HEAD).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(ui.text(Themes.saved(this@styleSticky).name, ui.anton, 20f, Ui.HEAD).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -2, 1f))
         addView(ui.textButton("Ver la vista previa").apply { setTextColor(ui.accentText)
             setOnClickListener { v -> scroll?.scrollTo(0, 0); topRow.visibility = View.VISIBLE; (v.parent as? View)?.visibility = View.GONE } },
-            LinearLayout.LayoutParams(-2, ui.dp(48)))
+            LinearLayout.LayoutParams(-2, -2))
         if (snap != null && snap != Backup.shareCode(this@styleSticky)) addView(ui.textButton("Deshacer").apply { setTextColor(ui.accentText)
             setOnClickListener {
                 Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
                 RockWidget.updateAll(this@styleSticky); Widgets.updateKind(this@styleSticky, Widgets.APPS); Kit.updateAll(this@styleSticky)
                 Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
                 toast("Estilo como estaba"); build()
-            } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+            } }, LinearLayout.LayoutParams(-2, -2))
     })
     // Las 6 pestañas en dos filas de 3 (todas a la vista, sin deslizar) y de 48 dp
     val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(14), ui.dp(4), ui.dp(14), ui.dp(8)) }
@@ -445,7 +453,7 @@ internal fun MainActivity.busyRow(key: String, retry: (() -> Unit)? = null): Vie
             background = ui.rect(Ui.WELL, 12f, Ui.ALERT, 1f); setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(6))
             addView(ui.text(msg, ui.cond, 16f, Ui.HEAD))
             if (retry != null) addView(ui.textButton("Reintentar").apply { setTextColor(ui.accentText); setOnClickListener { failed.remove(key); retry() } },
-                LinearLayout.LayoutParams(-2, ui.dp(48)))
+                LinearLayout.LayoutParams(-2, -2))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) }
         }
     }
@@ -471,7 +479,7 @@ internal fun MainActivity.actionBar(msg: String, label: String, ms: Long, act: (
         addView(ui.text(msg, ui.condMedium, 16f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
     }
     bar.addView(ui.textButton(label).apply { setTextColor(ui.accentText)
-        setOnClickListener { host.removeView(bar); act() } }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+        setOnClickListener { host.removeView(bar); act() } }, LinearLayout.LayoutParams(-2, -2))
     val bottom = (navBar?.height ?: 0) + ui.dp(12)
     host.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(ui.dp(16), 0, ui.dp(16), bottom) })
     I18n.translateTree(this, bar)

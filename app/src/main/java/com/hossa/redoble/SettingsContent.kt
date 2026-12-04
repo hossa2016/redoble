@@ -184,7 +184,7 @@ internal fun MainActivity.setlistPlate(): View {
                     Prefs.setGroupName(this@setlistPlate, group, field.text.toString()); Widgets.updateKind(this@setlistPlate, Widgets.APPS); refreshCard(card)
                 }))
             }
-        }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { bottomMargin = ui.dp(6) })
+        }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(6) })
     }
     card.addView(ui.bodyText("Toca una app para cambiarla, renombrarla o quitarla.", Ui.MUTED, 14f).apply {
         setPadding(0, 0, 0, ui.dp(8))
@@ -212,7 +212,7 @@ internal fun MainActivity.setlistPlate(): View {
     }
     if (appsWidget && !extraFilled) card.addView(ui.textButton(if (moreSlots) "Mostrar menos lugares" else I18n.tr(this, "Más lugares para widgets grandes (hasta {})").replace("{}", Prefs.GROUP_SLOTS.toString())).apply {
         setOnClickListener { moreSlots = !moreSlots; refreshCard(card) }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(6) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     return card
 }
 

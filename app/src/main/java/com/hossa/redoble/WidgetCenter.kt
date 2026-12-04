@@ -85,10 +85,10 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     } catch (e: Exception) { }
     frame.layoutParams = LinearLayout.LayoutParams(-1, ui.dp(hDp))
     // El widget real, con tu estilo, tu acento y tus datos (WG: vistas previas que muestran tu personalización)
-    val (wDp, hWDp) = previewSize(k)
+    val (wDp, hWDp) = previewSize(k, this)
     val app = applicationContext
     io.execute {
-        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (System.currentTimeMillis() / 300_000)
+        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (System.currentTimeMillis() / (if (k.id in setOf("mini", "pixel", "headline", "golden", "clock")) 60_000 else 300_000))
         val rv = previewCache[k.id]?.takeIf { it.first == key }?.second
             ?: Kit.previewViews(app, k.id, wDp, hWDp)?.also { previewCache[k.id] = key to it }
         // Solo se guarda lo del estilo de ahora: lo viejo se suelta
@@ -109,11 +109,18 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
                     frame.addView(holder, FrameLayout.LayoutParams(wPx, hPx))
                     frame.addView(View(this).apply {
                         translationZ = 10f; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                        setOnClickListener {
-                            var p = frame.parent as? View
-                            while (p != null && !p.hasOnClickListeners()) p = p.parent as? View
-                            p?.performClick()
+                        fun target(): View? { var p = frame.parent as? View; while (p != null && !p.hasOnClickListeners()) p = p.parent as? View; return p }
+                        setOnTouchListener { v, e ->
+                            val t = target()
+                            when (e.actionMasked) {
+                                android.view.MotionEvent.ACTION_DOWN -> t?.isPressed = true
+                                android.view.MotionEvent.ACTION_CANCEL -> t?.isPressed = false
+                                android.view.MotionEvent.ACTION_UP -> { t?.isPressed = false; if (t != null) t.performClick() else v.performClick() }
+                            }
+                            true
                         }
+                        // Sin tarjeta tocable (ficha): se abre en grande
+                        setOnClickListener { previewPick = k.id; openFullPreview() }
                     }, FrameLayout.LayoutParams(-1, -1))
                 }
             } catch (e: Throwable) { }
@@ -122,11 +129,18 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     return frame
 }
 
-/** Vistas previas reales ya dibujadas (se rehacen si cambia el estilo o pasa un minuto). */
+/** Vistas previas reales ya dibujadas (se rehacen si cambia el estilo, o cada 1–5 minutos según el widget). */
 internal val previewCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, android.widget.RemoteViews>>()
 
-/** Tamaño típico en dp de cada widget según sus celdas (4×2, 1×1…). */
-internal fun previewSize(k: WidgetCatalog.Kind): Pair<Int, Int> {
+/** Tamaño en dp para la vista previa: el real de tu primera copia puesta (★3) o el típico de sus celdas. */
+internal fun previewSize(k: WidgetCatalog.Kind, ctx: android.content.Context? = null): Pair<Int, Int> {
+    if (ctx != null && k.id != "full") try {
+        val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+        Kit.ids(ctx, k.cls).firstOrNull()?.let { id ->
+            val (w, h) = Widgets.sizeDp(ctx, mgr, id)
+            if (w > 40 && h > 40) return w to h
+        }
+    } catch (e: Exception) { }
     val m = Regex("(\\d)×(\\d)").find(k.size)
     val c = m?.groupValues?.get(1)?.toIntOrNull() ?: 4
     val r = m?.groupValues?.get(2)?.toIntOrNull() ?: 2
@@ -159,7 +173,7 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
         })
         addView(ui.note("«Accesos directos en la pantalla de inicio», en Otros permisos."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         addView(ui.primary("Dar el permiso").apply { setOnClickListener { openMiuiPermissions() } },
-            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
     // Filtros y lista: una sola tarjeta que se rehace sola al filtrar (N-6)
     col.addView(plate { widgetList() })
@@ -188,7 +202,7 @@ private fun MainActivity.widgetList(): View {
     if (shown.isEmpty()) box.addView(ui.plateCard().apply {
         addView(ui.text("Todavía no tienes widgets en tu pantalla.", ui.cond, 17f, Ui.HEAD))
         addView(ui.secondary("Ver todos").apply { setOnClickListener { widgetFilter = "todos"; refreshCard(box) } },
-            LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
     shown.chunked(2).forEach { pair ->
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; setPadding(ui.dp(12), 0, ui.dp(12), 0) }
@@ -214,11 +228,11 @@ private fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
     if (!on || k.id == "apps") card.addView(ui.primary(if (on) "Otra copia" else "Agregar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Agregar") + " " + I18n.tr(this@widgetCard, k.name)
         setOnClickListener { addWidget(k.cls) }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     else card.addView(ui.secondary("Ajustar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Ajustar") + " " + I18n.tr(this@widgetCard, k.name)
         setOnClickListener { openFicha(k.id) }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(8) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     card.contentDescription = I18n.tr(this, k.name) + ", " + I18n.tr(this, if (on) "En tu pantalla" else "No está puesto") +
         ", " + k.size + ". " + I18n.tr(this, k.desc)
     card.isClickable = true
@@ -233,7 +247,7 @@ internal fun MainActivity.agendaDataPlate(): View {
     card.addView(ui.note("La usan Agenda, Pila inteligente, Cartel y el Completo. Solo se lee en el teléfono."))
     if (!Extras.hasCalendar(this)) card.addView(ui.primary("Dar permiso de la agenda").apply {
         setOnClickListener { askCalendar() }
-    }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     else card.addView(ui.text("Permiso dado ✓", ui.cond, 16f, Ui.OK), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10) })
     return card
 }
@@ -266,7 +280,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         if (k.more.isNotBlank()) addView(ui.bodyText(k.more, Ui.MUTED, 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         if (!on || k.id == "apps") addView(ui.primary(if (on) "Agregar otra copia" else "Agregar a mi pantalla").apply {
             setOnClickListener { addWidget(k.cls) }
-        }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(12) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         else addView(ui.note(if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."
             else "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Sus botones controlan la música o el temporizador."),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
@@ -283,6 +297,11 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "apps" -> { if (on) col.addView(plate { appsWidgetsPlate() }); col.addView(plate { setlistPlate() }); col.addView(plate { iconStylePlate() }) }
         "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(plate { playerPlate() }) }
         "week" -> col.addView(plate { weekPlate() })
+        else -> {}
+    }
+    // Su aspecto (opacidad y esquinas) para los widgets que lo admiten
+    if (k.id in WidgetLook.KINDS) col.addView(plate { lookPlate(k.id) })
+    when (k.id) {
         "mini", "smart", "agenda", "pixel", "golden" -> col.addView(ui.plateCard().apply {
             addView(ui.sectionTitle("Al tocarlo"))
             addView(ui.note(when (k.id) {
@@ -327,7 +346,7 @@ private fun MainActivity.needRow(u: String): View {
         addView(ui.text(label, ui.cond, 17f, Ui.HEAD).apply { setPadding(ui.dp(10), 0, ui.dp(8), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
         if (!ok) addView(ui.textButton(if (u == "ciudad") "Escribir" else "Activar").apply {
             setTextColor(ui.accentText); setOnClickListener { fix() }
-        }, LinearLayout.LayoutParams(-2, ui.dp(48)))
+        }, LinearLayout.LayoutParams(-2, -2))
         contentDescription = I18n.tr(this@needRow, label) + ", " + I18n.tr(this@needRow, if (ok) "Listo" else "Falta")
     }
 }

@@ -254,6 +254,7 @@ class MainActivity : AppCompatActivity() {
                 Prefs.weatherTomorrow(this).contains(" a "))) {
             WeatherWorker.runNow(this)
             WeatherWorker.schedule(this)
+            Guard.schedule(this)
             onUiDelayed(5000) { refreshCityStatus() }
         }
         // El permiso de notificaciones ya no se pide al abrir: solo al encender la función que lo usa (PC-3)
@@ -313,6 +314,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (rescue) return
+        try { Guard.check(this, fromWorker = false) } catch (e: Exception) { }
+        if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }
         maybeAskReview()
         if (intent?.getBooleanExtra("askCalendar", false) == true) {
             intent.removeExtra("askCalendar")
@@ -557,10 +560,19 @@ class MainActivity : AppCompatActivity() {
     /** Tema para los selectores de fecha y hora del sistema (oscuro o claro como la app). */
     internal fun pickerTheme(): Int = if (Ui.light) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
 
+    /** Contexto con el acento de Prisma para el calendario y el reloj (B7). */
+    private fun pickerContext(): android.content.Context =
+        android.view.ContextThemeWrapper(this, if (Ui.light) R.style.PrismaPickerLight else R.style.PrismaPicker)
+
+    /** Limpia lo que se puede rehacer cuando Android pide memoria (vistas previas de widgets). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) previewCache.clear()
+    }
+
     /** Fecha en una hoja propia de Prisma (no el diálogo del sistema). */
     internal fun pickDate(initial: java.util.Calendar, minNow: Boolean = false, onPick: (Int, Int, Int) -> Unit) {
-        val themed = android.view.ContextThemeWrapper(this, if (Ui.light) android.R.style.Theme_DeviceDefault_Light else android.R.style.Theme_DeviceDefault)
-        val dp = android.widget.DatePicker(themed).apply {
+        val dp = android.widget.DatePicker(pickerContext()).apply {
             init(initial.get(java.util.Calendar.YEAR), initial.get(java.util.Calendar.MONTH), initial.get(java.util.Calendar.DAY_OF_MONTH), null)
             if (minNow) minDate = System.currentTimeMillis() - 1000
         }
@@ -569,8 +581,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Hora en una hoja propia de Prisma. */
     internal fun pickTime(h: Int, m: Int, onPick: (Int, Int) -> Unit) {
-        val themed = android.view.ContextThemeWrapper(this, if (Ui.light) android.R.style.Theme_DeviceDefault_Light else android.R.style.Theme_DeviceDefault)
-        val tp = android.widget.TimePicker(themed).apply {
+        val tp = android.widget.TimePicker(pickerContext()).apply {
             setIs24HourView(android.text.format.DateFormat.is24HourFormat(this@MainActivity)); hour = h; minute = m
         }
         ui.sheet("Elige la hora", content = tp, actions = listOf("Listo" to { onPick(tp.hour, tp.minute) }), dismissLabel = "Cancelar")

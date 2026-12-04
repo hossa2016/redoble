@@ -1,0 +1,165 @@
+package com.hossa.redoble
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.widget.LinearLayout
+import androidx.core.app.NotificationCompat
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import java.util.concurrent.TimeUnit
+
+/**
+ * «Nunca congelado» (★1): un guardián que revisa cada 30 min si HyperOS dejó correr a Prisma.
+ * Si hubo un hueco largo (la app estuvo frenada y el widget pudo quedarse con la hora vieja),
+ * lo anota, repara el widget y avisa con un botón para arreglarlo. Incluye una prueba de 15 min.
+ */
+object Guard {
+    private const val CHANNEL = "guardian"
+    private const val EXPECTED_MIN = 30L
+    private fun sp(ctx: Context) = ctx.getSharedPreferences("guard", Context.MODE_PRIVATE)
+
+    fun schedule(ctx: Context) {
+        val req = PeriodicWorkRequestBuilder<GuardWorker>(EXPECTED_MIN, TimeUnit.MINUTES).build()
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("guardian", ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** Lo llama el guardián (y la app al abrir): detecta huecos y repara. */
+    fun check(ctx: Context, fromWorker: Boolean) {
+        val s = sp(ctx); val now = System.currentTimeMillis()
+        val last = s.getLong("lastRun", 0L)
+        if (fromWorker) s.edit().putLong("lastRun", now).apply()
+        if (last == 0L || !RockWidget.hasWidgets(ctx)) return
+        val gapMin = (now - last) / 60_000L
+        // Más de 3 veces lo esperado sin poder correr: HyperOS frenó a Prisma
+        if (fromWorker && gapMin > EXPECTED_MIN * 3) {
+            val log = (s.getString("gaps", "") ?: "").split(';').filter { it.isNotBlank() }
+                .filter { now - (it.substringBefore(',').toLongOrNull() ?: 0L) < 7 * 86_400_000L }
+            s.edit().putString("gaps", (log + "$now,$gapMin").takeLast(20).joinToString(";")).apply()
+            try { RockWidget.updateAll(ctx); Kit.updateAll(ctx) } catch (e: Exception) { }
+            notifyFrozen(ctx, gapMin)
+        }
+    }
+
+    /** Bloqueos de los últimos 7 días: (cuántos, el más largo en minutos). */
+    fun week(ctx: Context): Pair<Int, Long> {
+        val now = System.currentTimeMillis()
+        val g = (sp(ctx).getString("gaps", "") ?: "").split(';').filter { it.isNotBlank() }
+            .mapNotNull { e -> e.split(',').takeIf { it.size == 2 }?.let { (it[0].toLongOrNull() ?: 0L) to (it[1].toLongOrNull() ?: 0L) } }
+            .filter { now - it.first < 7 * 86_400_000L }
+        return g.size to (g.maxOfOrNull { it.second } ?: 0L)
+    }
+
+    // ---------------------------------------------------------------- prueba de 15 minutos
+
+    fun startTest(ctx: Context) {
+        sp(ctx).edit().putLong("testStart", System.currentTimeMillis()).remove("testResult").apply()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("guardian_test", ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<GuardTestWorker>().setInitialDelay(15, TimeUnit.MINUTES).build())
+    }
+
+    fun finishTest(ctx: Context) {
+        val s = sp(ctx); val start = s.getLong("testStart", 0L); if (start == 0L) return
+        val late = (System.currentTimeMillis() - start) / 60_000L - 15
+        s.edit().putString("testResult", if (late <= 10) "ok" else "tarde:$late").putLong("testEnd", System.currentTimeMillis()).apply()
+        notifyTest(ctx, late <= 10)
+    }
+
+    /** "corriendo", "ok", "tarde", "fallo" (no terminó a tiempo) o null (nunca se hizo). */
+    fun testState(ctx: Context): String? {
+        val s = sp(ctx); val start = s.getLong("testStart", 0L)
+        s.getString("testResult", null)?.let { return it.substringBefore(':') }
+        if (start == 0L) return null
+        val min = (System.currentTimeMillis() - start) / 60_000L
+        return if (min < 40) "corriendo" else "fallo"
+    }
+    fun testMinutesLeft(ctx: Context) = (15 - (System.currentTimeMillis() - sp(ctx).getLong("testStart", 0L)) / 60_000L).coerceAtLeast(0)
+
+    /** Estado para «Todo listo»: ok si la prueba salió bien y no hubo bloqueos; falta si hubo. */
+    fun state(ctx: Context): String {
+        val (n, _) = week(ctx); val t = testState(ctx)
+        return when { n > 0 || t == "fallo" || t == "tarde" -> "falta"; t == "ok" -> "ok"; else -> "opcional" }
+    }
+
+    // ---------------------------------------------------------------- avisos
+
+    private fun canNotify(ctx: Context) = android.os.Build.VERSION.SDK_INT < 33 ||
+        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    private fun channel(ctx: Context): NotificationManager {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(CHANNEL) == null)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, I18n.tr(ctx, "Guardián del widget"), NotificationManager.IMPORTANCE_LOW))
+        return nm
+    }
+
+    private fun open(ctx: Context) = PendingIntent.getActivity(ctx, 350, Intent(ctx, MainActivity::class.java).putExtra("guard", true)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun notifyFrozen(ctx: Context, gapMin: Long) {
+        val s = sp(ctx); val now = System.currentTimeMillis()
+        if (!canNotify(ctx) || now - s.getLong("lastNotice", 0L) < 12 * 3_600_000L) return
+        s.edit().putLong("lastNotice", now).apply()
+        val time = if (gapMin >= 120) I18n.tr(ctx, "{} h").replace("{}", (gapMin / 60).toString()) else I18n.tr(ctx, "{} min").replace("{}", gapMin.toString())
+        channel(ctx).notify(350, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(I18n.tr(ctx, "Tu widget estuvo quieto {}").replace("{}", time))
+            .setContentText(I18n.tr(ctx, "HyperOS frenó a Prisma. Ya lo repararon; toca para que no vuelva a pasar."))
+            .setAutoCancel(true).setContentIntent(open(ctx)).build())
+    }
+
+    private fun notifyTest(ctx: Context, ok: Boolean) {
+        if (!canNotify(ctx)) return
+        channel(ctx).notify(351, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(I18n.tr(ctx, if (ok) "Prueba superada" else "La prueba llegó tarde"))
+            .setContentText(I18n.tr(ctx, if (ok) "HyperOS deja trabajar a Prisma: tu widget no se va a congelar." else "HyperOS está frenando a Prisma. Toca para ver los pasos."))
+            .setAutoCancel(true).setContentIntent(open(ctx)).build())
+    }
+}
+
+class GuardWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
+    override fun doWork(): Result { try { Guard.check(applicationContext, fromWorker = true) } catch (e: Exception) { }; return Result.success() }
+}
+
+class GuardTestWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
+    override fun doWork(): Result { try { Guard.finishTest(applicationContext) } catch (e: Exception) { }; return Result.success() }
+}
+
+/** Pantalla del guardián: cómo va y los 3 pasos para que HyperOS no congele el widget. */
+internal fun MainActivity.showGuard() {
+    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val (n, longest) = Guard.week(this)
+    fun line(ok: Boolean?, text: String) = box.addView(ui.text((when (ok) { true -> "✓  "; false -> "✗  "; null -> "•  " }) + text, ui.cond, 16f,
+        when (ok) { true -> Ui.OK; false -> Ui.ALERT; null -> Ui.MUTED }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    line(n == 0, if (n == 0) I18n.tr(this, "Sin bloqueos en los últimos 7 días")
+        else I18n.tr(this, "{} bloqueos esta semana (el más largo: {} min)").replaceFirst("{}", n.toString()).replaceFirst("{}", longest.toString()))
+    when (Guard.testState(this)) {
+        "ok" -> line(true, I18n.tr(this, "Prueba de 15 min: superada"))
+        "tarde", "fallo" -> line(false, I18n.tr(this, "Prueba de 15 min: HyperOS frenó a Prisma"))
+        "corriendo" -> line(null, I18n.tr(this, "Prueba en curso: faltan {} min").replace("{}", Guard.testMinutesLeft(this).toString()))
+        else -> line(null, I18n.tr(this, "Todavía no hiciste la prueba de 15 min"))
+    }
+    box.addView(ui.note("Haz estos pasos una vez. Después, la prueba te dice si quedó bien.", sp = 15f),
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+    fun step(title: String, sub: String, act: (() -> Unit)?) = box.addView(ui.actionRow(title, R.drawable.ic_check, I18n.tr(this, sub)).apply {
+        if (act != null) setOnClickListener { act() }
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+    step("1. Ahorro de batería: Sin restricciones", "Info de la app › Ahorro de batería › Sin restricciones") {
+        toast("Busca «Ahorro de batería» y elige «Sin restricciones»"); openAppInfo() }
+    if (AddFlow.isXiaomi()) step("2. Inicio automático", "Actívalo para Prisma") { openAutostart() }
+    step(if (AddFlow.isXiaomi()) "3. Bloquear en Recientes" else "2. Bloquear en Recientes",
+        "Abre Recientes, mantén presionada la tarjeta de Prisma y toca el candado", null)
+    ui.sheet("Nunca congelado", null, content = box, actions = listOf(
+        (if (Guard.testState(this) == "corriendo") "Reiniciar la prueba" else "Probar 15 minutos") to {
+            Guard.startTest(this); toast("Prueba iniciada: en 15 min te aviso cómo salió"); build()
+        }), dismissLabel = "Listo")
+}

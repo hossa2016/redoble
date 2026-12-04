@@ -20,7 +20,7 @@ object Ready {
         val out = ArrayList<Check>()
         val anyWidget = WidgetCatalog.placedCount(a) > 0
         out += Check("Un widget en tu pantalla", "Sin widget, Prisma no se ve en tu inicio.", "Todos",
-            if (anyWidget) "ok" else "falta", "Ver los widgets") { it.goTab(1) }
+            if (anyWidget) "ok" else "falta", "Ver los widgets") { it.goTabKeep(1) }
         if (AddFlow.isXiaomi()) {
             val ok = AddFlow.xiaomiShortcutAllowed(a)
             out += Check("Agregar widgets desde la app", "Permiso de Xiaomi «Accesos directos en la pantalla de inicio»." +
@@ -32,7 +32,18 @@ object Ready {
             if (Player.enabled(a)) "ok" else "falta", "Dar acceso") { it.askNotificationAccess(it.ui) }
         out += Check("Tu ciudad", "Para el clima, el sol y la frase del Titular.", "Completo, Hora y clima, Titular, Hora dorada",
             if (Prefs.city(a).isNotBlank()) "ok" else "falta", "Escribir ciudad") { it.citySheet() }
-        out += Check("Batería sin restricciones", "Para que HyperOS no congele el widget.", "Todos",
+        // Nunca congelado (★1): bloqueos reales detectados y prueba de 15 min
+        out += Check("Nunca congelado", when {
+                Guard.week(a).first > 0 -> I18n.tr(a, "HyperOS frenó a Prisma {} veces esta semana.").replace("{}", Guard.week(a).first.toString())
+                Guard.testState(a) == "ok" -> "La prueba de 15 min salió bien."
+                else -> "Haz los pasos y la prueba de 15 min una vez." }, "Todos",
+            Guard.state(a), "Ver") { it.showGuard() }
+        // En Xiaomi, lo que congela es «Ahorro de batería» de la app (N5): no se puede leer, se revisa una vez
+        if (AddFlow.isXiaomi()) out += Check("Batería sin restricciones", "Info de la app › Ahorro de batería › Sin restricciones.", "Todos",
+            if (Guard.week(a).first > 0 || Reliable.stale(a)) "falta" else "opcional", "Abrir") {
+            it.toast("Busca «Ahorro de batería» y elige «Sin restricciones»"); it.openAppInfo()
+        }
+        else out += Check("Batería sin restricciones", "Para que el sistema no congele el widget.", "Todos",
             if (Reliable.batteryFree(a)) "ok" else "falta", "Quitar restricción") {
             try { it.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) { it.openAppInfo() }
         }
@@ -84,16 +95,19 @@ internal fun MainActivity.readyView(col: LinearLayout) {
             }, LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)).apply { gravity = Gravity.TOP; topMargin = ui.dp(4) })
             addView(LinearLayout(this@readyView).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(ui.dp(12), 0, ui.dp(8), 0)
-                addView(ui.text(c.title, ui.condSemi, 18f, Ui.HEAD))
-                addView(ui.text(c.why, ui.cond, 15f, Ui.MUTED))
-                addView(ui.text(I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy)), ui.cond, 14f, Ui.DIM))
+                val quiet = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                addView(ui.text(c.title, ui.condSemi, 18f, Ui.HEAD).apply { importantForAccessibility = quiet })
+                addView(ui.text(c.why, ui.cond, 15f, Ui.MUTED).apply { importantForAccessibility = quiet })
+                addView(ui.text(I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy)), ui.cond, 14f, Ui.DIM).apply { importantForAccessibility = quiet })
                 if (c.state != "ok" && c.fix != null) addView(ui.secondary(c.fix).apply { setOnClickListener { c.act(this@readyView) } },
-                    LinearLayout.LayoutParams(-2, ui.dp(48)).apply { topMargin = ui.dp(8) })
+                    LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(8) })
             }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(ui.text(when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }, ui.condSemi, 14f,
-                when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM }))
+                when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM }).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+            // Un solo elemento para TalkBack (N10); el botón de arreglo sigue aparte
+            if (android.os.Build.VERSION.SDK_INT >= 28) isScreenReaderFocusable = true
             contentDescription = I18n.tr(this@readyView, c.title) + ": " + I18n.tr(this@readyView, when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }) +
-                ". " + I18n.tr(this@readyView, c.why) + ". " + I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy))
+                ". " + I18n.tr(this@readyView, c.why).trimEnd('.') + ". " + I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy))
         })
     }
     col.addView(card)
