@@ -254,9 +254,9 @@ class MainActivity : AppCompatActivity() {
                 Prefs.weatherTomorrow(this).contains(" a "))) {
             WeatherWorker.runNow(this)
             WeatherWorker.schedule(this)
-            Guard.schedule(this)
             onUiDelayed(5000) { refreshCityStatus() }
         }
+        Guard.schedule(this)
         // El permiso de notificaciones ya no se pide al abrir: solo al encender la función que lo usa (PC-3)
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

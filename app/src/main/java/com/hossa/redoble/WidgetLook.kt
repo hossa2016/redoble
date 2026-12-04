@@ -8,7 +8,7 @@ import android.content.Context
  */
 object WidgetLook {
     /** Widgets que aceptan su propio aspecto (los dibujados y Agenda). */
-    val KINDS = setOf("pixel", "headline", "poster", "pedal", "band", "golden", "sleep", "agenda", "mini", "week", "smart")
+    val KINDS = setOf("pixel", "headline", "pedal", "band", "golden", "sleep", "agenda", "mini", "week", "smart")
 
     private val cur = ThreadLocal<String?>()
     private fun sp(ctx: Context) = ctx.getSharedPreferences("look", Context.MODE_PRIVATE)
@@ -61,7 +61,7 @@ internal fun MainActivity.lookPlate(kind: String): android.view.View {
     card.addView(sliderRow("Opacidad del fondo", WidgetLook.opacityPct(this, kind, WidgetLook.DEF_A[kind] ?: 0xEB), 100, "%") { v, done ->
         WidgetLook.setOpacity(this, kind, v); if (done) { WidgetLook.redraw(this, kind); build() }
     })
-    card.addView(sliderRow("Esquinas", WidgetLook.cornersPct(this, kind), 25, "%") { v, done ->
+    if (kind != "agenda") card.addView(sliderRow("Esquinas", WidgetLook.cornersPct(this, kind), 25, "%") { v, done ->
         WidgetLook.setCorners(this, kind, v); if (done) { WidgetLook.redraw(this, kind); build() }
     })
     if (WidgetLook.custom(this, kind)) card.addView(ui.secondary("Volver al de mi estilo").apply {

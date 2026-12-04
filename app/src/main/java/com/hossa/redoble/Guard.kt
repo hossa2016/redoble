@@ -33,20 +33,29 @@ object Guard {
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("guardian", ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
-    /** Lo llama el guardián (y la app al abrir): detecta huecos y repara. */
+    /**
+     * Lo llama el guardián (y la app al abrir). Un bloqueo real es: la hora va dibujada por Prisma
+     * («Actualización en vivo»), la pantalla está encendida y el widget lleva más de 10 min sin redibujarse.
+     * Así no cuentan las pausas normales de Android con la pantalla apagada ni el teléfono apagado (E1).
+     */
     fun check(ctx: Context, fromWorker: Boolean) {
         val s = sp(ctx); val now = System.currentTimeMillis()
-        val last = s.getLong("lastRun", 0L)
         if (fromWorker) s.edit().putLong("lastRun", now).apply()
-        if (last == 0L || !RockWidget.hasWidgets(ctx)) return
-        val gapMin = (now - last) / 60_000L
-        // Más de 3 veces lo esperado sin poder correr: HyperOS frenó a Prisma
-        if (fromWorker && gapMin > EXPECTED_MIN * 3) {
+        if (!RockWidget.hasWidgets(ctx) || !Prefs.liveUpdates(ctx)) return
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        if (!pm.isInteractive) return
+        val last = Prefs.lastDraw(ctx); if (last == 0L) return
+        val staleMin = (now - last) / 60_000L
+        if (staleMin > 10) {
+            // Un solo registro por bloqueo (no se cuenta dos veces el mismo)
             val log = (s.getString("gaps", "") ?: "").split(';').filter { it.isNotBlank() }
                 .filter { now - (it.substringBefore(',').toLongOrNull() ?: 0L) < 7 * 86_400_000L }
-            s.edit().putString("gaps", (log + "$now,$gapMin").takeLast(20).joinToString(";")).apply()
+            val lastLogged = log.lastOrNull()?.substringBefore(',')?.toLongOrNull() ?: 0L
+            if (now - lastLogged > 30 * 60_000L) {
+                s.edit().putString("gaps", (log + "$now,$staleMin").takeLast(20).joinToString(";")).apply()
+                if (fromWorker) notifyFrozen(ctx, staleMin)
+            }
             try { RockWidget.updateAll(ctx); Kit.updateAll(ctx) } catch (e: Exception) { }
-            notifyFrozen(ctx, gapMin)
         }
     }
 
@@ -77,6 +86,7 @@ object Guard {
     /** "corriendo", "ok", "tarde", "fallo" (no terminó a tiempo) o null (nunca se hizo). */
     fun testState(ctx: Context): String? {
         val s = sp(ctx); val start = s.getLong("testStart", 0L)
+        if (System.currentTimeMillis() - s.getLong("testEnd", System.currentTimeMillis()) > 7 * 86_400_000L) return null
         s.getString("testResult", null)?.let { return it.substringBefore(':') }
         if (start == 0L) return null
         val min = (System.currentTimeMillis() - start) / 60_000L
@@ -160,6 +170,9 @@ internal fun MainActivity.showGuard() {
         "Abre Recientes, mantén presionada la tarjeta de Prisma y toca el candado", null)
     ui.sheet("Nunca congelado", null, content = box, actions = listOf(
         (if (Guard.testState(this) == "corriendo") "Reiniciar la prueba" else "Probar 15 minutos") to {
-            Guard.startTest(this); toast("Prueba iniciada: en 15 min te aviso cómo salió"); build()
+            Guard.startTest(this); toast("Prueba iniciada: en 15 min te aviso cómo salió")
+            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            build()
         }), dismissLabel = "Listo")
 }
