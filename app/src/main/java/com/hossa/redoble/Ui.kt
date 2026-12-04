@@ -347,7 +347,9 @@ class Ui(val ctx: Context, val accent: Int) {
         // Con 5 o más opciones van en dos filas (cada una ocupa todo el ancho) para que ningún texto se corte,
         // aunque el teléfono tenga la letra grande.
         val total = options.sumOf { I18n.tr(ctx, it.second).length }
-        val perRow = if (options.size >= 6 || (options.size >= 4 && total > 34)) (options.size + 1) / 2 else options.size
+        // Con letra grande cabe menos: el límite baja según la escala del sistema
+        val room = (34 / ctx.resources.configuration.fontScale.coerceAtLeast(1f)).toInt()
+        val perRow = if (options.size >= 6 || (options.size >= 4 && total > room) || (options.size == 5 && total > room - 6)) (options.size + 1) / 2 else options.size
         val well = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = rect(WELL, 12f, veil(0x12), 1f)
@@ -368,6 +370,8 @@ class Ui(val ctx: Context, val accent: Int) {
             val b = option(label, on).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 fitText(this, 15)
+                // Nunca partir una palabra («Todo s», «Hor a»): una sola línea que se achica
+                maxLines = 1; isSingleLine = true
                 includeFontPadding = false
                 gravity = Gravity.CENTER
                 setPadding(dp(8), 0, dp(8), 0)

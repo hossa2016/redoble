@@ -364,8 +364,10 @@ class MainActivity : AppCompatActivity() {
         val th = Themes.saved(this)
         applyUiMode()
         // El acento de la interfaz es el real del widget (CV-3); como texto se usa ui.accentText (contraste)
-        val base = if (th.light && !Ui.light && th.usesUserAccent.not() && !Prefs.ownAccent(this, th.id))
-            Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else th.accent(this)
+        val wth = try { Themes.widget(this) } catch (e: Exception) { th }
+        val raw = if (wth.light && !Ui.light && wth.usesUserAccent.not() && !Prefs.ownAccent(this, wth.id))
+            Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else wth.accent(this)
+        val base = Themes.noViolet(raw)
         // En modo claro los acentos muy claros (plata, ámbar, cian) se oscurecen para que se lean
         val accent = if (Ui.light && androidx.core.graphics.ColorUtils.calculateLuminance(base) > 0.4)
             androidx.core.graphics.ColorUtils.blendARGB(base, Color.BLACK, 0.35f) else base

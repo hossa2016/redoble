@@ -45,6 +45,12 @@ class Theme(
 }
 
 object Themes {
+    /** Prisma no usa violeta ni lila: si un color cae en ese tono (p. ej. el del sistema), pasa al azul hielo. */
+    fun noViolet(c: Int): Int {
+        val hsv = FloatArray(3); Color.colorToHSV(c, hsv)
+        return if (hsv[1] > 0.12f && hsv[0] in 235f..320f) { hsv[0] = 200f; Color.HSVToColor(Color.alpha(c), hsv) } else c
+    }
+
     private fun c(s: String) = Color.parseColor(s)
 
     val ALL = listOf(

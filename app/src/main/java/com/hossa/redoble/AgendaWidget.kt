@@ -34,9 +34,6 @@ class AgendaWidget : AppWidgetProvider() {
             val th = Themes.widget(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_agenda)
             v.setInt(R.id.agenda_root, "setBackgroundColor", (Themes.widgetColor(ctx, th) and 0x00FFFFFF) or (WidgetLook.alpha(ctx, "agenda", 0xE6) shl 24))
-            if (android.os.Build.VERSION.SDK_INT >= 31) try {
-                v.setViewOutlinePreferredRadius(R.id.agenda_root, WidgetLook.radiusDp(ctx, "agenda", 22f), android.util.TypedValue.COMPLEX_UNIT_DIP)
-            } catch (e: Throwable) { }
             v.setTextViewText(R.id.agenda_head, I18n.tr(ctx, "AGENDA"))
             v.setTextColor(R.id.agenda_head, th.accent(ctx))
             v.setTextColor(R.id.agenda_empty, th.dim)

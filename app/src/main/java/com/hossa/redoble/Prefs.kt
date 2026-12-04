@@ -42,7 +42,7 @@ object Prefs {
     fun setAccentIndex(ctx: Context, i: Int) = p(ctx).edit().putInt("accent", i).apply()
     fun accent(ctx: Context): Int =
         if (bgAccent(ctx) != 0) bgAccent(ctx)
-        else if (systemAccent(ctx)) ctx.getColor(android.R.color.system_accent1_300)
+        else if (systemAccent(ctx)) Themes.noViolet(ctx.getColor(android.R.color.system_accent1_300))
         else ACCENTS[accentIndex(ctx).coerceIn(0, ACCENTS.size - 1)]
 
     /** 0 = silueta (como ahora, en un solo tono), 1 = color original de cada app */
