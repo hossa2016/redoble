@@ -59,8 +59,9 @@ class MiniWidget : AppWidgetProvider() {
             val c = Canvas(out)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             // Tarjeta del color del widget (para leerse sobre cualquier fondo)
-            p.color = Themes.widgetColor(ctx, th); p.alpha = 0xE6
-            c.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), s * 0.22f, s * 0.22f, p)
+            p.color = Themes.widgetColor(ctx, th); p.alpha = WidgetLook.alpha(ctx, "mini", 0xE6)
+            val rr = s * WidgetLook.radiusFrac(ctx, "mini", 0.22f)
+            c.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), rr, rr, p)
             val loc = I18n.locale(ctx)
             val now = java.util.Date()
             fun font(id: Int) = try { ResourcesCompat.getFont(ctx, id) } catch (e: Exception) { null }

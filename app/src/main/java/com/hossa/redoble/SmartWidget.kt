@@ -86,8 +86,8 @@ class SmartWidget : AppWidgetProvider() {
             val spec = TextArt.spec(th.family)
             val out = Bitmap.createBitmap(w.coerceAtLeast(120), h.coerceAtLeast(80), Bitmap.Config.ARGB_8888)
             val c = Canvas(out); val W = out.width.toFloat(); val H = out.height.toFloat()
-            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Themes.widgetColor(ctx, th); alpha = 0xE6 }
-            val r = minOf(W, H) * 0.12f
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Themes.widgetColor(ctx, th); alpha = WidgetLook.alpha(ctx, "smart", 0xE6) }
+            val r = minOf(W, H) * WidgetLook.radiusFrac(ctx, "smart", 0.12f)
             c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
             fun font(id: Int) = try { ResourcesCompat.getFont(ctx, id) } catch (e: Exception) { null }
             val pad = minOf(W, H) * 0.11f

@@ -92,14 +92,24 @@ object Widgets {
 
     fun update(ctx: Context, mgr: AppWidgetManager, id: Int, kind: Int) {
         try {
-            val (w, h) = sizeDp(ctx, mgr, id)
-            val wPx = (w * ctx.resources.displayMetrics.density).toInt()
-            val v = when (kind) {
+            fun build(w: Int, h: Int): RemoteViews = when (kind) {
                 APPS -> appsViews(ctx, id, w, h)
                 PLAYER -> playerViews(ctx, w, h)
-                else -> RockWidget.buildViews(ctx, wPx, kind = kind, hDp = h)
+                else -> RockWidget.buildViews(ctx, (w * ctx.resources.displayMetrics.density).toInt(), kind = kind, hDp = h)
             }
-            mgr.updateAppWidget(id, v)
+            // Android 12+: un diseño por cada tamaño en que el inicio muestra el widget (vertical y horizontal).
+            // El inicio elige el que toca sin despertar a Prisma, así nunca se ve estirado (★3).
+            val sizes = if (Build.VERSION.SDK_INT >= 31) try {
+                @Suppress("DEPRECATION")
+                mgr.getAppWidgetOptions(id)?.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                    ?.filter { it.width > 0 && it.height > 0 }?.distinctBy { "${it.width.toInt() / 8}x${it.height.toInt() / 8}" }?.take(3)
+            } catch (e: Exception) { null } else null
+            if (Build.VERSION.SDK_INT >= 31 && sizes != null && sizes.size > 1) try {
+                mgr.updateAppWidget(id, RemoteViews(sizes.associateWith { build(it.width.toInt(), it.height.toInt()) }))
+                return
+            } catch (e: Exception) { }  // si pesa demasiado, queda el de un solo tamaño
+            val (w, h) = sizeDp(ctx, mgr, id)
+            mgr.updateAppWidget(id, build(w, h))
         } catch (e: Exception) { }
     }
 
