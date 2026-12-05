@@ -41,7 +41,13 @@ object Guard {
     fun check(ctx: Context, fromWorker: Boolean) {
         val s = sp(ctx); val now = System.currentTimeMillis()
         if (fromWorker) s.edit().putLong("lastRun", now).apply()
-        if (!RockWidget.hasWidgets(ctx) || !Prefs.liveUpdates(ctx)) return
+        // Los avisos de la 19.4.3 contaban como bloqueo el reloj del sistema (que nunca se congela): se borran una vez
+        if (!s.getBoolean("reset1944", false)) s.edit().remove("gaps").putBoolean("reset1944", true).apply()
+        // Solo se puede congelar la hora que dibuja Prisma (con la letra del tema). Con el reloj del sistema
+        // la hora avanza sola aunque Prisma no redibuje: ahí no hay nada que vigilar.
+        val drawnClock = Prefs.themeFonts(ctx) && Prefs.themeClock(ctx) && Prefs.liveUpdates(ctx) &&
+            (Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK))
+        if (!RockWidget.hasWidgets(ctx) || !drawnClock) return
         val pm = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         if (!pm.isInteractive) return
         val last = Prefs.lastDraw(ctx); if (last == 0L) return

@@ -33,7 +33,7 @@ object Ready {
         out += Check("Tu ciudad", "Para el clima, el sol y la frase del Titular.", "Completo, Hora y clima, Titular, Hora dorada",
             if (Prefs.city(a).isNotBlank()) "ok" else "falta", "Escribir ciudad") { it.citySheet() }
         // Nunca congelado (★1): bloqueos reales detectados y prueba de 15 min
-        out += Check("Nunca congelado", when {
+        if (Prefs.themeFonts(a) && Prefs.themeClock(a) && Prefs.liveUpdates(a)) out += Check("Nunca congelado", when {
                 Guard.week(a).first > 0 -> I18n.tr(a, "HyperOS frenó a Prisma {} veces esta semana.").replace("{}", Guard.week(a).first.toString())
                 Guard.testState(a) == "ok" -> "La prueba de 15 min salió bien."
                 else -> "Haz los pasos y la prueba de 15 min una vez." }, "Todos",
