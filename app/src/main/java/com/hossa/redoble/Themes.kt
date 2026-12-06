@@ -53,6 +53,9 @@ object Themes {
 
     private fun c(s: String) = Color.parseColor(s)
 
+    /** Tema Cristal Líquido (tarjetas de vidrio y fondo de ondas). */
+    const val LIQUIDO = 7
+
     val ALL = listOf(
         Theme(0, "Rock", "rock", R.layout.widget_rock, c("#EDE6DC"), c("#B5AA9F"), null, c("#8E2A22"), c("#0A0807")),
         Theme(1, "Glaciar", "cristal", R.layout.widget_cristal, c("#FFFFFF"), c("#B4C3CC"), c("#4FD8F0"), c("#2F8CFF"), c("#030305"),
@@ -64,6 +67,9 @@ object Themes {
         Theme(4, "Claro", "claro", R.layout.widget_claro, c("#1C1A17"), c("#4F4A43"), c("#1C1A17"), c("#3A362F"), c("#F3EFE8"), light = true),
         Theme(5, "Neón", "neon", R.layout.widget_neon, c("#EFFFFF"), c("#9AA9B3"), c("#3DF2FF"), c("#C6F03D"), c("#06080A")),
         Theme(6, "Lujo", "lujo", R.layout.widget_lujo, c("#EBD9AE"), c("#A8987A"), c("#D4B06A"), c("#A98545"), c("#0E0D0B")),
+        // Cristal líquido: usa el diseño de los Cristal, con tarjetas más brillantes y su propio fondo de ondas
+        Theme(LIQUIDO, "Líquido", "cristal", R.layout.widget_cristal, c("#FFFFFF"), c("#D2DDF5"), c("#BFE3FF"), c("#A77BFF"), c("#0B1A3A"),
+            intArrayOf(c("#1E2F6E"), c("#6FA8FF"), c("#A77BFF"))),
     )
 
     /** Tema del widget (incluye la regla de noche del Setlist del Día). */
@@ -156,6 +162,7 @@ object Themes {
                 floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
             cv.drawCircle(cx, cy, r, p)
         }
+        if (t.id == LIQUIDO) { liquid(cv, w, h); return bmp }
         when (t.family) {
             "cristal" -> {
                 orb(w * 0.05f, h * 0.22f, w * 0.85f, t.orbs[0], 0.55f)
@@ -204,5 +211,41 @@ object Themes {
             }
         }
         return bmp
+    }
+
+    /** Fondo del tema Líquido: luz azul y violeta con dos cintas de vidrio. */
+    private fun liquid(cv: Canvas, w: Int, h: Int) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = LinearGradient(0f, 0f, w * 0.6f, h.toFloat(),
+            intArrayOf(c("#0B1A3A"), c("#1B1653"), c("#0A1030")), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
+        cv.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        fun orb(cx: Float, cy: Float, r: Float, color: Int, alpha: Float) {
+            p.shader = RadialGradient(cx, cy, r,
+                intArrayOf(ColorUtils.setAlphaComponent(color, (255 * alpha).toInt()), ColorUtils.setAlphaComponent(color, 0)),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+            cv.drawCircle(cx, cy, r, p)
+        }
+        orb(w * 0.15f, h * 0.12f, w * 1.05f, c("#6FA8FF"), 0.85f)
+        orb(w * 0.95f, h * 0.50f, w * 0.90f, c("#A77BFF"), 0.75f)
+        orb(w * 0.30f, h * 1.00f, w * 1.00f, c("#2FD3FF"), 0.70f)
+        val stroke = maxOf(1.5f, w / 300f)
+        fun ribbon(cx: Float, cy: Float, rw: Float, rh: Float, deg: Float) {
+            cv.save()
+            cv.rotate(deg, cx, cy)
+            val r = android.graphics.RectF(cx - rw / 2, cy - rh / 2, cx + rw / 2, cy + rh / 2)
+            p.style = Paint.Style.FILL
+            p.shader = LinearGradient(0f, r.top, 0f, r.top + rh * 0.4f,
+                Color.argb(46, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+            cv.drawOval(r, p)
+            p.shader = null
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = stroke
+            p.color = Color.argb(150, 255, 255, 255)
+            cv.drawArc(r, 195f, 150f, false, p)
+            p.style = Paint.Style.FILL
+            cv.restore()
+        }
+        ribbon(w * 0.25f, h * 0.36f, w * 1.6f, h * 0.5f, -18f)
+        ribbon(w * 0.75f, h * 0.78f, w * 1.45f, h * 0.45f, 14f)
     }
 }

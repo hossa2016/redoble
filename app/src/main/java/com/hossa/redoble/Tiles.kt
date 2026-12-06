@@ -16,9 +16,11 @@ object Tiles {
         Triple(SleepTile::class.java, "Dormir 30′", R.drawable.ic_moon),
         Triple(PlayTile::class.java, "Música", R.drawable.ic_music),
         Triple(ThemeTile::class.java, "Estilo de Prisma", R.drawable.ic_eye),
-        Triple(PanelTile::class.java, "Panel de Prisma", R.drawable.ic_open))
+        Triple(PanelTile::class.java, "Panel de Prisma", R.drawable.ic_open),
+        Triple(AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod),
+        Triple(LiquidTile::class.java, "Cristal Líquido", R.drawable.ic_tile_liquido))
 
-    /** Siguiente estilo (de los 7) para todos los widgets. */
+    /** Siguiente estilo para todos los widgets. */
     fun nextTheme(ctx: Context) {
         Prefs.setTheme(ctx, (Prefs.theme(ctx) + 1) % Themes.ALL.size)
         Graphics.clearIcons()
@@ -93,5 +95,38 @@ class PanelTile : PrismaTile() {
             if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE))
             else startActivityAndCollapse(i)
         } catch (e: Exception) { }
+    }
+}
+
+/** Abre la pantalla siempre activa con la esfera de cristal. */
+class AlwaysOnTile : PrismaTile() {
+    override fun paint(t: Tile) {
+        t.state = Tile.STATE_INACTIVE
+        t.label = I18n.tr(this, "Siempre activa")
+    }
+    @Suppress("DEPRECATION")
+    override fun onClick() {
+        val i = AlwaysOnActivity.intent(this)
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 1, i, PendingIntent.FLAG_IMMUTABLE))
+            else startActivityAndCollapse(i)
+        } catch (e: Exception) { }
+    }
+}
+
+/** Pone o quita el estilo Cristal Líquido en los widgets (y vuelve al que había). */
+class LiquidTile : PrismaTile() {
+    override fun paint(t: Tile) {
+        t.state = if (Prefs.theme(this) == Themes.LIQUIDO) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        t.label = I18n.tr(this, "Cristal Líquido")
+    }
+    override fun onClick() {
+        val cur = Prefs.theme(this)
+        if (cur == Themes.LIQUIDO) Prefs.setTheme(this, Prefs.prevTheme(this).takeIf { it != Themes.LIQUIDO } ?: 0)
+        else { Prefs.setPrevTheme(this, cur); Prefs.setTheme(this, Themes.LIQUIDO) }
+        Graphics.clearIcons()
+        val app = applicationContext
+        Thread { try { RockWidget.updateAll(app); Widgets.updateKind(app, Widgets.APPS) } catch (e: Exception) { } }.start()
+        onStartListening()
     }
 }

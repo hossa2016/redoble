@@ -362,7 +362,7 @@ internal val PAGES: List<Page> = listOf(
         { a -> I18n.tr(a, if (Prefs.liveUpdates(a)) "Encendida" else "Normal") }, { it.performancePlate() }),
     Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo y panel") }, { it.tilesPlate() }),
     Page("dream", 4, "Pantalla al cargar", R.drawable.ic_moon,
-        { a -> I18n.tr(a, if (Prefs.dreamBg(a) == "black") "Fondo negro" else "Con tu fondo") }, { it.dreamPlate() }),
+        { a -> I18n.tr(a, when (Prefs.dreamBg(a)) { "black" -> "Fondo negro"; "orb" -> "Esfera de cristal"; else -> "Con tu fondo" }) }, { it.dreamPlate() }),
     Page("ayuda", 4, "Copias, ayuda y más", R.drawable.ic_help, { a -> I18n.tr(a, "Copias, guía y privacidad") }, { it.helpPlate() }),
     Page("lab", 4, "Laboratorio", R.drawable.ic_flask, { a -> I18n.tr(a, "Panel de Prisma y tema de íconos") }, { it.labPlate() }))
 

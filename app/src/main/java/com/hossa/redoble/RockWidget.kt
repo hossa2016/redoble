@@ -715,6 +715,14 @@ class RockWidget : AppWidgetProvider() {
                 }
                 else -> v.setInt(R.id.root, "setBackgroundResource", 0)
             }
+            if (th.id == Themes.LIQUIDO) liquidCards(v)
+        }
+
+        /** Tema Líquido: tarjetas y casillas de vidrio más brillantes (las vistas que no existan se ignoran). */
+        private fun liquidCards(v: RemoteViews) {
+            for (id in intArrayOf(R.id.header, R.id.player, R.id.player_c, R.id.extra_card, R.id.empty, R.id.aempty,
+                    R.id.ws, R.id.wm, R.id.wl)) v.setInt(id, "setBackgroundResource", R.drawable.bg_liquid_card)
+            for (id in Widgets.HOLDERS) v.setInt(id, "setBackgroundResource", R.drawable.bg_liquid_tile)
         }
 
         /**

@@ -6,7 +6,7 @@
     <string name="w_clock_desc">Day, date, time, weather and battery</string>
     <string name="w_apps_desc">Your apps, fitted to the size</string>
     <string name="w_player_desc">The song that\'s playing, with its buttons</string>
-    <string name="widget_desc">Day, time, weather, music and your apps in 7 styles</string>
+    <string name="widget_desc">Day, time, weather, music and your apps in 8 styles</string>
     <string name="wallpaper_desc">Animated wallpaper that moves when you tilt the phone</string>
     <string name="w_mini">Prisma · Mini</string>
     <string name="w_mini_desc">Day, date and battery in a small square, with your theme.</string>
@@ -32,4 +32,6 @@
     <string name="w_sleep_desc">15, 30 or 45 minute timer that pauses the music.</string>
     <string name="w_full_desc">Time, weather, music and apps, all together.</string>
     <string name="depth_desc">The time behind the person or object in your photo</string>
+    <string name="t_aod">Always on</string>
+    <string name="t_liquido">Liquid Glass</string>
 </resources>

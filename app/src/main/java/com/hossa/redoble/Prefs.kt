@@ -201,9 +201,12 @@ object Prefs {
      */
     fun themeClock(ctx: Context) = p(ctx).getBoolean("themeClock", false)
     fun setThemeClock(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("themeClock", on).apply()
-    /** Fondo del protector de pantalla: "wall" (el elegido, oscurecido) o "black". */
+    /** Fondo del protector de pantalla: "wall" (el elegido, oscurecido), "black" o "orb" (esfera de cristal). */
     fun dreamBg(ctx: Context) = p(ctx).getString("dreamBg", "wall") ?: "wall"
     fun setDreamBg(ctx: Context, v: String) = p(ctx).edit().putString("dreamBg", v).apply()
+    /** Tema que había antes de activar Cristal Líquido desde el panel (para volver a él). */
+    fun prevTheme(ctx: Context) = p(ctx).getInt("prevTheme", 0)
+    fun setPrevTheme(ctx: Context, v: Int) = p(ctx).edit().putInt("prevTheme", v).apply()
 
     /** El reproductor toma el color de la carátula de cada canción. */
     fun coverColor(ctx: Context) = p(ctx).getBoolean("coverColor", true)

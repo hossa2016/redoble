@@ -3,7 +3,9 @@
 Widget premium para la pantalla de inicio de Android, con fondos de pantalla animados. Funciona sobre el launcher original del teléfono (pensado para Xiaomi / HyperOS), así que se conservan los gestos de navegación.
 
 ## Qué trae
-- **7 estilos:** Rock, Glaciar, Ámbar, Esmeralda, Claro, Neón y Lujo, cada uno con su propia letra.
+- **8 estilos:** Rock, Glaciar, Ámbar, Esmeralda, Claro, Neón, Lujo y Líquido (cristal líquido), cada uno con su propia letra.
+- **Siempre activa con esfera de cristal:** la hora en vidrio sobre negro, encima de la pantalla de bloqueo, desde la app o desde el panel de control.
+- **Botones en el panel de control:** «Siempre activa» y «Cristal Líquido» (pone o quita el estilo en los widgets).
 - **Cabecera:** día, fecha y hora (con el reloj del sistema, siempre al día), clima de tu ciudad (Open-Meteo, sin clave) y batería.
 - **Reproductor:** muestra lo que suena en tu app de música o en cualquier app, con controles en el mismo widget.
 - **Accesos:** hasta 8 apps en 3 o 4 por fila, con nombre editable.
