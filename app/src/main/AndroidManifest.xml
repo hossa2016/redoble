@@ -140,6 +140,36 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
         <!-- Atajos para Tasker/Automate: solo cambian el aspecto (escena, tema, plantilla) -->
+        <!-- Siempre activa de Cristal Líquido (esfera de vidrio sobre negro, encima del bloqueo) -->
+        <activity
+            android:name=".AlwaysOnActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+        <!-- Botones del panel de control -->
+        <service
+            android:name=".AlwaysOnTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_aod"
+            android:label="@string/t_aod"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".LiquidTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_liquido"
+            android:label="@string/t_liquido"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".OpenEventActivity"
             android:exported="false"

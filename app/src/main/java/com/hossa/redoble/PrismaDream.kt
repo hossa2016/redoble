@@ -40,6 +40,9 @@ class PrismaDream : DreamService() {
         isFullscreen = true
         isScreenBright = false    // brillo bajo, como la pantalla siempre activa
 
+        // Esfera de cristal: solo la hora en vidrio sobre negro (lo que menos gasta)
+        if (Prefs.dreamBg(this) == "orb") { setContentView(OrbClockView(this)); return }
+
         val dm = resources.displayMetrics
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
 

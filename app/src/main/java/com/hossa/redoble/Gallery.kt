@@ -26,6 +26,7 @@ object Gallery {
         Look("bosque", "Bosque", "Esmeralda con hojas y gotas.", 3, "hojas", "completo", 5, "normal"),
         Look("gala", "Gala", "Lujo dorado con polvo de oro.", 6, "oro", "minimal", 3, "vinilo"),
         Look("cafe", "Café y lluvia", "Ventana con café humeante, apps a la mano.", 1, "cafe", "completo", 8, "casete"),
+        Look("liquido", "Cristal líquido", "Vidrio líquido sobre ondas azules y violetas.", Themes.LIQUIDO, "cristal", "completo", 8, "normal"),
     )
 
     /** Aplica un escenario y devuelve cómo deshacerlo (todo lo que toca, aunque estuviera de fábrica). */

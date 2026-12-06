@@ -2,7 +2,7 @@ name: Compilar APK
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ main, dev, liquido ]
   workflow_dispatch:
 
 permissions:
@@ -50,9 +50,9 @@ jobs:
           name: Error de compilación ${{ github.run_number }}
           prerelease: true
           files: build.log
-      # Rama dev: APK de prueba (no reemplaza la versión principal)
+      # Ramas de prueba (dev, liquido): APK de prueba (no reemplaza la versión principal)
       - name: Publicar APK de prueba
-        if: github.ref == 'refs/heads/dev'
+        if: github.ref != 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: dev-${{ github.run_number }}

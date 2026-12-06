@@ -7,7 +7,7 @@
     <string name="w_clock_desc">Día, fecha, hora, clima y batería</string>
     <string name="w_apps_desc">Tus apps: se acomodan según el tamaño</string>
     <string name="w_player_desc">La canción que suena, con sus botones</string>
-    <string name="widget_desc">Día, hora, clima, música y tus apps en 7 estilos</string>
+    <string name="widget_desc">Día, hora, clima, música y tus apps en 8 estilos</string>
     <string name="wallpaper_desc">Fondo animado que se mueve al inclinar el teléfono</string>
     <string name="w_mini">Mini 1×1</string>
     <string name="w_mini_desc">Día, fecha y batería en un cuadrito, con tu tema.</string>
@@ -17,4 +17,6 @@
     <string name="w_smart_desc">Muestra lo que importa ahora: música, tu próximo evento o la hora.</string>
     <string name="w_agenda">Agenda</string>
     <string name="w_agenda_desc">Tus eventos de hoy y mañana.</string>
+    <string name="t_aod">Siempre activa</string>
+    <string name="t_liquido">Cristal Líquido</string>
 </resources>

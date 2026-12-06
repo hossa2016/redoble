@@ -357,7 +357,7 @@ class MainActivity : AppCompatActivity() {
                 col.addView(fold(performancePlate(), "rendimiento", if (Prefs.liveUpdates(this)) "Actualización en vivo" else "Normal"))
                 // El protector de pantalla solo si el teléfono lo tiene
                 if (Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) != null)
-                    col.addView(fold(dreamPlate(), "dream", if (Prefs.dreamBg(this) == "black") "Fondo negro" else "Con tu fondo"))
+                    col.addView(fold(dreamPlate(), "dream", when (Prefs.dreamBg(this)) { "black" -> "Fondo negro"; "orb" -> "Esfera de cristal"; else -> "Con tu fondo" }))
             }
         }
 

@@ -153,7 +153,7 @@ internal fun MainActivity.dreamPlate(): View {
         "cada minuto para no marcar la pantalla. La pantalla siempre activa de HyperOS no permite widgets de otras apps; esto es lo más parecido."))
     card.addView(ui.text("Fondo", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro"), Prefs.dreamBg(this)) {
+    card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro", "orb" to "Esfera de cristal"), Prefs.dreamBg(this)) {
         Prefs.setDreamBg(this, it); build()
     })
     val open = ui.primary("Activarlo en el teléfono")
@@ -168,6 +168,15 @@ internal fun MainActivity.dreamPlate(): View {
             dismissLabel = "Entendido")
     }
     card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
+    // Siempre activa a mano: la esfera de cristal encima de la pantalla de bloqueo
+    card.addView(ui.note("Siempre activa con esfera de cristal.",
+        "Muestra la hora en una esfera de vidrio sobre fondo negro, encima de la pantalla de bloqueo, con muy poco brillo. " +
+        "Ábrela desde aquí o desde el botón «Siempre activa» del panel de control (edita el panel y arrástralo). " +
+        "Mantiene la pantalla encendida, así que gasta más batería que la del sistema. Toca dos veces para salir."),
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(18) })
+    val aod = ui.primary("Abrir siempre activa")
+    aod.setOnClickListener { startActivity(AlwaysOnActivity.intent(this)) }
+    card.addView(aod, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     return card
 }
 

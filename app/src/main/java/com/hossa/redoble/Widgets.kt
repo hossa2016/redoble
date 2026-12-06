@@ -154,7 +154,7 @@ object Widgets {
     private val PADS = intArrayOf(
         R.id.apad0, R.id.apad1, R.id.apad2, R.id.apad3, R.id.apad4, R.id.apad5, R.id.apad6, R.id.apad7, R.id.apad8, R.id.apad9,
         R.id.apad10, R.id.apad11, R.id.apad12, R.id.apad13, R.id.apad14, R.id.apad15, R.id.apad16, R.id.apad17, R.id.apad18, R.id.apad19)
-    private val HOLDERS = intArrayOf(
+    internal val HOLDERS = intArrayOf(
         R.id.aholder0, R.id.aholder1, R.id.aholder2, R.id.aholder3, R.id.aholder4, R.id.aholder5, R.id.aholder6, R.id.aholder7, R.id.aholder8, R.id.aholder9,
         R.id.aholder10, R.id.aholder11, R.id.aholder12, R.id.aholder13, R.id.aholder14, R.id.aholder15, R.id.aholder16, R.id.aholder17, R.id.aholder18, R.id.aholder19)
     private val ICONS = intArrayOf(
