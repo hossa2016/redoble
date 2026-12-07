@@ -53,7 +53,7 @@ object VideoScenes {
         Info("hojas", "Hojas y gotas", "Hojas verdes con gotas de lluvia", "vid_hojas"),
         Info("estallido", "Estallido", "Vidrio que estalla y cambia de color", "vid_estallido"),
         Info("ambar", "Vidrio ámbar", "Vidrio quebrado con luces cálidas y brasas al frente", "vid_ambar", "vid_brasas", true),
-        Info("escenario", "Escenario", "Reflectores sobre el público en un concierto de noche", "vid_escenario"),
+        Info("escenario", "Reflectores", "Luces sobre el público en un concierto de noche", "vid_escenario"),
         Info("ondas", "Ondas de luz", "Ondas de luz turquesa con polvo brillante al frente", "vid_ondas", "vid_copos"),
         Info("agua", "Agua", "Superficie del mar moviéndose en calma", "vid_agua"),
         Info("brasas", "Brasas", "Chispas naranjas saltando en la oscuridad", "vid_brasas", null, true),

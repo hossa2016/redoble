@@ -5,13 +5,20 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 ## Qué trae
 - **8 estilos:** Rock, Glaciar, Ámbar, Esmeralda, Claro, Neón, Lujo y Líquido (vidrio), cada uno con su propia letra.
 - **Siempre activa con esfera de cristal:** la hora en vidrio sobre negro, encima de la pantalla de bloqueo; se apaga sola al desenchufar, por tiempo o en el bolsillo.
-- **Botones en el panel de control:** Dormir, Música, Estilo, Siempre activa y Estilo Líquido.
+- **Botones en el centro de control:** Dormir, Música, Estilo, Siempre activa y Líquido.
 - **Cabecera:** día, fecha y hora (con el reloj del sistema, siempre al día), clima de tu ciudad (Open-Meteo, sin clave) y batería.
 - **Reproductor:** muestra lo que suena en tu app de música o en cualquier app, con controles en el mismo widget.
 - **Accesos:** hasta 8 apps en 3 o 4 por fila, con nombre editable.
 - **Cada parte se puede mostrar u ocultar,** y se elige el color de acento y el fondo del widget.
 - **Fondos animados** y fondos fijos a partir de tus fotos (recorte, zoom y oscurecido).
 - **Actualización en vivo** opcional: batería al instante y hora con la letra del tema (pide una notificación fija).
+
+## Nuevo en la 19.7
+- **Clave de firma nueva con rotación (v3):** se actualiza encima sin desinstalar; después, ningún APK firmado con la clave vieja se instala encima (Android 9+). Ver `docs/FIRMA.md`.
+- **La música desde el primer uso:** los escenarios musicales encienden el fondo que sigue la canción; la guía ofrece «Recordar lo que escucho» y pone el fondo animado del escenario elegido.
+- **Todo el dibujo de widgets en un hilo propio** (también al desbloquear y cada minuto); vistas previas del selector dentro del límite de Android; la clave de Tasker no viaja en las copias.
+- **Nombres claros:** «Hora y batería al minuto», «centro de control» en todas partes, botones del centro de control con el mismo nombre que en el sistema, escena «Reflectores».
+- Laboratorio apagado de fábrica; siempre activa «sin límite» solo con cargador; Android 16: Completo, Pila y Mi semana fuera de la pantalla de bloqueo.
 
 ## Nuevo en la 19.6 (auditoría)
 - **Sin Panel de Prisma:** la app ya no muestra notificaciones ni se dibuja sobre otras apps; el acceso a notificaciones es solo para la música.
@@ -25,7 +32,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 - **7 widgets nuevos:** Píxel (reloj de puntos LED), Titular (hora con degradado y el clima en una frase), Cartel · Próximo show, Pedalera, Banda del día, Hora dorada y Para dormir.
 - **Profundidad:** fondo de pantalla con la hora detrás del sujeto de tu foto (recorte con ML Kit en el teléfono).
 - **Estilos de íconos:** silueta, color, tinte, cristal y neón; y un tema de íconos .mtz experimental para todo el teléfono.
-- **Botones del centro de control** (dormir, música, estilo y panel) y un **panel propio** experimental.
+- **Botones del centro de control** (dormir, música y estilo; el panel propio se quitó en la 19.6).
 
 ## Compilar
 GitHub Actions compila el APK y el paquete para Play Store (.aab) en cada cambio a `main` y los publica en **Releases**. Los layouts del widget se generan con `python3 tools/layouts.py`.

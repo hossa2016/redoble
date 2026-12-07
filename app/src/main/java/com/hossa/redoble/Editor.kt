@@ -477,9 +477,14 @@ internal fun MainActivity.openEditor() {
                     // La dependencia se resuelve aquí mismo, sin mandar a otra pestaña
                     panel.addView(ui.note("La hora con esta letra necesita la actualización en vivo (una notificación fija).", sp = 14f), rowLp(6))
                     panel.addView(ui.secondary("Activar").apply { setOnClickListener {
-                        Prefs.setThemeFonts(this@openEditor, true); Prefs.setThemeClock(this@openEditor, true)
-                        Prefs.setLiveUpdates(this@openEditor, true); askNotifications(); LiveService.start(this@openEditor)
-                        fillPanel(); changed()
+                        // Igual que en Estilo › Letra: antes de encender, qué implica
+                        ui.sheet("Hora con esta letra",
+                            "Para dibujar la hora cada minuto, Prisma enciende la actualización en vivo, que muestra una notificación fija. " +
+                            "En Xiaomi conviene además dar Inicio automático.", actions = listOf("Encender" to {
+                                Prefs.setThemeFonts(this@openEditor, true); Prefs.setThemeClock(this@openEditor, true)
+                                Prefs.setLiveUpdates(this@openEditor, true); askNotifications(); LiveService.start(this@openEditor)
+                                showKeepAliveSteps(); fillPanel(); changed()
+                            }), dismissLabel = "Cancelar")
                     } }, rowLp(6))
                 }
             }

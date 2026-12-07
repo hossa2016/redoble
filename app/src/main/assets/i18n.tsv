@@ -23,7 +23,7 @@ Activar el protector de pantalla	Turn on the screen saver	Ativar o protetor de t
 Activarlo en el teléfono	Turn it on in the phone	Ativar no telefone
 Activo	On	Ativo
 Activo: puede ver qué suena.	On: it can see what's playing.	Ativo: pode ver o que está tocando.
-Actualización en vivo	Live updates	Atualização ao vivo
+Actualización en vivo	Minute-by-minute updates	Atualização a cada minuto
 Además del Completo hay Hora y clima, Apps y Reproductor. Agrégalos desde la lista de widgets del teléfono.	Besides Full there are Time & weather, Apps and Player. Add them from your phone's widget list.	Além do Completo há Hora e clima, Apps e Player. Adicione-os pela lista de widgets do telefone.
 Afiche de la Gira {}	{} Tour poster	Pôster da Turnê {}
 Afiche de la semana	Weekly poster	Pôster da semana
@@ -530,7 +530,7 @@ Color	Color	Cor
 Hueso	Bone	Osso
 Ya está arriba del todo	It's already at the top	Já está no topo
 Ya está abajo del todo	It's already at the bottom	Já está embaixo
-La hora se ve con esta letra cuando están encendidas «Hora con la letra del tema» y «Actualización en vivo» (en Más › Rendimiento).	The time shows this font when “Time in the theme's font” and “Live updates” are on (in More › Performance).	A hora aparece com esta fonte quando “Hora com a fonte do tema” e “Atualização ao vivo” estão ligadas (em Mais › Desempenho).
+La hora se ve con esta letra cuando están encendidas «Hora con la letra del tema» y «Actualización en vivo» (en Más › Rendimiento).	The time shows this font when “Time in the theme's font” and “Minute-by-minute updates” are on (in More › Performance).	A hora aparece com esta fonte quando “Hora com a fonte do tema” e “Atualização ao vivo” estão ligadas (em Mais › Desempenho).
 Editar el widget a mano	Edit the widget by hand	Editar o widget à mão
 Toca cada parte: orden, tamaño, letra y color	Tap each part: order, size, font and color	Toque em cada parte: ordem, tamanho, fonte e cor
 Cambia su orden, tamaño, letra y color, u ocúltala. Cada cambio se guarda solo, al instante.	Change its order, size, font and color, or hide it. Every change saves itself, instantly.	Mude ordem, tamanho, fonte e cor, ou oculte. Cada mudança se salva na hora.
@@ -823,7 +823,7 @@ Cartel · Próximo show	Poster · Next show	Cartaz · Próximo show
 Titular, Pedalera y más	Headline, Pedalboard and more	Manchete, Pedaleira e mais
 Profundidad	Depth	Profundidade
 Íconos del teléfono	Phone icons	Ícones do celular
-Botones del centro de control	Control center buttons	Botões da central de controle
+Botones del centro de control	Quick Settings buttons	Botões da central de controle
 Batería de tus audífonos	Your earbuds' battery	Bateria dos seus fones
 Canciones guardadas con BOOST	Songs saved with BOOST	Músicas salvas com BOOST
 Guardar en el Cartel	Save to the Poster	Salvar no Cartaz
@@ -909,7 +909,7 @@ Ver los 15	See all 15	Ver os 15
 Ver los 15 widgets	See the 15 widgets	Ver os 15 widgets
 {} en tu pantalla · toca uno para ajustarlo	{} on your screen · tap one to adjust it	{} na sua tela · toque em um para ajustar
 Cambiar estilo	Change style	Mudar estilo
-Escenarios	Scenes	Cenários
+Escenarios	Looks	Cenários
 Deshacer cambios	Undo changes	Desfazer mudanças
 Estilo como estaba	Style restored	Estilo como estava
 Toca la vista previa para verla en grande	Tap the preview to see it big	Toque na prévia para ver em tamanho grande
@@ -925,7 +925,7 @@ Descubrir bandas en RockPlay	Discover bands in RockPlay	Descobrir bandas no Rock
 Apariencia e idioma	Appearance and language	Aparência e idioma
 Copias, ayuda y más	Backups, help and more	Cópias, ajuda e mais
 Copias, guía y privacidad	Backups, guide and privacy	Cópias, guia e privacidade
-Actualización en vivo y Modo confiable	Live updates and Reliable mode	Atualização ao vivo e Modo confiável
+Actualización en vivo y Modo confiable	Minute-by-minute updates and Reliable mode	Atualização a cada minuto e Modo confiável
 Laboratorio	Lab	Laboratório
 Panel de Prisma y tema de íconos	Prisma panel and icon theme	Painel do Prisma e tema de ícones
 Funciones en prueba: pueden fallar en algunos teléfonos. Puedes apagarlas cuando quieras.	Features in testing: they may fail on some phones. You can turn them off anytime.	Funções em teste: podem falhar em alguns celulares. Você pode desligá-las quando quiser.
@@ -1132,7 +1132,7 @@ La canción que suena, con sus botones.	The song playing, with its buttons.	A m�
 Lo que importa ahora: música, tu evento, tu show, dormir o la hora.	What matters now: music, your event, your show, sleep or the time.	O que importa agora: música, seu evento, seu show, dormir ou a hora.
 Cambia sola: música mientras suena, el temporizador de dormir, tu próximo evento (3 h antes), el Cartel cuando faltan 3 días o menos, y si no, la hora.	Changes by itself: music while playing, the sleep timer, your next event (3 h before), the Poster when 3 days or less are left, and otherwise the time.	Muda sozinha: música enquanto toca, o timer de dormir, seu próximo evento (3 h antes), o Cartaz quando faltam 3 dias ou menos e, se não, a hora.
 Reloj de puntos LED, batería y la canción.	LED dot clock, battery and the song.	Relógio de pontos LED, bateria e a música.
-El degradado de la hora sale con «Actualización en vivo» encendida (Ajustes); sin ella, la hora va en el color de acento.	The time gradient shows with “Live updates” on (Settings); without it, the time uses the accent color.	O degradê da hora aparece com «Atualização ao vivo» ligada (Ajustes); sem ela, a hora fica na cor de destaque.
+El degradado de la hora sale con «Actualización en vivo» encendida (Ajustes); sin ella, la hora va en el color de acento.	The time gradient shows with “Minute-by-minute updates” on (Settings); without it, the time uses the accent color.	O degradê da hora aparece com «Atualização ao vivo» ligada (Ajustes); sem ela, a hora fica na cor de destaque.
 DIST = aleatorio · DELAY = repetir (todo o una) · REVERB = dormir en 30 min · BOOST = guardar la canción (y «me gusta» si tu app lo permite).	DIST = shuffle · DELAY = repeat (all or one) · REVERB = sleep in 30 min · BOOST = save the song (and “like” if your app allows it).	DIST = aleatório · DELAY = repetir (tudo ou uma) · REVERB = dormir em 30 min · BOOST = salvar a música (e «curtir» se o app permitir).
 Primero salen las parecidas a lo que más escuchas (si guardas tu historial). «Escuchar» la busca en tu app de música o en YouTube Music.	First come bands like what you listen to most (if you keep your history). “Listen” searches it in your music app or YouTube Music.	Primeiro aparecem as parecidas com o que você mais ouve (se guardar seu histórico). «Ouvir» busca no seu app de música ou no YouTube Music.
 Cuánta luz queda y cuándo empieza la hora dorada.	How much light is left and when golden hour starts.	Quanta luz resta e quando começa a hora dourada.
@@ -1235,7 +1235,6 @@ Muestra la hora en una esfera de vidrio sobre fondo negro, encima de la pantalla
 Abrir siempre activa	Open always on	Abrir sempre ativa
 Si instalaste Prisma desde un archivo y Android dice «Ajuste restringido»: abre Ajustes › Apps › Prisma Widgets, toca ⋮ (arriba a la derecha) › «Permitir ajustes restringidos» y vuelve a intentarlo.	If you installed Prisma from a file and Android says "Restricted setting": open Settings › Apps › Prisma Widgets, tap ⋮ (top right) › "Allow restricted settings" and try again.	Se você instalou o Prisma por um arquivo e o Android disser «Configuração restrita»: abra Configurações › Apps › Prisma Widgets, toque em ⋮ (canto superior direito) › «Permitir configurações restritas» e tente de novo.
 Tema de íconos del teléfono	Phone icon theme	Tema de ícones do telefone
-Actualización en vivo pausada	Live updates paused	Atualização ao vivo pausada
 Android no la dejó volver sola después de que el teléfono cerró Prisma. Con «Batería sin restricciones» no vuelve a pasar.	Android didn't let it come back on its own after the phone closed Prisma. With "Unrestricted battery" it won't happen again.	O Android não deixou voltar sozinha depois que o telefone fechou o Prisma. Com «Bateria sem restrições» não acontece de novo.
 Hora con la letra del tema	Time in the style's font	Hora com a letra do estilo
 Reanudar	Resume	Retomar
@@ -1263,7 +1262,7 @@ Vidrio líquido sobre ondas azules e índigo.	Liquid glass over blue and indigo 
 Elige cómo se ve tu pantalla	Choose how your screen looks	Escolha como sua tela fica
 Un escenario pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.	A scene sets style, animated wallpaper and layout in one tap. Or pick just one of the {} styles.	Um cenário põe estilo, fundo animado e layout num toque. Ou escolha só um dos {} estilos.
 El Completo junta hora, clima, música y apps. Hay {} más para elegir después.	The Full widget brings time, weather, music and apps together. There are {} more to pick later.	O Completo junta hora, clima, música e apps. Há mais {} para escolher depois.
-ESCENARIOS	SCENES	CENÁRIOS
+ESCENARIOS	LOOKS	CENÁRIOS
 O SOLO EL ESTILO	OR JUST THE STYLE	OU SÓ O ESTILO
 Elegido	Selected	Escolhido
 Para que la hora nunca se congele en HyperOS:	So the time never freezes on HyperOS:	Para a hora nunca congelar no HyperOS:
@@ -1283,3 +1282,13 @@ Falta un toque: pon el fondo animado	One more tap: set the animated wallpaper	Fa
 Android te pedirá confirmarlo.	Android will ask you to confirm.	O Android vai pedir para confirmar.
 Sin límite al cargar	No limit while charging	Sem limite carregando
 Esfera de cristal · sin límite al cargar	Glass orb · no limit while charging	Esfera de vidro · sem limite carregando
+Hora y batería al minuto	Time & battery every minute	Hora e bateria a cada minuto
+Hora y batería al minuto pausada	Time & battery every minute paused	Hora e bateria a cada minuto pausada
+Para la hora y batería al minuto y el aviso del domingo.	For time & battery every minute and the Sunday reminder.	Para hora e bateria a cada minuto e o aviso de domingo.
+Prisma en tu centro de control.	Prisma in your Quick Settings.	O Prisma nas suas Configurações rápidas.
+Agregar el botón al centro de control	Add the button to Quick Settings	Adicionar o botão às Configurações rápidas
+Se ve en el Titular cuando unos audífonos conectados informan su batería.	Shows in Headline when connected headphones report their battery.	Aparece no Manchete quando fones conectados informam a bateria.
+Apagadas: el tema de íconos del teléfono no se muestra.	Off: the phone icon theme is hidden.	Desligadas: o tema de ícones do telefone não aparece.
+Para dibujar la hora cada minuto, Prisma enciende la actualización en vivo, que muestra una notificación fija. En Xiaomi conviene además dar Inicio automático.	To draw the time every minute, Prisma turns on minute-by-minute updates, which show a persistent notification. On Xiaomi, also allow Autostart.	Para desenhar a hora a cada minuto, o Prisma liga a atualização a cada minuto, que mostra uma notificação fixa. No Xiaomi, permita também o Início automático.
+Reflectores	Spotlights	Holofotes
+Luces sobre el público en un concierto de noche	Lights over the crowd at a night concert	Luzes sobre o público num show à noite

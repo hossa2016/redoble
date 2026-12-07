@@ -401,11 +401,12 @@ internal fun MainActivity.accentPlate(): View {
         card.addView(ui.note(if (Prefs.ownAccent(this, th.id)) "Este estilo usa el color que elijas abajo." else "Este estilo trae su propio color. Enciende el interruptor para cambiarlo."),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     }
-    // Los 10 colores a la vista, en una cuadrícula de 5 × 2 (sin deslizar, PE-9)
+    // Todos los colores a la vista en dos filas parejas (6 + 5), sin deslizar (PE-9)
     val sel = Prefs.accentIndex(this).coerceIn(0, Prefs.ACCENTS.size - 1)
-    Prefs.ACCENTS.indices.chunked(5).forEach { five ->
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        five.forEach { i -> row.addView(knob(i, i == sel), LinearLayout.LayoutParams(0, -2, 1f)) }
+    val perRow = (Prefs.ACCENTS.size + 1) / 2
+    Prefs.ACCENTS.indices.chunked(perRow).forEach { rowIdx ->
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_HORIZONTAL; weightSum = perRow.toFloat() }
+        rowIdx.forEach { i -> row.addView(knob(i, i == sel), LinearLayout.LayoutParams(0, -2, 1f)) }
         card.addView(row, LinearLayout.LayoutParams(-1, -2))
     }
     if (!th.usesUserAccent && !Prefs.ownAccent(this, th.id)) card.alpha = 1f

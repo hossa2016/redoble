@@ -54,6 +54,22 @@ class IntegrityTest {
         assertTrue("Filas incompletas en i18n.tsv:\n" + bad.take(10).joinToString("\n"), bad.isEmpty())
     }
 
+    /** La clave de Tasker es estable, de 8 caracteres, y nunca viaja en una copia de ajustes. */
+    @Test fun automationTokenStaysPrivate() {
+        val t = Prefs.automationToken(ctx)
+        assertEquals(8, t.length)
+        assertEquals(t, Prefs.automationToken(ctx))
+        Prefs.setAutomation(ctx, true)
+        val json = Backup.toJson(ctx).getJSONObject("prefs")
+        for (k in Backup.PRIVATE) assertTrue("«$k» no debe ir en la copia", !json.has(k))
+    }
+
+    /** Cada video descargable tiene una huella SHA-256 válida (64 hex). */
+    @Test fun videoHashesWellFormed() {
+        assertTrue(VideoStore.SHA256.isNotEmpty())
+        for ((name, h) in VideoStore.SHA256) assertTrue("Huella de $name", h.matches(Regex("[0-9a-f]{64}")))
+    }
+
     /** Cada botón del panel que ofrece la app está declarado en el manifiesto. */
     @Test fun tilesDeclared() {
         for ((cls, _, _) in Tiles.ALL) {

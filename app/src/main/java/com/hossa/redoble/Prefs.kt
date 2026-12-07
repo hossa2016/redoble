@@ -19,7 +19,7 @@ object Prefs {
         Color.parseColor("#C6F03D"), // Lima neón (antes Morado neón: mismo lugar para no mover los guardados)
         Color.parseColor("#3FD0E0"), // Cian eléctrico
         Color.parseColor("#9DB8A0"), // Salvia (antes Rojo neón: había 4 rojos; mismo lugar para no mover los guardados)
-        Color.parseColor("#D8C3A5")  // Arena (nuevo, al final)
+        Color.parseColor("#C9A97A")  // Arena (nuevo, al final; distinto de Plata)
     )
     val NAMES = arrayOf("Carmín", "Azul", "Plata", "Rojo rock", "Ámbar", "Verde vúmetro",
         "Naranja fuego", "Lima neón", "Cian eléctrico", "Salvia", "Arena")
@@ -511,7 +511,7 @@ object Prefs {
     fun setBtBattery(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("btBattery", v).apply()
 
     /** Laboratorio: funciones experimentales encendidas. */
-    fun labOn(ctx: Context) = p(ctx).getBoolean("labOn", true)
+    fun labOn(ctx: Context) = p(ctx).getBoolean("labOn", false)
     fun setLabOn(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("labOn", v).apply()
 
     // ---------------------------------------------------------------- v19: navegación nueva

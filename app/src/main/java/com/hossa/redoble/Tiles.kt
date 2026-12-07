@@ -13,11 +13,11 @@ import android.service.quicksettings.TileService
 object Tiles {
     /** (clase, nombre, ícono) de cada botón. */
     val ALL: List<Triple<Class<out TileService>, String, Int>> = listOf(
-        Triple(SleepTile::class.java, "Dormir 30′", R.drawable.ic_moon),
+        Triple(SleepTile::class.java, "Dormir", R.drawable.ic_moon),
         Triple(PlayTile::class.java, "Música", R.drawable.ic_music),
-        Triple(ThemeTile::class.java, "Estilo de Prisma", R.drawable.ic_eye),
+        Triple(ThemeTile::class.java, "Estilo", R.drawable.ic_eye),
         Triple(AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod),
-        Triple(LiquidTile::class.java, "Estilo Líquido", R.drawable.ic_tile_liquido))
+        Triple(LiquidTile::class.java, "Líquido", R.drawable.ic_tile_liquido))
 
     /** Siguiente estilo para todos los widgets. */
     fun nextTheme(ctx: Context) {
@@ -81,7 +81,7 @@ class ThemeTile : PrismaTile() {
     override fun paint(t: Tile) {
         t.state = Tile.STATE_ACTIVE
         t.label = I18n.tr(this, "Estilo")
-        sub(t, Themes.saved(this).name)
+        sub(t, I18n.tr(this, Themes.saved(this).name))
     }
     override fun onClick() { Tiles.nextTheme(this); onStartListening() }
 }

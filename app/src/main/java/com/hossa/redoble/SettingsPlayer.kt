@@ -237,7 +237,7 @@ internal fun MainActivity.stagePlate(): View {
         refreshCard(card)
     })
     card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))
-    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Escenario", "concierto" to "Concierto", "bateria" to "Batería"),
+    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "concierto" to "Concierto", "bateria" to "Batería"),
         Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
@@ -357,9 +357,9 @@ internal fun MainActivity.sharePlate(): View {
 /** Rendimiento: hora con la letra del tema y actualización en vivo. */
 internal fun MainActivity.performancePlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Actualización en vivo y Modo confiable"))
+    card.addView(ui.sectionTitle("Hora y batería al minuto"))
     val live = Prefs.liveUpdates(this)
-    card.addView(switchRow("Actualización en vivo", live) { on ->
+    card.addView(switchRow("Hora y batería al minuto", live) { on ->
         Prefs.setLiveUpdates(this, on)
         if (on) { askNotifications(); LiveService.start(this) } else LiveService.stop(this)
         RockWidget.updateAll(this); refreshCard(card)

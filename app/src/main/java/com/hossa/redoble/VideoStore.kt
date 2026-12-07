@@ -30,7 +30,7 @@ object VideoStore {
         "https://cdn.jsdelivr.net/gh/hossa2016/redoble@$PIN/videos/",
     )
     /** Huella SHA-256 de cada video: lo descargado se comprueba antes de usarlo. */
-    private val SHA256 = mapOf(
+    internal val SHA256 = mapOf(
         "vid_agua" to "a43bdbe4d3ed737d7687429e2c492f767fc07887888f402482a092d108c4690a",
         "vid_aurora" to "2603895445dd98e7b6386484637768bad828558b8c7110b91e8d94a1a4c05735",
         "vid_bateria" to "eecf43f905b2bca0c1054a5712f50d60a857775d41e508f6f0403959d0f08cee",

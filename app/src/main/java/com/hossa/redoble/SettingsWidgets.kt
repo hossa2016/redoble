@@ -204,7 +204,7 @@ internal fun MainActivity.alwaysOnPlate(): View {
     val open = ui.primary("Abrir siempre activa")
     open.setOnClickListener { startActivity(AlwaysOnActivity.intent(this)) }
     card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
-    val add = ui.secondary("Agregar el botón al panel de control")
+    val add = ui.secondary("Agregar el botón al centro de control")
     add.setOnClickListener {
         if (android.os.Build.VERSION.SDK_INT >= 33) Tiles.requestAdd(this, AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod)
         else ui.sheet("Siempre activa", "Desliza el centro de control, toca Editar y busca «Siempre activa» de Prisma.", dismissLabel = "Listo")

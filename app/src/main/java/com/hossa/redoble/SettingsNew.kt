@@ -13,7 +13,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 
 // Ajustes de lo nuevo en la 18: Cartel, extras de los widgets, Profundidad, íconos del
-// teléfono, botones del centro de control y el panel propio.
+// teléfono y botones del centro de control.
 
 private fun MainActivity.field(value: String, hint: String): EditText = EditText(this).apply {
     setText(value); this.hint = I18n.tr(this@field, hint); setSingleLine()
@@ -91,7 +91,7 @@ internal fun MainActivity.newExtrasPlate(): View {
         else { HeadlineWidget.updateAll(this); refreshCard(card) }
     })
     val devs = if (Prefs.btBattery(this)) BtBattery.all(this) else emptyList()
-    card.addView(ui.note(if (devs.isEmpty()) "Se ve en el Titular y en el panel cuando unos audífonos conectados informan su batería."
+    card.addView(ui.note(if (devs.isEmpty()) "Se ve en el Titular cuando unos audífonos conectados informan su batería."
         else devs.joinToString("  ·  ") { "${it.first} ${it.second} %" }, sp = 14f))
     val liked = Prefs.liked(this)
     val row = ui.actionRow("Canciones guardadas (pedal BOOST)", R.drawable.ic_music,
@@ -226,7 +226,7 @@ internal fun MainActivity.phoneIconsPlate(): View {
 internal fun MainActivity.tilesPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Botones del centro de control"))
-    card.addView(ui.note("Prisma en tu panel de accesos rápidos.",
+    card.addView(ui.note("Prisma en tu centro de control.",
         "Desliza el centro de control, toca el lápiz (Editar) y arrastra los botones de Prisma. En Android 13 o más nuevo, " +
         "también puedes agregarlos desde aquí."))
     Tiles.ALL.forEach { (cls, name, icon) ->

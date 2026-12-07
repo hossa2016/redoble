@@ -25,7 +25,7 @@
     <string name="w_pedal">Prisma · Pedaleira</string>
     <string name="w_pedal_desc">Pedais de guitarra para sua música: aleatório, repetir, dormir e curtir.</string>
     <string name="w_band">Prisma · Banda do dia</string>
-    <string name="w_band_desc">Uma banda nova de rock por dia, pronta para ouvir.</string>
+    <string name="w_band_desc">Uma banda nova por dia, perto do que você ouve.</string>
     <string name="w_golden">Prisma · Hora dourada</string>
     <string name="w_golden_desc">O arco do sol: quanta luz resta e quando começa a hora dourada.</string>
     <string name="w_sleep">Prisma · Para dormir</string>
@@ -33,11 +33,11 @@
     <string name="w_full_desc">Hora, clima, música e apps, tudo junto.</string>
     <string name="depth_desc">A hora atrás da pessoa ou objeto da sua foto</string>
     <string name="t_aod">Sempre ativa</string>
-    <string name="t_liquido">Estilo Líquido</string>
+    <string name="t_liquido">Líquido</string>
     <string name="l_anim">Prisma Widgets · Animado</string>
     <string name="l_depth">Prisma Widgets · Profundidade</string>
     <string name="t_sleep">Dormir</string>
     <string name="t_music">Música</string>
-    <string name="t_style">Estilo do Prisma</string>
+    <string name="t_style">Estilo</string>
     <string name="l_media">Prisma Widgets · música do widget</string>
 </resources>

@@ -47,7 +47,7 @@ object WidgetCatalog {
             PixelWidget::class.java, R.layout.preview_pixel, listOf("musica")),
         Kind("headline", "Titular", "Hora con degradado y el clima en una frase.", "4×2", setOf("hora"),
             HeadlineWidget::class.java, R.layout.preview_headline, listOf("ciudad"),
-            "El degradado de la hora sale con «Actualización en vivo» encendida (Ajustes); sin ella, la hora va en el color de acento."),
+            "El degradado de la hora sale con «Hora y batería al minuto» encendida (Ajustes › Hora siempre al día); sin ella, la hora va en el color de acento."),
         Kind("poster", "Cartel · Próximo show", "Cuenta regresiva para tu próximo concierto.", "4×2", setOf("util", "musica"),
             PosterWidget::class.java, R.layout.preview_poster, listOf("agenda")),
         Kind("pedal", "Pedalera", "Aleatorio, repetir, dormir y me gusta como pedales.", "4×2", setOf("musica"),

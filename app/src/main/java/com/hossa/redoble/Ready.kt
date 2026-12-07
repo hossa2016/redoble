@@ -54,14 +54,14 @@ object Ready {
         if (Build.VERSION.SDK_INT >= 33) {
             val needs = Prefs.liveUpdates(a) || Prefs.weeklyPoster(a)
             val ok = a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            out += Check("Notificaciones", "Para la actualización en vivo y el aviso del domingo.", "Actualización en vivo",
+            out += Check("Notificaciones", "Para la hora y batería al minuto y el aviso del domingo.", "Hora y batería al minuto",
                 if (ok) "ok" else if (needs) "falta" else "opcional", "Permitir") { it.notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
         }
-        if (Prefs.btBattery(a)) out += Check("Dispositivos cercanos", "Para la batería de tus audífonos.", "Titular, panel",
+        if (Prefs.btBattery(a)) out += Check("Dispositivos cercanos", "Para la batería de tus audífonos.", "Titular",
             if (BtBattery.hasPermission(a)) "ok" else "falta", "Permitir") {
             if (Build.VERSION.SDK_INT >= 31) it.btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
         }
-        if (Prefs.liveUpdates(a) && Prefs.livePaused(a) && !LiveService.running) out += Check("Actualización en vivo pausada",
+        if (Prefs.liveUpdates(a) && Prefs.livePaused(a) && !LiveService.running) out += Check("Hora y batería al minuto pausada",
             "Android no la dejó volver sola después de que el teléfono cerró Prisma. Con «Batería sin restricciones» no vuelve a pasar.",
             "Hora con la letra del tema", "falta", "Reanudar") { LiveService.start(it); it.toast("Reanudada") }
         if (anyWidget) out += Check("Widget al día", Reliable.label(a), "Todos",
