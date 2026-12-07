@@ -40,9 +40,9 @@ class LiveService : Service() {
                         BatteryMonitor.refresh(ctx)
                     }
                 }
-                Intent.ACTION_TIME_TICK -> RockWidget.updateClock(ctx)
-                Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> RockWidget.updateAll(ctx)
-                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                Intent.ACTION_TIME_TICK -> Draw.post(ctx, "hora al minuto") { RockWidget.updateClock(ctx) }
+                Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> { } // lo redibuja el widget (una sola vez)
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> Draw.post(ctx, "pantalla encendida") {
                     BatteryMonitor.refresh(ctx)
                     RockWidget.onScreenOn(ctx)
                 }
@@ -56,6 +56,10 @@ class LiveService : Service() {
         try {
             ServiceCompat.startForeground(this, NOTIF_ID, notification(), type)
         } catch (e: Exception) {
+            // Android no lo dejó pasar a primer plano: queda anotado y la app lo muestra
+            Prefs.setLivePaused(this, true)
+            ErrorLog.soft(this, e, "en vivo: primer plano")
+            try { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) } catch (x: Exception) { }
             stopSelf()
             return
         }
@@ -70,7 +74,8 @@ class LiveService : Service() {
         ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         running = true
         // Ya hay quien avance la hora: pasar al reloj con la letra del tema
-        RockWidget.updateAll(this)
+        val app = applicationContext
+        Draw.post(app, "en vivo encendido") { RockWidget.updateAll(app) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -79,7 +84,8 @@ class LiveService : Service() {
         try { unregisterReceiver(receiver) } catch (e: Exception) { }
         running = false
         // Sin servicio, volver al reloj del sistema (que avanza solo)
-        try { RockWidget.updateAll(applicationContext) } catch (e: Exception) { }
+        val app = applicationContext
+        Draw.post(app, "en vivo apagado") { RockWidget.updateAll(app) }
         super.onDestroy()
     }
 
@@ -140,7 +146,7 @@ class LiveService : Service() {
 }
 
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
+    override fun onReceive(ctx: Context, intent: Intent) = Draw.async(this, ctx, "arranque") {
         LiveService.start(ctx)
         RockWidget.updateAll(ctx)
         BatteryMonitor.check(ctx)

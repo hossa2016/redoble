@@ -198,7 +198,7 @@ internal fun MainActivity.alwaysOnPlate(): View {
         "Toca dos veces para salir (con TalkBack, un toque). La pantalla siempre activa de HyperOS no admite apps de otros: esto va aparte."))
     card.addView(ui.text("Se apaga sola sin cargador", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min", "0" to "Sin límite"), Prefs.aodMinutes(this).toString()) {
+    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min", "0" to "Sin límite al cargar"), Prefs.aodMinutes(this).toString()) {
         Prefs.setAodMinutes(this, it.toInt()); refreshCard(card)
     })
     val open = ui.primary("Abrir siempre activa")

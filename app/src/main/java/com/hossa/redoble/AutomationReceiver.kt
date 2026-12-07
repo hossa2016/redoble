@@ -26,21 +26,17 @@ class AutomationReceiver : BroadcastReceiver() {
         val scene = i.getStringExtra("scene")
         val theme = i.getStringExtra("theme") ?: i.getIntExtra("theme", -1).takeIf { it >= 0 }?.toString()
         val template = i.getStringExtra("template")
-        val pending = goAsync()
-        Thread {
-            try {
-                when (action) {
-                    ACTION_SCENE -> if (VideoScenes.ALL.any { it.id == scene }) { Prefs.setLiveScene(ctx, scene!!); Prefs.setWallStyle(ctx, "anim") }
-                    ACTION_THEME -> {
-                        val idx = theme?.toIntOrNull() ?: Themes.ALL.indexOfFirst { I18n.tr(ctx, it.name).equals(theme, true) || it.name.equals(theme, true) }
-                        if (idx in Themes.ALL.indices) Prefs.setTheme(ctx, idx)
-                    }
-                    ACTION_TEMPLATE -> if (template in TEMPLATES) Prefs.applyPreset(ctx, template!!)
+        Draw.async(this, ctx, "automation") {
+            when (action) {
+                ACTION_SCENE -> if (VideoScenes.ALL.any { it.id == scene }) { Prefs.setLiveScene(ctx, scene!!); Prefs.setWallStyle(ctx, "anim") }
+                ACTION_THEME -> {
+                    val idx = theme?.toIntOrNull() ?: Themes.ALL.indexOfFirst { I18n.tr(ctx, it.name).equals(theme, true) || it.name.equals(theme, true) }
+                    if (idx in Themes.ALL.indices) Prefs.setTheme(ctx, idx)
                 }
-                RockWidget.updateAll(ctx)
-            } catch (e: Exception) { ErrorLog.soft(ctx, e, "automation") }
-            finally { pending.finish() }
-        }.start()
+                ACTION_TEMPLATE -> if (template in TEMPLATES) Prefs.applyPreset(ctx, template!!)
+            }
+            RockWidget.updateAll(ctx)
+        }
     }
 
     companion object {

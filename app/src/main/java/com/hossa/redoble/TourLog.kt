@@ -238,7 +238,7 @@ object SleepTimer {
 }
 
 class SleepReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
+    override fun onReceive(ctx: Context, intent: Intent) = Draw.async(this, ctx, "dormir") {
         Player.pause(ctx)
         Prefs.setSleepAt(ctx, 0L)
         RockWidget.updateAll(ctx)

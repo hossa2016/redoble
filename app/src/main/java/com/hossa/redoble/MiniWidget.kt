@@ -14,7 +14,7 @@ import android.widget.RemoteViews
 import androidx.core.content.res.ResourcesCompat
 
 /** Widget 1×1: día, número del día y batería, con la letra y el color del tema. */
-class MiniWidget : AppWidgetProvider() {
+class MiniWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "mini") } }
         try { RockWidget.scheduleMidnight(ctx); BatteryMonitor.check(ctx) } catch (e: Exception) { }

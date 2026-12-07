@@ -114,7 +114,7 @@ class PrismaDream : DreamService() {
         host.visibility = if (playing) View.VISIBLE else View.GONE
         if (!playing) { lastPlayerKey = null; return }
         // Solo se vuelve a armar si cambió la canción o el estado (no cada 4 s)
-        val key = Player.nowTrack(this)?.let { it.first + "|" + it.second } + "|" + Player.playingNow(this)
+        val key = Player.nowTrack(this)?.let { it.first + "|" + it.second } + "|" + Player.playingNow(this) + "|" + (Player.nowArt(this) != null)
         if (key == lastPlayerKey && host.childCount > 0) return
         lastPlayerKey = key
         try {

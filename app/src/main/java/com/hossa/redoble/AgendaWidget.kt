@@ -14,7 +14,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 
 /** Agenda completa: los eventos de hoy y mañana, en lista, con el estilo del tema. */
-class AgendaWidget : AppWidgetProvider() {
+class AgendaWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "agenda") } }
     }

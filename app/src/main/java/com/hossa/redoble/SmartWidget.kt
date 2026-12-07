@@ -20,7 +20,7 @@ import androidx.core.content.res.ResourcesCompat
  *  · Si tienes un evento en las próximas 3 horas → el evento
  *  · Si no → la hora y el clima
  */
-class SmartWidget : AppWidgetProvider() {
+class SmartWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "smart") } }
     }

@@ -28,3 +28,15 @@ object Draw {
         }
     }
 }
+
+/**
+ * Base de todos los widgets de Prisma: lo que manda el sistema (actualizar, cambio de
+ * tamaño, borrar) se atiende en el hilo de dibujo, nunca en el principal.
+ */
+abstract class PrismaProvider : android.appwidget.AppWidgetProvider() {
+    final override fun onReceive(ctx: android.content.Context, intent: android.content.Intent) =
+        Draw.async(this, ctx, javaClass.simpleName) { handle(ctx, intent) }
+
+    /** Por defecto, lo de siempre (onUpdate, onDeleted…), ya en el hilo de dibujo. */
+    open fun handle(ctx: android.content.Context, intent: android.content.Intent) = super.onReceive(ctx, intent)
+}

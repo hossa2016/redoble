@@ -80,12 +80,15 @@ object Backup {
     ) + Prefs.ELEMENTS.associate { "el_$it" to "b" } +
         Prefs.EDIT_PARTS.flatMap { listOf("es_$it" to "f", "ec_$it" to "i", "ef_$it" to "s") }
     private val SHAREABLE = SHARE_TYPES.keys
+    /** Nunca viajan en una copia (ni se restauran): claves y estados propios de este teléfono. */
+    val PRIVATE = setOf("autoToken", "automation", "livePaused", "lastDraw", "recentThemes")
 
     fun toJson(ctx: Context, share: Boolean = false): JSONObject {
         val all = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all
         val prefs = JSONObject()
         for ((k, v) in all.toSortedMap()) {
             if (share && k !in SHAREABLE) continue
+            if (k in PRIVATE) continue
             val o = JSONObject()
             when (v) {
                 is Boolean -> o.put("t", "b").put("v", v)
@@ -123,6 +126,7 @@ object Backup {
         val typeOf = mapOf("b" to Boolean::class, "i" to Int::class, "l" to Long::class, "f" to Float::class, "s" to String::class)
         for (k in prefs.keys()) {
             if (only != null && k !in only) continue
+            if (k in PRIVATE) continue
             val o = prefs.optJSONObject(k) ?: continue
             // Un valor con otro tipo que el guardado cerraría la app al leerlo: se ignora
             val cur = current[k]

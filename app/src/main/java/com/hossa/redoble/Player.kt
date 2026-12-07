@@ -179,7 +179,7 @@ object Player {
     }
 
     private fun loadArt(ctx: Context, uri: String): Bitmap? {
-        val bytes: ByteArray = if (uri.startsWith("https://") || uri.startsWith("http://")) {
+        val bytes: ByteArray = if (uri.startsWith("https://")) {
             val con = java.net.URL(uri).openConnection() as java.net.HttpURLConnection
             con.connectTimeout = 8000; con.readTimeout = 8000
             con.instanceFollowRedirects = true

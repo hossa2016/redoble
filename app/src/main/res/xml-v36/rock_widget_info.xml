@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 16: no se ofrece en la pantalla de bloqueo (muestra datos privados) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="340dp"
+    android:minHeight="300dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_rock"
+    android:previewLayout="@layout/preview_full"
+    android:description="@string/widget_desc"
+    android:widgetCategory="home_screen|not_keyguard" />

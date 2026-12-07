@@ -44,8 +44,11 @@ class OrbClockView(ctx: Context) : View(ctx) {
         set(v) { field = v; invalidate() }
     private val fs get() = resources.configuration.fontScale.coerceIn(0.85f, 1.6f)
 
+    private var batt = -1
+    private var weather = ""
     private val tick = object : Runnable {
         override fun run() {
+            batt = battery(); weather = Prefs.weatherNow(context).trim()
             val r = java.util.Random()
             dx = (r.nextInt(25) - 12) * d
             dy = (r.nextInt(41) - 20) * d
@@ -126,8 +129,8 @@ class OrbClockView(ctx: Context) : View(ctx) {
         info.color = Color.argb(210, 255, 255, 255)
         val date = dateText()
         canvas.drawText(date, cx, cy + r + 40 * d, info)
-        val wx = Prefs.weatherNow(context).trim()
-        val b = battery()
+        val wx = weather
+        val b = batt
         val line = listOfNotNull(wx.takeIf { it.isNotEmpty() }, if (b >= 0) "$b %" else null).joinToString("  ·  ")
         info.textSize = 13 * d * fs
         info.color = Color.argb(170, 255, 255, 255)
@@ -191,8 +194,9 @@ class AlwaysOnActivity : Activity(), android.hardware.SensorEventListener {
         hideBars()
         val f = IntentFilter().apply { addAction(Intent.ACTION_POWER_DISCONNECTED); addAction(Intent.ACTION_POWER_CONNECTED) }
         androidx.core.content.ContextCompat.registerReceiver(this, power, f, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
-        val mins = Prefs.aodMinutes(this)
-        if (mins > 0 && !charging()) main.postDelayed(timeout, mins * 60_000L)
+        // «Sin límite» es solo con cargador: sin cargar, se apaga a los 10 min igual
+        val mins = Prefs.aodMinutes(this).let { if (it == 0) 10 else it }
+        if (!charging()) main.postDelayed(timeout, mins * 60_000L)
     }
 
     override fun onResume() {

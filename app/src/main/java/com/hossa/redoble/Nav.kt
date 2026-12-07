@@ -362,7 +362,7 @@ internal val PAGES: List<Page> = listOf(
         { a -> I18n.tr(a, if (Prefs.liveUpdates(a)) "Encendida" else "Normal") }, { it.performancePlate() }),
     Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo, siempre activa y más") }, { it.tilesPlate() }),
     Page("siempre", 4, "Siempre activa", R.drawable.ic_tile_aod,
-        { a -> if (Prefs.aodMinutes(a) == 0) I18n.tr(a, "Esfera de cristal · sin límite")
+        { a -> if (Prefs.aodMinutes(a) == 0) I18n.tr(a, "Esfera de cristal · sin límite al cargar")
                else I18n.tr(a, "Esfera de cristal · se apaga a los {} min").replace("{}", Prefs.aodMinutes(a).toString()) }, { it.alwaysOnPlate() }),
     Page("dream", 4, "Pantalla al cargar", R.drawable.ic_moon,
         { a -> I18n.tr(a, when (Prefs.dreamBg(a)) { "black" -> "Fondo negro"; "orb" -> "Esfera de cristal"; else -> "Con tu fondo" }) }, { it.dreamPlate() }),

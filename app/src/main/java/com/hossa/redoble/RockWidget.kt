@@ -15,7 +15,7 @@ import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
 import java.util.Calendar
 
-class RockWidget : AppWidgetProvider() {
+class RockWidget : PrismaProvider() {
 
     /** Al estirarlo o achicarlo se vuelve a armar a su nuevo tamaño (ancho y alto). */
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: android.os.Bundle) {
@@ -31,17 +31,19 @@ class RockWidget : AppWidgetProvider() {
             WeatherWorker.schedule(ctx)
             BatteryMonitor.check(ctx)
         } catch (e: Exception) { }
-        LiveService.start(ctx)
+        // Desde segundo plano Android 12+ no deja arrancarlo: solo si no hay restricción
+        if (Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx)) LiveService.start(ctx)
     }
 
     /**
      * Este receptor es público (Android lo exige para los widgets), así que solo
      * atiende avisos del sistema. Los botones y alarmas propios van a [ActionReceiver].
      */
-    override fun onReceive(ctx: Context, intent: Intent) {
-        super.onReceive(ctx, intent)
+    override fun handle(ctx: Context, intent: Intent) {
+        super.handle(ctx, intent)
         when (intent.action) {
-            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> Draw.async(this, ctx, "hora cambiada") {
+            // (El servicio en vivo ya no redibuja por esto: un solo redibujo, aquí)
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
                 updateAll(ctx)
                 scheduleMidnight(ctx)
             }

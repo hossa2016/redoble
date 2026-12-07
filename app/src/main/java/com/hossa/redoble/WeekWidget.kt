@@ -17,7 +17,7 @@ import androidx.core.content.res.ResourcesCompat
  * «Mi semana»: cuánto escuchaste esta semana, tu artista y tu canción más tocada
  * (del historial de escucha, que solo vive en el teléfono). Se redibuja cada hora.
  */
-class WeekWidget : AppWidgetProvider() {
+class WeekWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "week") } }
     }

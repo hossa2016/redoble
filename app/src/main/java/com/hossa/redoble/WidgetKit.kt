@@ -24,7 +24,7 @@ import androidx.core.graphics.ColorUtils
  * Hora dorada y Para dormir. Cada uno es una imagen al tamaño exacto del widget, con
  * zonas táctiles transparentes encima cuando tiene botones.
  */
-abstract class CanvasWidget : AppWidgetProvider() {
+abstract class CanvasWidget : PrismaProvider() {
     abstract fun render(ctx: Context, mgr: AppWidgetManager, id: Int)
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {

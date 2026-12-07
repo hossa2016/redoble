@@ -284,14 +284,14 @@ object Prefs {
     /** La actualización en vivo quedó pausada porque Android no dejó arrancarla desde segundo plano. */
     fun livePaused(ctx: Context) = p(ctx).getBoolean("livePaused", false)
     fun setLivePaused(ctx: Context, v: Boolean) { if (livePaused(ctx) != v) p(ctx).edit().putBoolean("livePaused", v).apply() }
-    // Último dibujo: en memoria cada minuto, en disco cada 10 min (no 1.440 escrituras al día)
+    // Último dibujo: en memoria cada minuto, en disco cada 5 min (no 1.440 escrituras al día; el Guardián avisa a los 10)
     @Volatile private var lastDrawMem = 0L
     @Volatile private var lastDrawSaved = 0L
     fun lastDraw(ctx: Context) = maxOf(lastDrawMem, p(ctx).getLong("lastDraw", 0L))
     fun setLastDraw(ctx: Context) {
         val now = System.currentTimeMillis()
         lastDrawMem = now
-        if (now - lastDrawSaved > 10 * 60_000L) { lastDrawSaved = now; p(ctx).edit().putLong("lastDraw", now).apply() }
+        if (now - lastDrawSaved > 5 * 60_000L) { lastDrawSaved = now; p(ctx).edit().putLong("lastDraw", now).apply() }
     }
     /** Color de acento tomado del fondo (0 = apagado). */
     fun bgAccent(ctx: Context) = p(ctx).getInt("bgAccent", 0)

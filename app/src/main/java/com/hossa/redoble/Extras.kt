@@ -124,5 +124,5 @@ object Extras {
 
 /** La alarma del sistema cambió: se redibuja la cabecera. */
 class AlarmChangeReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) { RockWidget.updateAll(ctx) }
+    override fun onReceive(ctx: Context, intent: Intent) = Draw.async(this, ctx, "alarma cambiada") { RockWidget.updateAll(ctx) }
 }

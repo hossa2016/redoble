@@ -19,7 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 // ponen y se estiran por separado. Todas usan el mismo tema, letras y fondo.
 
 /** Hora y clima: día, fecha, hora, clima y batería. Se simplifica si es pequeño. */
-class ClockWidget : AppWidgetProvider() {
+class ClockWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { Widgets.update(ctx, mgr, it, Widgets.CLOCK) }
         // Igual que el Completo: cambio de día, clima y batería aunque esté solo
@@ -28,14 +28,15 @@ class ClockWidget : AppWidgetProvider() {
             WeatherWorker.schedule(ctx)
             BatteryMonitor.check(ctx)
         } catch (e: Exception) { }
-        LiveService.start(ctx)
+        // Desde segundo plano Android 12+ no deja arrancarlo: solo si no hay restricción
+        if (Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx)) LiveService.start(ctx)
     }
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) =
         Widgets.update(ctx, mgr, id, Widgets.CLOCK)
 }
 
 /** Apps: tantas como quepan (o columnas y filas a mano). Cada copia tiene su grupo. */
-class AppsWidget : AppWidgetProvider() {
+class AppsWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) =
         ids.forEach { Widgets.update(ctx, mgr, it, Widgets.APPS) }
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) =
@@ -46,7 +47,7 @@ class AppsWidget : AppWidgetProvider() {
 }
 
 /** Reproductor: grande o compacto según el alto; sin música, la última canción. */
-class PlayerWidget : AppWidgetProvider() {
+class PlayerWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) =
         ids.forEach { Widgets.update(ctx, mgr, it, Widgets.PLAYER) }
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) =
