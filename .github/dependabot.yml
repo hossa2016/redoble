@@ -1,0 +1,12 @@
+# Avisa con un pull request cuando hay versiones nuevas de las librerías y de las acciones del CI
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

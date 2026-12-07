@@ -16,7 +16,6 @@ object Tiles {
         Triple(SleepTile::class.java, "Dormir 30′", R.drawable.ic_moon),
         Triple(PlayTile::class.java, "Música", R.drawable.ic_music),
         Triple(ThemeTile::class.java, "Estilo de Prisma", R.drawable.ic_eye),
-        Triple(PanelTile::class.java, "Panel de Prisma", R.drawable.ic_open),
         Triple(AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod),
         Triple(LiquidTile::class.java, "Cristal Líquido", R.drawable.ic_tile_liquido))
 
@@ -81,21 +80,6 @@ class ThemeTile : PrismaTile() {
         sub(t, Themes.saved(this).name)
     }
     override fun onClick() { Tiles.nextTheme(this); onStartListening() }
-}
-
-class PanelTile : PrismaTile() {
-    override fun paint(t: Tile) {
-        t.state = if (Prefs.panelOn(this)) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        t.label = I18n.tr(this, "Panel de Prisma")
-    }
-    @Suppress("DEPRECATION")
-    override fun onClick() {
-        val i = Intent(this, PanelOpenActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE))
-            else startActivityAndCollapse(i)
-        } catch (e: Exception) { }
-    }
 }
 
 /** Abre la pantalla siempre activa con la esfera de cristal. */

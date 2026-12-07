@@ -364,7 +364,7 @@ internal val PAGES: List<Page> = listOf(
     Page("dream", 4, "Pantalla al cargar", R.drawable.ic_moon,
         { a -> I18n.tr(a, when (Prefs.dreamBg(a)) { "black" -> "Fondo negro"; "orb" -> "Esfera de cristal"; else -> "Con tu fondo" }) }, { it.dreamPlate() }),
     Page("ayuda", 4, "Copias, ayuda y más", R.drawable.ic_help, { a -> I18n.tr(a, "Copias, guía y privacidad") }, { it.helpPlate() }),
-    Page("lab", 4, "Laboratorio", R.drawable.ic_flask, { a -> I18n.tr(a, "Panel de Prisma y tema de íconos") }, { it.labPlate() }))
+    Page("lab", 4, "Laboratorio", R.drawable.ic_flask, { a -> I18n.tr(a, "Tema de íconos del teléfono") }, { it.labPlate() }))
 
 /** Abre una sección como pantalla propia, recordando de dónde vienes. */
 internal fun MainActivity.openPage(key: String) {
@@ -419,11 +419,9 @@ internal fun MainActivity.labPlate(): View {
     card.addView(ui.note("Funciones en prueba: pueden fallar en algunos teléfonos. Puedes apagarlas cuando quieras."))
     card.addView(switchRow("Funciones experimentales", Prefs.labOn(this)) { on ->
         Prefs.setLabOn(this, on)
-        if (!on) { Prefs.setPanelOn(this, false); PanelService.sync(this) }
         refreshCard(card)
     })
-    if (!Prefs.labOn(this)) { card.addView(ui.note("Apagadas: el Panel y el tema de íconos del teléfono no se muestran.")); return card }
-    card.addView(panelPlate().apply { (layoutParams as? LinearLayout.LayoutParams)?.setMargins(0, ui.dp(12), 0, 0); background = ui.rect(Ui.WELL, 14f) })
+    if (!Prefs.labOn(this)) { card.addView(ui.note("Apagadas: el tema de íconos del teléfono no se muestra.")); return card }
     card.addView(ui.actionRow("Tema de íconos para todo el teléfono", R.drawable.ic_image, I18n.tr(this, "En Estilo › Íconos")).apply {
         setOnClickListener { styleTab = "iconos"; goTab(2) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })

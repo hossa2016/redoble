@@ -484,16 +484,9 @@ object Prefs {
     fun btBattery(ctx: Context) = p(ctx).getBoolean("btBattery", false)
     fun setBtBattery(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("btBattery", v).apply()
 
-    /** Panel propio (experimental): encendido y en qué borde va la manija. */
+    /** Laboratorio: funciones experimentales encendidas. */
     fun labOn(ctx: Context) = p(ctx).getBoolean("labOn", true)
     fun setLabOn(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("labOn", v).apply()
-    fun panelOn(ctx: Context) = p(ctx).getBoolean("panelOn", false)
-    fun setPanelOn(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("panelOn", v).apply()
-    fun panelSide(ctx: Context) = p(ctx).getString("panelSide", "der") ?: "der"
-    fun setPanelSide(ctx: Context, v: String) = p(ctx).edit().putString("panelSide", v).apply()
-    /** Altura de la manija del panel (0..100, de arriba hacia abajo). */
-    fun panelPos(ctx: Context) = p(ctx).getInt("panelPos", 22)
-    fun setPanelPos(ctx: Context, v: Int) = p(ctx).edit().putInt("panelPos", v).apply()
 
     // ---------------------------------------------------------------- v19: navegación nueva
     /** Pestaña de abajo: 0 Inicio, 1 Widgets, 2 Estilo, 3 Música, 4 Ajustes. */

@@ -342,7 +342,6 @@ class MainActivity : AppCompatActivity() {
         io.execute { try { RockWidget.updateAll(app) } catch (e: Exception) { } }
         BatteryMonitor.check(this)
         LiveService.start(this)
-        PanelService.sync(this)
         if (!opened) try { build() } catch (e: Throwable) { ErrorLog.write(this, e, "pantalla"); rescue = true; showRescue(); return }
         // Enlace prisma://galeria/<id> (desde la galería web): abre ese escenario
         intent?.data?.takeIf { it.scheme == "prisma" && it.host == "galeria" }?.let { d ->

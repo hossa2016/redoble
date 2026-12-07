@@ -1,6 +1,6 @@
 # Política de privacidad de Prisma Widgets
 
-*Última actualización: 26 de noviembre de 2026*
+*Última actualización: 6 de diciembre de 2026*
 
 Prisma Widgets es un widget para la pantalla de inicio de Android que muestra la hora, el clima, la batería, la música que suena y accesos a tus apps. Esta política explica qué datos usa la app y para qué.
 
@@ -82,6 +82,10 @@ Para dudas sobre privacidad, abre un *issue* en el repositorio del proyecto en G
 
 
 ## Novedades de la versión 18
-- **Panel de Prisma (opcional, apagado de fábrica):** si lo activas, muestra tus notificaciones dentro del panel usando el mismo acceso a notificaciones del reproductor. Se leen solo para mostrarlas en tu pantalla: no se guardan ni salen del teléfono. Pide el permiso «Mostrar sobre otras apps».
 - **Profundidad:** la foto que elijas se recorta en el teléfono con ML Kit (Google Play services). No se sube a ningún servidor.
 - **Batería de audífonos (opcional):** pide el permiso de dispositivos cercanos solo para leer el nivel de batería de lo que ya está conectado.
+
+## Novedades de la versión 19.6
+- **Se quitó el Panel de Prisma.** La app ya no muestra tus notificaciones ni pide «Mostrar sobre otras apps». El acceso a notificaciones se usa solo para la música que suena.
+- **Siempre activa con esfera de cristal:** muestra la hora, la fecha, el clima y la batería con datos que ya están en el teléfono. No envía nada.
+- **Copia de seguridad de Android:** si la tienes activada, Android puede guardar los ajustes de la app (por ejemplo tu ciudad, sus coordenadas y las apps elegidas para el widget) en tu copia de seguridad de Google. Prisma Widgets no recibe esa copia.

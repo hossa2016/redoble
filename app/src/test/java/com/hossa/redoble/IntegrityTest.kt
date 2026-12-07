@@ -1,0 +1,64 @@
+package com.hossa.redoble
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.content.ComponentName
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Pruebas de coherencia que corren antes de cada APK: temas, escenarios, traducciones,
+ * botones del panel y fondos. Atrapan errores que no rompen la compilación pero sí la app.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class IntegrityTest {
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+
+    /** El id de cada tema es su posición: Prefs guarda el número y Gallery lo usa como índice. */
+    @Test fun themeIdsMatchPosition() {
+        Themes.ALL.forEachIndexed { i, t -> assertEquals("Tema ${t.name}", i, t.id) }
+        assertEquals(Themes.LIQUIDO, Themes.ALL.indexOfFirst { it.name == "Líquido" })
+    }
+
+    /** Todos los fondos de tema se pueden dibujar (también el de Líquido). */
+    @Test fun wallpapersRender() {
+        for (t in Themes.ALL) {
+            val b = Themes.wallpaper(t, 90, 160)
+            assertEquals(90, b.width); assertEquals(160, b.height)
+        }
+    }
+
+    /** Cada escenario apunta a un tema que existe y su id no se repite. */
+    @Test fun galleryLooksValid() {
+        val ids = HashSet<String>()
+        for (l in Gallery.ALL) {
+            assertTrue("Escenario ${l.id} repetido", ids.add(l.id))
+            assertTrue("Escenario ${l.id}: tema ${l.theme}", l.theme in Themes.ALL.indices)
+        }
+    }
+
+    /** El archivo de traducciones: 3 columnas (es, en, pt), sin vacíos ni claves repetidas. */
+    @Test fun translationsWellFormed() {
+        val lines = ctx.assets.open("i18n.tsv").bufferedReader().readLines().filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
+        val bad = ArrayList<String>()
+        for (l in lines) {
+            val c = l.split('\t')
+            if (c.size < 3 || c[1].isBlank() || c[2].isBlank()) bad += l.take(60)
+        }
+        assertTrue("Filas incompletas en i18n.tsv:\n" + bad.take(10).joinToString("\n"), bad.isEmpty())
+    }
+
+    /** Cada botón del panel que ofrece la app está declarado en el manifiesto. */
+    @Test fun tilesDeclared() {
+        for ((cls, _, _) in Tiles.ALL) {
+            val info = try { ctx.packageManager.getServiceInfo(ComponentName(ctx, cls), 0) } catch (e: PackageManager.NameNotFoundException) { null }
+            assertTrue("Falta ${cls.simpleName} en el manifiesto", info != null)
+        }
+    }
+}

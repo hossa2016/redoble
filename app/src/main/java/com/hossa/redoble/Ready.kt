@@ -61,10 +61,6 @@ object Ready {
             if (BtBattery.hasPermission(a)) "ok" else "falta", "Permitir") {
             if (Build.VERSION.SDK_INT >= 31) it.btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
         }
-        if (Prefs.panelOn(a)) out += Check("Mostrar sobre otras apps", "Para el Panel de Prisma (Laboratorio).", "Panel",
-            if (PanelService.canDraw(a)) "ok" else "falta", "Permitir") {
-            try { it.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${it.packageName}"))) } catch (e: Exception) { }
-        }
         if (anyWidget) out += Check("Widget al día", Reliable.label(a), "Todos",
             if (Reliable.stale(a)) "falta" else "ok", "Reparar") { it.showReliable() }
         return out

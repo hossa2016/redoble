@@ -136,7 +136,6 @@ class LiveService : Service() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         LiveService.start(ctx)
-        PanelService.sync(ctx)
         RockWidget.updateAll(ctx)
         BatteryMonitor.check(ctx)
         // «Bajar el Telón» sobrevive a un reinicio (las alarmas del sistema se borran al apagar)

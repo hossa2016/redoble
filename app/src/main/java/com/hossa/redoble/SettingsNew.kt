@@ -222,22 +222,6 @@ internal fun MainActivity.phoneIconsPlate(): View {
     return card
 }
 
-/** Dibujo pequeño de cómo se ve el panel, antes de encenderlo. */
-internal fun MainActivity.panelMock(): View = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    background = ui.rect(Color.parseColor("#0A0908"), 16f, Ui.veil(0x1A), 1f)
-    setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
-    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-    addView(ui.text("9:41  ·  mié 3 dic", ui.condSemi, 20f, Color.parseColor("#F5F2EC")))
-    addView(LinearLayout(this@panelMock).apply {
-        orientation = LinearLayout.HORIZONTAL; setPadding(0, ui.dp(8), 0, ui.dp(8))
-        listOf("◠", "⇅", "ᛒ", "✦").forEach { g -> addView(ui.text(g, ui.cond, 16f, Color.parseColor("#F5F2EC")).apply {
-            gravity = Gravity.CENTER; background = ui.oval(Color.parseColor("#33FFFFFF")) }, LinearLayout.LayoutParams(ui.dp(34), ui.dp(34)).apply { marginEnd = ui.dp(8) }) }
-    })
-    addView(ui.text("♪  Sonnet · The Verve", ui.cond, 15f, Color.parseColor("#B9B2A7")))
-    addView(ui.text("WhatsApp · 3   ·   Mensajes · 2", ui.cond, 15f, Color.parseColor("#B9B2A7")))
-}
-
 /** Botones de Prisma para el centro de control. */
 internal fun MainActivity.tilesPlate(): View {
     val card = ui.plateCard()
@@ -254,41 +238,3 @@ internal fun MainActivity.tilesPlate(): View {
     return card
 }
 
-/** Panel propio (experimental): cortina de Prisma con música, controles y notificaciones. */
-internal fun MainActivity.panelPlate(): View {
-    val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Panel de Prisma"))
-    card.addView(ui.note("Una manija en el borde abre tu panel: hora, música, linterna, volumen y notificaciones. Necesita «Mostrar sobre otras apps».",
-        "Una manija fina en el borde de la pantalla abre un panel con la hora, la música, la linterna, el volumen, accesos " +
-        "a Wi-Fi, datos y Bluetooth, y tus notificaciones. No reemplaza el de Xiaomi (eso pide root): va aparte. Android no " +
-        "deja que otras apps enciendan el Wi-Fi o los datos con un toque, así que esos botones abren su ajuste. Necesita el " +
-        "permiso «Mostrar sobre otras apps» y, para las notificaciones, el acceso que ya usa el reproductor."))
-    val can = PanelService.canDraw(this)
-    card.addView(panelMock(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(6) })
-    if (Prefs.panelOn(this) && !can) {
-        card.addView(ui.note("Falta un permiso: «Mostrar sobre otras apps».", color = Ui.MUTED))
-        card.addView(ui.primary("Dar permiso").apply { setOnClickListener {
-            try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (e: Exception) { }
-        } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    }
-    card.addView(switchRow("Panel de Prisma", Prefs.panelOn(this) && can) { on ->
-        Prefs.setPanelOn(this, on)
-        if (on && !PanelService.canDraw(this)) {
-            toast("Activa «Mostrar sobre otras apps» para Prisma")
-            try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (e: Exception) { }
-        } else PanelService.sync(this)
-        refreshCard(card)
-    })
-    if (Prefs.panelOn(this) && can) {
-        card.addView(ui.text("Manija", ui.cond, 16f, Ui.HEAD), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(8); bottomMargin = ui.dp(6) })
-        card.addView(ui.segmented(listOf("izq" to "Borde izquierdo", "der" to "Borde derecho"), Prefs.panelSide(this)) {
-            Prefs.setPanelSide(this, it); PanelService.sync(this); refreshCard(card)
-        })
-        card.addView(sliderRow("Altura de la manija", Prefs.panelPos(this), 100, "%") { v, done ->
-            if (done) { Prefs.setPanelPos(this, v); PanelService.sync(this) }
-        })
-        card.addView(ui.secondary("Abrir el panel ahora").apply { setOnClickListener { PanelService.open(this@panelPlate) } },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
-    }
-    return card
-}
