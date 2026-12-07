@@ -10,12 +10,14 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Solo este trabajo puede escribir (para publicar el APK y el registro)
+    permissions:
+      contents: write
     steps:
       # Acciones fijadas por commit (no por etiqueta): nadie puede cambiarlas por detrás
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -23,9 +25,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # Gradle del wrapper del repo (versión fija; la acción comprueba que el wrapper sea legítimo)
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-        with:
-          gradle-version: '8.11.1'
+      # Línea base de lint: si falta, se genera aquí y se publica para guardarla en el repo.
+      # Con la línea base, lint frena la compilación solo ante errores NUEVOS.
+      - name: Línea base de lint
+        run: |
+          if [ ! -f app/lint-baseline.xml ]; then ./gradlew lintRelease -Dlint.baselines.continue=true --no-daemon -q || true; echo "BASELINE_NEW=1" >> $GITHUB_ENV; fi
       # Firma: Gradle firma con la clave vieja del repo y después el paso «Firmar con la clave
       # nueva» agrega la clave nueva con la prueba de rotación (docs/FIRMA.md).
       - name: Versión
@@ -35,7 +41,7 @@ jobs:
           TICKETMASTER_KEY: ${{ secrets.TICKETMASTER_KEY }}
         run: |
           set -o pipefail
-          gradle testReleaseUnitTest assembleRelease bundleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease --no-daemon --stacktrace 2>&1 | tee build.log
       - run: |
           cp app/build/outputs/apk/release/app-release.apk Prisma.apk
           cp app/build/outputs/bundle/release/app-release.aab PrismaWidgets.aab
@@ -68,12 +74,9 @@ jobs:
           zip -q -d PrismaWidgets.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/nueva.jks" -storepass:env PASS PrismaWidgets.aab prisma > /dev/null
           rm -f "$RUNNER_TEMP/nueva.jks"
-      # Revisión completa de lint: no frena la compilación, deja el informe para leerlo
-      - name: Revisión completa (lint)
-        continue-on-error: true
-        run: gradle lintRelease --no-daemon 2>&1 | tail -40
       - name: Guardar informe de lint
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: lint
@@ -88,6 +91,14 @@ jobs:
           name: Error de compilación ${{ github.run_number }}
           prerelease: true
           files: build.log
+      - name: Publicar línea base de lint nueva
+        if: env.BASELINE_NEW == '1'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: lint-baseline-${{ github.run_number }}
+          name: Línea base de lint ${{ github.run_number }}
+          prerelease: true
+          files: app/lint-baseline.xml
       # Ramas de prueba: APK de prueba con su versión en el nombre (no reemplaza la principal)
       - name: Publicar APK de prueba
         if: github.ref != 'refs/heads/main'
@@ -107,3 +118,13 @@ jobs:
           files: |
             Prisma.apk
             PrismaWidgets.aab
+      # Limpieza: deja solo las 6 versiones de prueba más nuevas (y borra sus etiquetas)
+      - name: Borrar versiones de prueba viejas
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName,isPrerelease,createdAt \
+            -q '[.[] | select(.isPrerelease and (.tagName | test("^(prueba|dev|log|lint-baseline)-")))] | sort_by(.createdAt) | reverse | .[6:] | .[].tagName' |
+            while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done
