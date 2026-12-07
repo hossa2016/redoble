@@ -67,9 +67,11 @@ Si la app se cierra de forma inesperada, guarda **en tu teléfono** un registro 
 ## Permisos
 - **Internet:** consultar el clima y descargar carátulas.
 - **Fondo de pantalla:** aplicar el fondo que elijas.
-- **Notificaciones y servicio en primer plano** (opcional, "Actualización en vivo"): mantener la batería y la hora del widget al día. Se puede apagar en los ajustes.
+- **Notificaciones y servicio en primer plano** (opcional, «Hora y batería al minuto»): mantener la batería y la hora del widget al día. Se puede apagar en los ajustes.
 - **Agenda** (opcional): mostrar el próximo evento si activas esa opción.
 - **Iniciar al encender:** volver a programar las actualizaciones del widget después de reiniciar el teléfono.
+- **Dispositivos cercanos (Bluetooth, opcional):** leer la batería de los audífonos que ya están conectados. No busca otros dispositivos.
+- **Acceso a notificaciones** (opcional): solo para saber qué música suena y mostrarla en el widget.
 
 ## Niños
 La app no está dirigida a menores de 13 años y no recoge datos personales de nadie.

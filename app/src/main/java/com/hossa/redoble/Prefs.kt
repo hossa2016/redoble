@@ -228,7 +228,8 @@ object Prefs {
     fun applyPreset(ctx: Context, name: String) {
         val off = when (name) {
             "musica" -> setOf("manana", "bateria")
-            "minimal" -> setOf("manana", "bateria", "player")
+            // Mínimo conserva el reproductor (compacto): es una app para melómanos
+            "minimal" -> setOf("manana", "bateria")
             else -> emptySet()
         }
         val e = p(ctx).edit().putString("preset", name)

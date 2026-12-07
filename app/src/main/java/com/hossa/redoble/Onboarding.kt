@@ -127,6 +127,13 @@ internal fun MainActivity.onboardingView(): View {
             val give = if (on) ui.secondary("Música conectada ✓") else ui.primary("Conectar música")
             give.setOnClickListener { if (!on) askNotificationAccess(ui) }
             content.addView(give, LinearLayout.LayoutParams(-1, ui.dp(52)))
+            // Lo que hace a Prisma distinta, ofrecido aquí (antes venía apagado y escondido)
+            content.addView(switchRow("Recordar lo que escucho", Prefs.tourLog(this)) { v -> Prefs.setTourLog(this, v) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+            content.addView(ui.note("Solo en tu teléfono. Para Mi semana, tu banda del día, conciertos y el afiche del domingo."),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+            content.addView(switchRow("El fondo sigue la música", Prefs.liveStage(this)) { v -> Prefs.setLiveStage(this, v) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
             if (on && !permCelebrated) {
                 permCelebrated = true
                 give.scaleX = 0.92f; give.scaleY = 0.92f
@@ -138,7 +145,11 @@ internal fun MainActivity.onboardingView(): View {
         else -> {
             fun done(ok: Boolean, text: String) = content.addView(ui.text((if (ok) "✓  " else "·  ") + I18n.tr(this, text), ui.cond, 18f,
                 if (ok) Ui.HEAD else Ui.MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
-            done(true, I18n.tr(this, "Estilo: {}").replace("{}", Themes.saved(this).name))
+            val look = Gallery.ALL.firstOrNull { it.id == onbLook }
+            if (look != null) {
+                done(true, I18n.tr(this, "Escenario: {}").replace("{}", I18n.tr(this, look.name)))
+                if (!ourWallpaper()) done(false, "Fondo animado sin poner (Inicio › Escenarios)")
+            } else done(true, I18n.tr(this, "Estilo: {}").replace("{}", I18n.tr(this, Themes.saved(this).name)))
             done(Prefs.city(this).isNotBlank(), if (Prefs.city(this).isNotBlank()) I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")) else "Sin ciudad (puedes ponerla en Widgets › Tus datos)")
             done(RockWidget.hasWidgets(this), if (RockWidget.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")
             done(Player.enabled(this), if (Player.enabled(this)) "Música conectada" else "Música sin conectar (opcional)")
@@ -172,7 +183,12 @@ internal fun MainActivity.onboardingView(): View {
         setOnClickListener {
             // Paso de la ciudad: lo escrito se guarda aunque no se haya tocado «Guardar» (N-9)
             if (step == 1) cityField?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != Prefs.city(this@onboardingView) }?.let { citySave?.invoke() }
-            if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() }
+            if (step == 0 && onbLook != null && !ourWallpaper()) {
+                // El escenario prometió un fondo animado: Android pide confirmarlo una vez
+                onbStep = 1; build()
+                ui.sheet("Falta un toque: pon el fondo animado", I18n.tr(this@onboardingView, "Android te pedirá confirmarlo."),
+                    actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
+            } else if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() }
         }
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1.4f).apply { marginStart = ui.dp(10) })
     col.addView(nav, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(36) })
@@ -264,3 +280,8 @@ internal fun MainActivity.miniCard(t: Theme): View = android.widget.FrameLayout(
     addView(ui.text(android.text.format.DateFormat.getTimeFormat(this@miniCard).format(java.util.Date()).replace(Regex("\\s?[aApP]\\.?\\s?[mM]\\.?"), "").trim(),
         ui.condLight, 24f, t.head).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1))
 }
+
+/** ¿El fondo de pantalla actual es el animado de Prisma? */
+internal fun MainActivity.ourWallpaper(): Boolean = try {
+    android.app.WallpaperManager.getInstance(this).wallpaperInfo?.packageName == packageName
+} catch (e: Exception) { true }

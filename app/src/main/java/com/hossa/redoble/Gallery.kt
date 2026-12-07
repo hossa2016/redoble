@@ -31,12 +31,17 @@ object Gallery {
         Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "neon", "completo", 7, "normal", 4),
     )
 
+    /** Escenarios donde la escena y los colores siguen a la música. */
+    val MUSICAL = setOf("garaje", "estadio", "lluvia", "neon_pixel")
+
     /** Aplica un escenario y devuelve cómo deshacerlo (todo lo que toca, aunque estuviera de fábrica). */
     fun apply(ctx: android.content.Context, l: Look): () -> Unit {
         val code = Backup.shareCode(ctx)
         val ws = Prefs.wallStyle(ctx); val sc = Prefs.liveScene(ctx); val ac = Prefs.accentIndex(ctx)
         val bg = Prefs.bgAccent(ctx); val sk = Prefs.playerSkin(ctx); val im = Prefs.iconMode(ctx)
+        val stage = Prefs.liveStage(ctx); val cover = Prefs.coverAll(ctx)
         val undo = {
+            Prefs.setLiveStage(ctx, stage); Prefs.setCoverAll(ctx, cover)
             Prefs.setIconMode(ctx, im); Graphics.clearIcons()
             try { Backup.applyCode(ctx, code) } catch (e: Exception) { }
             Prefs.setWallStyle(ctx, ws); Prefs.setLiveScene(ctx, sc); Prefs.setAccentIndex(ctx, ac)
@@ -49,6 +54,9 @@ object Gallery {
         Prefs.setAccentIndex(ctx, l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)); Prefs.setBgAccent(ctx, 0)
         Prefs.setPlayerSkin(ctx, l.skin)
         if (l.icons >= 0) { Prefs.setIconMode(ctx, l.icons); Graphics.clearIcons() }
+        // Los escenarios musicales encienden lo que hace distinta a Prisma: el fondo sigue la canción
+        if (l.id in MUSICAL) Prefs.setLiveStage(ctx, true)
+        if (l.id == "estadio") Prefs.setCoverAll(ctx, true)
         return undo
     }
 

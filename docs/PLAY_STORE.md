@@ -18,7 +18,7 @@ con la clave nueva): `docs/FIRMA.md`.
 Desde la 19.6 hay **uno solo** (se quitó el Panel con su servicio y el permiso de mostrar sobre otras apps).
 Texto sugerido para la declaración:
 > «Actualización en vivo» es opcional y la activa el usuario. Mantiene al día la batería y la hora dibujada con la letra del tema en el widget de la pantalla de inicio. Si el sistema detiene el servicio, el widget vuelve al reloj del sistema y la batería se actualiza con las alarmas periódicas; nada se pierde.
-- Grabar un video corto: abrir Prisma → Estilo → Tema → activar «Actualización en vivo» → ver la notificación fija y el widget actualizándose.
+- Grabar un video corto: abrir Prisma → Ajustes → Hora y batería al minuto → encenderla → ver la notificación fija y el widget actualizándose.
 - Plan B si lo rechazan: quitar el servicio y dejar las actualizaciones periódicas que ya existen.
 
 ## 4. Seguridad de los datos (Data safety)
@@ -38,13 +38,13 @@ Texto sugerido para la declaración:
 - Posicionamiento: **widgets para los que viven con música**, que no se congelan en Xiaomi. Sin «Liquid Glass» ni «iOS»
   en la ficha (son nombres de Apple): usar «Líquido», «vidrio» o «glass».
 - Título (30 caracteres):
-  - es: «Prisma: Widgets y Fondos Música»
+  - es: «Prisma: Widgets de Música» (25; alternativa para probar: «Prisma: widgets para melómanos», 30)
   - en: «Prisma: Music Widgets & Glass»
-  - pt: «Prisma: Widgets e Fundos Música»
+  - pt: «Prisma: Widgets de Música» (25)
 - Descripción corta (80 caracteres):
-  - es: «Widgets con estilo y fondos animados que combinan. Tu pantalla lista en 1 toque.»
-  - en: «Stylish widgets and matching live wallpapers. Your screen ready in one tap.»
-  - pt: «Widgets com estilo e fundos animados que combinam. Sua tela pronta num toque.»
+  - es: «Widgets de música y fondos que cambian con tu canción. Vidrio, sin anuncios.» (76)
+  - en: «Music widgets & live wallpapers that change with your song. Glass, no ads.» (74)
+  - pt: «Widgets de música e fundos que mudam com sua canção. Vidro, sem anúncios.» (73)
 - Descripción larga (es; traducir igual):
   > Prisma junta widgets, estilo y fondo animado en escenarios listos: tocas uno y tu pantalla queda como en la foto. Si no te convence, «Deshacer».
   >
@@ -53,18 +53,21 @@ Texto sugerido para la declaración:
   > • Música: la canción que suena en cualquier app, con sus botones; el fondo y los colores reaccionan a lo que escuchas.
   > • Tu semana de música en un afiche para compartir, sin cuentas y sin subir nada.
   > • Siempre activa con esfera de cristal y botones para el panel de control.
-  > • Hecho para Xiaomi y HyperOS: funciona sobre tu launcher (no pierdes gestos) y cuida que la hora no se congele.
-  > • Sin anuncios, sin cuentas, sin analítica. Nada sale del teléfono.
+  > • Pensado para Xiaomi, Redmi y POCO con HyperOS: funciona sobre tu launcher (no pierdes gestos) y vigila que la hora no se congele. También funciona en otros Android 8 o superior.
+  > • Sin anuncios, sin cuentas, sin analítica. Tu historial de música nunca sale del teléfono.
+- Las marcas (Xiaomi, Redmi, POCO, HyperOS) solo como compatibilidad dentro de la descripción; nunca en el título, el ícono ni como lista suelta.
 - Palabras clave (para el texto, no como lista):
-  - es: widgets para xiaomi, widget reloj, widget música, reproductor widget, fondo animado, widget transparente, pantalla siempre activa, reloj con profundidad, hyperos, redmi, poco, personalizar celular, widget clima.
+  - es: widget de música, reproductor en pantalla de inicio, carátula, estadísticas de música, fondo de pantalla con música, widgets para xiaomi, widget reloj, reproductor widget, fondo animado, widget transparente, pantalla siempre activa, reloj con profundidad, hyperos, redmi, poco, personalizar celular, widget clima.
   - en: music widget, glass widgets, transparent widget, live wallpaper video, depth clock wallpaper, always on display clock, now playing widget, aesthetic widgets, hyperos widgets.
   - pt: widget de música, widgets xiaomi, papel de parede animado, relógio com profundidade, widget transparente, tela sempre ligada.
-- Capturas (en este orden): 1) antes y después en un Redmi; 2) Líquido sobre ondas; 3) hora detrás del sujeto (Profundidad);
-  4) reproductor vinilo con la escena con música; 5) afiche de tu semana; 6) Cartel del próximo show; 7) siempre activa con la esfera;
-  8) «Sin anuncios · sin cuentas · no se congela». Video vertical de 20–30 s: aplicar un escenario, que suene una canción y que el fondo cambie solo.
+- Capturas (la única lista; cada una con un titular de 3 a 5 palabras sobre una pantalla real con el widget):
+  1) «Tu música, tu pantalla»: antes y después en un Redmi Note con un escenario; 2) «Vidrio Líquido en tu Redmi»;
+  3) «Cambia con cada canción»: la misma pantalla con dos carátulas; 4) «Tu año en música»: afiche anual;
+  5) «Tu próximo concierto»: Cartel y entrada; 6) «La hora detrás de ti»: Profundidad; 7) «Siempre activa de cristal»;
+  8) «Sin anuncios · sin cuentas» sobre la pantalla de escenarios. Video vertical de 20–30 s: tocar un escenario, que suene
+  una canción, que cambie el fondo y mostrar el afiche.
 - Nombre: Prisma Widgets · Categoría: Personalización.
 - Política de privacidad: enlace a `PRIVACY.md` del repositorio.
-- Capturas: Completo, Hora y clima, Reproductor con piel Vinilo, Escenario Vivo, Mini 1×1, entrada de concierto.
 - Idiomas de la ficha: español, inglés y portugués (la app ya está traducida).
 
 ## Recursos de la ficha (listos)
