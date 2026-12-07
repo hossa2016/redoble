@@ -80,7 +80,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: lint
-          path: app/build/reports/lint-results-release.html
+          path: |
+            app/build/reports/lint-results-release.html
+            app/lint-baseline.xml
+            Prisma.apk
           if-no-files-found: ignore
       # Si falla, el registro queda en una versión de prueba para poder leer el error desde el celular
       - name: Publicar registro del error
@@ -125,6 +128,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName,isPrerelease,createdAt \
-            -q '[.[] | select(.isPrerelease and (.tagName | test("^(prueba|dev|log|lint-baseline)-")))] | sort_by(.createdAt) | reverse | .[6:] | .[].tagName' |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName,isPrerelease,publishedAt \
+            -q '[.[] | select(.isPrerelease and (.tagName | test("^(prueba|dev|log|lint-baseline)-")) and (.tagName | endswith("-${{ github.run_number }}") | not))] | sort_by(.publishedAt // "9999") | reverse | .[6:] | .[].tagName' |
             while read t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done
