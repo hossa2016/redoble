@@ -234,10 +234,10 @@ internal fun MainActivity.renameSlot(slot: Int, group: Int = 0) {
         "Guardar" to {
             val t = field.text.toString().trim()
             Prefs.setLabel(this, slot, if (t == original) null else t, group)
-            RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS); build()
+            RockWidget.updateAll(this); build()
         },
         "Usar el original" to {
-            Prefs.setLabel(this, slot, null, group); RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS); build()
+            Prefs.setLabel(this, slot, null, group); RockWidget.updateAll(this); build()
         }))
     field.requestFocus()
 }

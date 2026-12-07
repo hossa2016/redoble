@@ -29,7 +29,12 @@ object Ready {
         }
         out += Check("Ver la música que suena", "Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.",
             "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
-            if (Player.enabled(a)) "ok" else "opcional", "Dar acceso") { it.askNotificationAccess(it.ui) }
+            // Con un widget de música puesto, sin este acceso el widget no puede mostrar la canción: falta de verdad
+            when {
+                Player.enabled(a) -> "ok"
+                musicWidgetPlaced(a) -> "falta"
+                else -> "opcional"
+            }, "Dar acceso") { it.askNotificationAccess(it.ui) }
         out += Check("Tu ciudad", "Para el clima, el sol y la frase del Titular.", "Completo, Hora y clima, Titular, Hora dorada",
             if (Prefs.city(a).isNotBlank()) "ok" else "opcional", "Escribir ciudad") { it.citySheet() }
         // Nunca congelado (★1): bloqueos reales detectados y prueba de 15 min
@@ -54,14 +59,14 @@ object Ready {
         if (Build.VERSION.SDK_INT >= 33) {
             val needs = Prefs.liveUpdates(a) || Prefs.weeklyPoster(a)
             val ok = a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            out += Check("Notificaciones", "Para la hora y batería al minuto y el aviso del domingo.", "Hora y batería al minuto",
+            out += Check("Notificaciones", "Para la hora y batería al minuto y el aviso del domingo.", "Hora y batería en vivo",
                 if (ok) "ok" else if (needs) "falta" else "opcional", "Permitir") { it.notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
         }
         if (Prefs.btBattery(a)) out += Check("Dispositivos cercanos", "Para la batería de tus audífonos.", "Titular",
             if (BtBattery.hasPermission(a)) "ok" else "falta", "Permitir") {
             if (Build.VERSION.SDK_INT >= 31) it.btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
         }
-        if (Prefs.liveUpdates(a) && Prefs.livePaused(a) && !LiveService.running) out += Check("Hora y batería al minuto pausada",
+        if (Prefs.liveUpdates(a) && Prefs.livePaused(a) && !LiveService.running) out += Check("Hora y batería en vivo pausada",
             "Android no la dejó volver sola después de que el teléfono cerró Prisma. Con «Batería sin restricciones» no vuelve a pasar.",
             "Hora con la letra del tema", "falta", "Reanudar") { LiveService.start(it); it.toast("Reanudada") }
         if (anyWidget) out += Check("Widget al día", Reliable.label(a), "Todos",
@@ -82,7 +87,7 @@ internal fun MainActivity.readyView(col: LinearLayout) {
         addView(ui.note("Permisos y ajustes del teléfono que usa Prisma. Se revisan aquí, en tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     })
     // Primero lo que falta, luego lo listo y al final lo opcional, cada grupo con su título
-    val groups = listOf("falta" to "Por revisar", "ok" to "Listo", "opcional" to "Opcional · mejora Prisma")
+    val groups = listOf("falta" to "Por revisar", "ok" to "Funcionando", "opcional" to "Opcional · mejora Prisma")
     for ((state, head) in groups) {
         val items = list.filter { it.state == state }
         if (items.isEmpty()) continue
@@ -92,6 +97,19 @@ internal fun MainActivity.readyView(col: LinearLayout) {
         })
         col.addView(readyCard(items))
     }
+    // Lo que gasta batería: a un toque de la página Batería
+    val spend = batterySpenders()
+    col.addView(ui.text("Batería", ui.condSemi, 15f, Ui.DIM).apply {
+        setPadding(ui.dp(20), ui.dp(4), ui.dp(20), ui.dp(6))
+        if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+    })
+    col.addView(ui.plateCard().apply {
+        addView(ui.actionRow("Lo que gasta batería", R.drawable.ic_bolt,
+            I18n.tr(this@readyView, batteryModeLabel(Prefs.batteryMode(this@readyView))) + " · " +
+                (when (spend.size) { 0 -> I18n.tr(this@readyView, "nada extra"); 1 -> I18n.tr(this@readyView, "1 cosa encendida")
+                    else -> I18n.tr(this@readyView, "{} cosas encendidas").replace("{}", spend.size.toString()) }))
+            .apply { setOnClickListener { openPage("rendimiento") } })
+    })
 }
 
 private fun MainActivity.readyCard(list: List<Ready.Check>): View {
@@ -127,3 +145,10 @@ private fun MainActivity.readyCard(list: List<Ready.Check>): View {
 }
 
 internal fun MainActivity.openReady() { if (screen != "ready") pushNav(); screen = "ready"; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
+
+/** ¿Hay puesto algún widget que muestra la canción? */
+private fun musicWidgetPlaced(ctx: android.content.Context): Boolean = try {
+    val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+    listOf(RockWidget::class.java, PlayerWidget::class.java, PixelWidget::class.java, PedalWidget::class.java)
+        .any { mgr.getAppWidgetIds(android.content.ComponentName(ctx, it)).isNotEmpty() }
+} catch (e: Exception) { false }

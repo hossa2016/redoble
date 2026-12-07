@@ -26,9 +26,19 @@ class LiveService : Service() {
     private var lastLevel = -1
     private var lastPlugged = -1
 
+    /** Lee el último estado de la batería (aviso fijo: no registra nada ni despierta la app). */
+    private fun battery(ctx: Context) {
+        val i = try { ctx.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)) } catch (e: Exception) { null } ?: return
+        receiver.onReceive(ctx, i)
+    }
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
+                // Sin BATTERY_CHANGED (al cargar llega decenas de veces por hora y despierta la app):
+                // la batería se lee del aviso fijo al conectar/desconectar, al encender la pantalla y en cada minuto
+                Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED, Intent.ACTION_BATTERY_LOW, Intent.ACTION_BATTERY_OKAY ->
+                    battery(ctx)
                 Intent.ACTION_BATTERY_CHANGED -> {
                     val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
                     val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
@@ -40,7 +50,7 @@ class LiveService : Service() {
                         BatteryMonitor.refresh(ctx)
                     }
                 }
-                Intent.ACTION_TIME_TICK -> Draw.post(ctx, "hora al minuto") { RockWidget.updateClock(ctx) }
+                Intent.ACTION_TIME_TICK -> { battery(ctx); Draw.post(ctx, "hora al minuto") { RockWidget.updateClock(ctx) } }
                 Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> { } // lo redibuja el widget (una sola vez)
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> Draw.post(ctx, "pantalla encendida") {
                     BatteryMonitor.refresh(ctx)
@@ -64,7 +74,8 @@ class LiveService : Service() {
             return
         }
         val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED)
+            addAction(Intent.ACTION_BATTERY_LOW); addAction(Intent.ACTION_BATTERY_OKAY)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
             addAction(Intent.ACTION_TIME_TICK)
@@ -72,6 +83,7 @@ class LiveService : Service() {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
         ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        battery(this)   // estado inicial (antes llegaba con el registro de BATTERY_CHANGED)
         running = true
         // Ya hay quien avance la hora: pasar al reloj con la letra del tema
         val app = applicationContext

@@ -28,7 +28,7 @@ object Tiles {
         Prefs.setTheme(ctx, next)
         Graphics.clearIcons()
         val app = ctx.applicationContext
-        Draw.post(app, "botón del panel") { RockWidget.updateAll(app); Widgets.updateKind(app, Widgets.APPS) }
+        Draw.post(app, "botón del panel") { RockWidget.updateAll(app) }
     }
 
     /** Android 13+: pide al sistema agregar el botón (sale una ventana para confirmar). */
@@ -114,7 +114,7 @@ class LiquidTile : PrismaTile() {
         else { Prefs.setPrevTheme(this, cur); Prefs.setTheme(this, Themes.LIQUIDO) }
         Graphics.clearIcons()
         val app = applicationContext
-        Draw.post(app, "botón del panel") { RockWidget.updateAll(app); Widgets.updateKind(app, Widgets.APPS) }
+        Draw.post(app, "botón del panel") { RockWidget.updateAll(app) }
         onStartListening()
     }
 }

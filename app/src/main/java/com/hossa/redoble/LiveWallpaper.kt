@@ -100,7 +100,7 @@ class Tilt(ctx: Context) : SensorEventListener {
     var gx = 0f; var gy = .65f; var tx = 0f; var ty = 0f
 
     // Ritmo de interfaz (no de juego): suficiente para el movimiento suave y gasta menos
-    fun start() { sensor?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) } }
+    fun start() { sensor?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_UI, 100_000) } }
     fun stop() { sm.unregisterListener(this) }
     override fun onSensorChanged(e: SensorEvent) {
         rawX = (-e.values[0] / 9.81f).coerceIn(-1f, 1f); rawY = (e.values[1] / 9.81f).coerceIn(-1f, 1f)
@@ -271,7 +271,12 @@ class PrismaWallpaper : WallpaperService() {
             tilt.smooth()
             try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { }
             // Regla «Calma» (batería baja o No molestar): menos cuadros por segundo para ahorrar
-            if (visible) gl.postDelayed(this, if (Rules.calm(this@PrismaWallpaper)) 250 else 33) } }
+            // Modo de batería: «Todo» 30 cuadros, «Equilibrado» 24 (la diferencia casi no se ve y gasta menos)
+            if (visible) gl.postDelayed(this, when {
+                Rules.calm(this@PrismaWallpaper) -> 250L
+                Prefs.batteryMode(this@PrismaWallpaper) == "todo" -> 33L
+                else -> 42L
+            }) } }
 
         /** Escena que toca ahora: la elegida o, con Escenario Vivo y música sonando, la de concierto. */
         private fun wanted(): String {
@@ -297,7 +302,15 @@ class PrismaWallpaper : WallpaperService() {
             }
         }
 
-        override fun onCreate(surfaceHolder: SurfaceHolder) { super.onCreate(surfaceHolder); Stage.listen(onStage); VideoStore.listen(onStage) }
+        override fun onCreate(surfaceHolder: SurfaceHolder) {
+            super.onCreate(surfaceHolder); Stage.listen(onStage); VideoStore.listen(onStage)
+            // Pantallas 1440p o más: se dibuja a 1080 de ancho y la pantalla lo escala (el video es 1080p: no se ve la diferencia)
+            try {
+                val dm = resources.displayMetrics
+                val sw = minOf(dm.widthPixels, dm.heightPixels); val sh = maxOf(dm.widthPixels, dm.heightPixels)
+                if (sw > 1080) surfaceHolder.setFixedSize(1080, (sh * 1080f / sw).toInt())
+            } catch (e: Exception) { }
+        }
 
         private fun build(holder: SurfaceHolder) {
             renderer?.release(); renderer = null
@@ -309,15 +322,24 @@ class PrismaWallpaper : WallpaperService() {
         override fun onSurfaceCreated(holder: SurfaceHolder) { super.onSurfaceCreated(holder); gl.post { build(holder) } }
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height); w = width; h = height; gl.post { renderer?.size(width, height) }
+            // Android 11+: avisa que basta con 30 Hz; en pantallas de 90/120 Hz el sistema puede bajar el refresco
+            if (android.os.Build.VERSION.SDK_INT >= 30) try {
+                holder.surface.setFrameRate(30f, android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+            } catch (e: Exception) { }
         }
         /** Ahorro de batería o batería baja: el fondo se queda quieto (un cuadro fijo). */
         private fun saving(): Boolean {
             val pm = getSystemService(android.os.PowerManager::class.java)
-            return (pm?.isPowerSaveMode == true) || BatteryMonitor.level(this@PrismaWallpaper) in 0..14
+            val c = this@PrismaWallpaper
+            return (pm?.isPowerSaveMode == true) || BatteryMonitor.level(c) in 0..14 ||
+                Prefs.batteryMode(c) == "ahorro" || !Ui.motionOn(c)   // modo Ahorro o «Quitar animaciones»
         }
+        /** Moverse al inclinar: solo si está encendido (gasta el sensor de gravedad). */
+        private fun tiltOn() = Prefs.tilt(this@PrismaWallpaper)
 
         private var sentAccent: Int? = null
         private var sentAt = 0L
+        private val colorsLater = Runnable { songColors() }
         /** Avisa al sistema del color de la canción: solo si cambió y como mucho cada 20 s. */
         private fun songColors() {
             if (android.os.Build.VERSION.SDK_INT < 31) return
@@ -325,7 +347,10 @@ class PrismaWallpaper : WallpaperService() {
             val want = if (Prefs.systemFollowsSong(c) && Prefs.liveStage(c) && Stage.playing) Stage.accent else null
             if (want == sentAccent) return
             val now = System.currentTimeMillis()
-            if (now - sentAt < 20_000L && want != null) return
+            if (now - sentAt < 20_000L && want != null) {
+                // Dentro de los 20 s: se deja para después (si no, el sistema quedaría con la canción anterior)
+                gl.removeCallbacks(colorsLater); gl.postDelayed(colorsLater, 20_000L - (now - sentAt) + 200L); return
+            }
             sentAccent = want; sentAt = now
             notifyColorsChanged()
         }
@@ -349,7 +374,7 @@ class PrismaWallpaper : WallpaperService() {
             visible = v
             if (v) {
                 val still = saving()
-                if (!still) tilt.start()
+                if (!still && tiltOn()) tilt.start()
                 gl.post {
                     // Si se eligió otra escena en los ajustes, cambiarla al volver
                     if (wanted() != sceneId && surfaceHolder.surface.isValid) {

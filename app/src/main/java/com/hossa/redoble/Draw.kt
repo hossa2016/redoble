@@ -37,6 +37,18 @@ object Draw {
         }
     }
 
+    /**
+     * Para workers y receptores sin goAsync: corre [block] en el hilo de dibujo y espera a que termine
+     * (como mucho [timeoutMs]). Así el sistema no congela el proceso con el dibujo a medias.
+     */
+    fun sync(ctx: android.content.Context, where: String, timeoutMs: Long = 8_000L, block: () -> Unit) {
+        if (onThread()) { block(); return }
+        val done = java.util.concurrent.CountDownLatch(1)
+        val app = ctx.applicationContext
+        handler.post { try { block() } catch (e: Throwable) { ErrorLog.soft(app, e, where) } finally { done.countDown() } }
+        try { done.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { }
+    }
+
     /** Para receptores: mantiene vivo el aviso mientras se dibuja (goAsync). */
     fun async(r: BroadcastReceiver, ctx: android.content.Context, where: String, block: () -> Unit) {
         val pending = try { r.goAsync() } catch (e: Throwable) { null }

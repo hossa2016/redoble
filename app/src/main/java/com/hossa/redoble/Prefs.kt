@@ -275,15 +275,11 @@ object Prefs {
     /** Preferencias que nunca viajan en la copia en la nube ni al teléfono nuevo (clave de Tasker). */
     private fun local(ctx: Context): SharedPreferences {
         val l = ctx.getSharedPreferences("prisma_local", Context.MODE_PRIVATE)
-        // Paso único: la clave y el permiso de Tasker salen del archivo que sí se respalda
+        // Paso único: la clave y el permiso de Tasker salen del archivo que sí se respalda.
+        // No se copian: pueden venir de una copia restaurada en otro teléfono. Se pide permitir Tasker
+        // otra vez y la clave nueva se genera al pedirla.
         val old = p(ctx)
-        if (old.contains("autoToken") || old.contains("automation")) {
-            l.edit().apply {
-                old.getString("autoToken", null)?.let { putString("autoToken", it) }
-                if (old.contains("automation")) putBoolean("automation", old.getBoolean("automation", false))
-            }.apply()
-            old.edit().remove("autoToken").remove("automation").apply()
-        }
+        if (old.contains("autoToken") || old.contains("automation")) old.edit().remove("autoToken").remove("automation").commit()
         return l
     }
     /** Atajos para Tasker: apagados hasta que la persona los permita. */
@@ -343,6 +339,12 @@ object Prefs {
     /** Escenario Vivo: con música, el fondo animado pasa a una escena de concierto. */
     fun liveStage(ctx: Context) = p(ctx).getBoolean("liveStage", false)
     fun setLiveStage(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("liveStage", v).apply()
+    /** Modo de batería: "ahorro" (fondo quieto, sin inclinación ni hora en vivo), "equilibrado" (24 cuadros) o "todo". */
+    fun batteryMode(ctx: Context): String = p(ctx).getString("batteryMode", "equilibrado") ?: "equilibrado"
+    fun setBatteryMode(ctx: Context, v: String) = p(ctx).edit().putString("batteryMode", v).apply()
+    /** El fondo se mueve al inclinar el teléfono (usa el sensor de gravedad). Por defecto, solo en «Todo». */
+    fun tilt(ctx: Context) = batteryMode(ctx) != "ahorro" && p(ctx).getBoolean("tilt", batteryMode(ctx) == "todo")
+    fun setTilt(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("tilt", v).apply()
     /** Inicio: la invitación a «Recordar lo que escucho» se descartó. */
     fun pulseDismissed(ctx: Context) = p(ctx).getBoolean("pulseDismissed", false)
     fun setPulseDismissed(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("pulseDismissed", v).apply()

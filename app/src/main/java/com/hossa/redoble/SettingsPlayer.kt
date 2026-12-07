@@ -78,7 +78,7 @@ internal fun MainActivity.playerPlate(): View {
     val colorMode = when { !Prefs.coverColor(this) -> 0; Prefs.coverAll(this) -> 2; else -> 1 }
     card.addView(miniChoice(listOf(0 to "Del tema", 1 to "Carátula", 2 to "Carátula en todo"), colorMode, { m -> playerMini("normal", m) }) { m ->
         Prefs.setCoverColor(this, m > 0); Prefs.setCoverAll(this, m == 2)
-        Stage.changed(this); RockWidget.updateAll(this); Player.updateAll(this); Widgets.updateKind(this, Widgets.PLAYER); refreshCard(card)
+        Stage.changed(this); RockWidget.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
     card.addView(ui.note("«Carátula en todo»: mientras suena, la hora y el clima también toman el color del disco.", sp = 14f))
     // Piel del reproductor
@@ -154,7 +154,7 @@ internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
     card.addView(ui.segmented(listOf("auto" to "Automático", "es" to "Español", "en" to "English", "pt" to "Português"), Prefs.lang(this)) { l ->
         Prefs.setLang(this, l)
         WeatherWorker.runNow(this, force = true)
-        RockWidget.updateAll(this); Widgets.updateKind(this, Widgets.APPS)
+        RockWidget.updateAll(this)
         recreate()
     })
 
@@ -167,6 +167,10 @@ internal fun MainActivity.helpPlate(): View {
     card.addView(ui.sectionTitle("Copias, ayuda y más"))
     fun link(label: String, icon: Int = R.drawable.ic_open, action: () -> Unit) = card.addView(ui.actionRow(label, icon).apply {
         setOnClickListener { action() }
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+    // Comentarios a la vista de todos (no dentro del Laboratorio): clave para la prueba cerrada
+    card.addView(ui.actionRow("Contar cómo te fue", R.drawable.ic_share, I18n.tr(this, "Por correo, WhatsApp o la app que quieras")).apply {
+        setOnClickListener { feedbackSheet() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     link("Guardar copia de ajustes", R.drawable.ic_download) {
         exportDoc.launch("prisma-ajustes-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".json")
@@ -245,7 +249,7 @@ internal fun MainActivity.stagePlate(): View {
         card.addView(switchRow("Los colores del teléfono siguen la canción", Prefs.systemFollowsSong(this)) { on ->
             Prefs.setSystemFollowsSong(this, on); Stage.changed(this)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-        card.addView(ui.note("Con tus colores dinámicos activos, el panel, el teclado y los íconos toman el color de la carátula (como mucho una vez por canción)."))
+        card.addView(ui.note("Con tus colores dinámicos activos, el centro de control, el teclado y los íconos toman el color de la carátula de cada canción nueva. Al cambiar puede verse un parpadeo y gasta un poco más."))
     }
     return card
 }
@@ -364,16 +368,17 @@ internal fun MainActivity.sharePlate(): View {
 /** Rendimiento: hora con la letra del tema y actualización en vivo. */
 internal fun MainActivity.performancePlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Hora y batería al minuto"))
+    card.addView(ui.sectionTitle("Hora y batería en vivo"))
     val live = Prefs.liveUpdates(this)
-    card.addView(switchRow("Hora y batería al minuto", live) { on ->
+    card.addView(switchRow("Hora y batería en vivo", live) { on ->
         Prefs.setLiveUpdates(this, on)
         if (on) { askNotifications(); LiveService.start(this) } else LiveService.stop(this)
         RockWidget.updateAll(this); refreshCard(card)
     })
-    card.addView(ui.note("Batería al instante (con una notificación fija).",
+    card.addView(ui.note("Mantiene un servicio activo: gasta un poco más de batería. Apágalo si te basta con la hora del sistema.",
         "Mantiene la batería al día y permite la hora con la letra del tema. Android exige mostrar una " +
-        "notificación fija mientras está activa; al encenderla te pedirá el permiso de notificaciones."))
+        "notificación fija mientras está activa; al encenderla te pedirá el permiso de notificaciones. " +
+        "Apagada, el widget usa el reloj del sistema, que avanza solo y no gasta."))
     card.addView(ui.actionRow("Modo confiable", R.drawable.ic_help, Reliable.label(this)).apply { setOnClickListener { showReliable() } },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return card
@@ -443,4 +448,55 @@ internal fun MainActivity.playerMini(skin: String, color: Int): android.graphics
     p.color = playerInk; c.drawRoundRect(36 * d, 43 * d, 66 * d, 45 * d, 1 * d, 1 * d, p)
     c.drawCircle(92 * d, 31 * d, 5 * d, p)
     return bmp
+}
+
+
+internal fun batteryModeLabel(m: String) = when (m) { "ahorro" -> "Ahorro"; "todo" -> "Todo"; else -> "Equilibrado" }
+
+/** Página Batería: un modo para todo, el detalle de lo que gasta y la hora en vivo. */
+internal fun MainActivity.batteryPlate(): View = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Batería"))
+    val mode = Prefs.batteryMode(this@batteryPlate)
+    card.addView(ui.segmented(listOf("ahorro" to "Ahorro", "equilibrado" to "Equilibrado", "todo" to "Todo"), mode) { m ->
+        applyBatteryMode(m); build()
+    })
+    card.addView(ui.note(when (mode) {
+        "ahorro" -> "Fondo quieto, sin inclinación y sin hora en vivo. Lo demás funciona igual."
+        "todo" -> "Fondo a 30 cuadros, se mueve al inclinar el teléfono. El que más gasta."
+        else -> "Fondo a 24 cuadros y sin inclinación. Casi no se nota y gasta menos."
+    }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    if (mode != "ahorro") card.addView(switchRow("Moverse al inclinar el teléfono", Prefs.tilt(this@batteryPlate)) { on ->
+        Prefs.setTilt(this@batteryPlate, on); build()
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    // Lo que está encendido y gasta: la persona ve de dónde sale el consumo
+    val spend = batterySpenders()
+    card.addView(ui.text("Lo que gasta batería ahora", ui.cond, 16f, Ui.HEAD),
+        LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(4) })
+    card.addView(ui.note(if (spend.isEmpty()) "Nada que gaste más de lo normal."
+        else spend.joinToString("\n") { "• " + I18n.tr(this@batteryPlate, it) }))
+    if (mode != "ahorro" && spend.isNotEmpty()) card.addView(ui.secondary("Pasar a Ahorro").apply {
+        setOnClickListener { applyBatteryMode("ahorro"); build() }
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    addView(card)
+    addView(performancePlate(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+}
+
+/** Lo que está encendido y gasta más que un widget normal (para Batería y la Revisión). */
+internal fun MainActivity.batterySpenders(): List<String> {
+    val out = mutableListOf<String>()
+    val wall = ourWallpaper()
+    if (Prefs.liveUpdates(this)) out += "Hora y batería en vivo (servicio activo)"
+    if (wall && Prefs.batteryMode(this) != "ahorro") out += "Fondo animado mientras ves el inicio"
+    if (wall && Prefs.tilt(this)) out += "Movimiento al inclinar (sensor)"
+    if (wall && Prefs.liveStage(this)) out += "El fondo sigue la música"
+    if (wall && Prefs.liveStage(this) && Prefs.systemFollowsSong(this)) out += "Colores del teléfono que siguen la canción"
+    return out
+}
+
+internal fun MainActivity.applyBatteryMode(m: String) {
+    Prefs.setBatteryMode(this, m)
+    if (m == "ahorro" && Prefs.liveUpdates(this)) { Prefs.setLiveUpdates(this, false); LiveService.stop(this); RockWidget.updateAll(this) }
+    Stage.changed(this)   // el fondo vuelve a leer el modo
 }

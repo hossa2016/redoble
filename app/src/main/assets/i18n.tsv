@@ -544,10 +544,10 @@ Cabecera	Header	Cabeçalho
 Bloques	Blocks	Blocos
 Día, hora, fecha, clima y batería se ordenan entre ellos. Al pasar el borde, se mueve toda la cabecera.	Day, time, date, weather and battery reorder among themselves. Past the edge, the whole header moves.	Dia, hora, data, clima e bateria se ordenam entre si. Ao passar da borda, o cabeçalho inteiro se move.
 PARTES	PARTS	PARTES
-La batería no se ve mientras tienes audífonos (regla «Con audífonos» en Estilo › Cambio automático).	The battery is hidden while you wear headphones (“With headphones” rule in Style › Automatic changes).	A bateria some enquanto você usa fones (regra “Com fones” em Estilo › Mudança automática).
-El clima no se ve porque falta tu ciudad (Widget › Clima).	The weather isn't shown because your city is missing (Widget › Weather).	O clima não aparece porque falta sua cidade (Widget › Clima).
+La batería no se ve mientras tienes audífonos (regla «Con audífonos» en Estilo › Automático).	The battery is hidden while you wear headphones (“With headphones” rule in Style › Automatic changes).	A bateria some enquanto você usa fones (regra “Com fones” em Estilo › Mudança automática).
+El clima no se ve porque falta tu ciudad: escríbela en la Revisión (Inicio).	Weather is hidden because your city is missing: enter it in Setup check (Home).	O clima não aparece porque falta sua cidade: digite-a na Verificação (Início).
 El clima no se ve porque el dato es viejo. Se actualiza solo en unos minutos.	The weather isn't shown because the data is old. It updates itself in a few minutes.	O clima não aparece porque o dado é antigo. Ele se atualiza sozinho em alguns minutos.
-Las apps no se ven porque elegiste 0 apps (Widget › Apps).	Apps aren't shown because you chose 0 apps (Widget › Apps).	Os apps não aparecem porque você escolheu 0 apps (Widget › Apps).
+Las apps no se ven porque elegiste 0 filas de apps (en este editor, Apps).	Apps are hidden because you chose 0 app rows (in this editor, Apps).	Os apps não aparecem porque você escolheu 0 fileiras de apps (neste editor, Apps).
 puesto {} de {}	position {} of {}	posição {} de {}
 bloque {} de {}	block {} of {}	bloco {} de {}
 Se movió toda la cabecera: día, fecha, hora, clima y batería van juntos	The whole header moved: day, date, time, weather and battery go together	O cabeçalho inteiro se moveu: dia, data, hora, clima e bateria vão juntos
@@ -640,7 +640,7 @@ Tonos ámbar y fuego para la noche.	Amber and fire tones for the night.	Tons âm
 Estadio	Stadium	Estádio
 Reflectores sobre el público y carátula en todo.	Spotlights over the crowd and the cover everywhere.	Refletores sobre o público e capa em tudo.
 Glaciar	Glacier	Geleira
-Frío y limpio: aurora y cristal azul.	Cold and clean: aurora and blue glass.	Frio e limpo: aurora e cristal azul.
+Frío y limpio: aurora y vidrio azul.	Cold and clean: aurora and blue glass.	Frio e limpo: aurora e vidro azul.
 Bosque	Forest	Floresta
 Esmeralda con hojas y gotas.	Emerald with leaves and drops.	Esmeralda com folhas e gotas.
 Gala	Gala	Gala
@@ -952,7 +952,7 @@ Encender	Turn on	Ligar
 Usar mi color en {}	Use my color in {}	Usar minha cor em {}
 Íconos: {}	Icons: {}	Ícones: {}
 Íconos {}	{} icons	Ícones {}
-Silueta, color, tinte, cristal o neón	Silhouette, color, tint, glass or neon	Silhueta, cor, tom, cristal ou neon
+Silueta, color, tinte, cristal o neón	Silhouette, color, tint, glass or neon	Silhueta, cor, tom, vidro ou neon
 Para el Completo y los widgets de Apps (y el tema del teléfono, abajo).	For Full and the Apps widgets (and the phone theme, below).	Para o Completo e os widgets de Apps (e o tema do celular, abaixo).
 Apps y grupos	Apps and groups	Apps e grupos
 Nombre del grupo	Group name	Nome do grupo
@@ -1252,7 +1252,7 @@ Líquido	Liquid	Líquido
 Estilo Líquido	Liquid style	Estilo Líquido
 Iridiscente	Iridescent	Iridescente
 Vidrio que estalla y cambia de color	Glass that bursts and changes color	Vidro que explode e muda de cor
-Ámbar y vidrio, íconos de cristal: para el Titular.	Amber and glass, crystal icons: for Headline.	Âmbar e vidro, ícones de cristal: para o Manchete.
+Ámbar y vidrio, íconos de vidrio: para el Titular.	Amber and glass, glass icons: for Headline.	Âmbar e vidro, ícones de vidro: para o Manchete.
 Vidrio líquido sobre ondas azules e índigo.	Liquid glass over blue and indigo waves.	Vidro líquido sobre ondas azuis e índigo.
 Elige cómo se ve tu pantalla	Choose how your screen looks	Escolha como sua tela fica
 Un escenario pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.	A scene sets style, animated wallpaper and layout in one tap. Or pick just one of the {} styles.	Um cenário põe estilo, fundo animado e layout num toque. Ou escolha só um dos {} estilos.
@@ -1277,8 +1277,8 @@ Falta un toque: pon el fondo animado	One more tap: set the animated wallpaper	Fa
 Android te pedirá confirmarlo.	Android will ask you to confirm.	O Android vai pedir para confirmar.
 Sin límite al cargar	No limit while charging	Sem limite ao carregar
 Esfera de cristal · sin límite al cargar	Glass orb · no limit while charging	Esfera de vidro · sem limite ao carregar
-Hora y batería al minuto	Live time & battery	Hora e bateria ao vivo
-Hora y batería al minuto pausada	Live time & battery paused	Hora e bateria ao vivo pausada
+Hora y batería en vivo	Live time & battery	Hora e bateria ao vivo
+Hora y batería en vivo pausada	Live time & battery paused	Hora e bateria ao vivo pausada
 Para la hora y batería al minuto y el aviso del domingo.	For time & battery every minute and the Sunday reminder.	Para hora e bateria a cada minuto e o aviso de domingo.
 Prisma en tu centro de control.	Prisma in your Quick Settings.	O Prisma nas suas Configurações rápidas.
 Agregar el botón al centro de control	Add the button to Quick Settings	Adicionar o botão às Configurações rápidas
@@ -1290,7 +1290,7 @@ Luces sobre el público en un concierto de noche	Lights over the crowd at a nigh
 Prisma Widgets · Bitácora de Gira	Prisma Widgets · Tour Log	Prisma Widgets · Diário de Turnê
 El teléfono no cerró Prisma esta semana	The phone did not close Prisma this week	O celular não fechou o Prisma esta semana
 El teléfono cerró Prisma {} veces esta semana	The phone closed Prisma {} times this week	O celular fechou o Prisma {} vezes esta semana
-Revisión	Setup check	Revisão
+Revisión	Setup check	Verificação
 Todo en orden	All good	Tudo certo
 Pantalla en reposo	Standby screen	Tela em repouso
 Siempre activa y al cargar	Always on and while charging	Sempre ativa e ao carregar
@@ -1299,24 +1299,55 @@ Tu semana en música	Your week in music	Sua semana em música
 {} min escuchados	{} min listened	{} min ouvidos
 Crear afiche	Make poster	Criar pôster
 Completa tu HyperOS	Match your HyperOS	Combine com seu HyperOS
-Widgets, fondo y reloj en reposo con vidrio líquido, a juego con tu sistema.	Widgets, wallpaper and resting clock in liquid glass, matching your system.	Widgets, fundo e relógio em repouso com vidro líquido, combinando com seu sistema.
+Widgets, fondo y reloj en reposo con vidrio líquido, a juego con tu sistema.	Widgets, wallpaper and standby clock in liquid glass, matching your system.	Widgets, fundo e relógio em repouso com vidro líquido, combinando com seu sistema.
 Ver cómo queda	See how it looks	Ver como fica
 HyperOS no dice si está activo: revísalo una vez.	HyperOS doesn't say if it's on: check it once.	O HyperOS não diz se está ativo: confira uma vez.
 Agregar desde la app	Add from the app	Adicionar pelo app
 Permisos y ajustes del teléfono que usa Prisma. Se revisan aquí, en tu teléfono.	Phone permissions and settings Prisma uses. Checked here, on your phone.	Permissões e ajustes do celular que o Prisma usa. Verificados aqui, no seu celular.
-Por revisar	To check	Para revisar
+Por revisar	Needs attention	Para revisar
 Opcional · mejora Prisma	Optional · makes Prisma better	Opcional · melhora o Prisma
 1 bloqueo esta semana ({} min)	1 freeze this week ({} min)	1 travamento esta semana ({} min)
 El teléfono cerró Prisma una vez esta semana	The phone closed Prisma once this week	O celular fechou o Prisma uma vez esta semana
-Reloj de esfera que abres desde el centro de control o desde aquí. No reemplaza la siempre activa de HyperOS.	An orb clock you open from the control center or here. It doesn't replace HyperOS always-on display.	Relógio de esfera que você abre pela central de controle ou por aqui. Não substitui a tela sempre ativa do HyperOS.
+Reloj de esfera que abres desde el centro de control o desde aquí. No reemplaza la siempre activa de HyperOS.	An orb clock you open from the control center or here. It doesn't replace HyperOS's always-on display.	Relógio de esfera que você abre pela central de controle ou por aqui. Não substitui a tela sempre ativa do HyperOS.
 Muestra la hora, la fecha, el clima y la batería sobre negro, con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas o si el teléfono va al bolsillo. Toca dos veces para salir (con TalkBack, un toque). La siempre activa de HyperOS no admite apps de otros: esta va aparte.	Shows time, date, weather and battery on black, very dim and at the lowest refresh rate your phone allows. It turns off when you unplug, after the time you choose, or in your pocket. Double-tap to exit (one tap with TalkBack). HyperOS always-on doesn't accept other apps: this one is separate.	Mostra hora, data, clima e bateria sobre preto, com pouquíssimo brilho e a menor taxa de atualização que seu celular permite. Desliga ao tirar do carregador, depois do tempo que você escolher ou no bolso. Toque duas vezes para sair (com TalkBack, um toque). A tela sempre ativa do HyperOS não aceita apps de terceiros: esta é à parte.
 Cuándo se apaga	When it turns off	Quando desliga
 Solo al desenchufar	Only when unplugged	Só ao tirar do carregador
 Falta el permiso de Xiaomi «Mostrar en la pantalla de bloqueo»: sin él, aparece recién al desbloquear.	Xiaomi's "Show on lock screen" permission is missing: without it, it only appears after unlocking.	Falta a permissão da Xiaomi "Mostrar na tela de bloqueio": sem ela, só aparece depois de desbloquear.
 Esfera de vidrio	Glass orb	Esfera de vidro
 Los colores del teléfono siguen la canción	Phone colors follow the song	As cores do celular seguem a música
-Con tus colores dinámicos activos, el panel, el teclado y los íconos toman el color de la carátula (como mucho una vez por canción).	With dynamic colors on, the panel, keyboard and icons take the album art color (at most once per song).	Com as cores dinâmicas ativas, o painel, o teclado e os ícones pegam a cor da capa (no máximo uma vez por música).
+Con tus colores dinámicos activos, el centro de control, el teclado y los íconos toman el color de la carátula (como mucho una vez por canción).	With dynamic colors on, the control center, keyboard and icons take the album art color (at most once per song).	Com as cores dinâmicas ativas, a central de controle, o teclado e os ícones pegam a cor da capa (no máximo uma vez por música).
 Necesita el fondo animado de Prisma y la música conectada.	Needs Prisma's animated wallpaper and music connected.	Precisa do fundo animado do Prisma e da música conectada.
 Solo en tu teléfono. Para el widget Mi semana, tu banda del día y el afiche del domingo.	Only on your phone. For the My week widget, your band of the day and the Sunday poster.	Só no seu celular. Para o widget Minha semana, sua banda do dia e o pôster de domingo.
 Activa «Recordar lo que escucho» y el domingo tendrás tu afiche.	Turn on "Remember what I listen to" and you'll get your poster on Sunday.	Ative "Lembrar o que eu ouço" e no domingo você terá seu pôster.
 Para el Completo y los widgets de Apps.	For the Full widget and the Apps widgets.	Para o Completo e os widgets de Apps.
+Sin cargador, se apaga	Without charger, it turns off	Sem carregador, desliga
+Con el cargador puesto queda encendida hasta que lo desenchufes. Sin cargador también gasta: la pantalla sigue prendida con poco brillo.	With the charger plugged in it stays on until you unplug. Without it, it also uses battery: the screen stays on, dimmed.	Com o carregador ligado, fica acesa até você desconectar. Sem carregador também gasta: a tela fica acesa com pouco brilho.
+Conectar música y activar	Connect music and turn on	Conectar música e ativar
+Listo: desde hoy se guarda lo que escuchas. Tu primer afiche, el domingo.	Done: from today what you listen to is saved. Your first poster on Sunday.	Pronto: a partir de hoje o que você ouve fica salvo. Seu primeiro pôster, no domingo.
+Se está guardando lo que escuchas. Pon música y vuelve más tarde.	What you listen to is being saved. Play some music and come back later.	O que você ouve está sendo salvo. Ponha música e volte mais tarde.
+Falta conectar la música para guardar lo que escuchas.	Connect music to save what you listen to.	Falta conectar a música para salvar o que você ouve.
+Ahorro	Saver	Economia
+Equilibrado	Balanced	Equilibrado
+Fondo quieto, sin inclinación y sin hora en vivo. Lo demás funciona igual.	Still wallpaper, no tilt and no live time. Everything else works the same.	Fundo parado, sem inclinação e sem hora ao vivo. O resto funciona igual.
+Fondo a 30 cuadros, se mueve al inclinar el teléfono. El que más gasta.	Wallpaper at 30 fps, moves when you tilt the phone. Uses the most.	Fundo a 30 quadros, mexe ao inclinar o celular. O que mais gasta.
+Fondo a 24 cuadros y sin inclinación. Casi no se nota y gasta menos.	Wallpaper at 24 fps, no tilt. Barely noticeable and uses less.	Fundo a 24 quadros e sem inclinação. Quase não se nota e gasta menos.
+Moverse al inclinar el teléfono	Move when tilting the phone	Mexer ao inclinar o celular
+Lo que gasta batería ahora	What uses battery now	O que gasta bateria agora
+Nada que gaste más de lo normal.	Nothing using more than usual.	Nada gastando mais que o normal.
+Pasar a Ahorro	Switch to Saver	Mudar para Economia
+Hora y batería en vivo (servicio activo)	Live time & battery (active service)	Hora e bateria ao vivo (serviço ativo)
+Fondo animado mientras ves el inicio	Animated wallpaper while on the home screen	Fundo animado enquanto vê a tela inicial
+Movimiento al inclinar (sensor)	Tilt movement (sensor)	Movimento ao inclinar (sensor)
+Colores del teléfono que siguen la canción	Phone colors following the song	Cores do celular que seguem a música
+Mantiene un servicio activo: gasta un poco más de batería. Apágalo si te basta con la hora del sistema.	Keeps a service running: uses a bit more battery. Turn it off if the system clock is enough.	Mantém um serviço ativo: gasta um pouco mais de bateria. Desligue se o relógio do sistema bastar.
+Mantiene la batería al día y permite la hora con la letra del tema. Android exige mostrar una notificación fija mientras está activa; al encenderla te pedirá el permiso de notificaciones. Apagada, el widget usa el reloj del sistema, que avanza solo y no gasta.	Keeps battery up to date and allows the time in the theme font. Android requires a persistent notification while it's on; turning it on asks for notification permission. Off, the widget uses the system clock, which ticks by itself and costs nothing.	Mantém a bateria em dia e permite a hora com a fonte do tema. O Android exige uma notificação fixa enquanto está ativa; ao ligar, pede a permissão de notificações. Desligada, o widget usa o relógio do sistema, que anda sozinho e não gasta.
+Con tus colores dinámicos activos, el centro de control, el teclado y los íconos toman el color de la carátula de cada canción nueva. Al cambiar puede verse un parpadeo y gasta un poco más.	With dynamic colors on, the control center, keyboard and icons take the album art color of each new song. A brief flicker may show when it changes, and it uses a bit more battery.	Com as cores dinâmicas ativas, a central de controle, o teclado e os ícones pegam a cor da capa de cada música nova. Ao mudar pode piscar e gasta um pouco mais.
+Batería baja: la siempre activa se abre con más del 20 % o con el cargador.	Low battery: always-on opens above 20% or on the charger.	Bateria baixa: a sempre ativa abre com mais de 20 % ou no carregador.
+En el acceso {}	In shortcut {}	No atalho {}
+Falta conectar la música.	Music isn't connected yet.	Falta conectar a música.
+Falta poner el fondo animado de Prisma.	Prisma's animated wallpaper isn't set yet.	Falta pôr o fundo animado do Prisma.
+Funcionando	Working	Funcionando
+Lo que gasta batería	What uses battery	O que gasta bateria
+nada extra	nothing extra	nada extra
+1 cosa encendida	1 thing on	1 coisa ligada
+{} cosas encendidas	{} things on	{} coisas ligadas

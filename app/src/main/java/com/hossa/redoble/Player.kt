@@ -189,7 +189,7 @@ object Player {
         val c = controller(ctx)
         val md = c?.metadata
         listOf(c?.packageName, md?.getString(MediaMetadata.METADATA_KEY_TITLE), md?.getString(MediaMetadata.METADATA_KEY_ARTIST),
-            c?.let { isPlaying(it) }, md?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.generationId, md?.getString(MediaMetadata.METADATA_KEY_ART_URI),
+            c?.let { isPlaying(it) }, c?.playbackState?.state, c?.playbackState?.position?.div(5_000L), md?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.generationId, md?.getString(MediaMetadata.METADATA_KEY_ART_URI),
             artVersion, Themes.widget(ctx).id, Prefs.lastPlaying(ctx), lastShown).joinToString("|")
     } catch (e: Exception) { null }
 

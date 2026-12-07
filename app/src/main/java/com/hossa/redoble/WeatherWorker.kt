@@ -22,7 +22,7 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
     override fun doWork(): Result {
         val ctx = applicationContext
         // Modo confiable: si el widget lleva más de 30 min sin redibujarse, se arregla solo
-        try { if (System.currentTimeMillis() - Prefs.lastDraw(ctx) > 30 * 60_000L) RockWidget.updateAll(ctx) } catch (e: Exception) { }
+        try { if (System.currentTimeMillis() - Prefs.lastDraw(ctx) > 30 * 60_000L) RockWidget.updateAllSync(ctx) } catch (e: Exception) { }
         try { WeeklyPoster.maybeNotify(ctx) } catch (e: Exception) { }
         val lat = Prefs.lat(ctx)
         val lon = Prefs.lon(ctx)
@@ -66,26 +66,35 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             } catch (e: Exception) { }
             Prefs.setWeather(ctx, "$now, $temp°", tomorrow)
             Prefs.setWeatherExtra(ctx, current.getInt("weather_code"), temp, now)
-            RockWidget.updateAll(ctx)
+            fails(ctx, 0)
+            RockWidget.updateAllSync(ctx)
             Result.success()
         } catch (e: java.io.IOException) {
             // Sin red o servidor caído: reintenta, pero no para siempre
-            if (runAttemptCount < 3) Result.retry() else Result.success()
+            if (runAttemptCount < 3) Result.retry() else { fails(ctx, fails(ctx) + 1); Result.success() }
         } catch (e: Exception) {
             // Respuesta rara o error de la app: reintentar no lo arregla
             ErrorLog.soft(ctx, e, "clima")
+            fails(ctx, fails(ctx) + 1)
             Result.success()
         }
     }
 
     companion object {
         private val NET = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        /** El clima de cada hora espera si la batería está baja (el pedido a mano no). */
+        private val NET_SAVER = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
+
+        private fun local(ctx: Context) = ctx.getSharedPreferences("prisma_local", Context.MODE_PRIVATE)
+        /** Fallos seguidos: cada uno duplica la espera entre pedidos automáticos (hasta 1 h). */
+        private fun fails(ctx: Context) = local(ctx).getInt("weatherFails", 0)
+        private fun fails(ctx: Context, n: Int) = local(ctx).edit().putInt("weatherFails", n).apply()
 
         fun schedule(ctx: Context) {
             val req = PeriodicWorkRequestBuilder<WeatherWorker>(1, TimeUnit.HOURS)
-                .setConstraints(NET).build()
+                .setConstraints(NET_SAVER).build()
             WorkManager.getInstance(ctx)
-                .enqueueUniquePeriodicWork("clima", ExistingPeriodicWorkPolicy.KEEP, req)
+                .enqueueUniquePeriodicWork("clima", ExistingPeriodicWorkPolicy.UPDATE, req)
         }
 
         @Volatile private var lastAsk = 0L
@@ -97,7 +106,8 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
          */
         fun runNow(ctx: Context, force: Boolean = false) {
             val now = System.currentTimeMillis()
-            if (!force && now - lastAsk < 120_000L) return
+            val wait = minOf(120_000L shl minOf(fails(ctx), 5), 3_600_000L)
+            if (!force && now - lastAsk < wait) return
             lastAsk = now
             val req = OneTimeWorkRequestBuilder<WeatherWorker>().setConstraints(NET).build()
             WorkManager.getInstance(ctx)

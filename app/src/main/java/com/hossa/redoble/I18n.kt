@@ -20,7 +20,7 @@ object I18n {
         val pref = Prefs.lang(ctx)
         if (pref != "auto") return pref
         // Otros idiomas (hindi, indonesio, alemán…): inglés, que entiende más gente que el español
-        return when (Locale.getDefault().language) { "es" -> "es"; "pt" -> "pt"; else -> "en" }
+        return when (Locale.getDefault().language) { "es", "ca", "gl", "eu" -> "es"; "pt" -> "pt"; else -> "en" }  // catalán, gallego y euskera: español
     }
 
     fun locale(ctx: Context): Locale = when (lang(ctx)) {

@@ -53,6 +53,8 @@ object Kit {
 
     /** Redibuja todas las copias de un widget nuevo. */
     fun update(ctx: Context, cls: Class<out CanvasWidget>) {
+        // Siempre en el hilo de dibujo (nunca dos dibujos a la vez); las capturas de vista previa van directo
+        if (!Draw.onThread() && capture.get() == null) { Draw.coalesce(ctx, "kit " + cls.simpleName) { update(ctx, cls) }; return }
         val ids = ids(ctx, cls); if (ids.isEmpty()) return
         val mgr = AppWidgetManager.getInstance(ctx)
         val w = try { cls.getDeclaredConstructor().newInstance() } catch (e: Exception) { return }
@@ -60,7 +62,7 @@ object Kit {
         ids.forEach { try { WidgetLook.with(kind) { w.render(ctx, mgr, it) } } catch (e: Exception) { ErrorLog.soft(ctx, e, cls.simpleName) } }
     }
 
-    fun updateAll(ctx: Context) = NEW.forEach { update(ctx, it) }
+    fun updateAll(ctx: Context) = Draw.coalesce(ctx, "kit todos") { NEW.forEach { update(ctx, it) } }
 
     /** Para las vistas previas: si hay una captura activa, el widget dibujado se entrega aquí y no al inicio. */
     private val capture = ThreadLocal<((android.widget.RemoteViews) -> Unit)?>()

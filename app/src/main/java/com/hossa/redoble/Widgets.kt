@@ -105,11 +105,13 @@ object Widgets {
 
     /** Redibuja las tres piezas sueltas (el Completo lo hace RockWidget). */
     fun updatePieces(ctx: Context) {
+        if (!Draw.onThread()) { Draw.coalesce(ctx, "piezas") { updatePieces(ctx) }; return }
         val mgr = AppWidgetManager.getInstance(ctx)
         for (k in intArrayOf(CLOCK, PLAYER, APPS)) for (id in ids(ctx, k)) update(ctx, mgr, id, k)
     }
 
     fun updateKind(ctx: Context, kind: Int) {
+        if (!Draw.onThread()) { Draw.coalesce(ctx, "tipo $kind") { updateKind(ctx, kind) }; return }
         val mgr = AppWidgetManager.getInstance(ctx)
         for (id in ids(ctx, kind)) update(ctx, mgr, id, kind)
     }

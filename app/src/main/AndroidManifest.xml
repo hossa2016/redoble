@@ -229,7 +229,7 @@
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
-        <!-- Botones del panel de control -->
+        <!-- Botones del centro de control -->
         <service
             android:name=".AlwaysOnTile"
             android:exported="true"

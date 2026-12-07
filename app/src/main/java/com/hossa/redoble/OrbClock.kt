@@ -207,8 +207,13 @@ class AlwaysOnActivity : Activity(), android.hardware.SensorEventListener {
         hideBars()
         val f = IntentFilter().apply { addAction(Intent.ACTION_POWER_DISCONNECTED); addAction(Intent.ACTION_POWER_CONNECTED) }
         androidx.core.content.ContextCompat.registerReceiver(this, power, f, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
-        // «Sin límite» es solo con cargador: sin cargar, se apaga a los 10 min igual
-        val mins = Prefs.aodMinutes(this).let { if (it == 0) 10 else it }
+        // Sin cargador y con poca batería no se abre: la pantalla encendida es lo que más gasta
+        if (!charging() && BatteryMonitor.level(this) in 0..19) {
+            android.widget.Toast.makeText(this, I18n.tr(this, "Batería baja: la siempre activa se abre con más del 20 % o con el cargador."), android.widget.Toast.LENGTH_LONG).show()
+            finish(); return
+        }
+        // Con cargador no hay tiempo (se apaga al desenchufar); sin cargador, 10 o 30 min
+        val mins = Prefs.aodMinutes(this).let { if (it == 30) 30 else 10 }
         if (!charging()) main.postDelayed(timeout, mins * 60_000L)
     }
 

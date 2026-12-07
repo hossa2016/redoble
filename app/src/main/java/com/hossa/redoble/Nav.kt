@@ -199,14 +199,27 @@ private fun MainActivity.musicPulse(): View? {
                 .apply { setPadding(0, ui.dp(4), 0, ui.dp(10)) })
             addView(LinearLayout(this@musicPulse).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                addView(ui.primary("Activar").apply { setOnClickListener { Prefs.setTourLog(this@musicPulse, true); build() } })
+                // Sin acceso a la música no se guarda nada: el botón lo pide primero
+                val music = Player.enabled(this@musicPulse)
+                addView(ui.primary(if (music) "Activar" else "Conectar música y activar").apply { setOnClickListener {
+                    Prefs.setTourLog(this@musicPulse, true)
+                    toast("Listo: desde hoy se guarda lo que escuchas. Tu primer afiche, el domingo.")
+                    if (!music) askNotificationAccess(ui)
+                    build()
+                } })
                 addView(ui.textButton("Ahora no").apply { setOnClickListener { Prefs.setPulseDismissed(this@musicPulse, true); build() } },
                     LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(8) })
             })
         }
     }
     val w = try { TourLog.week(this) } catch (e: Exception) { return null }
-    if (w.minutes <= 0) return null
+    // Recién activado: la tarjeta queda a la vista hasta que haya minutos
+    if (w.minutes <= 0) return ui.plateCard().apply {
+        addView(ui.text("Tu semana en música", ui.condSemi, 19f, Ui.HEAD))
+        addView(ui.text(if (Player.enabled(this@musicPulse)) "Se está guardando lo que escuchas. Pon música y vuelve más tarde."
+            else "Falta conectar la música para guardar lo que escuchas.", ui.cond, 15f, Ui.DIM).apply { setPadding(0, ui.dp(4), 0, ui.dp(10)) })
+        if (!Player.enabled(this@musicPulse)) addView(ui.primary("Conectar música").apply { setOnClickListener { askNotificationAccess(ui) } })
+    }
     return ui.plateCard().apply {
         addView(ui.text("Tu semana en música", ui.condSemi, 19f, Ui.HEAD))
         val line = I18n.tr(this@musicPulse, "{} min escuchados").replace("{}", w.minutes.toString()) +
@@ -299,7 +312,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     if (snap != null && snap != Backup.shareCode(this)) side.addView(ui.secondary("Deshacer cambios").apply {
         setOnClickListener {
             Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
-            RockWidget.updateAll(this@styleSticky); Widgets.updateKind(this@styleSticky, Widgets.APPS); Kit.updateAll(this@styleSticky)
+            RockWidget.updateAll(this@styleSticky)
             Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
             toast("Estilo como estaba"); build()
         }
@@ -317,7 +330,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         if (snap != null && snap != Backup.shareCode(this@styleSticky)) addView(ui.textButton("Deshacer").apply { setTextColor(ui.accentText)
             setOnClickListener {
                 Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
-                RockWidget.updateAll(this@styleSticky); Widgets.updateKind(this@styleSticky, Widgets.APPS); Kit.updateAll(this@styleSticky)
+                RockWidget.updateAll(this@styleSticky)
                 Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
                 toast("Estilo como estaba"); build()
             } }, LinearLayout.LayoutParams(-2, -2))
@@ -380,7 +393,7 @@ internal fun MainActivity.iconStylePlate(): View {
             setOnClickListener {
                 if (on) return@setOnClickListener
                 Prefs.setIconMode(this@iconStylePlate, m); Graphics.clearIcons()
-                RockWidget.updateAll(this@iconStylePlate); Widgets.updateKind(this@iconStylePlate, Widgets.APPS); refreshCard(card)
+                RockWidget.updateAll(this@iconStylePlate); refreshCard(card)
             }
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (m > 0) marginStart = ui.dp(4) })
     }
@@ -407,8 +420,9 @@ internal val PAGES: List<Page> = listOf(
     Page("conciertos", 3, "Conciertos", R.drawable.ic_ticket, { a -> I18n.tr(a, "Tus artistas en tu ciudad") }, { it.concertsPlate() }),
     Page("apariencia", 4, "Apariencia e idioma", R.drawable.ic_palette,
         { a -> I18n.tr(a, when (Prefs.uiMode(a)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) }, { it.appearancePlate(true) }),
-    Page("rendimiento", 4, "Hora y batería al minuto", R.drawable.ic_bolt,
-        { a -> I18n.tr(a, if (Prefs.liveUpdates(a)) "Encendida" else "Normal") }, { it.performancePlate() }),
+    // Batería: el modo (Ahorro / Equilibrado / Todo), lo que gasta ahora y la hora en vivo
+    Page("rendimiento", 4, "Batería", R.drawable.ic_bolt,
+        { a -> I18n.tr(a, batteryModeLabel(Prefs.batteryMode(a))) }, { it.batteryPlate() }),
     Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo, siempre activa y más") }, { it.tilesPlate() }),
     // Una sola página para la pantalla en reposo: siempre activa (sobre el bloqueo) y al cargar (protector)
     Page("reposo", 4, "Pantalla en reposo", R.drawable.ic_moon,
@@ -431,7 +445,7 @@ internal fun MainActivity.pageView(key: String, col: LinearLayout) {
         p.make(this).also { v ->
             // El título ya está arriba: se oculta el de la tarjeta
             // (solo la fila del título: en páginas que reúnen varias tarjetas, la primera no debe desaparecer entera)
-            (v.findViewWithTag<View>("titleCol")?.parent as? View)?.takeIf { it !== v }?.visibility = View.GONE
+            (v.findViewWithTag<View>("titleCol")?.parent as? View)?.takeIf { it.parent === v }?.visibility = View.GONE
         }
     })
 }
@@ -480,9 +494,6 @@ internal fun MainActivity.labPlate(): View {
     card.addView(ui.actionRow("Tema de íconos para todo el teléfono", R.drawable.ic_image, I18n.tr(this, "En Estilo › Íconos")).apply {
         setOnClickListener { styleTab = "iconos"; goTab(2) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    card.addView(ui.actionRow("Contar cómo te fue", R.drawable.ic_share, "Por correo, WhatsApp o la app que quieras").apply {
-        setOnClickListener { feedbackSheet() }
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     return card
 }
 

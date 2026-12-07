@@ -30,6 +30,7 @@ class WeekWidget : PrismaProvider() {
         fun placed(ctx: Context) = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, WeekWidget::class.java)).isNotEmpty()
 
         fun updateAll(ctx: Context) {
+        if (!Draw.onThread()) { Draw.coalesce(ctx, "semana") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, WeekWidget::class.java))) {
                 try { update(ctx, mgr, id) } catch (e: Exception) { }

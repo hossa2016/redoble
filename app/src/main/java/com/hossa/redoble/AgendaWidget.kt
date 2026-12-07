@@ -23,6 +23,7 @@ class AgendaWidget : PrismaProvider() {
         fun placed(ctx: Context) = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, AgendaWidget::class.java)).isNotEmpty()
 
         fun updateAll(ctx: Context) {
+        if (!Draw.onThread()) { Draw.coalesce(ctx, "agenda") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, AgendaWidget::class.java))
             for (id in ids) try { update(ctx, mgr, id) } catch (e: Exception) { }

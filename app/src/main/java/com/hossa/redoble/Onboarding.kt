@@ -146,16 +146,22 @@ internal fun MainActivity.onboardingView(): View {
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
             // Sin sus requisitos el interruptor no haría nada visible: se dice qué falta
             if (!on || !ourWallpaper()) {
-                content.addView(ui.note("Necesita el fondo animado de Prisma y la música conectada."),
+                content.addView(ui.note(when {
+                    !on && !ourWallpaper() -> "Necesita el fondo animado de Prisma y la música conectada."
+                    !on -> "Falta conectar la música."
+                    else -> "Falta poner el fondo animado de Prisma."
+                }),
                     LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
                 if (!ourWallpaper()) content.addView(ui.secondary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } },
                     LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
             }
             if (on && !permCelebrated) {
                 permCelebrated = true
+                if (Ui.motionOn(this)) {
                 give.scaleX = 0.92f; give.scaleY = 0.92f
                 give.animate().scaleX(1f).scaleY(1f).setDuration(320)
                     .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
+                }
                 give.tick()
             }
         }

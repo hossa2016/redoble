@@ -4,11 +4,6 @@ on:
   push:
     branches: [ main, dev, liquido, liquido-dev ]
   workflow_dispatch:
-    inputs:
-      play:
-        description: "Versión para Google Play (exige el secreto PRISMA_KEY_PASSPHRASE)"
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -80,7 +75,6 @@ jobs:
           path: |
             app/build/reports/lint-results-release.html
             app/lint-baseline.xml
-            Prisma.apk
           if-no-files-found: ignore
       # Si falla, el registro queda en una versión de prueba para poder leer el error desde el celular
       - name: Publicar registro del error

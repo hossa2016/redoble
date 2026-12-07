@@ -28,6 +28,7 @@ class MiniWidget : PrismaProvider() {
         fun placed(ctx: Context) = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, MiniWidget::class.java)).isNotEmpty()
 
         fun updateAll(ctx: Context) {
+        if (!Draw.onThread()) { Draw.coalesce(ctx, "mini") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, MiniWidget::class.java))) {
                 try { update(ctx, mgr, id) } catch (e: Exception) { }

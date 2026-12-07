@@ -211,7 +211,7 @@ class AppPicker(
             addView(ui.ellipsize(ui.text(a.label, ui.cond, 19f, Ui.HEAD)),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.dp(14) })
             usedIn[a.pkg]?.let { other ->
-                addView(ui.text("En el acceso %d".format(other + 1), ui.cond, 14f, Ui.DIM).apply {
+                addView(ui.text(I18n.tr(activity, "En el acceso {}").replace("{}", (other + 1).toString()), ui.cond, 14f, Ui.DIM).apply {
                     setPadding(ui.dp(8), 0, 0, 0)
                 })
             }

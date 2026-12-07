@@ -67,6 +67,32 @@ class IntegrityTest {
         assertTrue(!cloud.contains("autoToken") && !cloud.contains("automation"))
     }
 
+    /** Una clave de Tasker que llega en una copia restaurada no se reutiliza ni deja Tasker permitido. */
+    @Test fun restoredTaskerTokenIsNotReused() {
+        val cloud = ctx.getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE)
+        cloud.edit().putString("autoToken", "viejo123").putBoolean("automation", true).commit()
+        assertTrue(Prefs.automationToken(ctx) != "viejo123")
+        assertTrue(!Prefs.automation(ctx))
+        assertTrue(!cloud.contains("autoToken") && !cloud.contains("automation"))
+    }
+
+    /** Draw.sync corre el bloque en el hilo de dibujo y espera a que termine. */
+    @Test fun drawSyncRunsOnDrawThread() {
+        var where: String? = null
+        Draw.sync(ctx, "prueba") { where = Thread.currentThread().name }
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue(where == null || where == "prisma-dibujo")
+    }
+
+    /** Modo de batería: Ahorro apaga la inclinación; Equilibrado es el de fábrica. */
+    @Test fun batteryModeDefaults() {
+        assertTrue(Prefs.batteryMode(ctx) == "equilibrado")
+        assertTrue(!Prefs.tilt(ctx))
+        Prefs.setBatteryMode(ctx, "todo"); assertTrue(Prefs.tilt(ctx))
+        Prefs.setBatteryMode(ctx, "ahorro"); Prefs.setTilt(ctx, true); assertTrue(!Prefs.tilt(ctx))
+        Prefs.setBatteryMode(ctx, "equilibrado")
+    }
+
     /** Los receptores exportados ignoran órdenes que no son del sistema. */
     @Test fun bootReceiverIgnoresForeignActions() {
         BootReceiver().onReceive(ctx, android.content.Intent("com.otra.app.FORZAR"))

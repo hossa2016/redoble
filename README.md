@@ -13,6 +13,15 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 - **Fondos animados** y fondos fijos a partir de tus fotos (recorte, zoom y oscurecido).
 - **Actualización en vivo** opcional: batería al instante y hora con la letra del tema (pide una notificación fija).
 
+## Nuevo en la 19.10
+
+- **Batería:** página nueva con tres modos (Ahorro, Equilibrado y Todo), «Lo que gasta batería ahora» y el interruptor «Moverse al inclinar». De fábrica, Equilibrado: el fondo va a 24 cuadros y sin sensor.
+- **Fondo animado más liviano:** pide 30 Hz a la pantalla (Android 11+), en pantallas 1440p dibuja a 1080, respeta «Quitar animaciones» y el modo Ahorro lo deja quieto.
+- **Menos despertares:** la hora en vivo ya no escucha cada cambio de la batería; el clima espera con batería baja y se espacia tras fallos.
+- **Siempre activa:** «Sin cargador, se apaga» a los 10 o 30 min; no se abre con menos del 20 % sin cargador.
+- **Revisión:** la música «falta» si hay un widget de música puesto; fila de batería; «Contar cómo te fue» en Ayuda.
+- **Por dentro:** todos los dibujos pasan por el mismo hilo (antes había dibujos dobles); los workers esperan a que termine el dibujo; la firma del reproductor incluye el avance; la clave de Tasker de una copia restaurada no se reutiliza; los colores del teléfono no se quedan con la canción anterior.
+
 ## Nuevo en la 19.9
 
 - **Los colores del teléfono siguen la canción** (Android 12+): con el fondo animado, Material You y HyperOS toman el color de la carátula, como mucho una vez por canción.
@@ -36,7 +45,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 - **Clave de firma nueva con rotación (v3):** se actualiza encima sin desinstalar; después, ningún APK firmado con la clave vieja se instala encima (Android 9+). Ver `docs/FIRMA.md`.
 - **La música desde el primer uso:** los escenarios musicales encienden el fondo que sigue la canción; la guía ofrece «Recordar lo que escucho» y pone el fondo animado del escenario elegido.
 - **Todo el dibujo de widgets en un hilo propio** (también al desbloquear y cada minuto); vistas previas del selector dentro del límite de Android; la clave de Tasker no viaja en las copias.
-- **Nombres claros:** «Hora y batería al minuto», «centro de control» en todas partes, botones del centro de control con el mismo nombre que en el sistema, escena «Reflectores».
+- **Nombres claros:** «Hora y batería en vivo», «centro de control» en todas partes, botones del centro de control con el mismo nombre que en el sistema, escena «Reflectores».
 - Laboratorio apagado de fábrica; siempre activa «sin límite» solo con cargador; Android 16: Completo, Pila y Mi semana fuera de la pantalla de bloqueo.
 
 ## Nuevo en la 19.6 (auditoría)

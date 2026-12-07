@@ -396,7 +396,7 @@ internal fun MainActivity.accentPlate(): View {
     val th = Themes.saved(this)
     if (!th.usesUserAccent) {
         card.addView(switchRow(I18n.tr(this, "Usar mi color en {}").replace("{}", th.name), Prefs.ownAccent(this, th.id)) { on ->
-            Prefs.setOwnAccent(this, th.id, on); RockWidget.updateAll(this); Kit.updateAll(this); build()
+            Prefs.setOwnAccent(this, th.id, on); RockWidget.updateAll(this); build()
         })
         card.addView(ui.note(if (Prefs.ownAccent(this, th.id)) "Este estilo usa el color que elijas abajo." else "Este estilo trae su propio color. Enciende el interruptor para cambiarlo."),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
@@ -486,7 +486,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
                 scaleX = 1f; scaleY = 1f
                 Prefs.setAccentIndex(this@knob, i)
                 Themes.saved(this@knob).let { t -> if (!t.usesUserAccent) Prefs.setOwnAccent(this@knob, t.id, true) }
-                RockWidget.updateAll(this@knob); Kit.updateAll(this@knob)
+                RockWidget.updateAll(this@knob)
                 build()
             }.start()
         }

@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         calForHeader = false
         calAfter?.invoke(ok); calAfter = null
         if (!ok) toast("Sin permiso de la agenda no se ven tus eventos")
-        Poster.forget(); RockWidget.updateAll(this); Kit.updateAll(this); PosterWidget.updateAll(this); build()
+        Poster.forget(); RockWidget.updateAll(this); PosterWidget.updateAll(this); build()
     }
 
     /** Android 13+: permiso para que se vea la notificación del widget en vivo. */

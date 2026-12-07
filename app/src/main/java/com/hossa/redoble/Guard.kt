@@ -81,7 +81,7 @@ object Guard {
                 s.edit().putString("gaps", (log + "$now,$staleMin").takeLast(20).joinToString(";")).apply()
                 if (fromWorker) notifyFrozen(ctx, staleMin)
             }
-            try { RockWidget.updateAll(ctx); Kit.updateAll(ctx) } catch (e: Exception) { }
+            try { RockWidget.updateAllSync(ctx) } catch (e: Exception) { }
         }
     }
 

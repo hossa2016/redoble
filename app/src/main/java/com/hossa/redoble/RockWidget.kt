@@ -86,8 +86,12 @@ class RockWidget : PrismaProvider() {
         /** Redibuja todo, siempre en el hilo de dibujo (desde otro hilo se encola y se agrupa). */
         fun updateAll(ctx: Context) = Draw.coalesce(ctx, "redibujar todo") { updateAllNow(ctx) }
 
+        /** Para workers: redibuja y espera a que termine (el worker no debe acabar con el dibujo encolado). */
+        fun updateAllSync(ctx: Context) = Draw.sync(ctx, "redibujar todo (worker)") { updateAllNow(ctx) }
+
         @Synchronized
         private fun updateAllNow(ctx: Context) {
+            lastPlayerSig = null
             val mgr = AppWidgetManager.getInstance(ctx)
             var ok = false; var any = false
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))) {
@@ -364,24 +368,26 @@ class RockWidget : PrismaProvider() {
         private fun updatePlayerNow(ctx: Context) {
             val sig = Player.signature(ctx)
             if (sig != null && sig == lastPlayerSig) return
-            lastPlayerSig = sig
+            // La firma se guarda al final, solo si el dibujo salió bien (si falla, el próximo aviso reintenta)
+            var failed = false
             Widgets.updateKind(ctx, Widgets.PLAYER)
             SmartWidget.updateAll(ctx)
             // Widgets nuevos que muestran la canción
             try { Kit.update(ctx, PedalWidget::class.java); Kit.update(ctx, PixelWidget::class.java) } catch (e: Exception) { }
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))
-            if (ids.isEmpty()) return
+            if (ids.isEmpty()) { lastPlayerSig = sig; return }
             val th = Themes.widget(ctx)
             for (id in ids) {
                 try {
                     val v = RemoteViews(ctx.packageName, th.layout)
                     val playing = Player.apply(ctx, v, Prefs.themeFonts(ctx), widthPx(ctx, mgr, id),
                         tall = Widgets.sizeDp(ctx, mgr, id).let { (w, h) -> tallFull(ctx, h, w) })
-                    if (playing != Prefs.lastPlaying(ctx)) { updateAllNow(ctx); return }
+                    if (playing != Prefs.lastPlaying(ctx)) { updateAllNow(ctx); lastPlayerSig = Player.signature(ctx); return }
                     mgr.partiallyUpdateAppWidget(id, v)
-                } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
+                } catch (e: Exception) { failed = true; ErrorLog.soft(ctx, e, "reproductor") }
             }
+            lastPlayerSig = if (failed) null else sig
         }
 
         /**

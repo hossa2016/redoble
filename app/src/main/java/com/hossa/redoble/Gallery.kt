@@ -22,11 +22,11 @@ object Gallery {
         Look("lluvia", "Noche de lluvia", "Neón y lluvia en la ventana, reproductor grande.", 5, "neon", "musica", 7, "normal"),
         Look("fogata", "Fogata", "Tonos ámbar y fuego para la noche.", 2, "fogata", "completo", 3, "casete"),
         Look("estadio", "Estadio", "Reflectores sobre el público y carátula en todo.", 0, "escenario", "musica", 1, "normal"),
-        Look("glaciar", "Glaciar", "Frío y limpio: aurora y cristal azul.", 1, "aurora", "minimal", 8, "normal"),
+        Look("glaciar", "Glaciar", "Frío y limpio: aurora y vidrio azul.", 1, "aurora", "minimal", 8, "normal"),
         Look("bosque", "Bosque", "Esmeralda con hojas y gotas.", 3, "hojas", "completo", 5, "normal"),
         Look("gala", "Gala", "Lujo dorado con polvo de oro.", 6, "oro", "minimal", 3, "vinilo"),
         Look("cafe", "Café y lluvia", "Ventana con café humeante, apps a la mano.", 1, "cafe", "completo", 8, "casete"),
-        Look("aqua", "Aqua", "Ámbar y vidrio, íconos de cristal: para el Titular.", 2, "estallido", "minimal", 3, "normal", 3),
+        Look("aqua", "Aqua", "Ámbar y vidrio, íconos de vidrio: para el Titular.", 2, "estallido", "minimal", 3, "normal", 3),
         Look("liquido", "Líquido", "Vidrio líquido sobre ondas azules e índigo.", Themes.LIQUIDO, "cristal", "completo", 8, "normal"),
         Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "neon", "completo", 7, "normal", 4),
     )
@@ -132,7 +132,7 @@ internal fun MainActivity.openLook(l: Gallery.Look) {
     }
     ui.sheet(l.name, l.desc, content = look, actions = listOf("Aplicar" to {
         val undo = Gallery.apply(this@openLook, l)
-        RockWidget.updateAll(this@openLook); Player.updateAll(this@openLook)
+        RockWidget.updateAll(this@openLook)
         build()
         val ours = try { android.app.WallpaperManager.getInstance(this@openLook).wallpaperInfo?.packageName == packageName } catch (e: Exception) { true }
         if (!ours) ui.sheet("Escenario aplicado", I18n.tr(this@openLook, "Para ver el fondo animado, ponlo como fondo de pantalla."),

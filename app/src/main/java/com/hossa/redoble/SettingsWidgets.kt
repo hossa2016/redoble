@@ -196,11 +196,13 @@ internal fun MainActivity.alwaysOnPlate(): View {
         "Muestra la hora, la fecha, el clima y la batería sobre negro, con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. " +
         "Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas o si el teléfono va al bolsillo. " +
         "Toca dos veces para salir (con TalkBack, un toque). La siempre activa de HyperOS no admite apps de otros: esta va aparte."))
-    card.addView(ui.text("Cuándo se apaga", ui.cond, 16f, Ui.HEAD),
+    card.addView(ui.text("Sin cargador, se apaga", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min", "0" to "Solo al desenchufar"), Prefs.aodMinutes(this).toString()) {
+    val aod = Prefs.aodMinutes(this).let { if (it == 30) "30" else "10" }
+    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min"), aod) {
         Prefs.setAodMinutes(this, it.toInt()); refreshCard(card)
     })
+    card.addView(ui.note("Con el cargador puesto queda encendida hasta que lo desenchufes. Sin cargador también gasta: la pantalla sigue prendida con poco brillo."))
     // En Xiaomi hace falta «Mostrar en la pantalla de bloqueo»; sin él, aparece recién al desbloquear
     if (AddFlow.xiaomiLockscreenAllowed(this) == false) {
         card.addView(ui.text("Falta el permiso de Xiaomi «Mostrar en la pantalla de bloqueo»: sin él, aparece recién al desbloquear.",

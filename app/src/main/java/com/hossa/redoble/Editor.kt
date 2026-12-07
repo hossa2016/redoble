@@ -346,11 +346,11 @@ internal fun MainActivity.openEditor() {
             // Por qué falta algo que está encendido
             val why = mutableListOf<String>()
             if (Prefs.elRaw(this, "bateria") && Rules.musicLayout(this))
-                why += "La batería no se ve mientras tienes audífonos (regla «Con audífonos» en Estilo › Cambio automático)."
+                why += "La batería no se ve mientras tienes audífonos (regla «Con audífonos» en Estilo › Automático)."
             if (Prefs.el(this, "clima") && widgetRoot != null && "clima" !in shown)
-                why += if (Prefs.city(this).isBlank()) "El clima no se ve porque falta tu ciudad (Widget › Clima)."
+                why += if (Prefs.city(this).isBlank()) "El clima no se ve porque falta tu ciudad: escríbela en la Revisión (Inicio)."
                        else "El clima no se ve porque el dato es viejo. Se actualiza solo en unos minutos."
-            if (Prefs.appRows(this) == 0) why += "Las apps no se ven porque elegiste 0 apps (Widget › Apps)."
+            if (Prefs.appRows(this) == 0) why += "Las apps no se ven porque elegiste 0 filas de apps (en este editor, Apps)."
             why.forEach { panel.addView(ui.note(it, sp = 14f), rowLp(10)) }
             // Salida clara, además de la flecha y el gesto de volver
             panel.addView(ui.primary("Listo").apply { setOnClickListener { d.dismiss() } },
