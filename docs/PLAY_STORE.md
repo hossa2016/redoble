@@ -52,7 +52,7 @@ Texto sugerido para la declaración:
   > • 8 estilos, entre ellos Líquido: vidrio sobre ondas de luz, también en teléfonos de gama media.
   > • Música: la canción que suena en cualquier app, con sus botones; el fondo y los colores reaccionan a lo que escuchas.
   > • Tu semana de música en un afiche para compartir, sin cuentas y sin subir nada.
-  > • Siempre activa con esfera de cristal y botones para el panel de control.
+  > • Siempre activa con esfera de vidrio y botones para el centro de control.
   > • Pensado para Xiaomi, Redmi y POCO con HyperOS: funciona sobre tu launcher (no pierdes gestos) y vigila que la hora no se congele. También funciona en otros Android 8 o superior.
   > • Sin anuncios, sin cuentas, sin analítica. Tu historial de música nunca sale del teléfono.
 - Las marcas (Xiaomi, Redmi, POCO, HyperOS) solo como compatibilidad dentro de la descripción; nunca en el título, el ícono ni como lista suelta.
@@ -62,8 +62,8 @@ Texto sugerido para la declaración:
   - pt: widget de música, widgets xiaomi, papel de parede animado, relógio com profundidade, widget transparente, tela sempre ligada.
 - Capturas (la única lista; cada una con un titular de 3 a 5 palabras sobre una pantalla real con el widget):
   1) «Tu música, tu pantalla»: antes y después en un Redmi Note con un escenario; 2) «Vidrio Líquido en tu Redmi»;
-  3) «Cambia con cada canción»: la misma pantalla con dos carátulas; 4) «Tu año en música»: afiche anual;
-  5) «Tu próximo concierto»: Cartel y entrada; 6) «La hora detrás de ti»: Profundidad; 7) «Siempre activa de cristal»;
+  3) «Cambia con cada canción»: la misma pantalla con dos carátulas; 4) «Tu semana en música»: afiche de la semana;
+  5) «Tu próximo concierto»: Cartel y entrada (solo si la versión de Play incluye la clave de Ticketmaster; si no, «Tu banda del día» con el widget Mi semana); 6) «La hora detrás de ti»: Profundidad; 7) «Siempre activa de vidrio»;
   8) «Sin anuncios · sin cuentas» sobre la pantalla de escenarios. Video vertical de 20–30 s: tocar un escenario, que suene
   una canción, que cambie el fondo y mostrar el afiche.
 - Nombre: Prisma Widgets · Categoría: Personalización.
@@ -81,8 +81,19 @@ Texto sugerido para la declaración:
 
 ## 6. Plan de lanzamiento
 
-1. **Club de la Banda (prueba cerrada, 2–3 semanas).** 15–20 personas que escuchen mucha música y usen Xiaomi/HyperOS, Samsung y Pixel. Un grupo (Telegram o WhatsApp) con una pregunta por semana: ¿qué escenario dejaste puesto?, ¿se quedó quieto algún widget?, ¿qué te falta? Play exige 12 probadores activos durante 14 días antes de la producción en cuentas personales nuevas.
+1. **Club de la Banda (prueba cerrada, unas 4 semanas).** 20–25 personas (para que queden al menos 12 activas los 14 días seguidos; Play rechaza las pruebas con poca participación real) que escuchen mucha música y usen Xiaomi/HyperOS, Samsung y Pixel. Un grupo (Telegram o WhatsApp) con una pregunta por semana: ¿qué escenario dejaste puesto?, ¿se quedó quieto algún widget?, ¿qué te falta? Play exige 12 probadores activos durante 14 días antes de la producción en cuentas personales nuevas.
 2. **«Completa tu HyperOS 4».** Campaña en comunidades de Xiaomi (Reddit r/Xiaomi y r/HyperOS, foros de Mi Community, grupos locales) con el escenario Líquido: video de 15 s de la pantalla de inicio, reloj en reposo y widgets a juego. En la app, la tarjeta «Completa tu HyperOS» de Inicio lleva al mismo escenario.
 3. **Melómanos.** Afiche de la semana compartible (marca discreta de Prisma) y escenarios musicales (Garaje, Estadio, Lluvia, Neón Pixel) como ganchos en TikTok/Reels.
 4. **Galería web.** Activar GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`) para que `docs/index.html` y `docs/galeria.html` sirvan de landing y de enlaces «Abrir en Prisma». Esto lo hace el dueño del repositorio.
 5. **Producción.** Con las notas del Club corregidas, lanzamiento escalonado (20 % → 50 % → 100 %) vigilando ANR y fallos en Play Console.
+
+## 7. Modelo de cobro (decidido, por implementar)
+
+Recomendación de las auditorías de producto y mercado (19.8):
+
+- **Gratis, sin anuncios:** estilo Líquido, escenario «Completa tu HyperOS», unos 6 widgets y la revisión. El gancho de adquisición nunca va detrás del pago.
+- **Prisma Plus, pago único:** COP 9.900 · MXN 49 · BRL 12,90 · US$3,99. Desbloquea todos los escenarios, el fondo que sigue la música, los colores del teléfono que siguen la canción, Profundidad, el afiche anual, la siempre activa avanzada y los estilos de íconos.
+- **Prueba:** 3 días de Plus completo con un contador dentro de la app (los pagos únicos no admiten periodo de prueba en Play).
+- **Extras:** paquetes de escenarios (COP 3.900–4.900) y «propina a la banda».
+- **Antes de cobrar:** cuenta de comerciante en Play Console (confirmar Colombia), pedir la tarifa del 15 %, revisar las condiciones comerciales de la API de Ticketmaster y conservar a los usuarios del APK de GitHub (código de agradecimiento).
+- **Requisitos de Play:** verificación de identidad del desarrollador (obligatoria en todo el mundo en 2027, también para APK fuera de Play) y Play App Signing con **la misma clave rotada** (docs/FIRMA.md), para que quien tiene el APK de GitHub actualice desde Play sin desinstalar.

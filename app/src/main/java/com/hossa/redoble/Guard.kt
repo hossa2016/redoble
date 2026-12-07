@@ -34,9 +34,17 @@ object Guard {
         return try {
             val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
             val since = System.currentTimeMillis() - 7 * 24 * 3600_000L
-            val bad = setOf(android.app.ApplicationExitInfo.REASON_LOW_MEMORY, android.app.ApplicationExitInfo.REASON_SIGNALED,
-                android.app.ApplicationExitInfo.REASON_OTHER, android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE)
-            am.getHistoricalProcessExitReasons(ctx.packageName, 0, 100).count { it.timestamp >= since && it.reason in bad }
+            val sure = setOf(android.app.ApplicationExitInfo.REASON_LOW_MEMORY, android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE)
+            val maybe = setOf(android.app.ApplicationExitInfo.REASON_SIGNALED, android.app.ApplicationExitInfo.REASON_OTHER)
+            am.getHistoricalProcessExitReasons(ctx.packageName, 0, 100).count { e ->
+                if (e.timestamp < since) return@count false
+                if (e.reason in sure) return@count true
+                // HyperOS anota como «otro» o «señal» también cuando la persona desliza Prisma fuera de Recientes:
+                // solo cuenta si no fue la persona y la app no estaba a la vista
+                val d = (e.description ?: "").lowercase()
+                e.reason in maybe && e.importance >= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE &&
+                    listOf("remove task", "swipe", "user", "recents", "clear").none { d.contains(it) }
+            }
         } catch (e: Exception) { null }
     }
 
@@ -176,10 +184,12 @@ internal fun MainActivity.showGuard() {
     fun line(ok: Boolean?, text: String) = box.addView(ui.text((when (ok) { true -> "✓  "; false -> "✗  "; null -> "•  " }) + text, ui.cond, 16f,
         when (ok) { true -> Ui.OK; false -> Ui.ALERT; null -> Ui.MUTED }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     line(n == 0, if (n == 0) I18n.tr(this, "Sin bloqueos en los últimos 7 días")
-        else I18n.tr(this, "{} bloqueos esta semana (el más largo: {} min)").replaceFirst("{}", n.toString()).replaceFirst("{}", longest.toString()))
+        else I18n.tr(this, if (n == 1) "1 bloqueo esta semana ({} min)" else "{} bloqueos esta semana (el más largo: {} min)")
+            .let { if (n == 1) it.replace("{}", longest.toString()) else it.replaceFirst("{}", n.toString()).replaceFirst("{}", longest.toString()) })
     // Evidencia real (Android 11+): cuántas veces el sistema cerró Prisma esta semana
     Guard.systemKills(this)?.let { k ->
         line(k == 0, if (k == 0) I18n.tr(this, "El teléfono no cerró Prisma esta semana")
+            else if (k == 1) I18n.tr(this, "El teléfono cerró Prisma una vez esta semana")
             else I18n.tr(this, "El teléfono cerró Prisma {} veces esta semana").replace("{}", k.toString()))
     }
     when (Guard.testState(this)) {

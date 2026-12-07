@@ -89,5 +89,5 @@ Para dudas sobre privacidad, abre un *issue* en el repositorio del proyecto en G
 
 ## Novedades de la versión 19.6
 - **Se quitó el Panel de Prisma.** La app ya no muestra tus notificaciones ni pide «Mostrar sobre otras apps». El acceso a notificaciones se usa solo para la música que suena.
-- **Siempre activa con esfera de cristal:** muestra la hora, la fecha, el clima y la batería con datos que ya están en el teléfono. No envía nada.
+- **Siempre activa con esfera de vidrio:** muestra la hora, la fecha, el clima y la batería con datos que ya están en el teléfono. No envía nada.
 - **Copia de seguridad de Android:** si la tienes activada, Android puede guardar los ajustes de la app (por ejemplo tu ciudad, sus coordenadas y las apps elegidas para el widget) en tu copia de seguridad de Google. Prisma Widgets no recibe esa copia.

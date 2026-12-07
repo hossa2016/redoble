@@ -24,8 +24,8 @@ object Ready {
         if (AddFlow.isXiaomi()) {
             val ok = AddFlow.xiaomiShortcutAllowed(a)
             out += Check("Agregar widgets desde la app", "Permiso de Xiaomi «Accesos directos en la pantalla de inicio»." +
-                (if (ok == null) " " + I18n.tr(a, "HyperOS no dice si está activo (código {}): revísalo una vez.").replace("{}", AddFlow.lastOp.toString()) else ""),
-                "Agregar", when (ok) { true -> "ok"; false -> "falta"; null -> "opcional" }, "Abrir permisos") { it.openMiuiPermissions() }
+                (if (ok == null) " " + I18n.tr(a, "HyperOS no dice si está activo: revísalo una vez.") else ""),
+                "Agregar desde la app", when (ok) { true -> "ok"; false -> "falta"; null -> "opcional" }, "Abrir permisos") { it.openMiuiPermissions() }
         }
         out += Check("Ver la música que suena", "Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.",
             "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
@@ -79,37 +79,51 @@ internal fun MainActivity.readyView(col: LinearLayout) {
     col.addView(ui.plateCard().apply {
         addView(ui.text(if (pending == 0) "Todo en orden" else I18n.tr(this@readyView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
             .replace("{}", pending.toString()), ui.anton, 30f, if (pending == 0) Ui.OK else Ui.HEAD))
-        addView(ui.note("Permisos y ajustes del teléfono que usa Prisma. Nada sale de tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+        addView(ui.note("Permisos y ajustes del teléfono que usa Prisma. Se revisan aquí, en tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     })
+    // Primero lo que falta, luego lo listo y al final lo opcional, cada grupo con su título
+    val groups = listOf("falta" to "Por revisar", "ok" to "Listo", "opcional" to "Opcional · mejora Prisma")
+    for ((state, head) in groups) {
+        val items = list.filter { it.state == state }
+        if (items.isEmpty()) continue
+        col.addView(ui.text(head, ui.condSemi, 15f, Ui.DIM).apply {
+            setPadding(ui.dp(20), ui.dp(4), ui.dp(20), ui.dp(6))
+            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        })
+        col.addView(readyCard(items))
+    }
+}
+
+private fun MainActivity.readyCard(list: List<Ready.Check>): View {
     val card = ui.plateCard()
     list.forEachIndexed { i, c ->
         if (i > 0) card.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0F)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(0, ui.dp(12), 0, ui.dp(12))
-            addView(ImageView(this@readyView).apply {
-                setImageResource(if (c.state == "ok") R.drawable.ic_check else R.drawable.ic_warn)
+            addView(ImageView(this@readyCard).apply {
+                setImageResource(when (c.state) { "ok" -> R.drawable.ic_check; "falta" -> R.drawable.ic_warn; else -> R.drawable.ic_circle_outline })
                 imageTintList = android.content.res.ColorStateList.valueOf(when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM })
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)).apply { gravity = Gravity.TOP; topMargin = ui.dp(4) })
-            addView(LinearLayout(this@readyView).apply {
+            addView(LinearLayout(this@readyCard).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(ui.dp(12), 0, ui.dp(8), 0)
                 val quiet = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 addView(ui.text(c.title, ui.condSemi, 18f, Ui.HEAD).apply { importantForAccessibility = quiet })
                 addView(ui.text(c.why, ui.cond, 15f, Ui.MUTED).apply { importantForAccessibility = quiet })
-                addView(ui.text(I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy)), ui.cond, 14f, Ui.DIM).apply { importantForAccessibility = quiet })
-                if (c.state != "ok" && c.fix != null) addView(ui.secondary(c.fix).apply { setOnClickListener { c.act(this@readyView) } },
+                addView(ui.text(I18n.tr(this@readyCard, "Lo usa: {}").replace("{}", I18n.tr(this@readyCard, c.usedBy)), ui.cond, 14f, Ui.DIM).apply { importantForAccessibility = quiet })
+                if (c.state != "ok" && c.fix != null) addView(ui.secondary(c.fix).apply { setOnClickListener { c.act(this@readyCard) } },
                     LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(8) })
             }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(ui.text(when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }, ui.condSemi, 14f,
                 when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM }).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
             // Un solo elemento para TalkBack (N10); el botón de arreglo sigue aparte
             if (android.os.Build.VERSION.SDK_INT >= 28) isScreenReaderFocusable = true
-            contentDescription = I18n.tr(this@readyView, c.title) + ": " + I18n.tr(this@readyView, when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }) +
-                ". " + I18n.tr(this@readyView, c.why).trimEnd('.') + ". " + I18n.tr(this@readyView, "Lo usa: {}").replace("{}", I18n.tr(this@readyView, c.usedBy))
+            contentDescription = I18n.tr(this@readyCard, c.title) + ": " + I18n.tr(this@readyCard, when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }) +
+                ". " + I18n.tr(this@readyCard, c.why).trimEnd('.') + ". " + I18n.tr(this@readyCard, "Lo usa: {}").replace("{}", I18n.tr(this@readyCard, c.usedBy))
         })
     }
-    col.addView(card)
+    return card
 }
 
 internal fun MainActivity.openReady() { if (screen != "ready") pushNav(); screen = "ready"; build(); scroll?.post { scroll?.scrollTo(0, 0) } }

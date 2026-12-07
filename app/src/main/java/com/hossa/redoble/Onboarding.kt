@@ -59,8 +59,10 @@ internal fun MainActivity.onboardingView(): View {
                 strip.addView(LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                     isClickable = true; isFocusable = true
-                    contentDescription = I18n.tr(this@onboardingView, l.name) + ". " + I18n.tr(this@onboardingView, l.desc) +
-                        if (picked) ". " + I18n.tr(this@onboardingView, "Elegido") else ""
+                    contentDescription = I18n.tr(this@onboardingView, l.name) + ". " + I18n.tr(this@onboardingView, l.desc)
+                    // TalkBack lo anuncia como estado («seleccionado»), no como parte del nombre
+                    isSelected = picked
+                    androidx.core.view.ViewCompat.setStateDescription(this, if (picked) I18n.tr(this@onboardingView, "Elegido") else null)
                     addView(android.widget.FrameLayout(this@onboardingView).apply {
                         clipToOutline = true
                         foreground = ui.rect(Color.TRANSPARENT, 14f, if (picked) (if (Ui.light) ui.accent else Color.WHITE) else Ui.veil(0x22), if (picked) 2.5f else 1f)
@@ -138,10 +140,17 @@ internal fun MainActivity.onboardingView(): View {
             // Lo que hace a Prisma distinta, ofrecido aquí (antes venía apagado y escondido)
             content.addView(switchRow("Recordar lo que escucho", Prefs.tourLog(this)) { v -> Prefs.setTourLog(this, v) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
-            content.addView(ui.note("Solo en tu teléfono. Para Mi semana, tu banda del día, conciertos y el afiche del domingo."),
+            content.addView(ui.note("Solo en tu teléfono. Para el widget Mi semana, tu banda del día y el afiche del domingo."),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
             content.addView(switchRow("El fondo sigue la música", Prefs.liveStage(this)) { v -> Prefs.setLiveStage(this, v) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+            // Sin sus requisitos el interruptor no haría nada visible: se dice qué falta
+            if (!on || !ourWallpaper()) {
+                content.addView(ui.note("Necesita el fondo animado de Prisma y la música conectada."),
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+                if (!ourWallpaper()) content.addView(ui.secondary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } },
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+            }
             if (on && !permCelebrated) {
                 permCelebrated = true
                 give.scaleX = 0.92f; give.scaleY = 0.92f
@@ -192,10 +201,11 @@ internal fun MainActivity.onboardingView(): View {
             // Paso de la ciudad: lo escrito se guarda aunque no se haya tocado «Guardar» (N-9)
             if (step == 1) cityField?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != Prefs.city(this@onboardingView) }?.let { citySave?.invoke() }
             if (step == 0 && onbLook != null && !ourWallpaper()) {
-                // El escenario prometió un fondo animado: Android pide confirmarlo una vez
-                onbStep = 1; build()
+                // El escenario prometió un fondo animado: Android pide confirmarlo una vez.
+                // La hoja sale sobre el paso del escenario; al cerrarla (con o sin fondo) se avanza.
                 ui.sheet("Falta un toque: pon el fondo animado", I18n.tr(this@onboardingView, "Android te pedirá confirmarlo."),
                     actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
+                    .setOnDismissListener { if (onbStep == 0) { onbStep = 1; build() } }
             } else if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() }
         }
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1.4f).apply { marginStart = ui.dp(10) })

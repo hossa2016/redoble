@@ -146,7 +146,13 @@ class LiveService : Service() {
 }
 
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) = Draw.async(this, ctx, "arranque") {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        // Solo los avisos del sistema que declara el manifiesto (otra app no puede forzarlo)
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        Draw.async(this, ctx, "arranque") { boot(ctx) }
+    }
+
+    private fun boot(ctx: Context) {
         LiveService.start(ctx)
         RockWidget.updateAll(ctx)
         BatteryMonitor.check(ctx)

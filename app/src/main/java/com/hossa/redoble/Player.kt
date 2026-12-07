@@ -149,7 +149,7 @@ object Player {
             if (Regex("^[A-Za-z0-9_-]{11}$").matches(id)) "https://i.ytimg.com/vi/$id/hqdefault.jpg" else null
         } ?: return null
         artCache.get(uri)?.let { return it }
-        val disk = java.io.File(ctx.cacheDir, "art_" + Integer.toHexString(uri.hashCode()) + ".jpg")
+        val disk = java.io.File(ctx.cacheDir, "art_" + sha1(uri) + ".jpg")
         if (disk.exists()) android.graphics.BitmapFactory.decodeFile(disk.path)?.let { artCache.put(uri, it); return it }
         if (download && loading.add(uri)) {
             val app = ctx.applicationContext
@@ -157,7 +157,8 @@ object Player {
                 val bmp = try { loadArt(app, uri) } catch (e: Throwable) { null }
                 if (bmp != null) {
                     artCache.put(uri, bmp)
-                    try { disk.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) } } catch (e: Exception) { }
+                    try { disk.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }; trimDisk(app) } catch (e: Exception) { }
+                    artVersion++
                     RockWidget.requestUpdate(app, 100, playerOnly = true)
                 }
                 loading.remove(uri)
@@ -165,6 +166,32 @@ object Player {
         }
         return null
     }
+
+    /** Sube cada vez que llega una carátula descargada (la firma del reproductor cambia). */
+    @Volatile var artVersion = 0
+        private set
+
+    private fun sha1(s: String): String = java.security.MessageDigest.getInstance("SHA-1")
+        .digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    /** Carátulas en disco: como mucho 40; se borran las más viejas. */
+    private fun trimDisk(ctx: Context) {
+        val files = ctx.cacheDir.listFiles { f -> f.name.startsWith("art_") } ?: return
+        if (files.size <= 40) return
+        files.sortedBy { it.lastModified() }.take(files.size - 40).forEach { it.delete() }
+    }
+
+    /**
+     * Lo que se ve en el reproductor (canción, estado, carátula, tema). Si no cambió desde el
+     * último dibujo, no hace falta redibujar. Null si no se puede saber (se redibuja).
+     */
+    fun signature(ctx: Context): String? = try {
+        val c = controller(ctx)
+        val md = c?.metadata
+        listOf(c?.packageName, md?.getString(MediaMetadata.METADATA_KEY_TITLE), md?.getString(MediaMetadata.METADATA_KEY_ARTIST),
+            c?.let { isPlaying(it) }, md?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.generationId, md?.getString(MediaMetadata.METADATA_KEY_ART_URI),
+            artVersion, Themes.widget(ctx).id, Prefs.lastPlaying(ctx), lastShown).joinToString("|")
+    } catch (e: Exception) { null }
 
     /** Lee como mucho [ART_MAX_BYTES]: una carátula enorme o maliciosa no llena la memoria. */
     private fun readCapped(input: java.io.InputStream): ByteArray? {
@@ -796,7 +823,7 @@ class MediaListener : NotificationListenerService() {
     }
 
     companion object {
-        /** El servicio conectado (lo usa el panel de Prisma para ver las notificaciones). */
+        /** El servicio conectado (solo para las sesiones de música; no lee las notificaciones). */
         @Volatile var instance: MediaListener? = null
     }
 

@@ -25,6 +25,12 @@ import androidx.core.graphics.ColorUtils
 class Ui(val ctx: Context, val accent: Int) {
 
     companion object {
+        /** ¿El sistema permite animaciones? («Quitar animaciones» en accesibilidad las apaga.) */
+        fun motionOn(ctx: android.content.Context): Boolean = try {
+            android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f &&
+                android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) > 0f
+        } catch (e: Exception) { true }
+
         /** true: la configuración se ve en modo claro. */
         var light = false; private set
         var INK = 0; private set

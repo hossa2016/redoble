@@ -240,6 +240,13 @@ internal fun MainActivity.stagePlate(): View {
     if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "concierto" to "Concierto", "bateria" to "Batería"),
         Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    // Android 12+: los colores del sistema (Material You / HyperOS) toman el color de la carátula
+    if (Prefs.liveStage(this) && android.os.Build.VERSION.SDK_INT >= 31) {
+        card.addView(switchRow("Los colores del teléfono siguen la canción", Prefs.systemFollowsSong(this)) { on ->
+            Prefs.setSystemFollowsSong(this, on); Stage.changed(this)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        card.addView(ui.note("Con tus colores dinámicos activos, el panel, el teclado y los íconos toman el color de la carátula (como mucho una vez por canción)."))
+    }
     return card
 }
 

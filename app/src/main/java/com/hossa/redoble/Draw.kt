@@ -18,6 +18,25 @@ object Draw {
         handler.post { try { block() } catch (e: Throwable) { ErrorLog.soft(app, e, where) } }
     }
 
+    /** ¿Ya estamos en el hilo de dibujo? */
+    fun onThread(): Boolean = android.os.Looper.myLooper() == thread.looper
+
+    private val queued = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * Corre [block] en el hilo de dibujo: al momento si ya estamos ahí; si no, se encola
+     * una sola vez aunque lo pidan muchas veces seguidas (las llamadas se agrupan).
+     */
+    fun coalesce(ctx: android.content.Context, key: String, block: () -> Unit) {
+        if (onThread()) { block(); return }
+        if (!queued.add(key)) return
+        val app = ctx.applicationContext
+        handler.post {
+            queued.remove(key)
+            try { block() } catch (e: Throwable) { ErrorLog.soft(app, e, key) }
+        }
+    }
+
     /** Para receptores: mantiene vivo el aviso mientras se dibuja (goAsync). */
     fun async(r: BroadcastReceiver, ctx: android.content.Context, where: String, block: () -> Unit) {
         val pending = try { r.goAsync() } catch (e: Throwable) { null }

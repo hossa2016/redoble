@@ -153,7 +153,7 @@ internal fun MainActivity.dreamPlate(): View {
         "cada minuto para no marcar la pantalla. La pantalla siempre activa de HyperOS no permite widgets de otras apps; esto es lo más parecido."))
     card.addView(ui.text("Fondo del protector", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro", "orb" to "Esfera de cristal"), Prefs.dreamBg(this)) {
+    card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro", "orb" to "Esfera de vidrio"), Prefs.dreamBg(this)) {
         Prefs.setDreamBg(this, it); refreshCard(card)
     })
     val open = ui.primary("Activarlo en el teléfono")
@@ -192,15 +192,22 @@ internal fun MainActivity.renameAppsWidget(id: Int, current: String) {
 internal fun MainActivity.alwaysOnPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Siempre activa"))
-    card.addView(ui.note("La hora en una esfera de vidrio sobre negro, encima de la pantalla de bloqueo.",
-        "Muestra la hora, la fecha, el clima y la batería con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. " +
-        "Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas sin cargar o si el teléfono va al bolsillo. " +
-        "Toca dos veces para salir (con TalkBack, un toque). La pantalla siempre activa de HyperOS no admite apps de otros: esto va aparte."))
-    card.addView(ui.text("Se apaga sola sin cargador", ui.cond, 16f, Ui.HEAD),
+    card.addView(ui.note("Reloj de esfera que abres desde el centro de control o desde aquí. No reemplaza la siempre activa de HyperOS.",
+        "Muestra la hora, la fecha, el clima y la batería sobre negro, con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. " +
+        "Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas o si el teléfono va al bolsillo. " +
+        "Toca dos veces para salir (con TalkBack, un toque). La siempre activa de HyperOS no admite apps de otros: esta va aparte."))
+    card.addView(ui.text("Cuándo se apaga", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min", "0" to "Sin límite al cargar"), Prefs.aodMinutes(this).toString()) {
+    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min", "0" to "Solo al desenchufar"), Prefs.aodMinutes(this).toString()) {
         Prefs.setAodMinutes(this, it.toInt()); refreshCard(card)
     })
+    // En Xiaomi hace falta «Mostrar en la pantalla de bloqueo»; sin él, aparece recién al desbloquear
+    if (AddFlow.xiaomiLockscreenAllowed(this) == false) {
+        card.addView(ui.text("Falta el permiso de Xiaomi «Mostrar en la pantalla de bloqueo»: sin él, aparece recién al desbloquear.",
+            ui.cond, 15f, Ui.ALERT).apply { setPadding(0, ui.dp(12), 0, 0) })
+        card.addView(ui.secondary("Dar el permiso").apply { setOnClickListener { openMiuiPermissions() } },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    }
     val open = ui.primary("Abrir siempre activa")
     open.setOnClickListener { startActivity(AlwaysOnActivity.intent(this)) }
     card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })

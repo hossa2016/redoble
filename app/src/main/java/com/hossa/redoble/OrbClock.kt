@@ -98,12 +98,19 @@ class OrbClockView(ctx: Context) : View(ctx) {
         val cy = h * 0.40f + dy
 
         // Esfera: luz azul desde abajo, reflejo blanco arriba a la izquierda y borde de vidrio
-        fill.shader = RadialGradient(cx, cy + r * 1.2f, r * 1.45f,
-            intArrayOf(Color.argb(140, 90, 170, 255), Color.argb(46, 40, 90, 200), Color.argb(0, 0, 0, 0)),
-            floatArrayOf(0f, 0.45f, 0.72f), Shader.TileMode.CLAMP)
+        // Los degradados se crean una vez por posición (se mueve cada minuto), no en cada cuadro
+        val key = "$cx|$cy|$r"
+        if (key != glowKey) {
+            glowKey = key
+            glowLow = RadialGradient(cx, cy + r * 1.2f, r * 1.45f,
+                intArrayOf(Color.argb(140, 90, 170, 255), Color.argb(46, 40, 90, 200), Color.argb(0, 0, 0, 0)),
+                floatArrayOf(0f, 0.45f, 0.72f), Shader.TileMode.CLAMP)
+            glowHigh = RadialGradient(cx - r * 0.3f, cy - r * 0.5f, r * 0.7f,
+                Color.argb(80, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+        }
+        fill.shader = glowLow
         canvas.drawCircle(cx, cy, r, fill)
-        fill.shader = RadialGradient(cx - r * 0.3f, cy - r * 0.5f, r * 0.7f,
-            Color.argb(80, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+        fill.shader = glowHigh
         canvas.drawCircle(cx, cy, r, fill)
         fill.shader = null
         ring.strokeWidth = 6 * d
@@ -142,8 +149,14 @@ class OrbClockView(ctx: Context) : View(ctx) {
             postInvalidateDelayed(10_500L)
         }
 
-        contentDescription = "$t, $date" + if (line.isNotEmpty()) ", $line" else ""
+        // Para TalkBack: solo se cambia cuando cambia el texto (no en cada cuadro)
+        val desc = "$t, $date" + if (line.isNotEmpty()) ", $line" else ""
+        if (desc != lastDesc) { lastDesc = desc; post { contentDescription = desc } }
     }
+    private var glowKey = ""
+    private var glowLow: Shader? = null
+    private var glowHigh: Shader? = null
+    private var lastDesc = ""
 }
 
 /**

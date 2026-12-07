@@ -272,13 +272,27 @@ object Prefs {
     fun setWeeklyPoster(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("weeklyPoster", on).apply()
     fun posterSent(ctx: Context) = p(ctx).getString("posterSent", "") ?: ""
     fun setPosterSent(ctx: Context, k: String) = p(ctx).edit().putString("posterSent", k).apply()
+    /** Preferencias que nunca viajan en la copia en la nube ni al teléfono nuevo (clave de Tasker). */
+    private fun local(ctx: Context): SharedPreferences {
+        val l = ctx.getSharedPreferences("prisma_local", Context.MODE_PRIVATE)
+        // Paso único: la clave y el permiso de Tasker salen del archivo que sí se respalda
+        val old = p(ctx)
+        if (old.contains("autoToken") || old.contains("automation")) {
+            l.edit().apply {
+                old.getString("autoToken", null)?.let { putString("autoToken", it) }
+                if (old.contains("automation")) putBoolean("automation", old.getBoolean("automation", false))
+            }.apply()
+            old.edit().remove("autoToken").remove("automation").apply()
+        }
+        return l
+    }
     /** Atajos para Tasker: apagados hasta que la persona los permita. */
-    fun automation(ctx: Context) = p(ctx).getBoolean("automation", false)
-    fun setAutomation(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("automation", on).apply()
+    fun automation(ctx: Context) = local(ctx).getBoolean("automation", false)
+    fun setAutomation(ctx: Context, on: Boolean) = local(ctx).edit().putBoolean("automation", on).apply()
     /** Clave que Tasker debe enviar en el extra "token": otras apps no pueden mandar órdenes ni bloquearlas. */
-    fun automationToken(ctx: Context): String = p(ctx).getString("autoToken", null) ?: run {
+    fun automationToken(ctx: Context): String = local(ctx).getString("autoToken", null) ?: run {
         val t = java.util.UUID.randomUUID().toString().replace("-", "").take(8)
-        p(ctx).edit().putString("autoToken", t).apply(); t
+        local(ctx).edit().putString("autoToken", t).apply(); t
     }
     /** Modo confiable: cuándo se dibujó el widget por última vez. */
     /** La actualización en vivo quedó pausada porque Android no dejó arrancarla desde segundo plano. */
@@ -329,6 +343,12 @@ object Prefs {
     /** Escenario Vivo: con música, el fondo animado pasa a una escena de concierto. */
     fun liveStage(ctx: Context) = p(ctx).getBoolean("liveStage", false)
     fun setLiveStage(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("liveStage", v).apply()
+    /** Inicio: la invitación a «Recordar lo que escucho» se descartó. */
+    fun pulseDismissed(ctx: Context) = p(ctx).getBoolean("pulseDismissed", false)
+    fun setPulseDismissed(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("pulseDismissed", v).apply()
+    /** Los colores del sistema siguen la carátula (a través del fondo animado). */
+    fun systemFollowsSong(ctx: Context) = p(ctx).getBoolean("systemFollowsSong", false)
+    fun setSystemFollowsSong(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("systemFollowsSong", v).apply()
     fun stageScene(ctx: Context) = p(ctx).getString("stageScene", "escenario") ?: "escenario"
     fun setStageScene(ctx: Context, v: String) = p(ctx).edit().putString("stageScene", v).apply()
     /** El color de la carátula pinta todo el widget mientras suena música. */

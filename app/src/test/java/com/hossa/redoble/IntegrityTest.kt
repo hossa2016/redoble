@@ -62,6 +62,14 @@ class IntegrityTest {
         Prefs.setAutomation(ctx, true)
         val json = Backup.toJson(ctx).getJSONObject("prefs")
         for (k in Backup.PRIVATE) assertTrue("«$k» no debe ir en la copia", !json.has(k))
+        // Tampoco en el archivo que respalda Android en la nube
+        val cloud = ctx.getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE)
+        assertTrue(!cloud.contains("autoToken") && !cloud.contains("automation"))
+    }
+
+    /** Los receptores exportados ignoran órdenes que no son del sistema. */
+    @Test fun bootReceiverIgnoresForeignActions() {
+        BootReceiver().onReceive(ctx, android.content.Intent("com.otra.app.FORZAR"))
     }
 
     /** Cada video descargable tiene una huella SHA-256 válida (64 hex). */

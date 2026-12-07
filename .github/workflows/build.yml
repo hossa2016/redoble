@@ -53,12 +53,9 @@ jobs:
       - name: Firmar con la clave nueva (rotación v3)
         env:
           PASS: ${{ secrets.PRISMA_KEY_PASSPHRASE }}
-          PLAY: ${{ inputs.play }}
         run: |
-          if [ -z "$PASS" ]; then
-            if [ "$PLAY" = "true" ]; then echo "::error::Falta el secreto PRISMA_KEY_PASSPHRASE (docs/FIRMA.md)"; exit 1; fi
-            echo "::warning::Falta el secreto PRISMA_KEY_PASSPHRASE: el APK sale firmado solo con la clave vieja (docs/FIRMA.md)"; exit 0
-          fi
+          # Sin la clave nueva no se publica nada: un APK solo con la clave vieja (pública) no debe salir nunca
+          if [ -z "$PASS" ]; then echo "::error::Falta el secreto PRISMA_KEY_PASSPHRASE (docs/FIRMA.md)"; exit 1; fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/signing/prisma-v2.jks.enc -out "$RUNNER_TEMP/nueva.jks" -pass env:PASS
           "$BT/apksigner" rotate --out "$RUNNER_TEMP/linaje" \

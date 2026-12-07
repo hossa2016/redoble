@@ -59,7 +59,27 @@ object VideoStore {
     private fun dir(ctx: Context) = File(ctx.filesDir, "videos").apply { mkdirs() }
     private fun file(ctx: Context, name: String) = File(dir(ctx), "$name.mp4")
 
-    fun has(ctx: Context, name: String) = name in BUNDLED || file(ctx, name).let { it.exists() && it.length() > 10_000 }
+    fun has(ctx: Context, name: String) = name in BUNDLED || file(ctx, name).let { it.exists() && it.length() > 10_000 && checked(ctx, it, name) }
+
+    /** Marca de «huella ya comprobada» junto al video. */
+    private fun mark(f: File) = File(f.path + ".ok")
+
+    /**
+     * Videos bajados por versiones viejas (sin comprobar la huella): se comprueban una vez en segundo
+     * plano. Mientras tanto se usan; si la huella no coincide se borran y se vuelven a pedir.
+     */
+    private fun checked(ctx: Context, f: File, name: String): Boolean {
+        if (mark(f).exists() || SHA256[name] == null) return true
+        val app = ctx.applicationContext
+        if (synchronized(running) { running.add("verificar:$name") }) io.execute {
+            try {
+                if (sha256(f) == SHA256[name]) mark(f).createNewFile()
+                else { f.delete(); synchronized(listeners) { listeners.toList() }.forEach { try { it() } catch (e: Exception) { } } }
+            } catch (e: Exception) { }
+            synchronized(running) { running.remove("verificar:$name") }
+        }
+        return true
+    }
     fun ready(ctx: Context, s: VideoScenes.Info) = s.id == "propio" || (has(ctx, s.base) && (s.over == null || has(ctx, s.over)))
     fun sizeMb(s: VideoScenes.Info) = (SIZE_MB[s.base] ?: 0.0) + (s.over?.let { SIZE_MB[it] } ?: 0.0)
     fun downloading(id: String) = synchronized(running) { id in running }
@@ -101,16 +121,23 @@ object VideoStore {
                 }
                 if (c.responseCode != 200) { c.disconnect(); continue }
                 val total = c.contentLengthLong
+                // Tope: lo esperado con margen (o unos 77 MB si no se conoce); nada llena el teléfono
+                val cap = ((SIZE_MB[name] ?: 50.0) * 1.5 * 1024 * 1024).toLong() + 2_000_000L
+                if (total > cap) { c.disconnect(); continue }
                 c.inputStream.use { inp -> tmp.outputStream().use { o ->
                     val buf = ByteArray(32 * 1024); var n: Int; var got = 0L; var last = -1
                     while (inp.read(buf).also { n = it } > 0) {
                         o.write(buf, 0, n); got += n
+                        if (got > cap) throw java.io.IOException("video demasiado grande")
                         if (total > 0) { val p = (got * 100 / total).toInt(); if (p != last) { last = p; progress(p) } }
                     }
                 } }
                 c.disconnect()
                 val expected = SHA256[name]
-                if (tmp.length() > 10_000 && (expected == null || sha256(tmp) == expected) && tmp.renameTo(out)) return true
+                if (tmp.length() > 10_000 && (expected == null || sha256(tmp) == expected) && tmp.renameTo(out)) {
+                    try { mark(out).createNewFile() } catch (e: Exception) { }
+                    return true
+                }
             } catch (e: Exception) { }
             tmp.delete()
         }

@@ -43,6 +43,20 @@ object AddFlow {
         } catch (e: Throwable) { null }
     }
 
+    /** Permiso de Xiaomi «Mostrar en la pantalla de bloqueo» (op 10020). Null si no es Xiaomi o no se sabe. */
+    fun xiaomiLockscreenAllowed(ctx: Context): Boolean? {
+        if (!isXiaomi()) return null
+        return try {
+            val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            val m = AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
+            when (m.invoke(ops, 10020, Process.myUid(), ctx.packageName) as Int) {
+                AppOpsManager.MODE_ALLOWED -> true
+                AppOpsManager.MODE_IGNORED, AppOpsManager.MODE_ERRORED -> false
+                else -> null
+            }
+        } catch (e: Throwable) { null }
+    }
+
     fun count(ctx: Context, cls: Class<*>): Int = try {
         AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, cls)).size
     } catch (e: Exception) { 0 }

@@ -190,7 +190,21 @@ internal fun MainActivity.homeView(col: LinearLayout) {
 
 /** Pulso musical en Inicio: minutos de la semana, lo más escuchado y el afiche a un toque. */
 private fun MainActivity.musicPulse(): View? {
-    if (!TourLog.enabled(this)) return null
+    if (!TourLog.enabled(this)) {
+        // Sin historial no hay pulso: se invita una vez a activarlo (se puede descartar)
+        if (Prefs.pulseDismissed(this)) return null
+        return ui.plateCard().apply {
+            addView(ui.text("Tu semana en música", ui.condSemi, 19f, Ui.HEAD))
+            addView(ui.text("Activa «Recordar lo que escucho» y el domingo tendrás tu afiche.", ui.cond, 15f, Ui.DIM)
+                .apply { setPadding(0, ui.dp(4), 0, ui.dp(10)) })
+            addView(LinearLayout(this@musicPulse).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                addView(ui.primary("Activar").apply { setOnClickListener { Prefs.setTourLog(this@musicPulse, true); build() } })
+                addView(ui.textButton("Ahora no").apply { setOnClickListener { Prefs.setPulseDismissed(this@musicPulse, true); build() } },
+                    LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(8) })
+            })
+        }
+    }
     val w = try { TourLog.week(this) } catch (e: Exception) { return null }
     if (w.minutes <= 0) return null
     return ui.plateCard().apply {
@@ -344,7 +358,7 @@ internal fun MainActivity.iconStylePlate(): View {
     val card = ui.plateCard()
     val mode = Prefs.iconMode(this)
     card.addView(ui.sectionTitle("Íconos", I18n.tr(this, IconStyles.name(mode))))
-    card.addView(ui.note("Para el Completo y los widgets de Apps (y el tema del teléfono, abajo)."))
+    card.addView(ui.note(if (Prefs.labOn(this)) "Para el Completo y los widgets de Apps (y el tema del teléfono, abajo)." else "Para el Completo y los widgets de Apps."))
     val sample = (0 until Prefs.SLOTS).map { Prefs.app(this, it) }.firstOrNull { it.isNotBlank() } ?: packageName
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     IconStyles.NAMES.forEachIndexed { m, name ->
@@ -425,12 +439,17 @@ internal fun MainActivity.pageView(key: String, col: LinearLayout) {
 /** Lista de filas que abren cada sección (Música y Ajustes, IA-9). */
 private fun MainActivity.pageList(col: LinearLayout, tab: Int) {
     val card = ui.plateCard()
-    PAGES.filter { it.tab == tab }.forEachIndexed { n, p ->
+    // El Laboratorio aparece si está encendido o tras una semana de uso (no distrae al empezar)
+    PAGES.filter { it.tab == tab && (it.key != "lab" || labVisible()) }.forEachIndexed { n, p ->
         if (n > 0) card.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0F)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
         card.addView(ui.actionRow(p.title, p.icon, p.sub(this)).apply { setOnClickListener { openPage(p.key) } })
     }
     col.addView(card)
 }
+
+private fun MainActivity.labVisible(): Boolean = Prefs.labOn(this) || try {
+    System.currentTimeMillis() - packageManager.getPackageInfo(packageName, 0).firstInstallTime > 7 * 24 * 3600_000L
+} catch (e: Exception) { true }
 
 internal fun MainActivity.musicView(col: LinearLayout) {
     col.addView(tabHeader("Música", if (Player.enabled(this)) I18n.tr(this, "Conectada") else I18n.tr(this, "Falta conectar")))

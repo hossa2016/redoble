@@ -122,6 +122,10 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
     private var eglCtx: EGLContext = EGL14.EGL_NO_CONTEXT
     private var eglSurf: EGLSurface = EGL14.EGL_NO_SURFACE
     private var prog = 0; private var w = 1; private var h = 1
+    /** Ubicaciones de los uniforms: se buscan una vez al compilar, no en cada cuadro. */
+    private val uni = HashMap<String, Int>()
+    private var attrA = -1
+    private fun u(n: String) = uni.getOrPut(n) { GLES20.glGetUniformLocation(prog, n) }
     // ExoPlayer (Media3): repite el video sin el salto que hacía MediaPlayer al reiniciar.
     // Todo se llama desde el hilo del dibujo, que es el hilo del reproductor.
     private class Layer(val tex: Int, val st: SurfaceTexture, val player: androidx.media3.exoplayer.ExoPlayer, val surface: Surface) { val m = FloatArray(16) }
@@ -151,6 +155,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
         eglSurf = EGL14.eglCreateWindowSurface(dpy, cfgs[0], surface, intArrayOf(EGL14.EGL_NONE), 0)
         EGL14.eglMakeCurrent(dpy, eglSurf, eglSurf, eglCtx)
         prog = link(vs, fs)
+        uni.clear(); attrA = GLES20.glGetAttribLocation(prog, "a")
         addLayer(scene.base); scene.over?.let { addLayer(it) }
     }
 
@@ -203,7 +208,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
         fresh = false; lastTx = tx; lastTy = ty
         GLES20.glViewport(0, 0, w, h); GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glUseProgram(prog)
-        val a = GLES20.glGetAttribLocation(prog, "a"); GLES20.glEnableVertexAttribArray(a)
+        val a = attrA; GLES20.glEnableVertexAttribArray(a)
         GLES20.glVertexAttribPointer(a, 2, GLES20.GL_FLOAT, false, 0, quad)
         layers.forEachIndexed { i, l ->
             try { l.st.updateTexImage(); l.st.getTransformMatrix(l.m) } catch (e: Exception) { }
@@ -218,15 +223,15 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
             val mx = (1 - sx) / 2; val my = (1 - sy) / 2
             val ox = (-tx * .035f * depth).coerceIn(-mx, mx); val oy = (ty * .03f * depth).coerceIn(-my, my)
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, l.tex)
-            GLES20.glUniform1i(GLES20.glGetUniformLocation(prog, "tex"), 0)
-            GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(prog, "st"), 1, false, l.m, 0)
-            GLES20.glUniform2f(GLES20.glGetUniformLocation(prog, "sc"), sx, sy)
-            GLES20.glUniform2f(GLES20.glGetUniformLocation(prog, "off"), ox, oy)
-            GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "rot"), if (i == 0) tx * .01f else 0f)
-            GLES20.glUniform1f(GLES20.glGetUniformLocation(prog, "vig"), if (i == 0) .9f else 0f)
-            GLES20.glUniform4f(GLES20.glGetUniformLocation(prog, "tint"), tint[0], tint[1], tint[2], if (i == 0) tint[3] else 0f)
+            GLES20.glUniform1i(u("tex"), 0)
+            GLES20.glUniformMatrix4fv(u("st"), 1, false, l.m, 0)
+            GLES20.glUniform2f(u("sc"), sx, sy)
+            GLES20.glUniform2f(u("off"), ox, oy)
+            GLES20.glUniform1f(u("rot"), if (i == 0) tx * .01f else 0f)
+            GLES20.glUniform1f(u("vig"), if (i == 0) .9f else 0f)
+            GLES20.glUniform4f(u("tint"), tint[0], tint[1], tint[2], if (i == 0) tint[3] else 0f)
             val flick = .55f + .18f * sin(t * 9.3f) + .12f * sin(t * 15.7f + 1) + .08f * sin(t * 23.1f + 2)
-            GLES20.glUniform4f(GLES20.glGetUniformLocation(prog, "glow"), .5f - tx * .08f, .08f, .22f * flick, if (scene.fire && i == 0) 1f else 0f)
+            GLES20.glUniform4f(u("glow"), .5f - tx * .08f, .08f, .22f * flick, if (scene.fire && i == 0) 1f else 0f)
             if (i == 0) GLES20.glDisable(GLES20.GL_BLEND)
             else { GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_COLOR) } // modo "pantalla"
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
@@ -241,7 +246,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
             EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             EGL14.eglDestroySurface(dpy, eglSurf); EGL14.eglDestroyContext(dpy, eglCtx); EGL14.eglTerminate(dpy)
         }
-        dpy = EGL14.EGL_NO_DISPLAY; prog = 0
+        dpy = EGL14.EGL_NO_DISPLAY; prog = 0; uni.clear()
     }
 
     private fun link(v: String, f: String): Int {
@@ -287,6 +292,7 @@ class PrismaWallpaper : WallpaperService() {
                     build(surfaceHolder)
                     if (android.os.Build.VERSION.SDK_INT >= 27) notifyColorsChanged()
                 } else applyTint()
+                songColors()
                 if (visible) try { renderer?.draw(tilt.tx, tilt.ty, 0f, force = true) } catch (e: Exception) { }
             }
         }
@@ -310,8 +316,27 @@ class PrismaWallpaper : WallpaperService() {
             return (pm?.isPowerSaveMode == true) || BatteryMonitor.level(this@PrismaWallpaper) in 0..14
         }
 
+        private var sentAccent: Int? = null
+        private var sentAt = 0L
+        /** Avisa al sistema del color de la canción: solo si cambió y como mucho cada 20 s. */
+        private fun songColors() {
+            if (android.os.Build.VERSION.SDK_INT < 31) return
+            val c = this@PrismaWallpaper
+            val want = if (Prefs.systemFollowsSong(c) && Prefs.liveStage(c) && Stage.playing) Stage.accent else null
+            if (want == sentAccent) return
+            val now = System.currentTimeMillis()
+            if (now - sentAt < 20_000L && want != null) return
+            sentAccent = want; sentAt = now
+            notifyColorsChanged()
+        }
+
         @androidx.annotation.RequiresApi(27)
         override fun onComputeColors(): android.app.WallpaperColors? {
+            sentAccent?.let { a ->
+                // La canción manda: color principal de la carátula y uno más oscuro de apoyo
+                val dark = androidx.core.graphics.ColorUtils.blendARGB(a, android.graphics.Color.BLACK, 0.45f)
+                return android.app.WallpaperColors(android.graphics.Color.valueOf(a), android.graphics.Color.valueOf(dark), null)
+            }
             // Colores de la escena para que HyperOS adapte íconos y barra de estado
             val res = VideoScenes.thumb(sceneId.ifBlank { Prefs.liveScene(this@PrismaWallpaper) }) ?: return null
             return try {
@@ -405,6 +430,10 @@ class VideoPreview(ctx: Context) : FrameLayout(ctx), TextureView.SurfaceTextureL
                     if (ok) restart() else status.text = I18n.tr(context, "Sin internet: el video se descarga cuando haya conexión")
                 } })
             return
+        }
+        // «Quitar animaciones» del sistema: el cuadro fijo de la escena, sin video
+        if (!Ui.motionOn(context) && s.id != "propio") {
+            VideoScenes.thumb(s.id)?.let { cover.setImageResource(it); cover.visibility = View.VISIBLE; status.visibility = View.GONE; return }
         }
         cover.visibility = View.GONE; status.visibility = View.GONE
         val uri = if (s.id == "propio") android.net.Uri.fromFile(java.io.File(context.filesDir, "video_propio.mp4")) else VideoStore.uri(context, s.base) ?: return
@@ -505,6 +534,8 @@ class VideoSurfaceView(ctx: Context) : android.view.SurfaceView(ctx), SurfaceHol
         running = true; tilt.start()
         gl.post { renderer?.play() }
         gl.removeCallbacks(tick); gl.post(tick)
+        // «Quitar animaciones»: un instante para tener cuadro y queda quieto
+        if (!Ui.motionOn(context)) gl.postDelayed({ running = false; tilt.stop(); gl.removeCallbacks(tick); renderer?.pause() }, 600)
     }
 
     private fun stop() {

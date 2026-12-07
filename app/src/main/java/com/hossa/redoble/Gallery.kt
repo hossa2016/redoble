@@ -145,7 +145,13 @@ internal fun MainActivity.openLook(l: Gallery.Look) {
 
 /** Lee un código PRISMA: de una foto o captura con QR (sin cámara ni permisos). */
 fun Gallery.readQr(ctx: android.content.Context, uri: android.net.Uri): String? = try {
-    val src = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) }
+    // Primero solo el tamaño: una foto de 200 MP decodificada entera agota la memoria
+    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1600) sample *= 2
+    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+    val src = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
     src?.let { b0 ->
         val k = (1600f / maxOf(b0.width, b0.height)).coerceAtMost(1f)
         val b = if (k < 1f) Bitmap.createScaledBitmap(b0, (b0.width * k).toInt(), (b0.height * k).toInt(), true) else b0
@@ -154,4 +160,4 @@ fun Gallery.readQr(ctx: android.content.Context, uri: android.net.Uri): String? 
             com.google.zxing.RGBLuminanceSource(b.width, b.height, px)))
         com.google.zxing.qrcode.QRCodeReader().decode(bin, mapOf(com.google.zxing.DecodeHintType.TRY_HARDER to true)).text
     }
-} catch (e: Exception) { null }
+} catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }

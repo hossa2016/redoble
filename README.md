@@ -4,7 +4,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 ## Qué trae
 - **8 estilos:** Rock, Glaciar, Ámbar, Esmeralda, Claro, Neón, Lujo y Líquido (vidrio), cada uno con su propia letra.
-- **Siempre activa con esfera de cristal:** la hora en vidrio sobre negro, encima de la pantalla de bloqueo; se apaga sola al desenchufar, por tiempo o en el bolsillo.
+- **Siempre activa con esfera de vidrio:** la hora en vidrio sobre negro, encima de la pantalla de bloqueo; se apaga sola al desenchufar, por tiempo o en el bolsillo.
 - **Botones en el centro de control:** Dormir, Música, Estilo, Siempre activa y Líquido.
 - **Cabecera:** día, fecha y hora (con el reloj del sistema, siempre al día), clima de tu ciudad (Open-Meteo, sin clave) y batería.
 - **Reproductor:** muestra lo que suena en tu app de música o en cualquier app, con controles en el mismo widget.
@@ -12,6 +12,16 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 - **Cada parte se puede mostrar u ocultar,** y se elige el color de acento y el fondo del widget.
 - **Fondos animados** y fondos fijos a partir de tus fotos (recorte, zoom y oscurecido).
 - **Actualización en vivo** opcional: batería al instante y hora con la letra del tema (pide una notificación fija).
+
+## Nuevo en la 19.9
+
+- **Los colores del teléfono siguen la canción** (Android 12+): con el fondo animado, Material You y HyperOS toman el color de la carátula, como mucho una vez por canción.
+- **Revisión** ordenada en «Por revisar», «Listo» y «Opcional», con un círculo para lo opcional en vez de un aviso.
+- **Siempre activa** con «Cuándo se apaga» claro y aviso del permiso de Xiaomi «Mostrar en la pantalla de bloqueo».
+- **Inicio:** invitación a «Recordar lo que escucho» cuando el historial está apagado; el Laboratorio aparece tras una semana.
+- **Idioma de reserva en inglés** para teléfonos en otros idiomas; textos unificados (Escenario, vidrio, centro de control).
+- **Respeta «Quitar animaciones»:** las escenas muestran un cuadro fijo.
+- **Por dentro:** el dibujo de los widgets siempre en su hilo y agrupado; el reproductor no se redibuja si nada cambió; la clave de Tasker fuera de la copia en la nube; receptores que ignoran órdenes ajenas; QR sin agotar la memoria; videos con tope de tamaño y huella comprobada; dependencias al día; el CI no publica nada sin la clave nueva.
 
 ## Nuevo en la 19.8
 

@@ -14,13 +14,13 @@ import android.os.Build
  */
 object Previews {
     private val KINDS = listOf(Triple("full", 4, 4), Triple("clock", 4, 2), Triple("player", 4, 2), Triple("mini", 1, 1))
-    private const val PER_PASS = 2
+    private const val PER_PASS = 1  // el límite de Android es por paquete: una por hora nunca se rechaza
 
     fun publish(ctx: Context) {
         if (Build.VERSION.SDK_INT < 35) return
         val p = ctx.getSharedPreferences("previews", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (now - p.getLong("at", 0L) < 35 * 60_000L) return
+        if (now - p.getLong("at", 0L) < 60 * 60_000L) return
         val sig = Backup.shareCode(ctx).hashCode()
         val mgr = AppWidgetManager.getInstance(ctx)
         val e = p.edit()

@@ -83,9 +83,11 @@ class RockWidget : PrismaProvider() {
             mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java)).firstOrNull()?.let { Widgets.sizeDp(ctx, mgr, it).second } ?: 0
         } catch (e: Exception) { 0 }
 
-        /** Redibuja todo. Sincronizado: lo llaman el hilo principal y WorkManager. */
+        /** Redibuja todo, siempre en el hilo de dibujo (desde otro hilo se encola y se agrupa). */
+        fun updateAll(ctx: Context) = Draw.coalesce(ctx, "redibujar todo") { updateAllNow(ctx) }
+
         @Synchronized
-        fun updateAll(ctx: Context) {
+        private fun updateAllNow(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
             var ok = false; var any = false
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))) {
@@ -353,8 +355,16 @@ class RockWidget : PrismaProvider() {
          * solo se redibuja la tarjeta del reproductor; si cambió, todo (la hora y
          * las apps se acomodan según haya música).
          */
+        fun updatePlayer(ctx: Context) = Draw.coalesce(ctx, "reproductor") { updatePlayerNow(ctx) }
+
+        /** Firma de lo que muestra el reproductor: si no cambió, no se redibuja nada. */
+        @Volatile private var lastPlayerSig: String? = null
+
         @Synchronized
-        fun updatePlayer(ctx: Context) {
+        private fun updatePlayerNow(ctx: Context) {
+            val sig = Player.signature(ctx)
+            if (sig != null && sig == lastPlayerSig) return
+            lastPlayerSig = sig
             Widgets.updateKind(ctx, Widgets.PLAYER)
             SmartWidget.updateAll(ctx)
             // Widgets nuevos que muestran la canción
@@ -368,7 +378,7 @@ class RockWidget : PrismaProvider() {
                     val v = RemoteViews(ctx.packageName, th.layout)
                     val playing = Player.apply(ctx, v, Prefs.themeFonts(ctx), widthPx(ctx, mgr, id),
                         tall = Widgets.sizeDp(ctx, mgr, id).let { (w, h) -> tallFull(ctx, h, w) })
-                    if (playing != Prefs.lastPlaying(ctx)) { updateAll(ctx); return }
+                    if (playing != Prefs.lastPlaying(ctx)) { updateAllNow(ctx); return }
                     mgr.partiallyUpdateAppWidget(id, v)
                 } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
             }
