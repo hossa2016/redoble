@@ -50,6 +50,7 @@ Texto sugerido para la declaración:
   >
   > • 15 widgets: Completo, Hora y clima, Reproductor, Apps, Agenda, Mi semana, Píxel, Titular y más.
   > • 8 estilos, entre ellos Líquido: vidrio sobre ondas de luz, también en teléfonos de gama media.
+  > • Batería cuidada: eliges Ligero, Equilibrado o Máximo. De fábrica, el fondo no usa sensores; en Ligero se queda quieto. «Lo que gasta batería ahora» te muestra qué está encendido. (Confirmar en la prueba cerrada antes de prometer que no hace falta quitar la optimización de batería a todo el teléfono.)
   > • Música: la canción que suena en cualquier app, con sus botones; el fondo reacciona a lo que escuchas y, en Android 12+ con colores dinámicos, los colores de tu teléfono siguen la canción.
   > • Tu semana de música en un afiche para compartir, sin cuentas y sin subir nada.
   > • Reloj de esfera de vidrio para la pantalla en reposo (se abre desde el centro de control) y botones para el centro de control.
@@ -63,7 +64,7 @@ Texto sugerido para la declaración:
 - Capturas (la única lista; cada una con un titular de 3 a 5 palabras sobre una pantalla real con el widget):
   1) «Tu música, tu pantalla»: antes y después en un Redmi Note con un escenario; 2) «Vidrio Líquido en tu Redmi»;
   3) «Tu teléfono cambia de color»: la misma pantalla con dos carátulas, con íconos, ajustes rápidos y teclado tiñéndose (comprobar antes en un Redmi Note 14 con HyperOS 4); 4) «Tu semana en música»: afiche de la semana;
-  5) «Tu próximo concierto»: Cartel y entrada (solo si la versión de Play incluye la clave de Ticketmaster; si no, «Tu banda del día» con el widget Mi semana); 6) «La hora detrás de ti»: Profundidad; 7) «Siempre activa de vidrio»;
+  5) «Tu próximo concierto»: Cartel y entrada (solo si la versión de Play incluye la clave de Ticketmaster; si no, «Tu banda del día» con el widget Mi semana); 6) «La hora detrás de ti»: Profundidad; 7) «Bonita y liviana»: la página Batería en Equilibrado;
   8) «Sin anuncios · sin cuentas» sobre la pantalla de escenarios. Video vertical de 20–30 s: tocar un escenario, que suene
   una canción, que cambie el fondo y mostrar el afiche.
 - Nombre: Prisma Widgets · Categoría: Personalización.
@@ -94,12 +95,20 @@ Texto sugerido para la declaración:
 - **Marca:** antes de producción, decidir entre mantener «Prisma: Widgets de Música» o pasar a «Prisma Widgets: Música y Vidrio». El nombre de la app no debe cambiar después de tener reseñas.
 - **Verificación:** registrar en Play Console también el paquete del APK de GitHub (hay usuarios en Brasil, donde ya se exige).
 
+## 6c. Metas de los 90 días
+
+- **Días 1–28, prueba cerrada:** ≥12 probadores activos los 14 días; 0 ANR del servicio de la hora; wakelocks excesivos en 0 % (Android vitals, regla de batería de Play desde marzo de 2026); colores que siguen la canción comprobados en ≥3 modelos con HyperOS 4.
+- **Días 29–45, producción 20 → 50 → 100 %:** ANR < 0,47 % y fallos < 1,09 %; 500 instalaciones; ≥4,4★ con 30 reseñas.
+- **Días 46–60, cobro con 30 % de descuento:** conversión a Plus ≥3 %; ≥40 % de usuarios en Equilibrado o Ligero.
+- **Días 61–90:** 3.000 instalaciones, ≥4,4★, conversión ≥4 %, retención a 30 días ≥25 %; medir ingresos por instalación (no solo conversión) en la prueba de COP 7.900 frente a 9.900.
+- **La batería no va detrás del pago:** los tres modos son de todos.
+
 ## 7. Modelo de cobro (decidido, por implementar)
 
 Recomendación de las auditorías de producto y mercado (19.8):
 
 - **Gratis, sin anuncios:** estilo Líquido, escenario «Completa tu HyperOS» con los colores que siguen la canción (la función insignia se prueba gratis), unos 6 widgets y la revisión. El gancho de adquisición nunca va detrás del pago.
-- **Prisma Plus, pago único:** COP 9.900 · MXN 49 · BRL 12,90 · US$3,99. Desbloquea todos los escenarios, el fondo que sigue la música y los colores que siguen la canción con cualquier escenario, Profundidad, el afiche anual, la siempre activa avanzada y los estilos de íconos.
+- **Prisma Plus, pago único:** COP 9.900 · MXN 49 · BRL 12,90 · US$3,99. Desbloquea todos los escenarios, el fondo que sigue la música y los colores que siguen la canción con cualquier escenario, Profundidad, el afiche anual, el reloj en reposo con más esferas y los estilos de íconos.
 - **Prueba:** 3 días de Plus completo con un contador dentro de la app (los pagos únicos no admiten periodo de prueba en Play).
 - **Lanzamiento:** 30 % menos las dos primeras semanas y código de agradecimiento para el Club de la Banda y los usuarios del APK. Probar COP 7.900 frente a 9.900 en la semana 8.
 - **Extras:** paquetes de escenarios (COP 3.900–4.900) y «propina a la banda».

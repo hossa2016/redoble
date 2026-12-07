@@ -40,7 +40,16 @@ object BatteryMonitor {
 
     fun level(ctx: Context): Int {
         val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).coerceIn(0, 100)
+        // Si el teléfono no informa la carga (valor fuera de rango) es -1, no 0 %: si no, todo creería que está vacía
+        val v = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        if (v in 0..100) return v
+        // Plan B: el aviso fijo del sistema (algunos teléfonos no informan la propiedad)
+        return try {
+            val i = ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+            val l = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val sc = (i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100).coerceAtLeast(1)
+            if (l >= 0) (l * 100 / sc).coerceIn(0, 100) else -1
+        } catch (e: Exception) { -1 }
     }
 
     /** Programa la revisión periódica y, si no está cargando, el aviso de cargador. */
@@ -50,7 +59,11 @@ object BatteryMonitor {
     }
 
     /** Actualiza solo el medidor y el texto de batería en todos los widgets. */
-    fun refresh(ctx: Context) = synchronized(RockWidget) { refreshLocked(ctx) }
+    fun refresh(ctx: Context) {
+        // Nunca con el candado del dibujo desde el hilo principal: va al hilo de dibujo
+        if (!Draw.onThread()) { Draw.coalesce(ctx, "batería") { refresh(ctx) }; return }
+        synchronized(RockWidget) { refreshLocked(ctx) }
+    }
 
     private fun refreshLocked(ctx: Context) {
         try { MiniWidget.updateAll(ctx) } catch (e: Exception) { }
@@ -84,7 +97,7 @@ object BatteryMonitor {
 open class BatteryWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         try {
-            BatteryMonitor.refresh(applicationContext)
+            Draw.sync(applicationContext, "batería") { BatteryMonitor.refresh(applicationContext) }
             BatteryMonitor.check(applicationContext)
         } catch (e: Exception) { ErrorLog.soft(applicationContext, e, "batería") }
         // Desde segundo plano Android 12+ solo deja arrancarlo con la batería sin restricción

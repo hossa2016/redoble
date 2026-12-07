@@ -43,6 +43,8 @@ object Draw {
      */
     fun sync(ctx: android.content.Context, where: String, timeoutMs: Long = 8_000L, block: () -> Unit) {
         if (onThread()) { block(); return }
+        // Desde el hilo principal nunca se espera (sería un ANR): se encola y listo
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) { coalesce(ctx, where, block); return }
         val done = java.util.concurrent.CountDownLatch(1)
         val app = ctx.applicationContext
         handler.post { try { block() } catch (e: Throwable) { ErrorLog.soft(app, e, where) } finally { done.countDown() } }

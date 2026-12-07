@@ -15,8 +15,9 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 ## Nuevo en la 19.10
 
-- **Batería:** página nueva con tres modos (Ahorro, Equilibrado y Todo), «Lo que gasta batería ahora» y el interruptor «Moverse al inclinar». De fábrica, Equilibrado: el fondo va a 24 cuadros y sin sensor.
-- **Fondo animado más liviano:** pide 30 Hz a la pantalla (Android 11+), en pantallas 1440p dibuja a 1080, respeta «Quitar animaciones» y el modo Ahorro lo deja quieto.
+- 19.10.1: «Battery» ya no sale como «Drums» en inglés; abrir la app nunca espera al dibujo (sin riesgo de congelarse); el fondo va siempre al ritmo del video (sin tirones) y no se deforma en tablets y plegables; el modo de batería se aplica al momento; la batería ya no se lee como 0 % en teléfonos que no la informan; Ligero y la hora en vivo ya no se contradicen.
+- **Batería:** página nueva con tres modos (Ligero, Equilibrado y Máximo), «Lo que gasta batería ahora» y el interruptor «Moverse al inclinar». De fábrica, Equilibrado: el fondo no usa el sensor de inclinación.
+- **Fondo animado más liviano:** pide 30 Hz a la pantalla (Android 11+), respeta «Quitar animaciones» y el modo Ligero lo deja quieto.
 - **Menos despertares:** la hora en vivo ya no escucha cada cambio de la batería; el clima espera con batería baja y se espacia tras fallos.
 - **Siempre activa:** «Sin cargador, se apaga» a los 10 o 30 min; no se abre con menos del 20 % sin cargador.
 - **Revisión:** la música «falta» si hay un widget de música puesto; fila de batería; «Contar cómo te fue» en Ayuda.

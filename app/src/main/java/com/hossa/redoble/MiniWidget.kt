@@ -45,7 +45,7 @@ class MiniWidget : PrismaProvider() {
             v.setImageViewBitmap(R.id.mini_img, draw(ctx, side))
             val loc = I18n.locale(ctx)
             v.setContentDescription(R.id.mini_img, java.text.SimpleDateFormat("EEEE d", loc).format(java.util.Date()) +
-                ", " + I18n.tr(ctx, "Batería") + " " + BatteryMonitor.level(ctx) + " %")
+                ", " + I18n.tr(ctx, "Batería") + " " + BatteryMonitor.level(ctx).coerceAtLeast(0) + " %")
             val open = PendingIntent.getActivity(ctx, 300, Intent(ctx, MainActivity::class.java).putExtra("ficha", "mini").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.mini_root, open)
@@ -72,7 +72,7 @@ class MiniWidget : PrismaProvider() {
             c.drawText(java.text.SimpleDateFormat("EEE", loc).format(now).replace(".", "").uppercase(loc), s / 2f, s * 0.27f, t)
             t.typeface = font(spec.time); t.color = th.head; t.textSize = s * 0.42f; t.letterSpacing = 0f
             c.drawText(java.text.SimpleDateFormat("d", loc).format(now), s / 2f, s * 0.66f, t)
-            val lvl = BatteryMonitor.level(ctx)
+            val lvl = BatteryMonitor.level(ctx).coerceAtLeast(0)
             t.typeface = font(spec.med); t.color = th.dim; t.textSize = s * 0.14f
             c.drawText("$lvl %" + if (BatteryMonitor.isCharging(ctx)) " ⚡" else "", s / 2f, s * 0.86f, t)
             return out

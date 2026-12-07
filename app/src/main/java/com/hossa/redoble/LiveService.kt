@@ -50,7 +50,7 @@ class LiveService : Service() {
                         BatteryMonitor.refresh(ctx)
                     }
                 }
-                Intent.ACTION_TIME_TICK -> { battery(ctx); Draw.post(ctx, "hora al minuto") { RockWidget.updateClock(ctx) } }
+                Intent.ACTION_TIME_TICK -> { if ((ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive) battery(ctx); Draw.post(ctx, "hora al minuto") { RockWidget.updateClock(ctx) } }
                 Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> { } // lo redibuja el widget (una sola vez)
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> Draw.post(ctx, "pantalla encendida") {
                     BatteryMonitor.refresh(ctx)

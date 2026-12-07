@@ -100,7 +100,7 @@ class PixelWidget : CanvasWidget() {
             v.setImageViewBitmap(R.id.pixel_top, dotText(ctx, date, (13 * dens), th.dim, (sz.w * 0.86f)))
             v.setImageViewBitmap(R.id.pixel_info, info(ctx, th, ink, (sz.w * 0.86f).toInt(), dens))
         }
-        val desc = I18n.tr(ctx, "Batería") + " " + BatteryMonitor.level(ctx) + " %"
+        val desc = I18n.tr(ctx, "Batería") + " " + BatteryMonitor.level(ctx).coerceAtLeast(0) + " %"
         v.setContentDescription(R.id.pixel_info, desc)
         v.setOnClickPendingIntent(R.id.pixel_root, Kit.openApp(ctx, 400 + (id % 50)) { putExtra("ficha", "pixel") })
         v.setOnClickPendingIntent(R.id.pixel_time, Kit.alarms(ctx, 460))
@@ -143,7 +143,7 @@ class PixelWidget : CanvasWidget() {
 
         /** Batería como fila de 10 puntos y debajo la canción (o el clima). */
         private fun info(ctx: Context, th: Theme, ink: Int, w: Int, dens: Float): Bitmap {
-            val lvl = BatteryMonitor.level(ctx); val chg = BatteryMonitor.isCharging(ctx)
+            val lvl = BatteryMonitor.level(ctx).coerceAtLeast(0); val chg = BatteryMonitor.isCharging(ctx)
             // La fila de 10 puntos + el % caben siempre en el ancho
             val fitK = minOf(1f, w / ((10 * 8.4f + 9 * 3.4f + 50f) * dens))
             val dot = 4.2f * dens * fitK; val gap = 3.4f * dens * fitK
@@ -300,7 +300,7 @@ class HeadlineWidget : CanvasWidget() {
 
         /** Barra de batería con rayo; si se eligió, también la de los audífonos. */
         private fun battery(ctx: Context, th: Theme, w: Int, dens: Float): Bitmap {
-            val lvl = BatteryMonitor.level(ctx); val chg = BatteryMonitor.isCharging(ctx)
+            val lvl = BatteryMonitor.level(ctx).coerceAtLeast(0); val chg = BatteryMonitor.isCharging(ctx)
             val bt = if (Prefs.btBattery(ctx)) BtBattery.best(ctx) else null
             val h = (26 * dens).toInt()
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)

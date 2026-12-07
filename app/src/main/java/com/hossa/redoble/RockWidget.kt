@@ -778,7 +778,7 @@ class RockWidget : PrismaProvider() {
         fun applyBattery(ctx: Context, v: RemoteViews, fonts: Boolean = Prefs.themeFonts(ctx)) {
             val th = Themes.widget(ctx)
             val accent = th.accent(ctx)
-            val level = BatteryMonitor.level(ctx)
+            val level = BatteryMonitor.level(ctx).coerceAtLeast(0)
             val charging = BatteryMonitor.isCharging(ctx)
             val off = if (th.light) Color.parseColor("#381C1A17") else Color.parseColor("#2A231E")
             when (th.family) {

@@ -42,7 +42,7 @@ object VideoScenes {
         Info("ciudad", "Lluvia y ciudad", "Gotas en el vidrio y luces de ciudad desenfocadas", "vid_ciudad"),
         Info("cafe", "Lluvia y café", "Ventana con lluvia, neón y el vapor de un café", "vid_cafe"),
         Info("ventana", "Ventana gris", "Lluvia fuerte resbalando por el vidrio", "vid_ventana"),
-        Info("bateria", "Batería", "Tambores entre humo y luz de fuego, con chispas", "vid_bateria", "vid_chispas", true),
+        Info("bateria", "Tambores", "Tambores entre humo y luz de fuego, con chispas", "vid_bateria", "vid_chispas", true),
         Info("concierto", "Concierto", "Luces rojas y lluvia de papelitos sobre el público", "vid_concierto"),
         Info("neon", "Neón y lluvia", "Gotas en el vidrio con reflejos de neón y luces flotando", "vid_neon", "vid_luces"),
         Info("cristal", "Iridiscente", "Vidrio iridiscente que fluye con reflejos de arcoíris", "vid_cristal"),
@@ -271,12 +271,8 @@ class PrismaWallpaper : WallpaperService() {
             tilt.smooth()
             try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { }
             // Regla «Calma» (batería baja o No molestar): menos cuadros por segundo para ahorrar
-            // Modo de batería: «Todo» 30 cuadros, «Equilibrado» 24 (la diferencia casi no se ve y gasta menos)
-            if (visible) gl.postDelayed(this, when {
-                Rules.calm(this@PrismaWallpaper) -> 250L
-                Prefs.batteryMode(this@PrismaWallpaper) == "todo" -> 33L
-                else -> 42L
-            }) } }
+            // Al ritmo del video (30): un ritmo distinto saltaría cuadros y daría tirones. «Calma» va a 4.
+            if (visible) gl.postDelayed(this, if (Rules.calm(this@PrismaWallpaper)) 250L else 33L) } }
 
         /** Escena que toca ahora: la elegida o, con Escenario Vivo y música sonando, la de concierto. */
         private fun wanted(): String {
@@ -299,17 +295,14 @@ class PrismaWallpaper : WallpaperService() {
                 } else applyTint()
                 songColors()
                 if (visible) try { renderer?.draw(tilt.tx, tilt.ty, 0f, force = true) } catch (e: Exception) { }
+                // Cambió el modo de batería o la inclinación con el fondo a la vista: se aplica ya
+                if (visible && (saving() != lastStill || tiltOn() != lastTilt)) android.os.Handler(android.os.Looper.getMainLooper()).post { onVisibilityChanged(true) }
             }
         }
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder); Stage.listen(onStage); VideoStore.listen(onStage)
-            // Pantallas 1440p o más: se dibuja a 1080 de ancho y la pantalla lo escala (el video es 1080p: no se ve la diferencia)
-            try {
-                val dm = resources.displayMetrics
-                val sw = minOf(dm.widthPixels, dm.heightPixels); val sh = maxOf(dm.widthPixels, dm.heightPixels)
-                if (sw > 1080) surfaceHolder.setFixedSize(1080, (sh * 1080f / sw).toInt())
-            } catch (e: Exception) { }
+            // (Sin setFixedSize: al rotar o plegar, un tamaño fijo deforma el fondo en tablets y plegables)
         }
 
         private fun build(holder: SurfaceHolder) {
@@ -340,6 +333,8 @@ class PrismaWallpaper : WallpaperService() {
         private var sentAccent: Int? = null
         private var sentAt = 0L
         private val colorsLater = Runnable { songColors() }
+        @Volatile private var lastStill = false
+        @Volatile private var lastTilt = false
         /** Avisa al sistema del color de la canción: solo si cambió y como mucho cada 20 s. */
         private fun songColors() {
             if (android.os.Build.VERSION.SDK_INT < 31) return
@@ -374,7 +369,8 @@ class PrismaWallpaper : WallpaperService() {
             visible = v
             if (v) {
                 val still = saving()
-                if (!still && tiltOn()) tilt.start()
+                lastStill = still; lastTilt = tiltOn()
+                if (!still && tiltOn()) tilt.start() else tilt.stop()
                 gl.post {
                     // Si se eligió otra escena en los ajustes, cambiarla al volver
                     if (wanted() != sceneId && surfaceHolder.surface.isValid) {

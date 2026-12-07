@@ -59,7 +59,7 @@ object Ready {
         if (Build.VERSION.SDK_INT >= 33) {
             val needs = Prefs.liveUpdates(a) || Prefs.weeklyPoster(a)
             val ok = a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            out += Check("Notificaciones", "Para la hora y batería al minuto y el aviso del domingo.", "Hora y batería en vivo",
+            out += Check("Notificaciones", "Para la hora y batería en vivo y el aviso del domingo.", "Hora y batería en vivo",
                 if (ok) "ok" else if (needs) "falta" else "opcional", "Permitir") { it.notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
         }
         if (Prefs.btBattery(a)) out += Check("Dispositivos cercanos", "Para la batería de tus audífonos.", "Titular",
@@ -106,8 +106,8 @@ internal fun MainActivity.readyView(col: LinearLayout) {
     col.addView(ui.plateCard().apply {
         addView(ui.actionRow("Lo que gasta batería", R.drawable.ic_bolt,
             I18n.tr(this@readyView, batteryModeLabel(Prefs.batteryMode(this@readyView))) + " · " +
-                (when (spend.size) { 0 -> I18n.tr(this@readyView, "nada extra"); 1 -> I18n.tr(this@readyView, "1 cosa encendida")
-                    else -> I18n.tr(this@readyView, "{} cosas encendidas").replace("{}", spend.size.toString()) }))
+                (when (spend.size) { 0 -> I18n.tr(this@readyView, "lo normal"); 1 -> I18n.tr(this@readyView, "1 función activa")
+                    else -> I18n.tr(this@readyView, "{} funciones activas").replace("{}", spend.size.toString()) }))
             .apply { setOnClickListener { openPage("rendimiento") } })
     })
 }
@@ -149,6 +149,6 @@ internal fun MainActivity.openReady() { if (screen != "ready") pushNav(); screen
 /** ¿Hay puesto algún widget que muestra la canción? */
 private fun musicWidgetPlaced(ctx: android.content.Context): Boolean = try {
     val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
-    listOf(RockWidget::class.java, PlayerWidget::class.java, PixelWidget::class.java, PedalWidget::class.java)
+    listOf(RockWidget::class.java, PlayerWidget::class.java, PixelWidget::class.java, PedalWidget::class.java, SmartWidget::class.java, SleepWidget::class.java)
         .any { mgr.getAppWidgetIds(android.content.ComponentName(ctx, it)).isNotEmpty() }
 } catch (e: Exception) { false }

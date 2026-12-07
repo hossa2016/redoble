@@ -64,7 +64,7 @@ Bajito: carátula y botones, como una píldora. Mediano: carátula a la izquierd
 Bajito: solo la hora. Mediano: hora, fecha y clima. Alto: todo lo que elijas aquí.	Short: time only. Medium: time, date and weather. Tall: everything you pick here.	Baixo: só a hora. Médio: hora, data e clima. Alto: tudo o que escolher aqui.
 Bajo	Low	Baixo
 Baquetas	Drumsticks	Baquetas
-Batería	Drums	Bateria
+Batería	Battery	Bateria
 Batería neón	Neon drums	Bateria neon
 Bitácora de Gira	Tour diary	Diário de Turnê
 Borrar el informe	Delete the report	Apagar o relatório
@@ -544,7 +544,7 @@ Cabecera	Header	Cabeçalho
 Bloques	Blocks	Blocos
 Día, hora, fecha, clima y batería se ordenan entre ellos. Al pasar el borde, se mueve toda la cabecera.	Day, time, date, weather and battery reorder among themselves. Past the edge, the whole header moves.	Dia, hora, data, clima e bateria se ordenam entre si. Ao passar da borda, o cabeçalho inteiro se move.
 PARTES	PARTS	PARTES
-La batería no se ve mientras tienes audífonos (regla «Con audífonos» en Estilo › Automático).	The battery is hidden while you wear headphones (“With headphones” rule in Style › Automatic changes).	A bateria some enquanto você usa fones (regra “Com fones” em Estilo › Mudança automática).
+La batería no se ve mientras tienes audífonos (regla «Con audífonos» en Estilo › Automático).	The battery is hidden while you wear headphones (“With headphones” rule in Style › Automatic).	A bateria some enquanto você usa fones (regra “Com fones” em Estilo › Automático).
 El clima no se ve porque falta tu ciudad: escríbela en la Revisión (Inicio).	Weather is hidden because your city is missing: enter it in Setup check (Home).	O clima não aparece porque falta sua cidade: digite-a na Verificação (Início).
 El clima no se ve porque el dato es viejo. Se actualiza solo en unos minutos.	The weather isn't shown because the data is old. It updates itself in a few minutes.	O clima não aparece porque o dado é antigo. Ele se atualiza sozinho em alguns minutos.
 Las apps no se ven porque elegiste 0 filas de apps (en este editor, Apps).	Apps are hidden because you chose 0 app rows (in this editor, Apps).	Os apps não aparecem porque você escolheu 0 fileiras de apps (neste editor, Apps).
@@ -1244,8 +1244,8 @@ Hora siempre al día	Time always up to date	Hora sempre em dia
 La hora en una esfera de vidrio sobre negro, encima de la pantalla de bloqueo.	The time in a glass orb on black, over the lock screen.	A hora numa esfera de vidro sobre preto, por cima da tela de bloqueio.
 Muestra la hora, la fecha, el clima y la batería con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas sin cargar o si el teléfono va al bolsillo. Toca dos veces para salir (con TalkBack, un toque). La pantalla siempre activa de HyperOS no admite apps de otros: esto va aparte.	Shows the time, date, weather and battery at very low brightness and the lowest refresh rate your phone allows. It turns off by itself when you unplug the charger, after the time you choose without charging, or if the phone goes into your pocket. Tap twice to exit (with TalkBack, once). HyperOS's own always-on display doesn't accept other apps: this is separate.	Mostra a hora, a data, o clima e a bateria com pouquíssimo brilho e a menor frequência de tela que o seu celular permitir. Desliga sozinha ao tirar o carregador, depois do tempo que você escolher sem carregar ou se o celular for para o bolso. Toque duas vezes para sair (com TalkBack, um toque). A tela sempre ativa do HyperOS não aceita apps de terceiros: isto é à parte.
 Se apaga sola sin cargador	Auto-off when unplugged	Desliga sozinha sem carregador
-A los 10 min	After 10 min	Após 10 min
-A los 30 min	After 30 min	Após 30 min
+A los 10 min	10 min	Após 10 min
+A los 30 min	30 min	Após 30 min
 Sin límite	No limit	Sem limite
 Desliza el centro de control, toca Editar y busca «Siempre activa» de Prisma.	Swipe down the control center, tap Edit and look for Prisma's "Always on".	Deslize a central de controle, toque em Editar e procure «Sempre ativa» do Prisma.
 Líquido	Liquid	Líquido
@@ -1320,7 +1320,7 @@ Necesita el fondo animado de Prisma y la música conectada.	Needs Prisma's anima
 Solo en tu teléfono. Para el widget Mi semana, tu banda del día y el afiche del domingo.	Only on your phone. For the My week widget, your band of the day and the Sunday poster.	Só no seu celular. Para o widget Minha semana, sua banda do dia e o pôster de domingo.
 Activa «Recordar lo que escucho» y el domingo tendrás tu afiche.	Turn on "Remember what I listen to" and you'll get your poster on Sunday.	Ative "Lembrar o que eu ouço" e no domingo você terá seu pôster.
 Para el Completo y los widgets de Apps.	For the Full widget and the Apps widgets.	Para o Completo e os widgets de Apps.
-Sin cargador, se apaga	Without charger, it turns off	Sem carregador, desliga
+Sin cargador, se apaga	Off the charger, turns off after	Sem carregador, desliga
 Con el cargador puesto queda encendida hasta que lo desenchufes. Sin cargador también gasta: la pantalla sigue prendida con poco brillo.	With the charger plugged in it stays on until you unplug. Without it, it also uses battery: the screen stays on, dimmed.	Com o carregador ligado, fica acesa até você desconectar. Sem carregador também gasta: a tela fica acesa com pouco brilho.
 Conectar música y activar	Connect music and turn on	Conectar música e ativar
 Listo: desde hoy se guarda lo que escuchas. Tu primer afiche, el domingo.	Done: from today what you listen to is saved. Your first poster on Sunday.	Pronto: a partir de hoje o que você ouve fica salvo. Seu primeiro pôster, no domingo.
@@ -1351,3 +1351,21 @@ Lo que gasta batería	What uses battery	O que gasta bateria
 nada extra	nothing extra	nada extra
 1 cosa encendida	1 thing on	1 coisa ligada
 {} cosas encendidas	{} things on	{} coisas ligadas
+Tambores	Drums	Bateria
+Ligero	Light	Leve
+Máximo	Max	Máximo
+Fondo quieto y hora del sistema. Los widgets y la música siguen igual.	Still wallpaper and system clock. Widgets and music work the same.	Fundo parado e relógio do sistema. Widgets e música continuam iguais.
+Fondo animado y el fondo se mueve al inclinar el teléfono. El que más gasta.	Animated wallpaper that moves when you tilt the phone. Uses the most.	Fundo animado que se mexe ao inclinar o celular. O que mais gasta.
+Fondo animado, sin usar el sensor de inclinación. Lo normal.	Animated wallpaper, without the tilt sensor. The usual.	Fundo animado, sem o sensor de inclinação. O normal.
+El fondo se mueve al inclinar el teléfono	The wallpaper moves when you tilt the phone	O fundo se mexe ao inclinar o celular
+Con el ahorro de batería del teléfono o con menos del 15 %, el fondo se queda quieto solo.	With the phone's battery saver or below 15%, the wallpaper stays still by itself.	Com a economia de bateria do celular ou abaixo de 15 %, o fundo fica parado sozinho.
+Pasar a Ligero	Switch to Light	Mudar para Leve
+Hora del widget	Widget clock	Hora do widget
+Pasaste a Equilibrado para tener la hora en vivo.	Switched to Balanced to get live time.	Você mudou para Equilibrado para ter a hora ao vivo.
+Queda trabajando en segundo plano: gasta un poco más de batería. Apágalo si te basta con la hora del sistema.	Keeps working in the background: uses a bit more battery. Turn it off if the system clock is enough.	Fica trabalhando em segundo plano: gasta um pouco mais de bateria. Desligue se o relógio do sistema bastar.
+1 función activa	1 feature on	1 função ativa
+{} funciones activas	{} features on	{} funções ativas
+lo normal	the usual	o normal
+Para la hora y batería en vivo y el aviso del domingo.	For live time & battery and the Sunday reminder.	Para a hora e bateria ao vivo e o aviso de domingo.
+Da acceso a la música y empezamos a guardar lo que escuchas.	Give music access and we'll start saving what you listen to.	Dê acesso à música e começamos a salvar o que você ouve.
+Batería baja: abre la siempre activa con 20 % o más, o con el cargador.	Low battery: open always-on at 20% or more, or on the charger.	Bateria baixa: abra a sempre ativa com 20 % ou mais, ou no carregador.

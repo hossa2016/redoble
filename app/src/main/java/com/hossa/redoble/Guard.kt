@@ -81,7 +81,8 @@ object Guard {
                 s.edit().putString("gaps", (log + "$now,$staleMin").takeLast(20).joinToString(";")).apply()
                 if (fromWorker) notifyFrozen(ctx, staleMin)
             }
-            try { RockWidget.updateAllSync(ctx) } catch (e: Exception) { }
+            // Worker: espera el dibujo. Desde la app (hilo principal): solo se encola, nunca se bloquea la pantalla
+            try { if (fromWorker) RockWidget.updateAllSync(ctx) else RockWidget.updateAll(ctx) } catch (e: Exception) { }
         }
     }
 
@@ -167,7 +168,7 @@ class GuardWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
         val ctx = applicationContext
         try { Guard.check(ctx, fromWorker = true) } catch (e: Exception) { ErrorLog.soft(ctx, e, "guardián") }
         // El mismo despertar pone la batería al día (antes era otro trabajo cada 15 min)
-        try { BatteryMonitor.refresh(ctx) } catch (e: Exception) { ErrorLog.soft(ctx, e, "batería") }
+        try { Draw.sync(ctx, "batería") { BatteryMonitor.refresh(ctx) } } catch (e: Exception) { ErrorLog.soft(ctx, e, "batería") }
         if (Prefs.liveUpdates(ctx) && (android.os.Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx))) LiveService.start(ctx)
         return Result.success()
     }

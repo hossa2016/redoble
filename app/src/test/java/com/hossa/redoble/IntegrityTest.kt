@@ -78,10 +78,17 @@ class IntegrityTest {
 
     /** Draw.sync corre el bloque en el hilo de dibujo y espera a que termine. */
     @Test fun drawSyncRunsOnDrawThread() {
+        // Desde un hilo de trabajo (como un worker): espera y corre en el hilo de dibujo
         var where: String? = null
-        Draw.sync(ctx, "prueba") { where = Thread.currentThread().name }
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue(where == null || where == "prisma-dibujo")
+        val t = Thread { Draw.sync(ctx, "prueba") { where = Thread.currentThread().name } }
+        t.start(); t.join(10_000)
+        assertTrue("sync no corrió el bloque: $where", where == "prisma-dibujo")
+    }
+
+    /** «Batería» (la del teléfono) no puede traducirse como el instrumento. */
+    @Test fun batteryIsNotDrums() {
+        val row = ctx.assets.open("i18n.tsv").bufferedReader().readLines().first { it.startsWith("Batería\t") }
+        assertTrue(row, row.split('\t')[1] == "Battery")
     }
 
     /** Modo de batería: Ahorro apaga la inclinación; Equilibrado es el de fábrica. */

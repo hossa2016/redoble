@@ -203,8 +203,9 @@ private fun MainActivity.musicPulse(): View? {
                 val music = Player.enabled(this@musicPulse)
                 addView(ui.primary(if (music) "Activar" else "Conectar música y activar").apply { setOnClickListener {
                     Prefs.setTourLog(this@musicPulse, true)
-                    toast("Listo: desde hoy se guarda lo que escuchas. Tu primer afiche, el domingo.")
-                    if (!music) askNotificationAccess(ui)
+                    // El «Listo» solo cuando de verdad se guarda (con la música conectada)
+                    if (music) toast("Listo: desde hoy se guarda lo que escuchas. Tu primer afiche, el domingo.")
+                    else { toast("Da acceso a la música y empezamos a guardar lo que escuchas."); askNotificationAccess(ui) }
                     build()
                 } })
                 addView(ui.textButton("Ahora no").apply { setOnClickListener { Prefs.setPulseDismissed(this@musicPulse, true); build() } },

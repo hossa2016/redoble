@@ -342,6 +342,9 @@ object Prefs {
     /** Modo de batería: "ahorro" (fondo quieto, sin inclinación ni hora en vivo), "equilibrado" (24 cuadros) o "todo". */
     fun batteryMode(ctx: Context): String = p(ctx).getString("batteryMode", "equilibrado") ?: "equilibrado"
     fun setBatteryMode(ctx: Context, v: String) = p(ctx).edit().putString("batteryMode", v).apply()
+    /** La hora en vivo estaba encendida al pasar a Ligero (vuelve al salir). */
+    fun liveBeforeLight(ctx: Context) = p(ctx).getBoolean("liveBeforeLight", false)
+    fun setLiveBeforeLight(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("liveBeforeLight", v).apply()
     /** El fondo se mueve al inclinar el teléfono (usa el sensor de gravedad). Por defecto, solo en «Todo». */
     fun tilt(ctx: Context) = batteryMode(ctx) != "ahorro" && p(ctx).getBoolean("tilt", batteryMode(ctx) == "todo")
     fun setTilt(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("tilt", v).apply()

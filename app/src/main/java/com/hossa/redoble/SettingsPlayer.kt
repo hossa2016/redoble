@@ -241,7 +241,7 @@ internal fun MainActivity.stagePlate(): View {
         refreshCard(card)
     })
     card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))
-    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "concierto" to "Concierto", "bateria" to "Batería"),
+    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "concierto" to "Concierto", "bateria" to "Tambores"),
         Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     // Android 12+: los colores del sistema (Material You / HyperOS) toman el color de la carátula
@@ -368,14 +368,16 @@ internal fun MainActivity.sharePlate(): View {
 /** Rendimiento: hora con la letra del tema y actualización en vivo. */
 internal fun MainActivity.performancePlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Hora y batería en vivo"))
+    card.addView(ui.sectionTitle("Hora del widget"))
     val live = Prefs.liveUpdates(this)
     card.addView(switchRow("Hora y batería en vivo", live) { on ->
         Prefs.setLiveUpdates(this, on)
+        // En Ligero no hay hora en vivo: encenderla pasa a Equilibrado (y se avisa)
+        if (on && Prefs.batteryMode(this) == "ahorro") { Prefs.setBatteryMode(this, "equilibrado"); toast("Pasaste a Equilibrado para tener la hora en vivo."); build() }
         if (on) { askNotifications(); LiveService.start(this) } else LiveService.stop(this)
         RockWidget.updateAll(this); refreshCard(card)
     })
-    card.addView(ui.note("Mantiene un servicio activo: gasta un poco más de batería. Apágalo si te basta con la hora del sistema.",
+    card.addView(ui.note("Queda trabajando en segundo plano: gasta un poco más de batería. Apágalo si te basta con la hora del sistema.",
         "Mantiene la batería al día y permite la hora con la letra del tema. Android exige mostrar una " +
         "notificación fija mientras está activa; al encenderla te pedirá el permiso de notificaciones. " +
         "Apagada, el widget usa el reloj del sistema, que avanza solo y no gasta."))
@@ -451,32 +453,33 @@ internal fun MainActivity.playerMini(skin: String, color: Int): android.graphics
 }
 
 
-internal fun batteryModeLabel(m: String) = when (m) { "ahorro" -> "Ahorro"; "todo" -> "Todo"; else -> "Equilibrado" }
+// «Ligero» y no «Ahorro»: no confundir con el ahorro de batería del sistema
+internal fun batteryModeLabel(m: String) = when (m) { "ahorro" -> "Ligero"; "todo" -> "Máximo"; else -> "Equilibrado" }
 
 /** Página Batería: un modo para todo, el detalle de lo que gasta y la hora en vivo. */
 internal fun MainActivity.batteryPlate(): View = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Batería"))
     val mode = Prefs.batteryMode(this@batteryPlate)
-    card.addView(ui.segmented(listOf("ahorro" to "Ahorro", "equilibrado" to "Equilibrado", "todo" to "Todo"), mode) { m ->
+    card.addView(ui.segmented(listOf("ahorro" to "Ligero", "equilibrado" to "Equilibrado", "todo" to "Máximo"), mode) { m ->
         applyBatteryMode(m); build()
     })
     card.addView(ui.note(when (mode) {
-        "ahorro" -> "Fondo quieto, sin inclinación y sin hora en vivo. Lo demás funciona igual."
-        "todo" -> "Fondo a 30 cuadros, se mueve al inclinar el teléfono. El que más gasta."
-        else -> "Fondo a 24 cuadros y sin inclinación. Casi no se nota y gasta menos."
+        "ahorro" -> "Fondo quieto y hora del sistema. Los widgets y la música siguen igual."
+        "todo" -> "Fondo animado y el fondo se mueve al inclinar el teléfono. El que más gasta."
+        else -> "Fondo animado, sin usar el sensor de inclinación. Lo normal."
     }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
-    if (mode != "ahorro") card.addView(switchRow("Moverse al inclinar el teléfono", Prefs.tilt(this@batteryPlate)) { on ->
+    if (mode != "ahorro") card.addView(switchRow("El fondo se mueve al inclinar el teléfono", Prefs.tilt(this@batteryPlate)) { on ->
         Prefs.setTilt(this@batteryPlate, on); build()
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     // Lo que está encendido y gasta: la persona ve de dónde sale el consumo
     val spend = batterySpenders()
     card.addView(ui.text("Lo que gasta batería ahora", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(4) })
-    card.addView(ui.note(if (spend.isEmpty()) "Nada que gaste más de lo normal."
-        else spend.joinToString("\n") { "• " + I18n.tr(this@batteryPlate, it) }))
-    if (mode != "ahorro" && spend.isNotEmpty()) card.addView(ui.secondary("Pasar a Ahorro").apply {
+    card.addView(ui.note((if (spend.isEmpty()) I18n.tr(this@batteryPlate, "Nada que gaste más de lo normal.")
+        else spend.joinToString("\n") { "• " + I18n.tr(this@batteryPlate, it) }) + "\n\n" +
+        I18n.tr(this@batteryPlate, "Con el ahorro de batería del teléfono o con menos del 15 %, el fondo se queda quieto solo.")))
+    if (mode != "ahorro" && spend.isNotEmpty()) card.addView(ui.secondary("Pasar a Ligero").apply {
         setOnClickListener { applyBatteryMode("ahorro"); build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     addView(card)
@@ -488,15 +491,25 @@ internal fun MainActivity.batterySpenders(): List<String> {
     val out = mutableListOf<String>()
     val wall = ourWallpaper()
     if (Prefs.liveUpdates(this)) out += "Hora y batería en vivo (servicio activo)"
-    if (wall && Prefs.batteryMode(this) != "ahorro") out += "Fondo animado mientras ves el inicio"
+    // En Equilibrado el fondo animado es lo normal (no cuenta como gasto); en Ligero está quieto
+    val mode = Prefs.batteryMode(this)
+    if (wall && mode == "todo") out += "Fondo animado mientras ves el inicio"
     if (wall && Prefs.tilt(this)) out += "Movimiento al inclinar (sensor)"
-    if (wall && Prefs.liveStage(this)) out += "El fondo sigue la música"
-    if (wall && Prefs.liveStage(this) && Prefs.systemFollowsSong(this)) out += "Colores del teléfono que siguen la canción"
+    if (wall && mode != "ahorro" && Prefs.liveStage(this)) out += "El fondo sigue la música"
+    if (wall && mode != "ahorro" && Prefs.liveStage(this) && Prefs.systemFollowsSong(this)) out += "Colores del teléfono que siguen la canción"
     return out
 }
 
 internal fun MainActivity.applyBatteryMode(m: String) {
+    val was = Prefs.batteryMode(this)
     Prefs.setBatteryMode(this, m)
-    if (m == "ahorro" && Prefs.liveUpdates(this)) { Prefs.setLiveUpdates(this, false); LiveService.stop(this); RockWidget.updateAll(this) }
+    if (m == "ahorro" && Prefs.liveUpdates(this)) {
+        Prefs.setLiveBeforeLight(this, true)
+        Prefs.setLiveUpdates(this, false); LiveService.stop(this); RockWidget.updateAll(this)
+    } else if (was == "ahorro" && m != "ahorro" && Prefs.liveBeforeLight(this)) {
+        // Al salir de Ligero vuelve la hora en vivo si estaba encendida antes
+        Prefs.setLiveBeforeLight(this, false)
+        Prefs.setLiveUpdates(this, true); LiveService.start(this); RockWidget.updateAll(this)
+    }
     Stage.changed(this)   // el fondo vuelve a leer el modo
 }

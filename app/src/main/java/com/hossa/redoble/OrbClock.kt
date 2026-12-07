@@ -209,7 +209,7 @@ class AlwaysOnActivity : Activity(), android.hardware.SensorEventListener {
         androidx.core.content.ContextCompat.registerReceiver(this, power, f, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         // Sin cargador y con poca batería no se abre: la pantalla encendida es lo que más gasta
         if (!charging() && BatteryMonitor.level(this) in 0..19) {
-            android.widget.Toast.makeText(this, I18n.tr(this, "Batería baja: la siempre activa se abre con más del 20 % o con el cargador."), android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, I18n.tr(this, "Batería baja: abre la siempre activa con 20 % o más, o con el cargador."), android.widget.Toast.LENGTH_LONG).show()
             finish(); return
         }
         // Con cargador no hay tiempo (se apaga al desenchufar); sin cargador, 10 o 30 min

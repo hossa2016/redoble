@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
     internal var calForHeader = false
 
     internal val suggested = listOf(
-        R.drawable.fondo_bateria to "Batería",
+        R.drawable.fondo_bateria to "Tambores",
         R.drawable.fondo_neon to "Batería neón",
         R.drawable.fondo_baquetas to "Baquetas",
         R.drawable.fondo_bajo to "Bajo"
