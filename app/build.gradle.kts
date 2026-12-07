@@ -12,15 +12,15 @@ android {
         applicationId = "com.hossa.redoble"
         minSdk = 26
         targetSdk = 36
-        versionCode = 137
-        versionName = "19.6.0"
+        versionCode = 138
+        versionName = "19.7.0"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
         buildConfigField("String", "TM_KEY", "\"${System.getenv("TICKETMASTER_KEY") ?: ""}\"")
     }
 
-    // Firma: si existen las variables (GitHub Secrets), se usan; si no, la clave
-    // actual del repo para que las actualizaciones de prueba sigan instalándose encima.
-    // El día de publicar en Play: clave nueva solo en Secrets y Play App Signing (docs/FIRMA.md).
+    // Firma: Gradle firma con la clave vieja (redoble.keystore, ya pública: solo sirve para
+    // Android 8 y para la prueba de rotación). En GitHub, el CI agrega la clave nueva con
+    // rotación v3 (docs/FIRMA.md): en Android 9+ manda la clave nueva.
     signingConfigs {
         val ksFile = System.getenv("PRISMA_KEYSTORE")
         create("release") {

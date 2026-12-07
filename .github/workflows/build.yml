@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       play:
-        description: "Versión para Google Play (exige la clave nueva en los secretos PRISMA_*)"
+        description: "Versión para Google Play (exige el secreto PRISMA_KEY_PASSPHRASE)"
         type: boolean
         default: false
 
@@ -26,33 +26,48 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '8.11.1'
-      # Firma. Con los secretos PRISMA_* se usa la clave nueva (la de Google Play).
-      # Sin ellos, la clave actual del repo, para que las actualizaciones desde GitHub
-      # sigan instalándose encima. La versión para Play NO se compila sin la clave nueva.
-      # Pasos para el cambio: docs/FIRMA.md
-      - name: Preparar clave de firma
-        env:
-          KS_B64: ${{ secrets.PRISMA_KEYSTORE_B64 }}
-          PLAY: ${{ inputs.play }}
-        run: |
-          if [ -z "$KS_B64" ] && [ "$PLAY" = "true" ]; then echo "::error::La versión para Play necesita la clave nueva (secretos PRISMA_*). Ver docs/FIRMA.md"; exit 1; fi
-          if [ -z "$KS_B64" ]; then echo "::warning::Faltan los secretos de firma PRISMA_*: se firma con la clave del repositorio (ver docs/FIRMA.md)"; fi
-          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > $RUNNER_TEMP/prisma.jks; echo "PRISMA_KEYSTORE=$RUNNER_TEMP/prisma.jks" >> $GITHUB_ENV; fi
+      # Firma: Gradle firma con la clave vieja del repo y después el paso «Firmar con la clave
+      # nueva» agrega la clave nueva con la prueba de rotación (docs/FIRMA.md).
       - name: Versión
         run: echo "APP_VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> $GITHUB_ENV
       - name: Compilar
         env:
-          PRISMA_KEYSTORE_PASSWORD: ${{ secrets.PRISMA_KEYSTORE_PASSWORD }}
-          PRISMA_KEY_ALIAS: ${{ secrets.PRISMA_KEY_ALIAS }}
-          PRISMA_KEY_PASSWORD: ${{ secrets.PRISMA_KEY_PASSWORD }}
           TICKETMASTER_KEY: ${{ secrets.TICKETMASTER_KEY }}
         run: |
-          if [ -z "$PRISMA_KEYSTORE_PASSWORD" ]; then unset PRISMA_KEYSTORE_PASSWORD PRISMA_KEY_ALIAS PRISMA_KEY_PASSWORD; fi
           set -o pipefail
           gradle testReleaseUnitTest assembleRelease bundleRelease --no-daemon --stacktrace 2>&1 | tee build.log
       - run: |
           cp app/build/outputs/apk/release/app-release.apk Prisma.apk
           cp app/build/outputs/bundle/release/app-release.aab PrismaWidgets.aab
+      # Rotación de clave (APK Signature Scheme v3): el APK queda firmado con la clave vieja
+      # (para Android 8) y con la nueva más la prueba de rotación (Android 9+). Se actualiza
+      # encima sin desinstalar y, desde entonces, un APK firmado solo con la clave vieja ya no
+      # se instala encima. La clave nueva va cifrada en app/signing/; su contraseña es el
+      # secreto PRISMA_KEY_PASSPHRASE. Pasos en docs/FIRMA.md.
+      - name: Firmar con la clave nueva (rotación v3)
+        env:
+          PASS: ${{ secrets.PRISMA_KEY_PASSPHRASE }}
+          PLAY: ${{ inputs.play }}
+        run: |
+          if [ -z "$PASS" ]; then
+            if [ "$PLAY" = "true" ]; then echo "::error::Falta el secreto PRISMA_KEY_PASSPHRASE (docs/FIRMA.md)"; exit 1; fi
+            echo "::warning::Falta el secreto PRISMA_KEY_PASSPHRASE: el APK sale firmado solo con la clave vieja (docs/FIRMA.md)"; exit 0
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/signing/prisma-v2.jks.enc -out "$RUNNER_TEMP/nueva.jks" -pass env:PASS
+          "$BT/apksigner" rotate --out "$RUNNER_TEMP/linaje" \
+            --old-signer --ks app/redoble.keystore --ks-key-alias redoble --ks-pass pass:redoble123 --key-pass pass:redoble123 \
+            --new-signer --ks "$RUNNER_TEMP/nueva.jks" --ks-key-alias prisma --ks-pass env:PASS --key-pass env:PASS
+          "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --ks app/redoble.keystore --ks-key-alias redoble --ks-pass pass:redoble123 --key-pass pass:redoble123 \
+            --next-signer --ks "$RUNNER_TEMP/nueva.jks" --ks-key-alias prisma --ks-pass env:PASS --key-pass env:PASS \
+            --lineage "$RUNNER_TEMP/linaje" --rotation-min-sdk-version 28 --out Prisma-rotada.apk Prisma.apk
+          "$BT/apksigner" verify -v --print-certs Prisma-rotada.apk | grep -E "Verified using|Signer|SHA-256|lineage|Number of" | head -30
+          mv Prisma-rotada.apk Prisma.apk
+          # El .aab para Play se firma solo con la clave nueva (será la clave de subida)
+          zip -q -d PrismaWidgets.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/nueva.jks" -storepass:env PASS PrismaWidgets.aab prisma > /dev/null
+          rm -f "$RUNNER_TEMP/nueva.jks"
       # Revisión completa de lint: no frena la compilación, deja el informe para leerlo
       - name: Revisión completa (lint)
         continue-on-error: true

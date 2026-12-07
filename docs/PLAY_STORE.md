@@ -3,22 +3,9 @@
 Lista de lo que hay que hacer en la consola de Google Play (no se puede hacer desde el código).
 
 ## 1. Clave de firma (antes de todo)
-Pasos completos en `docs/FIRMA.md`.
-1. Crear una clave nueva (ver «Clave nueva» abajo) y guardarla **solo** en GitHub → Settings → Secrets and variables → Actions,
-   con estos nombres exactos (son los que lee el flujo de compilación):
-   `PRISMA_KEYSTORE_B64`, `PRISMA_KEYSTORE_PASSWORD`, `PRISMA_KEY_ALIAS`, `PRISMA_KEY_PASSWORD`.
-   Mientras falten, la compilación muestra un aviso y firma con la clave vieja del repositorio.
-2. Activar **Play App Signing** al crear la app en la consola (Google guarda la clave final; la tuya es la de subida).
-3. Sacar `app/redoble.keystore` y la contraseña de `app/build.gradle.kts` del repositorio.
-4. Ojo: con una clave nueva, el APK ya instalado no se puede actualizar encima. Antes: *App → Guardar una copia de mis ajustes*, desinstalar, instalar el nuevo y *Restaurar una copia*.
-
-### Clave nueva
-Sin computador, se puede crear con un flujo manual de GitHub Actions o en Termux:
-```
-keytool -genkeypair -v -keystore prisma.jks -keyalg RSA -keysize 4096 -validity 10000 -alias prisma
-base64 -w0 prisma.jks > prisma.b64
-```
-El contenido de `prisma.b64` va en `PRISMA_KEYSTORE_B64`; la contraseña elegida en `PRISMA_KEYSTORE_PASSWORD` y `PRISMA_KEY_PASSWORD`; `prisma` en `PRISMA_KEY_ALIAS`. Guarda una copia de `prisma.jks` y la contraseña en un lugar seguro: sin ellas no podrás subir actualizaciones.
+Desde la 19.7 el APK usa **rotación de clave v3** con una clave nueva cifrada en el repo. Pasos y
+lo que falta hacer (guardar la clave, agregar el secreto `PRISMA_KEY_PASSPHRASE`, Play App Signing
+con la clave nueva): `docs/FIRMA.md`.
 
 ## 2. Prueba cerrada (cuenta personal nueva)
 1. Crear la app en la consola y subir el `.aab` (GitHub lo genera junto al APK) a **Pruebas → Prueba cerrada**.

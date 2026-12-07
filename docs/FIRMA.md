@@ -1,48 +1,50 @@
-# Cambio de la clave de firma (hacerlo el día de publicar en Google Play)
+# Firma de Prisma: rotación de clave (desde la 19.7)
 
-Hoy la clave con la que se firma Prisma (`app/redoble.keystore`) y su contraseña están en el
-repositorio, que es público. Cualquiera podría firmar un APK que se instale encima de Prisma.
-Se mantiene así solo para que las versiones de prueba sigan instalándose encima de la que
-tienes. El cambio se hace una sola vez, el día que Prisma salga en Play.
+## Qué pasó y qué se hizo
 
-## 1. Crear la clave nueva (en tu computador, una sola vez)
+La clave vieja (`app/redoble.keystore`, contraseña `redoble123`) estuvo pública en el
+repositorio, así que se da por comprometida. Desde la 19.7 el APK se firma con **rotación de
+clave (APK Signature Scheme v3)**:
 
-```
-keytool -genkeypair -v -keystore prisma-play.jks -alias prisma -keyalg RSA -keysize 4096 -validity 10000
-```
+- **Android 9 o superior:** manda la **clave nueva** (`prisma`, guardada cifrada en
+  `app/signing/prisma-v2.jks.enc`). La actualización se instala **encima, sin desinstalar**, y
+  a partir de ahí Android **rechaza** cualquier APK firmado solo con la clave vieja.
+- **Android 8 (8.0 y 8.1):** Android no entiende la rotación y sigue usando la clave vieja.
+  Esos teléfonos siguen expuestos; no hay forma de cambiarlo sin desinstalar.
 
-Guarda `prisma-play.jks` y las contraseñas en un lugar seguro (por ejemplo un gestor de
-contraseñas). **Si pierdes esta clave no podrás actualizar la app fuera de Play.**
+El CI (`.github/workflows/build.yml`, paso «Firmar con la clave nueva») descifra la clave
+nueva con el secreto `PRISMA_KEY_PASSPHRASE`, crea la prueba de rotación con `apksigner rotate`
+y vuelve a firmar el APK con las dos claves (`--rotation-min-sdk-version 28`). El `.aab` para
+Play queda firmado solo con la clave nueva (será la clave de subida).
 
-## 2. Guardarla en GitHub (Settings › Secrets and variables › Actions › New repository secret)
+Sin el secreto, el APK sale firmado solo con la clave vieja (con un aviso en el CI) y la
+compilación para Play falla a propósito.
 
-| Secreto | Valor |
-|---|---|
-| `PRISMA_KEYSTORE_B64` | el archivo en base64: `base64 -w0 prisma-play.jks` |
-| `PRISMA_KEYSTORE_PASSWORD` | contraseña del archivo |
-| `PRISMA_KEY_ALIAS` | `prisma` |
-| `PRISMA_KEY_PASSWORD` | contraseña de la clave |
+## Lo que tiene que hacer el dueño (una sola vez)
 
-Desde ese momento el CI firma con la clave nueva. Para compilar la versión de Play a mano:
-Actions › Compilar APK › Run workflow › marcar «Versión para Google Play». Sin los secretos,
-esa compilación falla a propósito.
+1. **Guardar la clave nueva y su contraseña** en un lugar seguro (gestor de contraseñas o una
+   nube privada): el archivo `prisma-v2.jks` y la contraseña de 32 caracteres. **Si se pierden,
+   no se podrá actualizar la app fuera de Play.**
+2. **Agregar el secreto en GitHub** (se puede desde el celular):
+   repositorio › Settings › Secrets and variables › Actions › **New repository secret**
+   - Name: `PRISMA_KEY_PASSPHRASE`
+   - Secret: la contraseña de 32 caracteres
+3. Volver a ejecutar la última compilación (Actions › Compilar APK › Re-run) o subir un cambio.
+   En el registro del paso «Firmar con la clave nueva» debe verse «Verified using v3 scheme» y
+   dos firmantes.
 
-## 3. Google Play App Signing
+## Google Play (cuando se publique)
 
-Al crear la app en Play Console, elige que **Google guarde la clave de firma de la app**
-(Play App Signing) y sube el `.aab` firmado con la clave nueva como «clave de subida».
+- En Play Console, al configurar **Play App Signing**, elegir **usar tu propia clave** y subir
+  la clave nueva (`prisma-v2.jks`) con la herramienta PEPK que indica la consola. Así Play firma
+  con la misma clave que las versiones de GitHub y se puede pasar de GitHub a Play sin
+  desinstalar.
+- La verificación de desarrolladores de Android registra el nombre del paquete con la clave:
+  registrarlo con la **clave nueva**.
 
-## 4. Sacar la clave vieja del repositorio
+## Más adelante
 
-1. Borrar `app/redoble.keystore` y las contraseñas de `app/build.gradle.kts` (dejar solo las
-   variables `PRISMA_*`).
-2. Borrarla también del historial: `git filter-repo --path app/redoble.keystore --invert-paths`
-   y subir con `git push --force` (lo debe hacer el dueño del repositorio).
-3. Dar la clave vieja por comprometida: no volver a usarla.
-
-## 5. Avisar a quien instaló desde GitHub
-
-Con la clave nueva, Android no deja instalar encima de la versión vieja. Antes de cambiar:
-1. En Prisma: Ajustes › Copias, ayuda y más › guardar una copia.
-2. Desinstalar Prisma e instalar la versión nueva (de Play o de GitHub).
-3. Restaurar la copia.
+- Borrar la clave vieja del historial (`git filter-repo --path app/redoble.keystore --invert-paths`
+  y `git push --force`) solo cuando ya no haga falta para Android 8 (si algún día se sube
+  `minSdk` a 28). Mientras tanto se necesita para firmar la parte de Android 8.
+- No volver a usar la clave vieja para nada más.
