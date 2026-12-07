@@ -21,7 +21,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Reloj "siempre activa" de Cristal Líquido: fondo negro (gasta poco en pantallas OLED),
+ * Reloj "siempre activa" de Líquido: fondo negro (gasta poco en pantallas OLED),
  * una esfera de vidrio con la hora, y debajo fecha, clima y batería.
  * Se corre unos píxeles cada minuto para no marcar la pantalla.
  */
@@ -38,6 +38,11 @@ class OrbClockView(ctx: Context) : View(ctx) {
     private val info = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = regular }
     private var dx = 0f
     private var dy = 0f
+    private val started = System.currentTimeMillis()
+    /** El teléfono está tapado (bolsillo, boca abajo): no se dibuja nada. */
+    var covered = false
+        set(v) { field = v; invalidate() }
+    private val fs get() = resources.configuration.fontScale.coerceIn(0.85f, 1.6f)
 
     private val tick = object : Runnable {
         override fun run() {
@@ -55,6 +60,10 @@ class OrbClockView(ctx: Context) : View(ctx) {
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); post(tick) }
+
+    fun talkBack() = try {
+        (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager).isTouchExplorationEnabled
+    } catch (e: Exception) { false }
     override fun onDetachedFromWindow() { removeCallbacks(tick); super.onDetachedFromWindow() }
 
     private fun timeText(): String {
@@ -63,9 +72,11 @@ class OrbClockView(ctx: Context) : View(ctx) {
     }
 
     private fun dateText(): String {
-        val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM")
-        return java.text.SimpleDateFormat(pattern, Locale.getDefault()).format(Date())
-            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+        // En el idioma de la app (no siempre el del teléfono)
+        val loc = I18n.locale(context)
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM")
+        return java.text.SimpleDateFormat(pattern, loc).format(Date())
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(loc) else it.toString() }
     }
 
     private fun battery(): Int = try {
@@ -78,7 +89,7 @@ class OrbClockView(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat(); val h = height.toFloat()
-        if (w <= 0f || h <= 0f) return
+        if (w <= 0f || h <= 0f || covered) return
         val r = minOf(w * 0.36f, h * 0.22f)
         val cx = w / 2 + dx
         val cy = h * 0.40f + dy
@@ -111,18 +122,22 @@ class OrbClockView(ctx: Context) : View(ctx) {
         canvas.drawText(t, cx, base, timeLine)
 
         // Fecha, clima y batería
-        info.textSize = 15 * d
+        info.textSize = 15 * d * fs
         info.color = Color.argb(210, 255, 255, 255)
         val date = dateText()
         canvas.drawText(date, cx, cy + r + 40 * d, info)
         val wx = Prefs.weatherNow(context).trim()
         val b = battery()
         val line = listOfNotNull(wx.takeIf { it.isNotEmpty() }, if (b >= 0) "$b %" else null).joinToString("  ·  ")
-        info.textSize = 13 * d
+        info.textSize = 13 * d * fs
         info.color = Color.argb(170, 255, 255, 255)
         if (line.isNotEmpty()) canvas.drawText(line, cx, cy + r + 64 * d, info)
-        info.color = Color.argb(120, 255, 255, 255)
-        canvas.drawText(I18n.tr(context, "Toca dos veces para salir"), w / 2, h - 48 * d, info)
+        // La ayuda para salir se mueve con todo lo demás y desaparece a los 10 s (no marca la pantalla)
+        if (System.currentTimeMillis() - started < 10_000L) {
+            info.color = Color.argb(120, 255, 255, 255)
+            canvas.drawText(I18n.tr(context, if (talkBack()) "Toca para salir" else "Toca dos veces para salir"), cx, h - 48 * d + dy, info)
+            postInvalidateDelayed(10_500L)
+        }
 
         contentDescription = "$t, $date" + if (line.isNotEmpty()) ", $line" else ""
     }
@@ -130,29 +145,98 @@ class OrbClockView(ctx: Context) : View(ctx) {
 
 /**
  * Pantalla siempre activa de Prisma: se abre desde el botón del panel o desde la app,
- * se ve encima de la pantalla de bloqueo y mantiene la pantalla encendida con poco brillo.
- * Gasta más batería que la del sistema, por eso se sale con dos toques.
+ * se ve encima de la pantalla de bloqueo y mantiene la pantalla encendida con poco brillo
+ * y la menor frecuencia de pantalla disponible. Se apaga sola: al desenchufar, al pasar
+ * el tiempo elegido sin cargador, o si el teléfono queda tapado (bolsillo) unos segundos.
  */
-class AlwaysOnActivity : Activity() {
+class AlwaysOnActivity : Activity(), android.hardware.SensorEventListener {
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private lateinit var orb: OrbClockView
+    private var sensors: android.hardware.SensorManager? = null
+    private val timeout = Runnable { finish() }
+    private val pocket = Runnable { finish() }
+
+    private val power = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            when (i.action) {
+                Intent.ACTION_POWER_DISCONNECTED -> finish()
+                Intent.ACTION_POWER_CONNECTED -> main.removeCallbacks(timeout)
+            }
+        }
+    }
+
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
         else window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.attributes = window.attributes.apply { screenBrightness = 0.05f }
-        val v = OrbClockView(this)
+        window.attributes = window.attributes.apply {
+            screenBrightness = 0.05f
+            lowestRefreshMode()?.let { preferredDisplayModeId = it }
+        }
+        orb = OrbClockView(this)
         val taps = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean { if (orb.talkBack()) finish(); return true }
             override fun onDoubleTap(e: MotionEvent): Boolean { finish(); return true }
         })
-        v.setOnTouchListener { view, e ->
+        orb.setOnTouchListener { view, e ->
             if (e.action == MotionEvent.ACTION_UP) view.performClick()
             taps.onTouchEvent(e)
         }
-        setContentView(v)
+        // Con TalkBack, el toque de «activar» llega como clic: sale
+        orb.setOnClickListener { if (orb.talkBack()) finish() }
+        setContentView(orb)
         hideBars()
+        val f = IntentFilter().apply { addAction(Intent.ACTION_POWER_DISCONNECTED); addAction(Intent.ACTION_POWER_CONNECTED) }
+        androidx.core.content.ContextCompat.registerReceiver(this, power, f, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        val mins = Prefs.aodMinutes(this)
+        if (mins > 0 && !charging()) main.postDelayed(timeout, mins * 60_000L)
     }
+
+    override fun onResume() {
+        super.onResume()
+        sensors = getSystemService(Context.SENSOR_SERVICE) as? android.hardware.SensorManager
+        sensors?.getDefaultSensor(android.hardware.Sensor.TYPE_PROXIMITY)?.let {
+            sensors?.registerListener(this, it, android.hardware.SensorManager.SENSOR_DELAY_NORMAL)
+        }
+    }
+
+    override fun onPause() {
+        sensors?.unregisterListener(this)
+        main.removeCallbacks(pocket)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        main.removeCallbacks(timeout); main.removeCallbacks(pocket)
+        try { unregisterReceiver(power) } catch (e: Exception) { }
+        super.onDestroy()
+    }
+
+    override fun onSensorChanged(e: android.hardware.SensorEvent) {
+        val near = e.values.isNotEmpty() && e.values[0] < minOf(e.sensor.maximumRange, 3f)
+        orb.covered = near
+        main.removeCallbacks(pocket)
+        if (near) main.postDelayed(pocket, 5_000L)
+    }
+
+    override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) { }
+
+    private fun charging(): Boolean = try {
+        val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        (i?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+    } catch (e: Exception) { false }
+
+    /** El modo de pantalla con menos cuadros por segundo y la misma resolución (paneles LTPO). */
+    @Suppress("DEPRECATION")
+    private fun lowestRefreshMode(): Int? = try {
+        val disp = windowManager.defaultDisplay
+        val cur = disp.mode
+        disp.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+            .minByOrNull { it.refreshRate }?.takeIf { it.modeId != cur.modeId }?.modeId
+    } catch (e: Exception) { null }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)

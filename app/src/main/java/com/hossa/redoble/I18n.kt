@@ -66,15 +66,24 @@ object I18n {
         if (s == s.uppercase() && s != s.lowercase()) {
             upper[s]?.let { return it[i].uppercase() }
         }
+        // Las frases con datos se buscan una vez y se recuerdan (también las que no se encuentran)
+        val memo = if (i == 0) memoEn else memoPt
+        memo[s]?.let { return it }
+        var res = s
         for ((rx, t) in patterns) {
             val m = rx.matchEntire(s) ?: continue
             var out = t[i]
             // Los datos de la frase se traducen también si están en el diccionario
             m.groupValues.drop(1).forEach { g -> out = out.replaceFirst("{}", exact[g]?.get(i) ?: g) }
-            return out
+            res = out
+            break
         }
-        return s
+        if (memo.size > 3000) memo.clear()
+        memo[s] = res
+        return res
     }
+    private val memoEn = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val memoPt = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun tr(ctx: Context, s: CharSequence): CharSequence = if (s is String) tr(ctx, s) else s
 

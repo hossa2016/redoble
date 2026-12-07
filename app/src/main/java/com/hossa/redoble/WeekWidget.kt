@@ -72,7 +72,8 @@ class WeekWidget : AppWidgetProvider() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             p.color = Themes.widgetColor(ctx, th); p.alpha = WidgetLook.alpha(ctx, "week", 0xE6)
             val r = minOf(W, H) * WidgetLook.radiusFrac(ctx, "week", 0.12f)
-            c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
+            if (th.id == Themes.LIQUIDO) Kit.glass(c, RectF(0f, 0f, W, H), r, Themes.widgetColor(ctx, th))
+            else c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
             fun font(id: Int) = try { ResourcesCompat.getFont(ctx, id) } catch (e: Exception) { null }
             val pad = minOf(W, H) * 0.11f
             val t = Paint(Paint.ANTI_ALIAS_FLAG)

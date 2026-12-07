@@ -150,6 +150,7 @@ object Kit {
         val r = minOf(W, H) * (look?.let { WidgetLook.radiusFrac(ctx, it) } ?: 0.11f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val base = Themes.widgetColor(ctx, th)
+        if (th.id == Themes.LIQUIDO) { glass(c, RectF(0f, 0f, W, H), r, base); return out to c }
         p.color = base; p.alpha = look?.let { WidgetLook.alpha(ctx, it, alpha) } ?: alpha
         c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
         // Luz suave del acento arriba a la izquierda (sensación de vidrio), y borde fino
@@ -166,6 +167,32 @@ object Kit {
             c.drawRoundRect(RectF(m, m, W - m, H - m), r * 0.7f, r * 0.7f, p)
         }
         return out to c
+    }
+
+    /**
+     * Tarjeta de vidrio líquido (tema Líquido): una capa oscura del color del widget para que
+     * el texto blanco se lea sobre cualquier fondo, vidrio blanco en diagonal, borde claro y
+     * una línea de luz arriba.
+     */
+    fun glass(c: Canvas, rect: RectF, r: Float, base: Int) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.color = ColorUtils.setAlphaComponent(base, 0x73)
+        c.drawRoundRect(rect, r, r, p)
+        p.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+            Color.argb(77, 255, 255, 255), Color.argb(18, 255, 255, 255), Shader.TileMode.CLAMP)
+        c.drawRoundRect(rect, r, r, p)
+        p.shader = LinearGradient(rect.left, rect.top, rect.left + rect.width() * 0.45f, rect.top + rect.height() * 0.6f,
+            Color.argb(56, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        c.drawRoundRect(rect, r, r, p)
+        p.shader = null
+        val sw = maxOf(1f, rect.width() / 360f)
+        p.style = Paint.Style.STROKE; p.strokeWidth = sw; p.color = Color.argb(115, 255, 255, 255)
+        c.drawRoundRect(RectF(rect.left + sw, rect.top + sw, rect.right - sw, rect.bottom - sw), r, r, p)
+        p.style = Paint.Style.FILL
+        p.shader = LinearGradient(rect.left + r, 0f, rect.right - r, 0f,
+            intArrayOf(Color.TRANSPARENT, Color.argb(204, 255, 255, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+        c.drawRect(rect.left + r, rect.top + sw, rect.right - r, rect.top + sw * 2.5f, p)
+        p.shader = null
     }
 
     /** Píldora con texto (botones dibujados). [filled]: rellena con el acento. */

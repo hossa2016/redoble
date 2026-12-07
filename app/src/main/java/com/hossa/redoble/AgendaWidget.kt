@@ -33,7 +33,8 @@ class AgendaWidget : AppWidgetProvider() {
         fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
             val th = Themes.widget(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_agenda)
-            v.setInt(R.id.agenda_root, "setBackgroundColor", (Themes.widgetColor(ctx, th) and 0x00FFFFFF) or (WidgetLook.alpha(ctx, "agenda", 0xE6) shl 24))
+            if (th.id == Themes.LIQUIDO) v.setInt(R.id.agenda_root, "setBackgroundResource", R.drawable.bg_liquid_card)
+            else v.setInt(R.id.agenda_root, "setBackgroundColor", (Themes.widgetColor(ctx, th) and 0x00FFFFFF) or (WidgetLook.alpha(ctx, "agenda", 0xE6) shl 24))
             v.setTextViewText(R.id.agenda_head, I18n.tr(ctx, "AGENDA"))
             v.setTextColor(R.id.agenda_head, th.accent(ctx))
             v.setTextColor(R.id.agenda_empty, th.dim)

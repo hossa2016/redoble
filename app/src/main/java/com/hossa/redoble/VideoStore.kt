@@ -22,11 +22,36 @@ object VideoStore {
     private val SIZE_MB = mapOf("vid_agua" to 1.2, "vid_aurora" to 0.7, "vid_bateria" to 2.0, "vid_brasero" to 0.9,
         "vid_ciudad" to 0.6, "vid_concierto" to 3.0, "vid_cristal" to 1.5, "vid_estallido" to 2.3, "vid_hojas" to 0.4,
         "vid_neon" to 2.1, "vid_nieve" to 1.0, "vid_ondas" to 1.5, "vid_oro" to 1.5, "vid_ventana" to 1.0)
-    // Dos copias públicas del mismo archivo: si una falla se prueba la otra
+    // Dos copias públicas del mismo archivo, fijadas a un commit (no a una rama que puede
+    // cambiar): si una falla se prueba la otra
+    private const val PIN = "4243e175818364aef170a6136cf705b7c734315f"
     private val MIRRORS = listOf(
-        "https://raw.githubusercontent.com/hossa2016/redoble/main/videos/",
-        "https://cdn.jsdelivr.net/gh/hossa2016/redoble@main/videos/",
+        "https://raw.githubusercontent.com/hossa2016/redoble/$PIN/videos/",
+        "https://cdn.jsdelivr.net/gh/hossa2016/redoble@$PIN/videos/",
     )
+    /** Huella SHA-256 de cada video: lo descargado se comprueba antes de usarlo. */
+    private val SHA256 = mapOf(
+        "vid_agua" to "a43bdbe4d3ed737d7687429e2c492f767fc07887888f402482a092d108c4690a",
+        "vid_aurora" to "2603895445dd98e7b6386484637768bad828558b8c7110b91e8d94a1a4c05735",
+        "vid_bateria" to "eecf43f905b2bca0c1054a5712f50d60a857775d41e508f6f0403959d0f08cee",
+        "vid_brasero" to "53d63e3d5ee7ef77e814ae17cb457d06fac4f1f70c590d14f772ae31848d8b2d",
+        "vid_ciudad" to "6a792466de9adf6c8203e2457aecb26f4a4f1841b70c2b1c07129d1480db91a4",
+        "vid_concierto" to "8ef3faba6ece6468946d0686e0782a414dc5954dbb8ac651bb9466e53d1e80f5",
+        "vid_cristal" to "1b2b83880cf4500d6f242b5d6dfff638a77388bb4a31350e7a0e815ab6507ce8",
+        "vid_estallido" to "399ea0773e4eb3a5083cac3f629844cea0e52a7241e2208b87309831e4938b10",
+        "vid_hojas" to "2e71331cc9fece5ca285fafe8e1e1df34d6ad1fc4f90579eeab778278e0a3696",
+        "vid_neon" to "ada70b0d3103b7da0f41d9a021e65af22d950577e1a5cc13161b691d79388273",
+        "vid_nieve" to "95e7537cf47d6cd451d4902866cbb623e05b5600aaf234943fcc2cb88cbb7461",
+        "vid_ondas" to "15efbbeffc3276ba2c4bae74a6aaf1686aa2565b12b9e60a4503256373d2cfe1",
+        "vid_oro" to "764657ed17054b9b30f3a980659faf48762b7ccd4142c72f2f0699ef7432b422",
+        "vid_ventana" to "4cd678aecb6b4e64c75d71bce348bd5319b9cc14d756330b0a7e6fbb271efcd1",
+    )
+
+    private fun sha256(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { inp -> val buf = ByteArray(64 * 1024); while (true) { val n = inp.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
     private val io = Executors.newSingleThreadExecutor()
     private val running = HashSet<String>()
     private val listeners = mutableListOf<() -> Unit>()
@@ -84,7 +109,8 @@ object VideoStore {
                     }
                 } }
                 c.disconnect()
-                if (tmp.length() > 10_000 && tmp.renameTo(out)) return true
+                val expected = SHA256[name]
+                if (tmp.length() > 10_000 && (expected == null || sha256(tmp) == expected) && tmp.renameTo(out)) return true
             } catch (e: Exception) { }
             tmp.delete()
         }

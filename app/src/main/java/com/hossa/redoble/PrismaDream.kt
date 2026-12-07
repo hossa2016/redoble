@@ -105,12 +105,18 @@ class PrismaDream : DreamService() {
         } catch (e: Exception) { }
     }
 
+    private var lastPlayerKey: String? = null
+
     private fun drawPlayer() {
         val host = playerHost ?: return
         // Sin música no se muestra (pantalla más limpia)
         val playing = Prefs.lastPlaying(this)
         host.visibility = if (playing) View.VISIBLE else View.GONE
-        if (!playing) return
+        if (!playing) { lastPlayerKey = null; return }
+        // Solo se vuelve a armar si cambió la canción o el estado (no cada 4 s)
+        val key = Player.nowTrack(this)?.let { it.first + "|" + it.second } + "|" + Player.playingNow(this)
+        if (key == lastPlayerKey && host.childCount > 0) return
+        lastPlayerKey = key
         try {
             val wDp = (host.layoutParams.width / resources.displayMetrics.density).toInt()
             val rv = Widgets.playerViews(applicationContext, wDp, 112)

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tarjeta de vidrio líquido: relleno claro, borde brillante, reflejo en diagonal y luz arriba -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Capa oscura: el texto blanco se lee también sobre fondos claros -->
+    <item><shape android:shape="rectangle"><corners android:radius="24dp"/><solid android:color="#4D141C4A"/></shape></item>
     <item><shape android:shape="rectangle"><corners android:radius="24dp"/>
         <gradient android:angle="315" android:startColor="#4DFFFFFF" android:endColor="#12FFFFFF"/>
         <stroke android:width="1dp" android:color="#70FFFFFF"/></shape></item>

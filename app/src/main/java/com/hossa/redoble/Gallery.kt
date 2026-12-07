@@ -26,8 +26,8 @@ object Gallery {
         Look("bosque", "Bosque", "Esmeralda con hojas y gotas.", 3, "hojas", "completo", 5, "normal"),
         Look("gala", "Gala", "Lujo dorado con polvo de oro.", 6, "oro", "minimal", 3, "vinilo"),
         Look("cafe", "Café y lluvia", "Ventana con café humeante, apps a la mano.", 1, "cafe", "completo", 8, "casete"),
-        Look("aqua", "Aqua", "Ámbar y cristal líquido, íconos de vidrio: para el Titular.", 2, "estallido", "minimal", 3, "normal", 3),
-        Look("liquido", "Cristal líquido", "Vidrio líquido sobre ondas azules y violetas.", Themes.LIQUIDO, "cristal", "completo", 8, "normal"),
+        Look("aqua", "Aqua", "Ámbar y vidrio, íconos de cristal: para el Titular.", 2, "estallido", "minimal", 3, "normal", 3),
+        Look("liquido", "Líquido", "Vidrio líquido sobre ondas azules e índigo.", Themes.LIQUIDO, "cristal", "completo", 8, "normal"),
         Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "neon", "completo", 7, "normal", 4),
     )
 

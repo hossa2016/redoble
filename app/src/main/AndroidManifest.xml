@@ -220,7 +220,7 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
         <!-- Atajos para Tasker/Automate: solo cambian el aspecto (escena, tema, plantilla) -->
-        <!-- Siempre activa de Cristal Líquido (esfera de vidrio sobre negro, encima del bloqueo) -->
+        <!-- Siempre activa de Líquido (esfera de vidrio sobre negro, encima del bloqueo) -->
         <activity
             android:name=".AlwaysOnActivity"
             android:exported="false"

@@ -623,7 +623,7 @@ class MainActivity : AppCompatActivity() {
             "w_pack" to 1, "w_clock" to 1, "w_apps" to 1, "cartel" to 1, "w_new" to 1,
             "reproductor" to 3, "musica_extras" to 3, "temporizador" to 3, "fondovivo" to 3, "semana" to 3,
             "w_player" to 1, "comparte" to 3, "conciertos" to 3,
-            "apariencia" to 4, "rendimiento" to 4, "dream" to 4, "botones" to 4, "panel" to 4, "ayuda" to 4, "lab" to 4)
+            "apariencia" to 4, "rendimiento" to 4, "dream" to 4, "siempre" to 4, "botones" to 4, "panel" to 4, "ayuda" to 4, "lab" to 4)
     }
     internal var permCelebrated = false
 }

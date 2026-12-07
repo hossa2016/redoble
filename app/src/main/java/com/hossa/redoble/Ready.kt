@@ -61,6 +61,9 @@ object Ready {
             if (BtBattery.hasPermission(a)) "ok" else "falta", "Permitir") {
             if (Build.VERSION.SDK_INT >= 31) it.btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
         }
+        if (Prefs.liveUpdates(a) && Prefs.livePaused(a) && !LiveService.running) out += Check("Actualización en vivo pausada",
+            "Android no la dejó volver sola después de que el teléfono cerró Prisma. Con «Batería sin restricciones» no vuelve a pasar.",
+            "Hora con la letra del tema", "falta", "Reanudar") { LiveService.start(it); it.toast("Reanudada") }
         if (anyWidget) out += Check("Widget al día", Reliable.label(a), "Todos",
             if (Reliable.stale(a)) "falta" else "ok", "Reparar") { it.showReliable() }
         return out

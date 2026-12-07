@@ -128,7 +128,13 @@ class LiveService : Service() {
             if (!Prefs.liveUpdates(ctx)) return
             try {
                 ContextCompat.startForegroundService(ctx, Intent(ctx, LiveService::class.java))
-            } catch (e: Exception) { }
+                Prefs.setLivePaused(ctx, false)
+            } catch (e: Exception) {
+                // Android 12+ no deja arrancarlo desde segundo plano (salvo batería sin restricciones):
+                // queda anotado y la app lo muestra; se reanuda al abrir Prisma o tocar el widget
+                Prefs.setLivePaused(ctx, true)
+                ErrorLog.soft(ctx, e, "arranque en vivo")
+            }
         }
     }
 }

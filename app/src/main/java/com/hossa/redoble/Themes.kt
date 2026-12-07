@@ -53,7 +53,7 @@ object Themes {
 
     private fun c(s: String) = Color.parseColor(s)
 
-    /** Tema Cristal Líquido (tarjetas de vidrio y fondo de ondas). */
+    /** Tema Líquido (tarjetas de vidrio y fondo de ondas). */
     const val LIQUIDO = 7
 
     val ALL = listOf(
@@ -67,9 +67,9 @@ object Themes {
         Theme(4, "Claro", "claro", R.layout.widget_claro, c("#1C1A17"), c("#4F4A43"), c("#1C1A17"), c("#3A362F"), c("#F3EFE8"), light = true),
         Theme(5, "Neón", "neon", R.layout.widget_neon, c("#EFFFFF"), c("#9AA9B3"), c("#3DF2FF"), c("#C6F03D"), c("#06080A")),
         Theme(6, "Lujo", "lujo", R.layout.widget_lujo, c("#EBD9AE"), c("#A8987A"), c("#D4B06A"), c("#A98545"), c("#0E0D0B")),
-        // Cristal líquido: usa el diseño de los Cristal, con tarjetas más brillantes y su propio fondo de ondas
-        Theme(LIQUIDO, "Líquido", "cristal", R.layout.widget_cristal, c("#FFFFFF"), c("#D2DDF5"), c("#BFE3FF"), c("#A77BFF"), c("#0B1A3A"),
-            intArrayOf(c("#1E2F6E"), c("#6FA8FF"), c("#A77BFF"))),
+        // Líquido: usa el diseño de los Cristal, con tarjetas más brillantes y su propio fondo de ondas
+        Theme(LIQUIDO, "Líquido", "cristal", R.layout.widget_cristal, c("#FFFFFF"), c("#D2DDF5"), c("#BFE3FF"), c("#7C8CFF"), c("#0B1A3A"),
+            intArrayOf(c("#1E2F6E"), c("#6FA8FF"), c("#7C8CFF"))),
     )
 
     /** Tema del widget (incluye la regla de noche del Setlist del Día). */
@@ -217,7 +217,7 @@ object Themes {
     private fun liquid(cv: Canvas, w: Int, h: Int) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = LinearGradient(0f, 0f, w * 0.6f, h.toFloat(),
-            intArrayOf(c("#0B1A3A"), c("#1B1653"), c("#0A1030")), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
+            intArrayOf(c("#0B1A3A"), c("#141C55"), c("#0A1030")), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
         cv.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
         fun orb(cx: Float, cy: Float, r: Float, color: Int, alpha: Float) {
             p.shader = RadialGradient(cx, cy, r,
@@ -226,7 +226,8 @@ object Themes {
             cv.drawCircle(cx, cy, r, p)
         }
         orb(w * 0.15f, h * 0.12f, w * 1.05f, c("#6FA8FF"), 0.85f)
-        orb(w * 0.95f, h * 0.50f, w * 0.90f, c("#A77BFF"), 0.75f)
+        // Índigo frío, no lila (la app quitó el lila en la 19.4.2)
+        orb(w * 0.95f, h * 0.50f, w * 0.90f, c("#7C8CFF"), 0.75f)
         orb(w * 0.30f, h * 1.00f, w * 1.00f, c("#2FD3FF"), 0.70f)
         val stroke = maxOf(1.5f, w / 300f)
         fun ribbon(cx: Float, cy: Float, rw: Float, rh: Float, deg: Float) {

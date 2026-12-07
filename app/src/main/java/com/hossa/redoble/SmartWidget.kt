@@ -88,7 +88,8 @@ class SmartWidget : AppWidgetProvider() {
             val c = Canvas(out); val W = out.width.toFloat(); val H = out.height.toFloat()
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Themes.widgetColor(ctx, th); alpha = WidgetLook.alpha(ctx, "smart", 0xE6) }
             val r = minOf(W, H) * WidgetLook.radiusFrac(ctx, "smart", 0.12f)
-            c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
+            if (th.id == Themes.LIQUIDO) Kit.glass(c, RectF(0f, 0f, W, H), r, Themes.widgetColor(ctx, th))
+            else c.drawRoundRect(RectF(0f, 0f, W, H), r, r, p)
             fun font(id: Int) = try { ResourcesCompat.getFont(ctx, id) } catch (e: Exception) { null }
             val pad = minOf(W, H) * 0.11f
             val t = Paint(Paint.ANTI_ALIAS_FLAG)

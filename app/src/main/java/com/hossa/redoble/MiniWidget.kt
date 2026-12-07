@@ -61,7 +61,8 @@ class MiniWidget : AppWidgetProvider() {
             // Tarjeta del color del widget (para leerse sobre cualquier fondo)
             p.color = Themes.widgetColor(ctx, th); p.alpha = WidgetLook.alpha(ctx, "mini", 0xE6)
             val rr = s * WidgetLook.radiusFrac(ctx, "mini", 0.22f)
-            c.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), rr, rr, p)
+            if (th.id == Themes.LIQUIDO) Kit.glass(c, RectF(0f, 0f, s.toFloat(), s.toFloat()), rr, Themes.widgetColor(ctx, th))
+            else c.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), rr, rr, p)
             val loc = I18n.locale(ctx)
             val now = java.util.Date()
             fun font(id: Int) = try { ResourcesCompat.getFont(ctx, id) } catch (e: Exception) { null }

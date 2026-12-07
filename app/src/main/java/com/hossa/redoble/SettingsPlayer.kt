@@ -182,8 +182,9 @@ internal fun MainActivity.helpPlate(): View {
         ui.sheet("Atajos para Tasker y Automate",
             I18n.tr(this, if (on) "Los atajos están permitidos." else "Los atajos están apagados: otras apps no pueden cambiar tu widget.") + "\n\n" +
             I18n.tr(this, "Envía una intención de difusión (broadcast) con estas acciones:") + "\n\n" +
+            I18n.tr(this, "Agrega siempre el extra «token» con tu clave:") + " " + Prefs.automationToken(this) + "\n\n" +
             "· com.hossa.redoble.SCENE  ‹scene› = fogata, cafe, concierto…\n" +
-            "· com.hossa.redoble.THEME  ‹theme› = 0…6\n" +
+            "· com.hossa.redoble.THEME  ‹theme› = 0…" + (Themes.ALL.size - 1) + "\n" +
             "· com.hossa.redoble.TEMPLATE  ‹template› = completo, musica, minimal\n" +
             "· com.hossa.redoble.REFRESH\n\n" +
             I18n.tr(this, "Solo cambian el aspecto; no leen ni envían datos."),

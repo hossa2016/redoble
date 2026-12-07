@@ -204,7 +204,10 @@ object Prefs {
     /** Fondo del protector de pantalla: "wall" (el elegido, oscurecido), "black" o "orb" (esfera de cristal). */
     fun dreamBg(ctx: Context) = p(ctx).getString("dreamBg", "wall") ?: "wall"
     fun setDreamBg(ctx: Context, v: String) = p(ctx).edit().putString("dreamBg", v).apply()
-    /** Tema que había antes de activar Cristal Líquido desde el panel (para volver a él). */
+    /** Tema que había antes de activar Líquido desde el panel (para volver a él). */
+    /** Siempre activa: minutos sin cargador antes de apagarse sola (0 = sin límite). */
+    fun aodMinutes(ctx: Context) = p(ctx).getInt("aodMinutes", 10)
+    fun setAodMinutes(ctx: Context, v: Int) = p(ctx).edit().putInt("aodMinutes", v).apply()
     fun prevTheme(ctx: Context) = p(ctx).getInt("prevTheme", 0)
     fun setPrevTheme(ctx: Context, v: Int) = p(ctx).edit().putInt("prevTheme", v).apply()
 
@@ -264,9 +267,24 @@ object Prefs {
     /** Atajos para Tasker: apagados hasta que la persona los permita. */
     fun automation(ctx: Context) = p(ctx).getBoolean("automation", false)
     fun setAutomation(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("automation", on).apply()
+    /** Clave que Tasker debe enviar en el extra "token": otras apps no pueden mandar órdenes ni bloquearlas. */
+    fun automationToken(ctx: Context): String = p(ctx).getString("autoToken", null) ?: run {
+        val t = java.util.UUID.randomUUID().toString().replace("-", "").take(8)
+        p(ctx).edit().putString("autoToken", t).apply(); t
+    }
     /** Modo confiable: cuándo se dibujó el widget por última vez. */
-    fun lastDraw(ctx: Context) = p(ctx).getLong("lastDraw", 0L)
-    fun setLastDraw(ctx: Context) = p(ctx).edit().putLong("lastDraw", System.currentTimeMillis()).apply()
+    /** La actualización en vivo quedó pausada porque Android no dejó arrancarla desde segundo plano. */
+    fun livePaused(ctx: Context) = p(ctx).getBoolean("livePaused", false)
+    fun setLivePaused(ctx: Context, v: Boolean) { if (livePaused(ctx) != v) p(ctx).edit().putBoolean("livePaused", v).apply() }
+    // Último dibujo: en memoria cada minuto, en disco cada 10 min (no 1.440 escrituras al día)
+    @Volatile private var lastDrawMem = 0L
+    @Volatile private var lastDrawSaved = 0L
+    fun lastDraw(ctx: Context) = maxOf(lastDrawMem, p(ctx).getLong("lastDraw", 0L))
+    fun setLastDraw(ctx: Context) {
+        val now = System.currentTimeMillis()
+        lastDrawMem = now
+        if (now - lastDrawSaved > 10 * 60_000L) { lastDrawSaved = now; p(ctx).edit().putLong("lastDraw", now).apply() }
+    }
     /** Color de acento tomado del fondo (0 = apagado). */
     fun bgAccent(ctx: Context) = p(ctx).getInt("bgAccent", 0)
     fun setBgAccent(ctx: Context, c: Int) = p(ctx).edit().putInt("bgAccent", c).apply()

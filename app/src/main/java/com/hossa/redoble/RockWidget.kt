@@ -19,12 +19,12 @@ class RockWidget : AppWidgetProvider() {
 
     /** Al estirarlo o achicarlo se vuelve a armar a su nuevo tamaño (ancho y alto). */
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: android.os.Bundle) {
-        try { update(ctx, mgr, id) } catch (e: Exception) { }
+        try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.soft(ctx, e, "widget Completo") }
     }
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         for (id in ids) {
-            try { update(ctx, mgr, id) } catch (e: Exception) { }
+            try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.soft(ctx, e, "widget Completo") }
         }
         try {
             scheduleMidnight(ctx)
@@ -41,7 +41,7 @@ class RockWidget : AppWidgetProvider() {
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
         when (intent.action) {
-            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> Draw.async(this, ctx, "hora cambiada") {
                 updateAll(ctx)
                 scheduleMidnight(ctx)
             }
@@ -88,7 +88,7 @@ class RockWidget : AppWidgetProvider() {
             var ok = false; var any = false
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))) {
                 any = true
-                try { update(ctx, mgr, id); ok = true } catch (e: Exception) { }
+                try { update(ctx, mgr, id); ok = true } catch (e: Exception) { ErrorLog.soft(ctx, e, "widget Completo") }
             }
             Widgets.updatePieces(ctx)
             MiniWidget.updateAll(ctx)
@@ -99,7 +99,8 @@ class RockWidget : AppWidgetProvider() {
             if (ok || !any) Prefs.setLastDraw(ctx)
         }
 
-        private val mainH = android.os.Handler(android.os.Looper.getMainLooper())
+        // Los redibujos agrupados corren en el hilo de dibujo, no en el principal
+        private val mainH get() = Draw.handler
         @Volatile private var appCtx: Context? = null
         @Volatile private var pendingWhileOff = false
         @Volatile private var pendingFull = false
@@ -225,7 +226,7 @@ class RockWidget : AppWidgetProvider() {
                     val v = RemoteViews(ctx.packageName, th.layout)
                     v.setImageViewBitmap(R.id.clock_bmp, clockBitmap(ctx, th, playing, full = true))
                     mgr.partiallyUpdateAppWidget(id, v)
-                } catch (e: Exception) { }
+                } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
             }
             // Widget Hora y clima: la hora al tamaño que cabe en cada copia
             for (id in Widgets.ids(ctx, Widgets.CLOCK)) {
@@ -234,7 +235,7 @@ class RockWidget : AppWidgetProvider() {
                     val (w, h) = Widgets.sizeDp(ctx, mgr, id)
                     v.setImageViewBitmap(R.id.clock_bmp, clockBitmap(ctx, th, false, soloTimeSize(ctx, th.family, w, h)))
                     mgr.partiallyUpdateAppWidget(id, v)
-                } catch (e: Exception) { }
+                } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
             }
         }
 
@@ -365,7 +366,7 @@ class RockWidget : AppWidgetProvider() {
                         tall = Widgets.sizeDp(ctx, mgr, id).let { (w, h) -> tallFull(ctx, h, w) })
                     if (playing != Prefs.lastPlaying(ctx)) { updateAll(ctx); return }
                     mgr.partiallyUpdateAppWidget(id, v)
-                } catch (e: Exception) { }
+                } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
             }
         }
 
@@ -815,8 +816,7 @@ class RockWidget : AppWidgetProvider() {
  * y alarma de respaldo del reloj. Otras apps no pueden enviarle órdenes.
  */
 class ActionReceiver : android.content.BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
-        try {
+    override fun onReceive(ctx: Context, intent: Intent) = Draw.async(this, ctx, "acción ${intent.action}") {
             when (intent.action) {
                 Player.ACTION_PLAY_PAUSE, Player.ACTION_NEXT, Player.ACTION_PREV, Player.ACTION_CLOSE ->
                     Player.handle(ctx, intent.action)
@@ -827,6 +827,5 @@ class ActionReceiver : android.content.BroadcastReceiver() {
                 RockWidget.ACTION_CLOCK_CHECK -> RockWidget.onClockCheck(ctx)
                 else -> NewActions.handle(ctx, intent.action)
             }
-        } catch (e: Exception) { }
     }
 }

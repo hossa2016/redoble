@@ -168,15 +168,6 @@ internal fun MainActivity.dreamPlate(): View {
             dismissLabel = "Listo")
     }
     card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
-    // Siempre activa a mano: la esfera de cristal encima de la pantalla de bloqueo
-    card.addView(ui.note("Siempre activa con esfera de cristal.",
-        "Muestra la hora en una esfera de vidrio sobre fondo negro, encima de la pantalla de bloqueo, con muy poco brillo. " +
-        "Ábrela desde aquí o desde el botón «Siempre activa» del panel de control (edita el panel y arrástralo). " +
-        "Mantiene la pantalla encendida, así que gasta más batería que la del sistema. Toca dos veces para salir."),
-        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(18) })
-    val aod = ui.primary("Abrir siempre activa")
-    aod.setOnClickListener { startActivity(AlwaysOnActivity.intent(this)) }
-    card.addView(aod, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     return card
 }
 
@@ -195,4 +186,29 @@ internal fun MainActivity.renameAppsWidget(id: Int, current: String) {
         "Guardar" to { Prefs.setAwName(this, id, field.text.toString()); build() },
         "Quitar el nombre" to { Prefs.setAwName(this, id, null); build() }))
     field.requestFocus()
+}
+
+/** Siempre activa: esfera de cristal encima de la pantalla de bloqueo (página propia, siempre visible). */
+internal fun MainActivity.alwaysOnPlate(): View {
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Siempre activa"))
+    card.addView(ui.note("La hora en una esfera de vidrio sobre negro, encima de la pantalla de bloqueo.",
+        "Muestra la hora, la fecha, el clima y la batería con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. " +
+        "Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas sin cargar o si el teléfono va al bolsillo. " +
+        "Toca dos veces para salir (con TalkBack, un toque). La pantalla siempre activa de HyperOS no admite apps de otros: esto va aparte."))
+    card.addView(ui.text("Se apaga sola sin cargador", ui.cond, 16f, Ui.HEAD),
+        LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
+    card.addView(ui.segmented(listOf("10" to "A los 10 min", "30" to "A los 30 min", "0" to "Sin límite"), Prefs.aodMinutes(this).toString()) {
+        Prefs.setAodMinutes(this, it.toInt()); refreshCard(card)
+    })
+    val open = ui.primary("Abrir siempre activa")
+    open.setOnClickListener { startActivity(AlwaysOnActivity.intent(this)) }
+    card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
+    val add = ui.secondary("Agregar el botón al panel de control")
+    add.setOnClickListener {
+        if (android.os.Build.VERSION.SDK_INT >= 33) Tiles.requestAdd(this, AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod)
+        else ui.sheet("Siempre activa", "Desliza el centro de control, toca Editar y busca «Siempre activa» de Prisma.", dismissLabel = "Listo")
+    }
+    card.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    return card
 }

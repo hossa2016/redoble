@@ -16,6 +16,8 @@ import android.content.Intent
 class AutomationReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
         if (!Prefs.automation(ctx)) return
+        // Solo con la clave que muestra la app: así otra app no puede mandar órdenes ni saturar el límite
+        if (i.getStringExtra("token") != Prefs.automationToken(ctx)) return
         val action = i.action ?: return
         if (action !in setOf(ACTION_SCENE, ACTION_THEME, ACTION_TEMPLATE, ACTION_REFRESH)) return
         val now = android.os.SystemClock.elapsedRealtime()

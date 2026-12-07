@@ -26,6 +26,7 @@ object ErrorLog {
     private const val MAX = 40_000
     fun file(ctx: Context) = File(ctx.filesDir, "errores.txt")
 
+    @Synchronized
     fun write(ctx: Context, e: Throwable, note: String = "cierre") {
         val f = file(ctx)
         val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
@@ -36,7 +37,14 @@ object ErrorLog {
     }
 
     /** Para los errores que la app atrapa y sigue funcionando. */
-    fun soft(ctx: Context, e: Throwable, where: String) { try { write(ctx, e, where) } catch (x: Throwable) { } }
+    private val lastSoft = HashMap<String, Long>()
+    fun soft(ctx: Context, e: Throwable, where: String) {
+        // El mismo error, como mucho una vez cada 10 min: el registro no se llena con repeticiones
+        val key = where + "|" + e.javaClass.name
+        val now = System.currentTimeMillis()
+        synchronized(lastSoft) { if (now - (lastSoft[key] ?: 0L) < 10 * 60_000L) return; lastSoft[key] = now }
+        try { write(ctx, e, where) } catch (x: Throwable) { }
+    }
 
     fun has(ctx: Context) = file(ctx).let { it.exists() && it.length() > 0 }
     fun clear(ctx: Context) { file(ctx).delete() }

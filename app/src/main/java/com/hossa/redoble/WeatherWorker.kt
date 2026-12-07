@@ -68,8 +68,13 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             Prefs.setWeatherExtra(ctx, current.getInt("weather_code"), temp, now)
             RockWidget.updateAll(ctx)
             Result.success()
+        } catch (e: java.io.IOException) {
+            // Sin red o servidor caído: reintenta, pero no para siempre
+            if (runAttemptCount < 3) Result.retry() else Result.success()
         } catch (e: Exception) {
-            Result.retry()
+            // Respuesta rara o error de la app: reintentar no lo arregla
+            ErrorLog.soft(ctx, e, "clima")
+            Result.success()
         }
     }
 

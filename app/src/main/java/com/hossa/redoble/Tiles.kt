@@ -17,7 +17,7 @@ object Tiles {
         Triple(PlayTile::class.java, "Música", R.drawable.ic_music),
         Triple(ThemeTile::class.java, "Estilo de Prisma", R.drawable.ic_eye),
         Triple(AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod),
-        Triple(LiquidTile::class.java, "Cristal Líquido", R.drawable.ic_tile_liquido))
+        Triple(LiquidTile::class.java, "Estilo Líquido", R.drawable.ic_tile_liquido))
 
     /** Siguiente estilo para todos los widgets. */
     fun nextTheme(ctx: Context) {
@@ -98,11 +98,11 @@ class AlwaysOnTile : PrismaTile() {
     }
 }
 
-/** Pone o quita el estilo Cristal Líquido en los widgets (y vuelve al que había). */
+/** Pone o quita el estilo Líquido en los widgets (y vuelve al que había). */
 class LiquidTile : PrismaTile() {
     override fun paint(t: Tile) {
         t.state = if (Prefs.theme(this) == Themes.LIQUIDO) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        t.label = I18n.tr(this, "Cristal Líquido")
+        t.label = I18n.tr(this, "Líquido")
     }
     override fun onClick() {
         val cur = Prefs.theme(this)

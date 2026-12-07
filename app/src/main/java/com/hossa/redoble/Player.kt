@@ -120,7 +120,13 @@ object Player {
         if (s.contains('&')) android.text.Html.fromHtml(s, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim() else s.trim()
 
     // ---------------------------------------------------------------- carátula
-    private val artCache = android.util.LruCache<String, Bitmap>(12)
+    // Caché medida en bytes (unos 8 MB), no en cantidad de imágenes
+    private val artCache = object : android.util.LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+    /** Un solo hilo para bajar carátulas (no un hilo nuevo por canción). */
+    private val artPool = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private const val ART_MAX_BYTES = 4 * 1024 * 1024
     private val loading = java.util.Collections.synchronizedSet(HashSet<String>())
 
     /**
@@ -147,7 +153,7 @@ object Player {
         if (disk.exists()) android.graphics.BitmapFactory.decodeFile(disk.path)?.let { artCache.put(uri, it); return it }
         if (download && loading.add(uri)) {
             val app = ctx.applicationContext
-            Thread {
+            artPool.execute {
                 val bmp = try { loadArt(app, uri) } catch (e: Throwable) { null }
                 if (bmp != null) {
                     artCache.put(uri, bmp)
@@ -155,19 +161,34 @@ object Player {
                     RockWidget.requestUpdate(app, 100, playerOnly = true)
                 }
                 loading.remove(uri)
-            }.start()
+            }
         }
         return null
     }
 
+    /** Lee como mucho [ART_MAX_BYTES]: una carátula enorme o maliciosa no llena la memoria. */
+    private fun readCapped(input: java.io.InputStream): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        while (true) {
+            val n = input.read(buf); if (n < 0) break
+            out.write(buf, 0, n)
+            if (out.size() > ART_MAX_BYTES) return null
+        }
+        return out.toByteArray()
+    }
+
     private fun loadArt(ctx: Context, uri: String): Bitmap? {
-        val bytes: ByteArray = if (uri.startsWith("http://") || uri.startsWith("https://")) {
+        val bytes: ByteArray = if (uri.startsWith("https://") || uri.startsWith("http://")) {
             val con = java.net.URL(uri).openConnection() as java.net.HttpURLConnection
             con.connectTimeout = 8000; con.readTimeout = 8000
             con.instanceFollowRedirects = true
-            try { con.inputStream.use { it.readBytes() } } finally { con.disconnect() }
+            (try { con.inputStream.use { readCapped(it) } } finally { con.disconnect() }) ?: return null
         } else {
-            ctx.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes() } ?: return null
+            // Solo content:// de otra app (la de música). Nunca file:// ni los archivos propios de Prisma.
+            val u = android.net.Uri.parse(uri)
+            if (u.scheme != "content" || u.authority.orEmpty().startsWith(ctx.packageName)) return null
+            ctx.contentResolver.openInputStream(u)?.use { readCapped(it) } ?: return null
         }
         val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
