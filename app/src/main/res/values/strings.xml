@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Prisma Widgets</string>
+    <string name="app_name" translatable="false">Prisma Widgets</string>
     <string name="w_full">Prisma · Full</string>
     <string name="w_clock">Prisma · Time &amp; weather</string>
     <string name="w_apps">Prisma · Apps</string>
