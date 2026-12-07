@@ -31,7 +31,7 @@ internal fun MainActivity.goTab(t: Int) {
 
 /** Abre una sección por su clave (desde un widget, un aviso o un enlace) en su destino nuevo. */
 internal fun MainActivity.openSectionIn(sec0: String) {
-    val sec = mapOf("panel" to "lab", "musica_extras" to "temporizador", "w_pack" to "").getOrElse(sec0) { sec0 }
+    val sec = mapOf("panel" to "lab", "musica_extras" to "temporizador", "w_pack" to "", "dream" to "reposo", "siempre" to "reposo").getOrElse(sec0) { sec0 }
     if (sec.isEmpty()) { goTab(1); return }
     val styleSub = mapOf("tema" to "estilo", "acento" to "acento", "fondo" to "fondo", "fondoWidget" to "fondo",
         "profundidad" to "fondo", "iconos_tel" to "iconos", "reglas" to "auto", "letra" to "letra")
@@ -135,7 +135,7 @@ internal fun MainActivity.pushNav() {
 internal fun MainActivity.backLabel(): String {
     val p = navStack.lastOrNull() ?: return "Inicio"
     return when {
-        p.screen == "ready" -> "Todo listo"
+        p.screen == "ready" -> "Revisión"
         p.screen.startsWith("w:") -> WidgetCatalog.byId(p.screen.removePrefix("w:"))?.name ?: "Widgets"
         p.screen.startsWith("p:") -> PAGES.firstOrNull { it.key == p.screen.removePrefix("p:") }?.title ?: "Ajustes"
         else -> NAV.firstOrNull { it.first == p.tab }?.second ?: "Inicio"
@@ -183,7 +183,42 @@ internal fun MainActivity.homeView(col: LinearLayout) {
                 }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (n > 0) marginStart = ui.dp(8) })
             }
     })
+    musicPulse()?.let { col.addView(it) }
+    hyperOsCard()?.let { col.addView(it) }
     col.addView(galleryPlate().apply { tag = "galeria" })
+}
+
+/** Pulso musical en Inicio: minutos de la semana, lo más escuchado y el afiche a un toque. */
+private fun MainActivity.musicPulse(): View? {
+    if (!TourLog.enabled(this)) return null
+    val w = try { TourLog.week(this) } catch (e: Exception) { return null }
+    if (w.minutes <= 0) return null
+    return ui.plateCard().apply {
+        addView(ui.text("Tu semana en música", ui.condSemi, 19f, Ui.HEAD))
+        val line = I18n.tr(this@musicPulse, "{} min escuchados").replace("{}", w.minutes.toString()) +
+            if (w.topArtist.isNotBlank()) " · " + w.topArtist else ""
+        addView(ui.text(line, ui.cond, 15f, Ui.DIM).apply { maxLines = 2; setPadding(0, ui.dp(4), 0, ui.dp(10)) })
+        addView(ui.primary("Crear afiche").apply {
+            setOnClickListener {
+                val acc = ui.accent
+                io.execute { val f = ShareArt.save(this@musicPulse, ShareArt.poster(this@musicPulse, "SEMANA ${TourLog.weekNumber()}", "SETLIST DE LA SEMANA",
+                    TourLog.week(this@musicPulse), acc), "afiche"); onUi { ShareArt.share(this@musicPulse, f, "Afiche de la semana") } }
+            }
+        })
+    }
+}
+
+/** En Xiaomi: «Completa tu HyperOS» lleva al escenario Líquido (vista previa, aplicar y deshacer). */
+private fun MainActivity.hyperOsCard(): View? {
+    if (!AddFlow.isXiaomi() || Prefs.theme(this) == Themes.LIQUIDO) return null
+    val look = Gallery.ALL.firstOrNull { it.id == "liquido" } ?: return null
+    return ui.plateCard().apply {
+        isClickable = true
+        addView(ui.text("Completa tu HyperOS", ui.condSemi, 19f, Ui.HEAD))
+        addView(ui.text("Widgets, fondo y reloj en reposo con vidrio líquido, a juego con tu sistema.", ui.cond, 15f, Ui.DIM)
+            .apply { setPadding(0, ui.dp(4), 0, ui.dp(10)) })
+        addView(ui.primary("Ver cómo queda").apply { setOnClickListener { openLook(look) } })
+    }
 }
 
 // ------------------------------------------------------------------ Estilo (editor unificado)
@@ -361,11 +396,9 @@ internal val PAGES: List<Page> = listOf(
     Page("rendimiento", 4, "Hora y batería al minuto", R.drawable.ic_bolt,
         { a -> I18n.tr(a, if (Prefs.liveUpdates(a)) "Encendida" else "Normal") }, { it.performancePlate() }),
     Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo, siempre activa y más") }, { it.tilesPlate() }),
-    Page("siempre", 4, "Siempre activa", R.drawable.ic_tile_aod,
-        { a -> if (Prefs.aodMinutes(a) == 0) I18n.tr(a, "Esfera de cristal · sin límite al cargar")
-               else I18n.tr(a, "Esfera de cristal · se apaga a los {} min").replace("{}", Prefs.aodMinutes(a).toString()) }, { it.alwaysOnPlate() }),
-    Page("dream", 4, "Pantalla al cargar", R.drawable.ic_moon,
-        { a -> I18n.tr(a, when (Prefs.dreamBg(a)) { "black" -> "Fondo negro"; "orb" -> "Esfera de cristal"; else -> "Con tu fondo" }) }, { it.dreamPlate() }),
+    // Una sola página para la pantalla en reposo: siempre activa (sobre el bloqueo) y al cargar (protector)
+    Page("reposo", 4, "Pantalla en reposo", R.drawable.ic_moon,
+        { a -> I18n.tr(a, "Siempre activa y al cargar") }, { it.restPlate() }),
     Page("ayuda", 4, "Copias, ayuda y más", R.drawable.ic_help, { a -> I18n.tr(a, "Copias, guía y privacidad") }, { it.helpPlate() }),
     Page("lab", 4, "Laboratorio", R.drawable.ic_flask, { a -> I18n.tr(a, "Tema de íconos del teléfono") }, { it.labPlate() }))
 
@@ -392,7 +425,6 @@ internal fun MainActivity.pageView(key: String, col: LinearLayout) {
 private fun MainActivity.pageList(col: LinearLayout, tab: Int) {
     val card = ui.plateCard()
     PAGES.filter { it.tab == tab }.forEachIndexed { n, p ->
-        if (p.key == "dream" && Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) == null) return@forEachIndexed
         if (n > 0) card.addView(View(this).apply { setBackgroundColor(Ui.veil(0x0F)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
         card.addView(ui.actionRow(p.title, p.icon, p.sub(this)).apply { setOnClickListener { openPage(p.key) } })
     }
@@ -408,7 +440,7 @@ internal fun MainActivity.settingsView(col: LinearLayout) {
     col.addView(tabHeader("Ajustes"))
     val pending = Ready.pending(this)
     col.addView(ui.plateCard().apply {
-        addView(ui.actionRow("Todo listo", if (pending == 0) R.drawable.ic_check else R.drawable.ic_warn,
+        addView(ui.actionRow("Revisión", if (pending == 0) R.drawable.ic_check else R.drawable.ic_warn,
             if (pending == 0) I18n.tr(this@settingsView, "Permisos y diagnóstico al día")
             else I18n.tr(this@settingsView, "{} por revisar").replace("{}", pending.toString())).apply { setOnClickListener { openReady() } })
     })

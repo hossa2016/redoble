@@ -234,7 +234,11 @@ object Player {
      * o «Nada sonando»).
      */
     /** ¿El último Completo dibujado mostró el reproductor? (si no, va otra tarjeta en su lugar) */
-    @Volatile var lastShown = false
+    // Por hilo: el dibujo del widget y una vista previa simultánea no se pisan
+    private val shownTL = ThreadLocal<Boolean>()
+    var lastShown: Boolean
+        get() = shownTL.get() ?: false
+        set(v) = shownTL.set(v)
 
     fun apply(ctx: Context, v: RemoteViews, fonts: Boolean = false, widthPx: Int = 0, preview: Boolean = false, mode: Int = 0,
               sample: Boolean = false, tall: Boolean = false): Boolean {

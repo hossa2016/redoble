@@ -13,6 +13,14 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 - **Fondos animados** y fondos fijos a partir de tus fotos (recorte, zoom y oscurecido).
 - **Actualización en vivo** opcional: batería al instante y hora con la letra del tema (pide una notificación fija).
 
+## Nuevo en la 19.8
+
+- Kotlin 2.0, Gradle 8.11 con wrapper y dependencias al día; lint bloquea errores y una prueba revisa que todo texto tenga traducción.
+- Inicio: «Tu semana en música» con el afiche a un toque, y en Xiaomi «Completa tu HyperOS» con el escenario Líquido.
+- Galería: cada escenario muestra cómo queda el reloj encima antes de aplicarlo.
+- «Pantalla en reposo» reúne Siempre activa y el protector de pantalla; la revisión distingue lo opcional de lo que falta.
+- Idiomas por app (Android 13+) y avisos de cierres forzados por el sistema en el diagnóstico.
+
 ## Nuevo en la 19.7
 - **Clave de firma nueva con rotación (v3):** se actualiza encima sin desinstalar; después, ningún APK firmado con la clave vieja se instala encima (Android 9+). Ver `docs/FIRMA.md`.
 - **La música desde el primer uso:** los escenarios musicales encienden el fondo que sigue la canción; la guía ofrece «Recordar lo que escucho» y pone el fondo animado del escenario elegido.

@@ -78,3 +78,11 @@ Texto sugerido para la declaración:
   «Deploy from a branch» › main › /docs › Save. Mientras tanto sirve
   `https://github.com/hossa2016/redoble/blob/main/PRIVACY.md`.
 - Cada versión publica también `PrismaWidgets.aab` (el formato que pide Play).
+
+## 6. Plan de lanzamiento
+
+1. **Club de la Banda (prueba cerrada, 2–3 semanas).** 15–20 personas que escuchen mucha música y usen Xiaomi/HyperOS, Samsung y Pixel. Un grupo (Telegram o WhatsApp) con una pregunta por semana: ¿qué escenario dejaste puesto?, ¿se quedó quieto algún widget?, ¿qué te falta? Play exige 12 probadores activos durante 14 días antes de la producción en cuentas personales nuevas.
+2. **«Completa tu HyperOS 4».** Campaña en comunidades de Xiaomi (Reddit r/Xiaomi y r/HyperOS, foros de Mi Community, grupos locales) con el escenario Líquido: video de 15 s de la pantalla de inicio, reloj en reposo y widgets a juego. En la app, la tarjeta «Completa tu HyperOS» de Inicio lleva al mismo escenario.
+3. **Melómanos.** Afiche de la semana compartible (marca discreta de Prisma) y escenarios musicales (Garaje, Estadio, Lluvia, Neón Pixel) como ganchos en TikTok/Reels.
+4. **Galería web.** Activar GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`) para que `docs/index.html` y `docs/galeria.html` sirvan de landing y de enlaces «Abrir en Prisma». Esto lo hace el dueño del repositorio.
+5. **Producción.** Con las notas del Club corregidas, lanzamiento escalonado (20 % → 50 % → 100 %) vigilando ANR y fallos en Play Console.

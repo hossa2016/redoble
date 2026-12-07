@@ -29,9 +29,9 @@ object Ready {
         }
         out += Check("Ver la música que suena", "Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.",
             "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
-            if (Player.enabled(a)) "ok" else "falta", "Dar acceso") { it.askNotificationAccess(it.ui) }
+            if (Player.enabled(a)) "ok" else "opcional", "Dar acceso") { it.askNotificationAccess(it.ui) }
         out += Check("Tu ciudad", "Para el clima, el sol y la frase del Titular.", "Completo, Hora y clima, Titular, Hora dorada",
-            if (Prefs.city(a).isNotBlank()) "ok" else "falta", "Escribir ciudad") { it.citySheet() }
+            if (Prefs.city(a).isNotBlank()) "ok" else "opcional", "Escribir ciudad") { it.citySheet() }
         // Nunca congelado (★1): bloqueos reales detectados y prueba de 15 min
         if (Prefs.themeFonts(a) && Prefs.themeClock(a) && Prefs.liveUpdates(a)) out += Check("Nunca congelado", when {
                 Guard.week(a).first > 0 -> I18n.tr(a, "HyperOS frenó a Prisma {} veces esta semana.").replace("{}", Guard.week(a).first.toString())
@@ -44,7 +44,7 @@ object Ready {
             it.toast("Busca «Ahorro de batería» y elige «Sin restricciones»"); it.openAppInfo()
         }
         else out += Check("Batería sin restricciones", "Para que el sistema no congele el widget.", "Todos",
-            if (Reliable.batteryFree(a)) "ok" else "falta", "Quitar restricción") {
+            if (Reliable.batteryFree(a)) "ok" else if (Guard.week(a).first > 0 || Reliable.stale(a)) "falta" else "opcional", "Quitar restricción") {
             try { it.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) { it.openAppInfo() }
         }
         if (AddFlow.isXiaomi()) out += Check("Inicio automático", "Xiaomi no deja saber si está activo: revísalo una vez.", "Todos",
@@ -73,11 +73,11 @@ object Ready {
 }
 
 internal fun MainActivity.readyView(col: LinearLayout) {
-    col.addView(backHeader("Todo listo", backLabel()))
+    col.addView(backHeader("Revisión", backLabel()))
     val list = Ready.checks(this)
     val pending = list.count { it.state == "falta" }
     col.addView(ui.plateCard().apply {
-        addView(ui.text(if (pending == 0) "Todo listo" else I18n.tr(this@readyView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
+        addView(ui.text(if (pending == 0) "Todo en orden" else I18n.tr(this@readyView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
             .replace("{}", pending.toString()), ui.anton, 30f, if (pending == 0) Ui.OK else Ui.HEAD))
         addView(ui.note("Permisos y ajustes del teléfono que usa Prisma. Nada sale de tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     })

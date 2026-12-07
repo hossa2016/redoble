@@ -212,3 +212,11 @@ internal fun MainActivity.alwaysOnPlate(): View {
     card.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
 }
+
+/** Pantalla en reposo: siempre activa y, si el teléfono tiene protector de pantalla, al cargar. */
+internal fun MainActivity.restPlate(): View = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    addView(alwaysOnPlate())
+    if (Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).resolveActivity(packageManager) != null)
+        addView(dreamPlate(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+}

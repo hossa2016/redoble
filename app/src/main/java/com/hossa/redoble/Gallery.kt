@@ -93,6 +93,9 @@ internal fun MainActivity.galleryPlate(): View {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         cornerRadius = ui.dp(2).toFloat(); setColor(Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)]) }
                 }, FrameLayout.LayoutParams(ui.dp(28), ui.dp(4), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = ui.dp(10) })
+                // Cómo queda el widget de hora sobre la escena (UX: ver antes de aplicar)
+                addView(miniCard(Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)]).apply { scaleX = 0.62f; scaleY = 0.62f },
+                    FrameLayout.LayoutParams(ui.dp(120), ui.dp(54), Gravity.CENTER).apply { bottomMargin = ui.dp(12) })
             }, LinearLayout.LayoutParams(ui.dp(96), ui.dp(150)))
             addView(ui.text(l.name, ui.cond, 15f, Ui.HEAD).apply { gravity = Gravity.CENTER; ui.fitText(this, 15, 12) },
                 LinearLayout.LayoutParams(ui.dp(96), -2).apply { topMargin = ui.dp(6) })
@@ -124,6 +127,7 @@ internal fun MainActivity.openLook(l: Gallery.Look) {
             addView(ui.text(I18n.tr(this@openLook, th.name) + if (l.icons >= 0) " · " + I18n.tr(this@openLook, IconStyles.name(l.icons)) else "", ui.condSemi, 15f, th.head).apply {
                 setPadding(0, ui.dp(8), 0, 0); setShadowLayer(ui.dp(4).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })
         }, FrameLayout.LayoutParams(-1, -1))
+        addView(miniCard(th), FrameLayout.LayoutParams(ui.dp(132), ui.dp(48), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, ui.dp(12), ui.dp(12)) })
         layoutParams = LinearLayout.LayoutParams(-1, ui.dp(220))
     }
     ui.sheet(l.name, l.desc, content = look, actions = listOf("Aplicar" to {

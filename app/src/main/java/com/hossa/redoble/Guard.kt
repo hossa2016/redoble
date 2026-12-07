@@ -28,6 +28,18 @@ object Guard {
     private const val EXPECTED_MIN = 30L
     private fun sp(ctx: Context) = ctx.getSharedPreferences("guard", Context.MODE_PRIVATE)
 
+    /** Veces que el sistema cerró la app en los últimos 7 días (Android 11+; null si no se puede saber). */
+    fun systemKills(ctx: Context): Int? {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null
+        return try {
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val since = System.currentTimeMillis() - 7 * 24 * 3600_000L
+            val bad = setOf(android.app.ApplicationExitInfo.REASON_LOW_MEMORY, android.app.ApplicationExitInfo.REASON_SIGNALED,
+                android.app.ApplicationExitInfo.REASON_OTHER, android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE)
+            am.getHistoricalProcessExitReasons(ctx.packageName, 0, 100).count { it.timestamp >= since && it.reason in bad }
+        } catch (e: Exception) { null }
+    }
+
     fun schedule(ctx: Context) {
         val req = PeriodicWorkRequestBuilder<GuardWorker>(EXPECTED_MIN, TimeUnit.MINUTES).build()
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("guardian", ExistingPeriodicWorkPolicy.KEEP, req)
@@ -143,7 +155,14 @@ object Guard {
 }
 
 class GuardWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
-    override fun doWork(): Result { try { Guard.check(applicationContext, fromWorker = true) } catch (e: Exception) { }; return Result.success() }
+    override fun doWork(): Result {
+        val ctx = applicationContext
+        try { Guard.check(ctx, fromWorker = true) } catch (e: Exception) { ErrorLog.soft(ctx, e, "guardián") }
+        // El mismo despertar pone la batería al día (antes era otro trabajo cada 15 min)
+        try { BatteryMonitor.refresh(ctx) } catch (e: Exception) { ErrorLog.soft(ctx, e, "batería") }
+        if (Prefs.liveUpdates(ctx) && (android.os.Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx))) LiveService.start(ctx)
+        return Result.success()
+    }
 }
 
 class GuardTestWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
@@ -158,6 +177,11 @@ internal fun MainActivity.showGuard() {
         when (ok) { true -> Ui.OK; false -> Ui.ALERT; null -> Ui.MUTED }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     line(n == 0, if (n == 0) I18n.tr(this, "Sin bloqueos en los últimos 7 días")
         else I18n.tr(this, "{} bloqueos esta semana (el más largo: {} min)").replaceFirst("{}", n.toString()).replaceFirst("{}", longest.toString()))
+    // Evidencia real (Android 11+): cuántas veces el sistema cerró Prisma esta semana
+    Guard.systemKills(this)?.let { k ->
+        line(k == 0, if (k == 0) I18n.tr(this, "El teléfono no cerró Prisma esta semana")
+            else I18n.tr(this, "El teléfono cerró Prisma {} veces esta semana").replace("{}", k.toString()))
+    }
     when (Guard.testState(this)) {
         "ok" -> line(true, I18n.tr(this, "Prueba de 15 min: superada"))
         "tarde", "fallo" -> line(false, I18n.tr(this, "Prueba de 15 min: HyperOS frenó a Prisma"))

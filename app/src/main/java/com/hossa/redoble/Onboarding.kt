@@ -42,7 +42,10 @@ internal fun MainActivity.onboardingView(): View {
         3 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
         else -> "Todo listo" to "Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras."
     }
-    col.addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply { setPadding(0, ui.dp(6), 0, ui.dp(10)) })
+    col.addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply {
+        setPadding(0, ui.dp(6), 0, ui.dp(10))
+        if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+    })
     col.addView(ui.bodyText(body, Ui.MUTED, 16f))
 
     val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -83,10 +86,15 @@ internal fun MainActivity.onboardingView(): View {
             }
             content.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) },
                 LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(18) })
-            content.addView(ui.label("O SOLO EL ESTILO"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
+            // Los estilos sueltos van plegados: el paso queda corto y con una sola decisión a la vista
+            if (!onbStyles) {
+                content.addView(ui.secondary(I18n.tr(this, "Prefiero elegir solo el estilo ({})").replace("{}", Themes.ALL.size.toString())).apply {
+                    setOnClickListener { onbStyles = true; build() }
+                }, LinearLayout.LayoutParams(-1, -2))
+            } else content.addView(ui.label("O SOLO EL ESTILO"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
             // Cuadrícula de 2 columnas: se ven todos sin deslizar (ON-4)
             val cur = Themes.saved(this)
-            Themes.ALL.chunked(2).forEach { pair ->
+            if (onbStyles) Themes.ALL.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { t -> row.addView(themeTile(t, t.id == cur.id, wide = true) {
                     Prefs.setTheme(this, t.id); onbLook = null

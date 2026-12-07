@@ -70,9 +70,13 @@ object BatteryMonitor {
         WorkManager.getInstance(ctx).enqueueUniqueWork("cargador", ExistingWorkPolicy.KEEP, req)
     }
 
+    /**
+     * Un solo despertar periódico: el guardián (cada 30 min) también pone la batería al día.
+     * El trabajo de batería de 15 min de versiones anteriores se cancela.
+     */
     private fun schedulePeriodic(ctx: Context) {
-        val req = PeriodicWorkRequestBuilder<BatteryWorker>(15, TimeUnit.MINUTES).build()
-        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("bateria", ExistingPeriodicWorkPolicy.KEEP, req)
+        WorkManager.getInstance(ctx).cancelUniqueWork("bateria")
+        Guard.schedule(ctx)
     }
 }
 
@@ -82,8 +86,9 @@ open class BatteryWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, p
         try {
             BatteryMonitor.refresh(applicationContext)
             BatteryMonitor.check(applicationContext)
-        } catch (e: Exception) { }
-        LiveService.start(applicationContext)
+        } catch (e: Exception) { ErrorLog.soft(applicationContext, e, "batería") }
+        // Desde segundo plano Android 12+ solo deja arrancarlo con la batería sin restricción
+        if (android.os.Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(applicationContext)) LiveService.start(applicationContext)
         return Result.success()
     }
 }

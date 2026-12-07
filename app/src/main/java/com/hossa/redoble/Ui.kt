@@ -422,7 +422,7 @@ class Ui(val ctx: Context, val accent: Int) {
     }
 
     /** Etiqueta pequeña dentro de una tarjeta (Sugeridos, Oscuros, Claros…), en minúsculas y del mismo estilo. */
-    fun label(s: String) = text(s, condSemi, 13f, MUTED, 0.06f)
+    fun label(s: String) = text(s, condSemi, 14f, MUTED, 0.06f)
 
     /** Encabezado de grupo (Estilo, Contenido, Reproductor). */
     fun groupHeader(title: String): View = LinearLayout(ctx).apply {

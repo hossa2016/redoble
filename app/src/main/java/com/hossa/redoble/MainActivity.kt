@@ -41,6 +41,8 @@ class MainActivity : AppCompatActivity() {
     internal var onbStep = 0
     /** Escenario elegido en el primer paso de la guía (para marcarlo). */
     internal var onbLook: String? = null
+    /** En la guía, los estilos sueltos se muestran solo si se piden. */
+    internal var onbStyles = false
     internal val thumbs = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
     /** Miniaturas de los temas (se dibujan una sola vez, no en cada toque). */
     internal val themeThumbs = HashMap<Int, Bitmap>()
@@ -551,7 +553,7 @@ class MainActivity : AppCompatActivity() {
                 addView(ui.text(when {
                     stale -> I18n.tr(this@MainActivity, "Widget sin actualizar · toca para arreglar")
                     pending > 0 -> Reliable.label(this@MainActivity) + " · " + I18n.tr(this@MainActivity, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar").replace("{}", pending.toString()) + " ›"
-                    else -> Reliable.label(this@MainActivity) + " · " + I18n.tr(this@MainActivity, "Todo listo") },
+                    else -> Reliable.label(this@MainActivity) + " · " + I18n.tr(this@MainActivity, "Todo en orden") },
                     ui.cond, 14f, if (stale || pending > 0) Ui.HEAD else Ui.MUTED).apply { setPadding(ui.dp(6), 0, 0, 0) })
                 isClickable = true
                 contentDescription = null
@@ -631,7 +633,7 @@ class MainActivity : AppCompatActivity() {
             "w_pack" to 1, "w_clock" to 1, "w_apps" to 1, "cartel" to 1, "w_new" to 1,
             "reproductor" to 3, "musica_extras" to 3, "temporizador" to 3, "fondovivo" to 3, "semana" to 3,
             "w_player" to 1, "comparte" to 3, "conciertos" to 3,
-            "apariencia" to 4, "rendimiento" to 4, "dream" to 4, "siempre" to 4, "botones" to 4, "panel" to 4, "ayuda" to 4, "lab" to 4)
+            "apariencia" to 4, "rendimiento" to 4, "dream" to 4, "siempre" to 4, "reposo" to 4, "botones" to 4, "panel" to 4, "ayuda" to 4, "lab" to 4)
     }
     internal var permCelebrated = false
 }
