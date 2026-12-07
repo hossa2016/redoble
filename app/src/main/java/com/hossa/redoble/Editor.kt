@@ -429,7 +429,7 @@ internal fun MainActivity.openEditor() {
                         setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                             override fun onProgressChanged(sb: android.widget.SeekBar, v: Int, fromUser: Boolean) {
                                 pct.text = "${70 + v * 5} %"
-                                sb.stateDescription = "${70 + v * 5} %"
+                                androidx.core.view.ViewCompat.setStateDescription(sb, "${70 + v * 5} %")
                                 // Con TalkBack o teclado no hay «soltar»: se guarda al momento
                                 if (fromUser && !dragSize) { Prefs.setPartScale(this@openEditor, p, 0.7f + v * 0.05f); changed() }
                             }

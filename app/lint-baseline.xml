@@ -78,38 +78,8 @@
             column="47"/>
     </issue>
 
-    <issue
-        id="NewApi"
-        message="Call requires API level 30 (current min is 26): `android.widget.ProgressBar#setStateDescription`"
-        errorLine1="                                sb.stateDescription = &quot;${70 + v * 5} %&quot;"
-        errorLine2="                                   ~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/hossa/redoble/Editor.kt"
-            line="432"
-            column="36"/>
-    </issue>
 
-    <issue
-        id="NewApi"
-        message="Call requires API level 30 (current min is 26): `android.widget.ProgressBar#setStateDescription`"
-        errorLine1="                                sb.stateDescription = &quot;${70 + v * 5} %&quot;"
-        errorLine2="                                                    ~">
-        <location
-            file="src/main/java/com/hossa/redoble/Editor.kt"
-            line="432"
-            column="53"/>
-    </issue>
 
-    <issue
-        id="NewApi"
-        message="Call requires API level 31 (current min is 26): `android.app.WallpaperColors#getColorHints`"
-        errorLine1="                val dark = (wc.colorHints and android.app.WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0"
-        errorLine2="                               ~~~~~~~~~~">
-        <location
-            file="src/main/java/com/hossa/redoble/Themes.kt"
-            line="125"
-            column="32"/>
-    </issue>
 
     <issue
         id="RemoteViewLayout"

@@ -416,7 +416,8 @@ internal fun MainActivity.pageView(key: String, col: LinearLayout) {
     col.addView(plate {
         p.make(this).also { v ->
             // El título ya está arriba: se oculta el de la tarjeta
-            (v as? LinearLayout)?.getChildAt(0)?.takeIf { it.findViewWithTag<View>("titleCol") != null }?.visibility = View.GONE
+            // (solo la fila del título: en páginas que reúnen varias tarjetas, la primera no debe desaparecer entera)
+            (v.findViewWithTag<View>("titleCol")?.parent as? View)?.takeIf { it !== v }?.visibility = View.GONE
         }
     })
 }

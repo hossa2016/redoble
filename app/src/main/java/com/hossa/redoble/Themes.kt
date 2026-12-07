@@ -118,7 +118,7 @@ object Themes {
             Prefs.wallStyle(ctx) == "fade" || Prefs.wallStyle(ctx) == "solid" -> wallColor(ctx, t)
             else -> {
                 // Sin capa detrás: se mira el fondo de pantalla real. Si es claro, letras oscuras.
-                if (Build.VERSION.SDK_INT < 27) return t
+                if (Build.VERSION.SDK_INT < 31) return t  // colorHints es pública desde Android 12
                 val wc = try {
                     android.app.WallpaperManager.getInstance(ctx).getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)
                 } catch (e: Exception) { null } ?: return t

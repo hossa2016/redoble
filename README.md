@@ -15,6 +15,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 ## Nuevo en la 19.8
 
+- 19.8.1: «Pantalla en reposo» vuelve a mostrar Siempre activa; corregidos dos cierres en Android 8–11 (tamaño en el editor y letras según el fondo).
 - Kotlin 2.0, Gradle 8.11 con wrapper y dependencias al día; lint bloquea errores y una prueba revisa que todo texto tenga traducción.
 - Inicio: «Tu semana en música» con el afiche a un toque, y en Xiaomi «Completa tu HyperOS» con el escenario Líquido.
 - Galería: cada escenario muestra cómo queda el reloj encima antes de aplicarlo.
