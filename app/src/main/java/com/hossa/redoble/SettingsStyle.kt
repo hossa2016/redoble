@@ -512,7 +512,7 @@ internal fun MainActivity.themePlate(part: String = "all"): View {
         post { strip.getChildAt(idx)?.let { c -> scrollTo((c.left - (width - c.width) / 2).coerceAtLeast(0), 0) } }
     })
     if (part == "tema") {
-        card.addView(ui.note("Siete estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado."),
+        card.addView(ui.note(I18n.tr(this, "{} estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado.").replace("{}", Themes.ALL.size.toString())),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
         return card
     }
@@ -654,7 +654,7 @@ internal fun MainActivity.colorSwatches(cur: Int, onPick: (Int) -> Unit): View {
 /** Fondo del widget: una capa detrás del reloj y el clima (normal, desvanecida o fija). */
 internal fun MainActivity.widgetBgPlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Fondo del widget"))
+    card.addView(ui.sectionTitle("Tarjeta del widget"))
     val gs = Prefs.widgetStyle(this)
     card.addView(ui.segmented(listOf("orig" to "Sin fondo", "fade" to "Desvanecido", "solid" to "Fijo"), gs) {
         Prefs.setWidgetStyle(this, it); RockWidget.updateAll(this); refreshCard(card)

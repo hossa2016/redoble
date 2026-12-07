@@ -18,10 +18,11 @@ object Prefs {
         Color.parseColor("#FF6A2B"), // Naranja fuego
         Color.parseColor("#C6F03D"), // Lima neón (antes Morado neón: mismo lugar para no mover los guardados)
         Color.parseColor("#3FD0E0"), // Cian eléctrico
-        Color.parseColor("#FF4A3D")  // Rojo neón (antes Magenta punk: mismo lugar para no mover los guardados)
+        Color.parseColor("#9DB8A0"), // Salvia (antes Rojo neón: había 4 rojos; mismo lugar para no mover los guardados)
+        Color.parseColor("#D8C3A5")  // Arena (nuevo, al final)
     )
     val NAMES = arrayOf("Carmín", "Azul", "Plata", "Rojo rock", "Ámbar", "Verde vúmetro",
-        "Naranja fuego", "Lima neón", "Cian eléctrico", "Rojo neón")
+        "Naranja fuego", "Lima neón", "Cian eléctrico", "Salvia", "Arena")
 
     // Apps por defecto (solo se muestran si están instaladas)
     private val DEFAULT_APPS = listOf(
@@ -75,7 +76,13 @@ object Prefs {
 
     // ---- Tema y distribución ----
     fun theme(ctx: Context) = p(ctx).getInt("theme", 0)
-    fun setTheme(ctx: Context, v: Int) = p(ctx).edit().putInt("theme", v).putString("rulePause", Rules.rawSig(ctx)).apply()
+    fun setTheme(ctx: Context, v: Int) {
+        // Los últimos estilos usados (el botón «Estilo» del panel recorre esos, no los 8)
+        val rec = (listOf(v) + recentThemes(ctx).filter { it != v }).take(3)
+        p(ctx).edit().putInt("theme", v).putString("rulePause", Rules.rawSig(ctx)).putString("recentThemes", rec.joinToString(",")).apply()
+    }
+    fun recentThemes(ctx: Context): List<Int> =
+        (p(ctx).getString("recentThemes", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.filter { it in Themes.ALL.indices }
     /** Regla del Setlist del Día en pausa (firma de la regla que estaba activa al elegir a mano). */
     fun rulePause(ctx: Context) = p(ctx).getString("rulePause", "") ?: ""
 

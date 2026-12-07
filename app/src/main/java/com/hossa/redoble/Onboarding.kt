@@ -36,9 +36,9 @@ internal fun MainActivity.onboardingView(): View {
         col.postDelayed({ me.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }, 300)
     })
     val (title, body) = when (step) {
-        0 -> "Elige tu estilo" to "Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras."
+        0 -> "Elige cómo se ve tu pantalla" to I18n.tr(this, "Un escenario pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.").replace("{}", Themes.ALL.size.toString())
         1 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."
-        2 -> "Agrega tu widget" to "El Completo junta hora, clima, música y apps. Hay 14 más para elegir después."
+        2 -> "Agrega tu widget" to I18n.tr(this, "El Completo junta hora, clima, música y apps. Hay {} más para elegir después.").replace("{}", (WidgetCatalog.ALL.size - 1).toString())
         3 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
         else -> "Todo listo" to "Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras."
     }
@@ -48,12 +48,51 @@ internal fun MainActivity.onboardingView(): View {
     val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     when (step) {
         0 -> {
-            // Cuadrícula de 2 columnas: se ven los 7 sin deslizar (ON-4)
+            // Primero los escenarios completos (el resultado «de foto»); al tocar uno se aplica entero
+            content.addView(ui.label("ESCENARIOS"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
+            val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            Gallery.ALL.forEach { l ->
+                val picked = onbLook == l.id
+                strip.addView(LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                    isClickable = true; isFocusable = true
+                    contentDescription = I18n.tr(this@onboardingView, l.name) + ". " + I18n.tr(this@onboardingView, l.desc) +
+                        if (picked) ". " + I18n.tr(this@onboardingView, "Elegido") else ""
+                    addView(android.widget.FrameLayout(this@onboardingView).apply {
+                        clipToOutline = true
+                        foreground = ui.rect(Color.TRANSPARENT, 14f, if (picked) (if (Ui.light) ui.accent else Color.WHITE) else Ui.veil(0x22), if (picked) 2.5f else 1f)
+                        outlineProvider = object : android.view.ViewOutlineProvider() {
+                            override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, ui.dp(14).toFloat()) }
+                        }
+                        VideoScenes.thumb(l.scene)?.let { addView(android.widget.ImageView(this@onboardingView).apply {
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            setImageResource(it); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }, android.widget.FrameLayout.LayoutParams(-1, -1)) }
+                        // Tarjeta de widget de muestra encima de la escena: se ve el resultado, no solo el fondo
+                        addView(miniCard(Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)]),
+                            android.widget.FrameLayout.LayoutParams(-1, ui.dp(46), Gravity.TOP).apply { setMargins(ui.dp(8), ui.dp(14), ui.dp(8), 0) })
+                    }, LinearLayout.LayoutParams(ui.dp(96), ui.dp(150)))
+                    addView(ui.text(l.name, ui.cond, 14f, Ui.HEAD).apply { gravity = Gravity.CENTER; maxLines = 1 },
+                        LinearLayout.LayoutParams(ui.dp(96), -2).apply { topMargin = ui.dp(6) })
+                    setOnClickListener {
+                        Gallery.apply(this@onboardingView, l); onbLook = l.id
+                        val app = applicationContext
+                        Draw.post(app, "escenario") { RockWidget.updateAll(app) }
+                        build()
+                    }
+                }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ui.dp(10) })
+            }
+            content.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) },
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(18) })
+            content.addView(ui.label("O SOLO EL ESTILO"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
+            // Cuadrícula de 2 columnas: se ven todos sin deslizar (ON-4)
             val cur = Themes.saved(this)
             Themes.ALL.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { t -> row.addView(themeTile(t, t.id == cur.id, wide = true) {
-                    Prefs.setTheme(this, t.id); RockWidget.updateAll(this); build()
+                    Prefs.setTheme(this, t.id); onbLook = null
+                    val app = applicationContext
+                    Draw.post(app, "estilo") { RockWidget.updateAll(app) }
+                    build()
                 }, LinearLayout.LayoutParams(0, -2, 1f)) }
                 if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
                 content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
@@ -70,6 +109,18 @@ internal fun MainActivity.onboardingView(): View {
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
             content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto. Tocar su hora abre sus ajustes."),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+            // En HyperOS, lo que congela la hora es el ahorro de batería: se pide ahora, no cuando ya falló
+            if (has && AddFlow.isXiaomi()) {
+                content.addView(ui.note("Para que la hora nunca se congele en HyperOS:",
+                    "1) Ahorro de batería › Sin restricciones.  2) Inicio automático encendido. Son dos toques y se hacen una sola vez."),
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) })
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                row.addView(ui.secondary("Batería").apply { setOnClickListener {
+                    toast("Busca «Ahorro de batería» y elige «Sin restricciones»"); openAppInfo() } }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(ui.secondary("Inicio automático").apply { setOnClickListener { openAutostart() } },
+                    LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(8) })
+                content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+            }
         }
         3 -> {
             val on = Player.enabled(this)
@@ -91,7 +142,7 @@ internal fun MainActivity.onboardingView(): View {
             done(Prefs.city(this).isNotBlank(), if (Prefs.city(this).isNotBlank()) I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")) else "Sin ciudad (puedes ponerla en Widgets › Tus datos)")
             done(RockWidget.hasWidgets(this), if (RockWidget.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")
             done(Player.enabled(this), if (Player.enabled(this)) "Música conectada" else "Música sin conectar (opcional)")
-            content.addView(ui.secondary("Ver los 15 widgets").apply {
+            content.addView(ui.secondary(I18n.tr(this, "Ver los {} widgets").replace("{}", WidgetCatalog.ALL.size.toString())).apply {
                 setOnClickListener { Prefs.setNavTab(this@onboardingView, 1); finishOnboarding() }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         }
@@ -168,7 +219,7 @@ internal fun MainActivity.themeTile(t: Theme, on: Boolean, wide: Boolean = false
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(0, 0, ui.dp(10), 0)
-        contentDescription = if (on) "Tema ${t.name}, elegido" else "Tema ${t.name}"
+        contentDescription = I18n.tr(this@themeTile, if (on) "Tema {}, elegido" else "Tema {}").replace("{}", I18n.tr(this@themeTile, t.name))
         setOnClickListener { if (!on) onPick() }
     }
     val img = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
@@ -186,9 +237,8 @@ internal fun MainActivity.themeTile(t: Theme, on: Boolean, wide: Boolean = false
         foreground = ui.rect(Color.TRANSPARENT, 12f, if (on) (if (Ui.light) ui.accent else Color.WHITE) else Color.argb(0x24, 255, 255, 255), if (on) 2.5f else 1f)
     }
     frame.addView(img, android.widget.FrameLayout.LayoutParams(tw, thH))
-    frame.addView(ui.text(android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date()).replace(Regex("\\s?[aApP]\\.?\\s?[mM]\\.?"), "").trim(),
-        ui.condLight, 26f, t.head).apply { gravity = Gravity.CENTER },
-        android.widget.FrameLayout.LayoutParams(tw, thH))
+    // La hora dentro de una tarjeta como la del widget: se elige viendo el resultado, no solo el fondo
+    frame.addView(miniCard(t), android.widget.FrameLayout.LayoutParams(tw - ui.dp(24), ui.dp(54), Gravity.CENTER))
     frame.addView(View(this).apply { background = ui.rect(t.accent(this@themeTile), 3f) },
         android.widget.FrameLayout.LayoutParams(ui.dp(22), ui.dp(4)).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin = ui.dp(14)
@@ -204,4 +254,13 @@ internal fun MainActivity.themeTile(t: Theme, on: Boolean, wide: Boolean = false
         gravity = Gravity.CENTER; maxLines = 1
     }, LinearLayout.LayoutParams(tw, -2).apply { topMargin = ui.dp(6) })
     return tile
+}
+
+/** Tarjeta de muestra con la hora, con el aspecto del widget de ese tema (vidrio en Líquido). */
+internal fun MainActivity.miniCard(t: Theme): View = android.widget.FrameLayout(this).apply {
+    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    background = if (t.id == Themes.LIQUIDO) androidx.core.content.ContextCompat.getDrawable(this@miniCard, R.drawable.bg_liquid_card)
+        else ui.rect(androidx.core.graphics.ColorUtils.setAlphaComponent(Themes.defaultBg(t), 0xD9), 12f, Color.argb(0x22, 255, 255, 255), 1f)
+    addView(ui.text(android.text.format.DateFormat.getTimeFormat(this@miniCard).format(java.util.Date()).replace(Regex("\\s?[aApP]\\.?\\s?[mM]\\.?"), "").trim(),
+        ui.condLight, 24f, t.head).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1))
 }

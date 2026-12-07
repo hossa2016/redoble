@@ -35,4 +35,10 @@
     <string name="w_full_desc">Hora, clima, música y apps, todo junto.</string>
     <string name="t_aod">Siempre activa</string>
     <string name="t_liquido">Estilo Líquido</string>
+    <string name="l_anim">Prisma Widgets · Animado</string>
+    <string name="l_depth">Prisma Widgets · Profundidad</string>
+    <string name="t_sleep">Dormir</string>
+    <string name="t_music">Música</string>
+    <string name="t_style">Estilo de Prisma</string>
+    <string name="l_media">Prisma Widgets · música del widget</string>
 </resources>

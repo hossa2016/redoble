@@ -21,7 +21,11 @@ object Tiles {
 
     /** Siguiente estilo para todos los widgets. */
     fun nextTheme(ctx: Context) {
-        Prefs.setTheme(ctx, (Prefs.theme(ctx) + 1) % Themes.ALL.size)
+        // Recorre tus últimos estilos (sin sorpresas); si usaste uno solo, pasa al siguiente
+        val rec = Prefs.recentThemes(ctx).sorted()
+        val cur = Prefs.theme(ctx)
+        val next = if (rec.size >= 2) rec[(rec.indexOf(cur) + 1).mod(rec.size)] else (cur + 1) % Themes.ALL.size
+        Prefs.setTheme(ctx, next)
         Graphics.clearIcons()
         val app = ctx.applicationContext
         Thread { try { RockWidget.updateAll(app); Widgets.updateKind(app, Widgets.APPS) } catch (e: Exception) { } }.start()

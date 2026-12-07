@@ -151,7 +151,7 @@ internal fun MainActivity.dreamPlate(): View {
         "Es un protector de pantalla: aparece cuando el teléfono está cargando y se apaga la pantalla (o al ponerlo en su base). " +
         "Muestra tu widget Hora y clima y, si suena música, el reproductor con sus botones. Usa poco brillo y se mueve un poco " +
         "cada minuto para no marcar la pantalla. La pantalla siempre activa de HyperOS no permite widgets de otras apps; esto es lo más parecido."))
-    card.addView(ui.text("Fondo", ui.cond, 16f, Ui.HEAD),
+    card.addView(ui.text("Fondo del protector", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro", "orb" to "Esfera de cristal"), Prefs.dreamBg(this)) {
         Prefs.setDreamBg(this, it); refreshCard(card)

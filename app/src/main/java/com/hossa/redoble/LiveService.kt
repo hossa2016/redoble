@@ -89,7 +89,7 @@ class LiveService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Widget en vivo", NotificationManager.IMPORTANCE_MIN).apply {
+                NotificationChannel(CHANNEL, I18n.tr(this, "Widget en vivo"), NotificationManager.IMPORTANCE_MIN).apply {
                     description = "Mantiene la batería del widget al día"
                     setShowBadge(false)
                 }

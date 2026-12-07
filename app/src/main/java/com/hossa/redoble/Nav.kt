@@ -188,7 +188,7 @@ internal fun MainActivity.homeView(col: LinearLayout) {
 
 // ------------------------------------------------------------------ Estilo (editor unificado)
 
-internal val STYLE_TABS = listOf("estilo" to "Tema", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
+internal val STYLE_TABS = listOf("estilo" to "Tema", "acento" to "Acento", "fondo" to "Fondo de pantalla", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
 
 /** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas.
  *  La vista previa se deja puesta entre un toque y otro (sacarla reinicia el video). */
@@ -350,7 +350,7 @@ internal val PAGES: List<Page> = listOf(
         { a -> if (Player.enabled(a)) Apps.label(a, Prefs.musicApp(a)).ifBlank { I18n.tr(a, "Activo") } else I18n.tr(a, "Conectar ›") }, { it.playerPlate() }),
     Page("temporizador", 3, "Temporizador", R.drawable.ic_moon,
         { a -> if (SleepTimer.left(a) > 0) I18n.tr(a, "{} min").replace("{}", SleepTimer.left(a).toString()) else I18n.tr(a, "Apagado") }, { it.sleepPlate() }),
-    Page("fondovivo", 3, "Fondo vivo", R.drawable.ic_video,
+    Page("fondovivo", 3, "Escena con música", R.drawable.ic_video,
         { a -> I18n.tr(a, if (Prefs.liveStage(a)) "Encendido" else "Apagado") }, { it.stagePlate() }),
     Page("semana", 3, "Tu semana", R.drawable.ic_stat,
         { a -> if (Prefs.tourLog(a)) I18n.tr(a, "{} min esta semana").replace("{}", TourLog.week(a).minutes.toString()) else I18n.tr(a, "Apagado") }, { it.weekPlate() }),

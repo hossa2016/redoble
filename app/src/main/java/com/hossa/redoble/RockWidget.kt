@@ -225,6 +225,7 @@ class RockWidget : AppWidgetProvider() {
                 try {
                     val v = RemoteViews(ctx.packageName, th.layout)
                     v.setImageViewBitmap(R.id.clock_bmp, clockBitmap(ctx, th, playing, full = true))
+                    v.setContentDescription(R.id.clock_bmp, Kit.hm(ctx))
                     mgr.partiallyUpdateAppWidget(id, v)
                 } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
             }
@@ -234,6 +235,7 @@ class RockWidget : AppWidgetProvider() {
                     val v = RemoteViews(ctx.packageName, th.layout)
                     val (w, h) = Widgets.sizeDp(ctx, mgr, id)
                     v.setImageViewBitmap(R.id.clock_bmp, clockBitmap(ctx, th, false, soloTimeSize(ctx, th.family, w, h)))
+                    v.setContentDescription(R.id.clock_bmp, Kit.hm(ctx))
                     mgr.partiallyUpdateAppWidget(id, v)
                 } catch (e: Exception) { ErrorLog.soft(ctx, e, "hora al minuto") }
             }
@@ -496,7 +498,7 @@ class RockWidget : AppWidgetProvider() {
             // Cartel de Gira: la fecha se dibuja como afiche (necesita la imagen, no el reloj del sistema)
             val otherLang = I18n.lang(ctx) != (java.util.Locale.getDefault().language.takeIf { it == "en" || it == "pt" } ?: "es")
             val dateFonts = (fonts && bitmapDate(ctx)) || poster || otherLang
-            twin(v, R.id.day_txt, R.id.day_txt_bmp, !bigDay && dia, dateFonts || custom("dia")) {
+            twin(v, R.id.day_txt, R.id.day_txt_bmp, !bigDay && dia, dateFonts || custom("dia"), fmt(dayFmt)) {
                 TextArt.render(ctx, fmt(dayFmt), sp("dia").title, 13f * sc("dia"), dayColor,
                     S.tls, caps = true, glow = if (th.family == "neon") th.accent2 else 0, maxWidthPx = colW)
             }
@@ -525,6 +527,7 @@ class RockWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.clock_bmp, vis(hora && bmpClock))
             if (hora && bmpClock) {
                 v.setImageViewBitmap(R.id.clock_bmp, clockBitmap(ctx, th, playing, soloTs, full = ed))
+                v.setContentDescription(R.id.clock_bmp, Kit.hm(ctx))
                 if (!preview) armClockCheck(ctx)
             }
             // Completo muy alto: la hora crece un poco para llenar el espacio que sobra
@@ -575,7 +578,7 @@ class RockWidget : AppWidgetProvider() {
                 else TextArt.render(ctx, nowTxt, if (th.family == "lujo") ws.body else ws.med, S.wsize * wk, wInk,
                     caps = th.family == "neon", shadow = S.shadow, maxWidthPx = colW)
             }
-            twin(v, R.id.wx_tomorrow, R.id.wx_tomorrow_bmp, manana && tomorrow.isNotBlank() && !tomInline, fonts || custom("clima")) {
+            twin(v, R.id.wx_tomorrow, R.id.wx_tomorrow_bmp, manana && tomorrow.isNotBlank() && !tomInline, fonts || custom("clima"), tomorrow) {
                 TextArt.render(ctx, tomorrow, if (th.family == "lujo") ws.med else ws.body, S.tomsize * wk, tomInk,
                     S.lls, caps = th.family == "neon" || th.family == "lujo", shadow = true, maxWidthPx = colW)
             }
@@ -678,7 +681,7 @@ class RockWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.row1, vis(filled.isNotEmpty()))
             v.setViewVisibility(R.id.empty, vis(wanted > 0 && filled.isEmpty()))
             v.setViewVisibility(R.id.setlist_head, vis(filled.size > perRow))
-            twin(v, R.id.setlist_title, R.id.setlist_title_bmp, true, fonts) {
+            twin(v, R.id.setlist_title, R.id.setlist_title_bmp, true, fonts, I18n.tr(ctx, "Tus apps")) {
                 TextArt.render(ctx, if (rock) "SETLIST" else "APPS", S.title, if (rock) 15f else 12f, th.head, S.tls, shadow = S.shadow)
             }
             val word = if (filled.size == 1) "app" else "apps"
@@ -779,7 +782,7 @@ class RockWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.batt_txt, bt)
             v.setTextColor(R.id.batt_txt, bc)
             val S = TextArt.spec(th.family)
-            twin(v, R.id.batt_txt, R.id.batt_txt_bmp, true, fonts) {
+            twin(v, R.id.batt_txt, R.id.batt_txt_bmp, true, fonts, I18n.tr(ctx, "Batería") + " " + bt) {
                 TextArt.render(ctx, bt, S.med, maxOf(S.wsize - 2f, 11f), bc, S.lls, shadow = S.shadow)
             }
         }

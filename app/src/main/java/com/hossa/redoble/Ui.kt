@@ -124,9 +124,9 @@ class Ui(val ctx: Context, val accent: Int) {
         includeFontPadding = true
     }
 
-    /** Texto corrido: la misma familia condensada que el resto de los ajustes. */
+    /** Texto corrido: letra no condensada (se lee mejor en textos largos y con letra grande), mínimo 14 sp. */
     fun bodyText(s: CharSequence, color: Int = MUTED, sp: Float = 14f) =
-        text(s, cond, sp + 1f, color).apply { setLineSpacing(0f, 1.12f) }
+        text(s, body, sp.coerceAtLeast(14f), color).apply { setLineSpacing(0f, 1.15f) }
 
     // ---------------- Formas ----------------
     fun rect(color: Int, radiusDp: Float, strokeColor: Int = 0, strokeDp: Float = 0f) = GradientDrawable().apply {
@@ -319,8 +319,8 @@ class Ui(val ctx: Context, val accent: Int) {
     }
 
     fun note(short: String, more: String? = null, color: Int = MUTED, sp: Float = 14f): View {
-        // Ayuda en la misma familia que las etiquetas (condensada), una sola voz tipográfica
-        val t = text(short, cond, sp, color).apply { setLineSpacing(0f, 1.08f) }
+        // Ayuda con letra no condensada (accesibilidad): la condensada queda para títulos y etiquetas
+        val t = text(short, body, sp.coerceAtLeast(14f), color).apply { setLineSpacing(0f, 1.12f) }
         if (more == null) return t
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL

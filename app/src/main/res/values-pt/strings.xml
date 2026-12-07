@@ -34,4 +34,10 @@
     <string name="depth_desc">A hora atrás da pessoa ou objeto da sua foto</string>
     <string name="t_aod">Sempre ativa</string>
     <string name="t_liquido">Estilo Líquido</string>
+    <string name="l_anim">Prisma Widgets · Animado</string>
+    <string name="l_depth">Prisma Widgets · Profundidade</string>
+    <string name="t_sleep">Dormir</string>
+    <string name="t_music">Música</string>
+    <string name="t_style">Estilo do Prisma</string>
+    <string name="l_media">Prisma Widgets · música do widget</string>
 </resources>

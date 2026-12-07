@@ -312,7 +312,7 @@ object Player {
             v.setImageViewBitmap(R.id.player_prev, iconBitmap(ctx, "prev", iconCol, 24))
             v.setImageViewBitmap(R.id.player_next, iconBitmap(ctx, "next", iconCol, 24))
             v.setImageViewBitmap(R.id.player_play, playBitmap(ctx, playing, th, 52))
-            v.setContentDescription(R.id.player_play, if (playing) "Pausar" else "Reproducir")
+            v.setContentDescription(R.id.player_play, I18n.tr(ctx, if (playing) "Pausar" else "Reproducir"))
             v.setOnClickPendingIntent(R.id.player_play, broadcast(ctx, ACTION_PLAY_PAUSE, 201))
             v.setOnClickPendingIntent(R.id.player_next, broadcast(ctx, ACTION_NEXT, 202))
             v.setOnClickPendingIntent(R.id.player_prev, broadcast(ctx, ACTION_PREV, 203))
@@ -331,7 +331,7 @@ object Player {
             txt(R.id.pc_artist, R.id.pc_artist_bmp, artist, S.body, 12f, th.dim, tw)
             v.setImageViewBitmap(R.id.pc_art, artBitmap(ctx, art, th, 46, playing))
             v.setImageViewBitmap(R.id.pc_play, playBitmap(ctx, playing, th, 40))
-            v.setContentDescription(R.id.pc_play, if (playing) "Pausar" else "Reproducir")
+            v.setContentDescription(R.id.pc_play, I18n.tr(ctx, if (playing) "Pausar" else "Reproducir"))
             v.setImageViewBitmap(R.id.pc_next, iconBitmap(ctx, "next", iconCol, 22))
             v.setOnClickPendingIntent(R.id.pc_play, broadcast(ctx, ACTION_PLAY_PAUSE, 211))
             v.setOnClickPendingIntent(R.id.pc_next, broadcast(ctx, ACTION_NEXT, 212))
@@ -418,7 +418,7 @@ object Player {
                 v.setImageViewBitmap(R.id.ws_art, artBitmap(ctx, art, th, 44, playing))
                 v.setImageViewBitmap(R.id.ws_play, playBitmap(ctx, playing, th, 40))
                 v.setImageViewBitmap(R.id.ws_next, iconBitmap(ctx, "next", iconCol, 20))
-                v.setContentDescription(R.id.ws_play, if (playing) "Pausar" else "Reproducir")
+                v.setContentDescription(R.id.ws_play, I18n.tr(ctx, if (playing) "Pausar" else "Reproducir"))
                 play?.let { v.setOnClickPendingIntent(R.id.ws_play, it) }
                 next?.let { v.setOnClickPendingIntent(R.id.ws_next, it) }
                 open?.let { v.setOnClickPendingIntent(R.id.ws_info, it) }
@@ -442,7 +442,7 @@ object Player {
                 v.setImageViewBitmap(R.id.wm_prev, iconBitmap(ctx, "prev", iconCol, 22))
                 v.setImageViewBitmap(R.id.wm_play, playBitmap(ctx, playing, th, if (shortM) 38 else 46))
                 v.setImageViewBitmap(R.id.wm_next, iconBitmap(ctx, "next", iconCol, 22))
-                v.setContentDescription(R.id.wm_play, if (playing) "Pausar" else "Reproducir")
+                v.setContentDescription(R.id.wm_play, I18n.tr(ctx, if (playing) "Pausar" else "Reproducir"))
                 play?.let { v.setOnClickPendingIntent(R.id.wm_play, it) }
                 next?.let { v.setOnClickPendingIntent(R.id.wm_next, it) }
                 prev?.let { v.setOnClickPendingIntent(R.id.wm_prev, it) }
@@ -457,7 +457,7 @@ object Player {
                 v.setImageViewBitmap(R.id.wl_prev, iconBitmap(ctx, "prev", iconCol, 24))
                 v.setImageViewBitmap(R.id.wl_play, playBitmap(ctx, playing, th, 56))
                 v.setImageViewBitmap(R.id.wl_next, iconBitmap(ctx, "next", iconCol, 24))
-                v.setContentDescription(R.id.wl_play, if (playing) "Pausar" else "Reproducir")
+                v.setContentDescription(R.id.wl_play, I18n.tr(ctx, if (playing) "Pausar" else "Reproducir"))
                 play?.let { v.setOnClickPendingIntent(R.id.wl_play, it) }
                 next?.let { v.setOnClickPendingIntent(R.id.wl_next, it) }
                 prev?.let { v.setOnClickPendingIntent(R.id.wl_prev, it) }
@@ -551,7 +551,7 @@ object Player {
             v.setImageViewBitmap(R.id.player_prev, iconBitmap(ctx, "prev", th.dim, 24))
             v.setImageViewBitmap(R.id.player_next, iconBitmap(ctx, "next", th.dim, 24))
             v.setImageViewBitmap(R.id.player_play, playBitmap(ctx, false, th, 52))
-            v.setContentDescription(R.id.player_play, "Abrir tu música")
+            v.setContentDescription(R.id.player_play, I18n.tr(ctx, "Abrir tu música"))
             if (launch != null) for (id in intArrayOf(R.id.player_play, R.id.player_info, R.id.player_head, R.id.player_next, R.id.player_prev))
                 v.setOnClickPendingIntent(id, launch)
         } else {
@@ -565,7 +565,7 @@ object Player {
             txt(R.id.pc_artist, R.id.pc_artist_bmp, artist, S.body, 12f, th.dim, tw)
             v.setImageViewBitmap(R.id.pc_art, artBitmap(ctx, null, th, 46, false))
             v.setImageViewBitmap(R.id.pc_play, playBitmap(ctx, false, th, 40))
-            v.setContentDescription(R.id.pc_play, "Abrir tu música")
+            v.setContentDescription(R.id.pc_play, I18n.tr(ctx, "Abrir tu música"))
             v.setImageViewBitmap(R.id.pc_next, iconBitmap(ctx, "next", iconCol, 22))
             if (launch != null) for (id in intArrayOf(R.id.pc_play, R.id.pc_next, R.id.pc_info)) v.setOnClickPendingIntent(id, launch)
         }

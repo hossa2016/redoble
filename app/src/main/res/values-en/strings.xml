@@ -34,4 +34,10 @@
     <string name="depth_desc">The time behind the person or object in your photo</string>
     <string name="t_aod">Always on</string>
     <string name="t_liquido">Liquid style</string>
+    <string name="l_anim">Prisma Widgets · Animated</string>
+    <string name="l_depth">Prisma Widgets · Depth</string>
+    <string name="t_sleep">Sleep</string>
+    <string name="t_music">Music</string>
+    <string name="t_style">Prisma style</string>
+    <string name="l_media">Prisma Widgets · widget music</string>
 </resources>

@@ -230,7 +230,7 @@ internal fun MainActivity.askSetupCode() {
 /** Fondo vivo: el fondo animado pasa a modo concierto mientras suena música. */
 internal fun MainActivity.stagePlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Fondo vivo"))
+    card.addView(ui.sectionTitle("Escena con música"))
     card.addView(switchRow("El fondo sigue la música", Prefs.liveStage(this)) { on ->
         Prefs.setLiveStage(this, on); Stage.changed(this)
         if (on && Prefs.wallStyle(this) != "anim") toast("Funciona con el fondo «Animado» (Estilo › Fondo)")

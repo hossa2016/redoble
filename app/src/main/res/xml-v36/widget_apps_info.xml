@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 16: este widget no se ofrece en la pantalla de bloqueo (abre apps o datos privados) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:maxResizeWidth="560dp"
+    android:maxResizeHeight="520dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_rock_apps"
+    android:previewLayout="@layout/preview_apps"
+    android:configure="com.hossa.redoble.AppsWidgetConfig"
+    android:widgetFeatures="reconfigurable"
+    android:description="@string/w_apps_desc"
+    android:widgetCategory="home_screen|not_keyguard" />

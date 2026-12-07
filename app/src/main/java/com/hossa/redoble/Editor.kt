@@ -473,8 +473,15 @@ internal fun MainActivity.openEditor() {
                 }
                 panel.addView(label("Letra"), rowLp())
                 panel.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) }, rowLp(6))
-                if (p == "hora" && cur != "tema" && !(Prefs.themeClock(this) && Prefs.liveUpdates(this)))
-                    panel.addView(ui.note("La hora se ve con esta letra cuando está encendida «La hora y la fecha también» (en Estilo › Tema).", sp = 14f), rowLp(6))
+                if (p == "hora" && cur != "tema" && !(Prefs.themeClock(this) && Prefs.liveUpdates(this))) {
+                    // La dependencia se resuelve aquí mismo, sin mandar a otra pestaña
+                    panel.addView(ui.note("La hora con esta letra necesita la actualización en vivo (una notificación fija).", sp = 14f), rowLp(6))
+                    panel.addView(ui.secondary("Activar").apply { setOnClickListener {
+                        Prefs.setThemeFonts(this@openEditor, true); Prefs.setThemeClock(this@openEditor, true)
+                        Prefs.setLiveUpdates(this@openEditor, true); askNotifications(); LiveService.start(this@openEditor)
+                        fillPanel(); changed()
+                    } }, rowLp(6))
+                }
             }
 
             // Color

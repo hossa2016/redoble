@@ -39,6 +39,8 @@ class MainActivity : AppCompatActivity() {
     internal var customOpen = false
     internal var photoOpen = false
     internal var onbStep = 0
+    /** Escenario elegido en el primer paso de la guía (para marcarlo). */
+    internal var onbLook: String? = null
     internal val thumbs = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
     /** Miniaturas de los temas (se dibujan una sola vez, no en cada toque). */
     internal val themeThumbs = HashMap<Int, Bitmap>()
@@ -280,7 +282,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onPause() { pausedAt = System.currentTimeMillis(); super.onPause() }
+    override fun onPause() {
+        pausedAt = System.currentTimeMillis()
+        // Vista previa del selector de widgets con tu estilo (Android 15+), fuera del hilo principal
+        val app = applicationContext
+        Draw.post(app, "vistas previas") { Previews.publish(app) }
+        super.onPause()
+    }
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
