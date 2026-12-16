@@ -620,6 +620,11 @@ object Player {
         return b
     }
 
+    /** Carátula de lo que suena (o null), para los widgets dibujados. */
+    fun nowArt(ctx: Context): Bitmap? = try { controller(ctx)?.metadata?.let { artFor(ctx, it) } } catch (e: Exception) { null }
+    /** Avance de lo que suena (0..1) o -1. */
+    fun nowProgress(ctx: Context): Float = try { progressOf(controller(ctx)) } catch (e: Exception) { -1f }
+
     /** Avance de la canción (0..1) o -1 si no se sabe. Lo usan las pieles Vinilo y Casete. */
     @Volatile private var prog = -1f
     private fun progressOf(c: MediaController?): Float {

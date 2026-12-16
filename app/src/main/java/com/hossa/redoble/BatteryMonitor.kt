@@ -67,6 +67,7 @@ object BatteryMonitor {
 
     private fun refreshLocked(ctx: Context) {
         try { MiniWidget.updateAll(ctx) } catch (e: Exception) { }
+        try { if (Kit.placed(ctx, VialBatteryWidget::class.java)) VialBatteryWidget.updateAll(ctx) } catch (e: Exception) { }
         val mgr = AppWidgetManager.getInstance(ctx)
         // El Completo y el de Hora y clima usan el mismo diseño: se actualizan igual
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java)) + Widgets.ids(ctx, Widgets.CLOCK)

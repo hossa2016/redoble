@@ -513,3 +513,25 @@ internal fun MainActivity.applyBatteryMode(m: String) {
     }
     Stage.changed(this)   // el fondo vuelve a leer el modo
 }
+
+
+internal fun glassLevelLabel(l: Int) = when (l) { 0 -> "Sutil"; 2 -> "Extremo"; else -> "Marcado" }
+
+/** Página Vidrio líquido: cuánto se nota el vidrio en los widgets de vidrio y en el estilo Líquido. */
+internal fun MainActivity.glassPlate(): View {
+    val card = ui.plateCard()
+    card.addView(ui.sectionTitle("Intensidad del vidrio"))
+    card.addView(ui.segmented(listOf("0" to "Sutil", "1" to "Marcado", "2" to "Extremo"), Prefs.glassLevel(this).toString()) { v ->
+        Prefs.setGlassLevel(this, v.toInt()); RockWidget.updateAll(this); refreshCard(card)
+    })
+    card.addView(ui.note(when (Prefs.glassLevel(this)) {
+        0 -> "Vidrio discreto: canto fino y un brillo suave."
+        2 -> "Vidrio a fondo: canto grueso, reflejo rosa y cian bien marcado, brillo fuerte y gotas."
+        else -> "Canto brillante, reflejo de color en los bordes, brillo de luz y gotas."
+    }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    card.addView(ui.note("Se aplica a Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas, y a los widgets dibujados cuando el estilo es Líquido. Android no deja a un widget desenfocar lo que tiene detrás: el vidrio deja ver tu fondo nítido."),
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    card.addView(ui.secondary("Ver los widgets de vidrio").apply { setOnClickListener { pushNav(); screen = "w:lens"; Prefs.setNavTab(this@glassPlate, 1); build() } },
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    return card
+}

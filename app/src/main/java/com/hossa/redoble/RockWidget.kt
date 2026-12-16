@@ -223,6 +223,8 @@ class RockWidget : PrismaProvider() {
             armClockCheck(ctx)
             // La Pila inteligente con la hora de la letra del tema también va al minuto
             try { if (screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { }
+            // Reloj lente con la hora dibujada (la lente la agranda): al minuto, con la pantalla encendida
+            try { if (screenOn(ctx) && Kit.placed(ctx, LensClockWidget::class.java)) LensClockWidget.updateAll(ctx) } catch (e: Exception) { }
             try { if (screenOn(ctx)) { HeadlineWidget.tick(ctx); if (java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { }
             if (!(Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK)) || !screenOn(ctx)) return
             Prefs.setLastDraw(ctx)
@@ -371,6 +373,7 @@ class RockWidget : PrismaProvider() {
             // La firma se guarda al final, solo si el dibujo salió bien (si falla, el próximo aviso reintenta)
             var failed = false
             Widgets.updateKind(ctx, Widgets.PLAYER)
+            try { if (Kit.placed(ctx, GlassPlayerWidget::class.java)) GlassPlayerWidget.updateAll(ctx) } catch (e: Exception) { }
             SmartWidget.updateAll(ctx)
             // Widgets nuevos que muestran la canción
             try { Kit.update(ctx, PedalWidget::class.java); Kit.update(ctx, PixelWidget::class.java) } catch (e: Exception) { }

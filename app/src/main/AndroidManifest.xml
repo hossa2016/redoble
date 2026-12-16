@@ -117,6 +117,62 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_week_info" />
         </receiver>
+        <!-- Vidrio líquido (19.11) -->
+        <receiver
+            android:name=".LensClockWidget"
+            android:exported="true"
+            android:label="@string/w_lens">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lens_info" />
+        </receiver>
+        <receiver
+            android:name=".VialBatteryWidget"
+            android:exported="true"
+            android:label="@string/w_vial">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_vial_info" />
+        </receiver>
+        <receiver
+            android:name=".BubbleWeatherWidget"
+            android:exported="true"
+            android:label="@string/w_bubble">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bubble_info" />
+        </receiver>
+        <receiver
+            android:name=".GlassPlayerWidget"
+            android:exported="true"
+            android:label="@string/w_glassplayer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_glassplayer_info" />
+        </receiver>
+        <receiver
+            android:name=".DropsDockWidget"
+            android:exported="true"
+            android:label="@string/w_drops">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_drops_info" />
+        </receiver>
         <receiver
             android:name=".PixelWidget"
             android:exported="true"

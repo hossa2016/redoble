@@ -12,7 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 
 /**
- * Centro de widgets (auditoría IA-1…4, WG-2, WG-4, WG-7): las 15 piezas siempre
+ * Centro de widgets (auditoría IA-1…4, WG-2, WG-4, WG-7): las 20 piezas siempre
  * visibles con su vista previa y estado, y una ficha por widget con TODO lo suyo.
  */
 object WidgetCatalog {
@@ -59,7 +59,21 @@ object WidgetCatalog {
         Kind("golden", "Hora dorada", "Cuánta luz queda y cuándo empieza la hora dorada.", "4×2", setOf("hora"),
             GoldenWidget::class.java, R.layout.preview_golden, listOf("ciudad")),
         Kind("sleep", "Para dormir", "Música hasta dormir: 15, 30 o 45 minutos.", "2×2", setOf("musica"),
-            SleepWidget::class.java, R.layout.preview_sleep, listOf("musica")))
+            SleepWidget::class.java, R.layout.preview_sleep, listOf("musica")),
+        // Vidrio líquido (19.11): siguen Ajustes › Vidrio líquido (Sutil, Marcado o Extremo)
+        Kind("lens", "Reloj lente", "La hora detrás de una lente de vidrio.", "4×2", setOf("hora"),
+            LensClockWidget::class.java, R.layout.preview_lens, listOf("ciudad"),
+            "Con «Hora y batería en vivo» encendida, la lente agranda la hora de verdad; sin ella, la hora es el reloj del sistema (no gasta) y la lente va encima."),
+        Kind("vial", "Batería en frasco", "La batería como líquido en un frasco de vidrio.", "2×2", setOf("util"),
+            VialBatteryWidget::class.java, R.layout.preview_vial, emptyList(),
+            "Verde con carga, ámbar en la mitad y rojo con poca. Al cargar aparecen el rayo y más burbujas."),
+        Kind("bubble", "Clima burbuja", "El clima dentro de una pompa iridiscente.", "2×2", setOf("hora"),
+            BubbleWeatherWidget::class.java, R.layout.preview_bubble, listOf("ciudad")),
+        Kind("glassplayer", "Reproductor de cristal", "La carátula bajo un cristal y botones de vidrio.", "4×2", setOf("musica"),
+            GlassPlayerWidget::class.java, R.layout.preview_glassplayer, listOf("musica")),
+        Kind("drops", "Accesos en gotas", "Cuatro apps, cada una en una gota de vidrio.", "4×1", setOf("util"),
+            DropsDockWidget::class.java, R.layout.preview_drops, emptyList(),
+            "Muestra las cuatro primeras apps de tu lista de Apps (Widgets › Apps). Una gota vacía abre Prisma para elegirlas."))
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
     fun placedCount(ctx: Context) = ALL.count { it.placed(ctx) }

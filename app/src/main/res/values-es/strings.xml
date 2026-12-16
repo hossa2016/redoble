@@ -40,4 +40,14 @@
     <string name="t_music">Música</string>
     <string name="t_style">Estilo</string>
     <string name="l_media">Prisma Widgets · música del widget</string>
+    <string name="w_lens">Prisma · Reloj lente</string>
+    <string name="w_lens_desc">La hora detrás de una lente de vidrio líquido.</string>
+    <string name="w_vial">Prisma · Batería en frasco</string>
+    <string name="w_vial_desc">La batería como líquido en un frasco de vidrio.</string>
+    <string name="w_bubble">Prisma · Clima burbuja</string>
+    <string name="w_bubble_desc">El clima dentro de una pompa de vidrio iridiscente.</string>
+    <string name="w_glassplayer">Prisma · Reproductor de cristal</string>
+    <string name="w_glassplayer_desc">La canción con su carátula bajo un cristal y botones de vidrio.</string>
+    <string name="w_drops">Prisma · Accesos en gotas</string>
+    <string name="w_drops_desc">Cuatro apps, cada una dentro de una gota de vidrio.</string>
 </resources>

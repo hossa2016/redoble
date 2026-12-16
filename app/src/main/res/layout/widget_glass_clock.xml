@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reloj lente: vidrio dibujado (fondo), la hora como reloj del sistema con el reflejo de color
+     (rosa y cian desplazados) y la lente con las gotas encima. Con «Hora y batería en vivo»
+     la hora va dibujada en el fondo y la lente la agranda. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/glass_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/glass_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no" />
+    <FrameLayout
+        android:id="@+id/glass_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:importantForAccessibility="no">
+        <TextClock
+            android:id="@+id/glass_tc_c"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/intertight_extralight"
+            android:format12Hour="h:mm"
+            android:format24Hour="H:mm"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.03"
+            android:maxLines="1"
+            android:textColor="#9928DCFF"
+            android:textSize="80dp" />
+        <TextClock
+            android:id="@+id/glass_tc_m"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:fontFamily="@font/intertight_extralight"
+            android:format12Hour="h:mm"
+            android:format24Hour="H:mm"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.03"
+            android:maxLines="1"
+            android:textColor="#99FF46BE"
+            android:textSize="80dp" />
+        <TextClock
+            android:id="@+id/glass_tc_w"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="2dp"
+            android:fontFamily="@font/intertight_extralight"
+            android:format12Hour="h:mm"
+            android:format24Hour="H:mm"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.03"
+            android:maxLines="1"
+            android:shadowColor="#5A000028"
+            android:shadowDy="1"
+            android:shadowRadius="8"
+            android:textColor="#FFFFFFFF"
+            android:textSize="80dp" />
+    </FrameLayout>
+    <ImageView
+        android:id="@+id/glass_fg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no" />
+</FrameLayout>

@@ -1,0 +1,452 @@
+package com.hossa.redoble
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toBitmap
+
+/*
+ * Widgets de vidrio líquido (19.11): Reloj lente, Batería en frasco, Clima burbuja,
+ * Reproductor de cristal y Accesos en gotas. Todos se dibujan con [LiquidGlass] y siguen
+ * la intensidad elegida en Ajustes › Vidrio líquido.
+ */
+
+private fun dpx(sz: Kit.Size) = sz.w.toFloat() / sz.wDp
+
+private fun textPaint(ctx: Context, font: Int, size: Float, color: Int = Color.WHITE) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    typeface = Kit.font(ctx, font); textSize = size; this.color = color
+}
+
+// ---------------------------------------------------------------------------- Reloj lente
+
+/**
+ * La hora detrás de una lente de vidrio. Con «Hora y batería en vivo» la hora se dibuja y la
+ * lente la agranda de verdad; sin ella, la hora es un reloj del sistema (avanza solo, no gasta)
+ * con el reflejo de color, y la lente va encima.
+ */
+class LensClockWidget : CanvasWidget() {
+    override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val sz = Kit.size(ctx, mgr, id, 280, 150)
+        val lv = LiquidGlass.level(ctx)
+        val live = Prefs.liveUpdates(ctx) && LiveService.running
+        val d = dpx(sz)
+        val ts = minOf((sz.hDp - 46) * 0.95f, (sz.wDp - 40) / 2.75f).coerceIn(28f, 150f)
+        val geo = geometry(ctx, ts * d, d)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_glass_clock)
+        v.setImageViewBitmap(R.id.glass_bg, background(ctx, sz, lv, live, geo))
+        v.setImageViewBitmap(R.id.glass_fg, overlay(sz, lv, geo))
+        for (tc in intArrayOf(R.id.glass_tc_c, R.id.glass_tc_m, R.id.glass_tc_w)) v.setTextViewTextSize(tc, TypedValue.COMPLEX_UNIT_DIP, ts)
+        v.setViewVisibility(R.id.glass_time, if (live) View.GONE else View.VISIBLE)
+        val fringe = if (lv.chroma > 0) View.VISIBLE else View.GONE
+        v.setViewVisibility(R.id.glass_tc_c, fringe); v.setViewVisibility(R.id.glass_tc_m, fringe)
+        v.setTextColor(R.id.glass_tc_m, ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, minOf(255, (lv.chroma * 1.25f).toInt())))
+        v.setTextColor(R.id.glass_tc_c, ColorUtils.setAlphaComponent(LiquidGlass.CYAN, minOf(255, (lv.chroma * 1.25f).toInt())))
+        v.setContentDescription(R.id.glass_root, Kit.hm(ctx) + ", " + dateLine(ctx))
+        v.setOnClickPendingIntent(R.id.glass_root, Kit.alarms(ctx, 720))
+        Kit.push(mgr, id, v)
+    }
+
+    /** Dónde va la hora y la lente (iguales en el dibujo y en el reloj del sistema). */
+    class Geo(val paint: Paint, val x: Float, val base: Float, val cx: Float, val cy: Float, val rad: Float)
+
+    companion object {
+        fun updateAll(ctx: Context) = Kit.update(ctx, LensClockWidget::class.java)
+
+        private fun geometry(ctx: Context, px: Float, d: Float): Geo {
+            val p = textPaint(ctx, R.font.intertight_extralight, px).apply { letterSpacing = -0.03f }
+            val fm = p.fontMetrics
+            val x = 18f * d; val top = 6f * d
+            val base = top - fm.ascent
+            val tw = p.measureText(Kit.hm(ctx))
+            return Geo(p, x, base, x + tw * 0.7f, top + (-fm.ascent) * 0.6f, px * 0.46f)
+        }
+
+        private fun dateLine(ctx: Context): String {
+            val loc = I18n.locale(ctx)
+            val pat = android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM")
+            val date = java.text.SimpleDateFormat(pat, loc).format(java.util.Date()).replaceFirstChar { it.titlecase(loc) }
+            return if (Prefs.weatherAt(ctx) > 0L) "$date · ${Prefs.weatherTemp(ctx)}°" else date
+        }
+
+        private fun background(ctx: Context, sz: Kit.Size, lv: LiquidGlass.Level, live: Boolean, g: Geo): Bitmap {
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h)
+            val d = dpx(sz)
+            if (live) {
+                // La hora dibujada, con un hueco donde va la lente…
+                val t = Kit.hm(ctx)
+                val layer = c.saveLayer(rect, null)
+                LiquidGlass.chromaText(c, t, g.x, g.base, g.paint, lv)
+                LiquidGlass.punch(c, g.cx, g.cy, g.rad)
+                c.restoreToCount(layer)
+                // …y dentro de la lente, la misma hora un 32 % más grande
+                c.save()
+                c.clipPath(Path().apply { addCircle(g.cx, g.cy, g.rad, Path.Direction.CW) })
+                c.scale(1.32f, 1.32f, g.cx, g.cy)
+                LiquidGlass.chromaText(c, t, g.x, g.base, g.paint, lv)
+                c.restore()
+            }
+            val small = textPaint(ctx, R.font.inter_medium, 13.5f * d)
+            Kit.fit(small, dateLine(ctx), 13.5f * d, rect.width() - 40f * d)
+            val y = rect.bottom - 16f * d
+            if (y - small.textSize > g.base) LiquidGlass.chromaText(c, Kit.ellipsize(small, dateLine(ctx), rect.width() - 40f * d), g.x + 4f * d, y, small,
+                LiquidGlass.Level(0, 0, 0, 0f, 0, false, 0))
+            return out
+        }
+
+        /** La lente y las gotas van encima de la hora. */
+        private fun overlay(sz: Kit.Size, lv: LiquidGlass.Level, g: Geo): Bitmap {
+            val out = Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(out)
+            if (lv.chroma > 0 || lv.drops) LiquidGlass.lens(c, g.cx, g.cy, g.rad, lv, fill = 18)
+            val m = minOf(sz.w, sz.h) * 0.035f
+            LiquidGlass.drops(c, RectF(m, m, sz.w - m, sz.h - m), lv)
+            return out
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- Batería en frasco
+
+/** La batería como líquido en un frasco de vidrio: sube y baja, con burbujas y el rayo al cargar. */
+class VialBatteryWidget : CanvasWidget() {
+    override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val sz = Kit.size(ctx, mgr, id, 150, 150)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
+        val lvl = BatteryMonitor.level(ctx).coerceAtLeast(0)
+        val chg = BatteryMonitor.isCharging(ctx)
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, lvl, chg))
+        val i = Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val pi = if (i.resolveActivity(ctx.packageManager) != null)
+            PendingIntent.getActivity(ctx, 730, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        else Kit.openApp(ctx, 730)
+        Kit.hot(v, pi, emptyList())
+        v.setViewVisibility(R.id.hot_row, View.GONE)
+        v.setContentDescription(R.id.hot_top, I18n.tr(ctx, "Batería") + " $lvl %" + if (chg) ", " + I18n.tr(ctx, "cargando") else "")
+        Kit.push(mgr, id, v)
+    }
+
+    companion object {
+        fun updateAll(ctx: Context) = Kit.update(ctx, VialBatteryWidget::class.java)
+
+        private fun draw(ctx: Context, sz: Kit.Size, level: Int, charging: Boolean): Bitmap {
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
+            val lv = LiquidGlass.level(ctx)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val vw = minOf(rect.width() * 0.32f, rect.height() * 0.36f)
+            val vh = rect.height() * 0.64f
+            val vial = RectF(rect.centerX() - vw / 2, rect.top + rect.height() * 0.09f, rect.centerX() + vw / 2, rect.top + rect.height() * 0.09f + vh)
+            val vr = vw / 2f
+            val path = Path().apply { addRoundRect(vial, vr, vr, Path.Direction.CW) }
+            p.color = Color.argb(20, 255, 255, 255); c.drawPath(path, p)
+            c.save(); c.clipPath(path)
+            // Líquido: verde con carga, ámbar en la mitad, rojo con poca
+            val (hi, mid, lo) = when {
+                level <= 20 -> Triple(0xFFFF9C8A.toInt(), 0xFFF0473A.toInt(), 0xFF9C1F2B.toInt())
+                level <= 50 -> Triple(0xFFFFE08A.toInt(), 0xFFF2B33A.toInt(), 0xFFB0701A.toInt())
+                else -> Triple(0xFF7DFFB2.toInt(), 0xFF21C97A.toInt(), 0xFF0F8F62.toInt())
+            }
+            val top = vial.bottom - vh * (level.coerceIn(3, 100) / 100f)
+            p.shader = LinearGradient(0f, top, 0f, vial.bottom, intArrayOf(hi, mid, lo), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            val wave = vw * 0.09f
+            val liquid = Path().apply {
+                moveTo(vial.left, top)
+                quadTo(vial.left + vw * 0.25f, top - wave, vial.centerX(), top)
+                quadTo(vial.left + vw * 0.75f, top + wave, vial.right, top)
+                lineTo(vial.right, vial.bottom); lineTo(vial.left, vial.bottom); close()
+            }
+            c.drawPath(liquid, p); p.shader = null
+            // Menisco: línea de luz en la superficie
+            p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, vw * 0.035f); p.color = Color.argb(200, 255, 255, 255)
+            c.drawPath(Path().apply {
+                moveTo(vial.left, top); quadTo(vial.left + vw * 0.25f, top - wave, vial.centerX(), top)
+                quadTo(vial.left + vw * 0.75f, top + wave, vial.right, top)
+            }, p)
+            p.style = Paint.Style.FILL
+            // Burbujas (cambian de lugar con el minuto)
+            val rnd = java.util.Random(System.currentTimeMillis() / 60_000L)
+            repeat(if (charging) 6 else 3) {
+                val by = top + (vial.bottom - top) * (0.15f + rnd.nextFloat() * 0.8f)
+                if (by < vial.bottom - 4) LiquidGlass.drop(c, vial.left + vw * (0.25f + rnd.nextFloat() * 0.5f), by, vw * (0.05f + rnd.nextFloat() * 0.06f), 0.85f)
+            }
+            // Brillo vertical del frasco
+            p.shader = LinearGradient(0f, vial.top, 0f, vial.bottom, Color.argb(215, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawRoundRect(RectF(vial.left + vw * 0.14f, vial.top + vw * 0.2f, vial.left + vw * 0.27f, vial.bottom - vw * 0.25f), vw, vw, p)
+            p.shader = null
+            if (charging) {
+                p.color = Color.argb(235, 255, 255, 255)
+                val bx = vial.centerX(); val by = vial.centerY(); val s = vw * 0.32f
+                c.drawPath(Path().apply {
+                    moveTo(bx + s * 0.2f, by - s); lineTo(bx - s * 0.55f, by + s * 0.12f); lineTo(bx - s * 0.02f, by + s * 0.12f)
+                    lineTo(bx - s * 0.2f, by + s); lineTo(bx + s * 0.55f, by - s * 0.12f); lineTo(bx + s * 0.02f, by - s * 0.12f); close()
+                }, p)
+            }
+            c.restore()
+            // Canto del frasco con el reflejo de color
+            if (lv.chroma > 0) {
+                val dx = maxOf(1.5f, vw * 0.045f)
+                p.style = Paint.Style.STROKE; p.strokeWidth = dx * 2
+                c.save(); c.clipPath(path)
+                p.color = ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, lv.chroma); c.save(); c.translate(dx, 0f); c.drawPath(path, p); c.restore()
+                p.color = ColorUtils.setAlphaComponent(LiquidGlass.CYAN, lv.chroma); c.save(); c.translate(-dx, 0f); c.drawPath(path, p); c.restore()
+                c.restore()
+            }
+            p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, vw * 0.03f); p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
+            c.drawPath(path, p); p.style = Paint.Style.FILL
+            val t = textPaint(ctx, R.font.inter_semibold, rect.height() * 0.13f).apply { textAlign = Paint.Align.CENTER }
+            LiquidGlass.chromaText(c, "$level %", rect.centerX(), rect.bottom - rect.height() * 0.07f, t, lv)
+            return out
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- Clima burbuja
+
+/** El clima dentro de una pompa iridiscente, con la temperatura debajo. */
+class BubbleWeatherWidget : CanvasWidget() {
+    override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val sz = Kit.size(ctx, mgr, id, 150, 150)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz))
+        Kit.hot(v, Kit.openApp(ctx, 740) { putExtra("ficha", "bubble") }, emptyList())
+        v.setViewVisibility(R.id.hot_row, View.GONE)
+        v.setContentDescription(R.id.hot_top, if (Prefs.weatherAt(ctx) > 0L) WeatherPhrase.build(ctx) else I18n.tr(ctx, "Elige tu ciudad en Prisma para ver el clima"))
+        Kit.push(mgr, id, v)
+    }
+
+    companion object {
+        fun updateAll(ctx: Context) = Kit.update(ctx, BubbleWeatherWidget::class.java)
+
+        private fun draw(ctx: Context, sz: Kit.Size): Bitmap {
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
+            val lv = LiquidGlass.level(ctx)
+            val has = Prefs.weatherAt(ctx) > 0L
+            val rad = minOf(rect.width(), rect.height()) * 0.31f
+            val cx = rect.centerX(); val cy = rect.top + rect.height() * 0.42f
+            LiquidGlass.lens(c, cx, cy, rad, lv, fill = 26)
+            LiquidGlass.iridescent(c, cx, cy, rad, lv)
+            icon(c, if (has) Prefs.weatherCode(ctx) else -1, cx, cy, rad * 0.55f)
+            // Brillo de la pompa por encima del dibujo
+            LiquidGlass.drop(c, cx - rad * 0.42f, cy - rad * 0.48f, rad * 0.12f, 0.9f)
+            val t = textPaint(ctx, R.font.intertight_extralight, rect.height() * 0.2f).apply { textAlign = Paint.Align.CENTER }
+            val label = if (has) "${Prefs.weatherTemp(ctx)}°" else "—"
+            LiquidGlass.chromaText(c, label, cx, rect.bottom - rect.height() * 0.07f, t, lv)
+            return out
+        }
+
+        /** Ícono del clima (códigos WMO): sol, nubes, lluvia, nieve o tormenta. */
+        private fun icon(c: Canvas, code: Int, cx: Float, cy: Float, s: Float) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val sun = 0xFFFFE27A.toInt()
+            fun cloud(x: Float, y: Float, k: Float, col: Int) {
+                p.style = Paint.Style.FILL; p.color = col
+                c.drawCircle(x - k * 0.45f, y + k * 0.08f, k * 0.38f, p)
+                c.drawCircle(x + k * 0.05f, y - k * 0.12f, k * 0.5f, p)
+                c.drawCircle(x + k * 0.5f, y + k * 0.12f, k * 0.34f, p)
+                c.drawRoundRect(RectF(x - k * 0.83f, y + k * 0.05f, x + k * 0.84f, y + k * 0.46f), k * 0.2f, k * 0.2f, p)
+            }
+            fun sunAt(x: Float, y: Float, k: Float) {
+                p.style = Paint.Style.STROKE; p.strokeWidth = k * 0.14f; p.strokeCap = Paint.Cap.ROUND; p.color = sun
+                p.setShadowLayer(k * 0.4f, 0f, 0f, Color.argb(200, 255, 214, 90))
+                c.drawCircle(x, y, k * 0.42f, p)
+                for (i in 0 until 8) {
+                    val a = Math.toRadians(i * 45.0)
+                    c.drawLine(x + (k * 0.66f * Math.cos(a)).toFloat(), y + (k * 0.66f * Math.sin(a)).toFloat(),
+                        x + (k * 0.9f * Math.cos(a)).toFloat(), y + (k * 0.9f * Math.sin(a)).toFloat(), p)
+                }
+                p.clearShadowLayer()
+            }
+            when (code) {
+                0, 1 -> sunAt(cx, cy, s)
+                2 -> { sunAt(cx - s * 0.3f, cy - s * 0.3f, s * 0.7f); cloud(cx + s * 0.1f, cy + s * 0.12f, s * 0.8f, Color.argb(235, 255, 255, 255)) }
+                in 51..67, in 80..82 -> {
+                    cloud(cx, cy - s * 0.25f, s * 0.85f, Color.argb(230, 220, 232, 255))
+                    p.style = Paint.Style.STROKE; p.strokeWidth = s * 0.11f; p.strokeCap = Paint.Cap.ROUND; p.color = 0xFF7FD4FF.toInt()
+                    for (i in -1..1) c.drawLine(cx + i * s * 0.38f, cy + s * 0.42f, cx + i * s * 0.38f - s * 0.12f, cy + s * 0.75f, p)
+                }
+                in 71..77, 85, 86 -> {
+                    cloud(cx, cy - s * 0.25f, s * 0.85f, Color.argb(230, 235, 240, 255))
+                    p.style = Paint.Style.FILL; p.color = Color.WHITE
+                    for (i in -1..1) c.drawCircle(cx + i * s * 0.38f, cy + s * 0.62f, s * 0.08f, p)
+                }
+                in 95..99 -> {
+                    cloud(cx, cy - s * 0.25f, s * 0.85f, Color.argb(225, 190, 196, 230))
+                    p.style = Paint.Style.FILL; p.color = sun
+                    c.drawPath(Path().apply {
+                        moveTo(cx + s * 0.08f, cy + s * 0.2f); lineTo(cx - s * 0.22f, cy + s * 0.62f); lineTo(cx, cy + s * 0.62f)
+                        lineTo(cx - s * 0.1f, cy + s * 0.95f); lineTo(cx + s * 0.25f, cy + s * 0.48f); lineTo(cx + s * 0.02f, cy + s * 0.48f); close()
+                    }, p)
+                }
+                -1 -> cloud(cx, cy, s * 0.85f, Color.argb(120, 255, 255, 255))
+                else -> cloud(cx, cy, s * 0.9f, Color.argb(235, 235, 240, 255))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- Reproductor de cristal
+
+/** La carátula bajo un cristal, el avance como un tubo de líquido y botones de vidrio. */
+class GlassPlayerWidget : CanvasWidget() {
+    override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val sz = Kit.size(ctx, mgr, id, 280, 150)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
+        val track = Player.nowTrack(ctx)
+        val playing = Player.playingNow(ctx)
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, track, playing))
+        Kit.hot(v, Kit.musicApp(ctx, 750), listOf(
+            Kit.action(ctx, 751, Player.ACTION_PREV), Kit.action(ctx, 752, Player.ACTION_PLAY_PAUSE), Kit.action(ctx, 753, Player.ACTION_NEXT)))
+        v.setContentDescription(R.id.hot_top, track?.let { "${it.first}, ${it.second}" } ?: I18n.tr(ctx, "Nada sonando"))
+        v.setContentDescription(R.id.hot0, I18n.tr(ctx, "Anterior"))
+        v.setContentDescription(R.id.hot1, I18n.tr(ctx, if (playing) "Pausa" else "Reproducir"))
+        v.setContentDescription(R.id.hot2, I18n.tr(ctx, "Siguiente"))
+        Kit.push(mgr, id, v)
+    }
+
+    companion object {
+        fun updateAll(ctx: Context) = Kit.update(ctx, GlassPlayerWidget::class.java)
+
+        private fun draw(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean): Bitmap {
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h)
+            val lv = LiquidGlass.level(ctx)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val pad = rect.height() * 0.1f
+            val cs = rect.height() * 0.42f
+            val cover = RectF(rect.left + pad, rect.top + pad, rect.left + pad + cs, rect.top + pad + cs)
+            val cr = cs * 0.28f
+            val coverPath = Path().apply { addRoundRect(cover, cr, cr, Path.Direction.CW) }
+            // Carátula (recortada al centro) o un degradado si no hay
+            c.save(); c.clipPath(coverPath)
+            val art = if (track != null) Player.nowArt(ctx) else null
+            if (art != null && !art.isRecycled) {
+                val k = maxOf(cs / art.width, cs / art.height)
+                val dw = art.width * k; val dh = art.height * k
+                c.drawBitmap(art, null, RectF(cover.centerX() - dw / 2, cover.centerY() - dh / 2, cover.centerX() + dw / 2, cover.centerY() + dh / 2),
+                    Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+            } else {
+                p.shader = android.graphics.RadialGradient(cover.left + cs * 0.7f, cover.top + cs * 0.3f, cs,
+                    intArrayOf(0xFFFFB86B.toInt(), 0xFFE0455F.toInt(), 0xFF4A1F6B.toInt()), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+                c.drawRect(cover, p); p.shader = null
+            }
+            // El cristal encima de la carátula: reflejo curvo arriba
+            p.shader = LinearGradient(0f, cover.top, 0f, cover.top + cs * 0.5f, Color.argb(140, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawOval(RectF(cover.left - cs * 0.15f, cover.top - cs * 0.35f, cover.right + cs * 0.1f, cover.top + cs * 0.42f), p)
+            p.shader = null
+            if (lv.chroma > 0) {
+                val dx = maxOf(1.5f, cs * 0.03f)
+                p.style = Paint.Style.STROKE; p.strokeWidth = dx * 2
+                p.color = ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, lv.chroma); c.save(); c.translate(dx, 0f); c.drawPath(coverPath, p); c.restore()
+                p.color = ColorUtils.setAlphaComponent(LiquidGlass.CYAN, lv.chroma); c.save(); c.translate(-dx, 0f); c.drawPath(coverPath, p); c.restore()
+                p.style = Paint.Style.FILL
+            }
+            c.restore()
+            p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, cs * 0.02f); p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
+            c.drawPath(coverPath, p); p.style = Paint.Style.FILL
+            // Título, artista y el avance como tubo de líquido
+            val tx = cover.right + pad * 0.9f
+            val tw = rect.right - pad - tx
+            val title = textPaint(ctx, R.font.inter_semibold, cs * 0.24f)
+            val artist = textPaint(ctx, R.font.inter_regular, cs * 0.19f, Color.argb(215, 255, 255, 255))
+            val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando")
+            val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
+            LiquidGlass.chromaText(c, Kit.ellipsize(title, t1, tw), tx, cover.top + cs * 0.3f, title, LiquidGlass.Level(0, 0, 0, 0f, 0, false, 0))
+            c.drawText(Kit.ellipsize(artist, t2, tw), tx, cover.top + cs * 0.56f, artist)
+            val th = cs * 0.15f
+            val tube = RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
+            p.color = Color.argb(30, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
+            val prog = Player.nowProgress(ctx)
+            if (prog > 0f) {
+                val fill = RectF(tube.left, tube.top, tube.left + tube.width() * prog, tube.bottom)
+                p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(0xFFFFD0F0.toInt(), 0xFFFF5FC0.toInt(), 0xFFB8278C.toInt()), null, Shader.TileMode.CLAMP)
+                c.drawRoundRect(fill, th, th, p); p.shader = null
+                LiquidGlass.drop(c, fill.right - th * 0.4f, tube.centerY(), th * 0.46f)
+            }
+            p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, th * 0.1f); p.color = Color.argb(150, 255, 255, 255)
+            c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
+            // Botones de vidrio, uno en el centro de cada tercio (las zonas táctiles son esos tercios)
+            val ph = rect.height() * 0.27f
+            val cyB = rect.top + rect.height() * 0.77f
+            for (i in 0..2) {
+                val bx = rect.left + rect.width() * (i + 0.5f) / 3f
+                val pw = if (i == 1) ph * 1.6f else ph * 1.2f
+                val pr = RectF(bx - pw / 2, cyB - ph / 2, bx + pw / 2, cyB + ph / 2)
+                LiquidGlass.body(c, pr, ph / 2, LiquidGlass.INK_BASE, lv)
+                p.color = Color.WHITE; p.style = Paint.Style.FILL
+                val s = ph * 0.22f
+                when (i) {
+                    0 -> { c.drawPath(Path().apply { moveTo(bx + s * 0.8f, cyB - s); lineTo(bx - s * 0.4f, cyB); lineTo(bx + s * 0.8f, cyB + s); close() }, p)
+                        c.drawRect(bx - s * 0.85f, cyB - s, bx - s * 0.55f, cyB + s, p) }
+                    1 -> if (playing) { c.drawRoundRect(RectF(bx - s * 0.8f, cyB - s, bx - s * 0.3f, cyB + s), s * 0.15f, s * 0.15f, p)
+                        c.drawRoundRect(RectF(bx + s * 0.3f, cyB - s, bx + s * 0.8f, cyB + s), s * 0.15f, s * 0.15f, p) }
+                        else c.drawPath(Path().apply { moveTo(bx - s * 0.6f, cyB - s * 1.05f); lineTo(bx + s * 1.0f, cyB); lineTo(bx - s * 0.6f, cyB + s * 1.05f); close() }, p)
+                    else -> { c.drawPath(Path().apply { moveTo(bx - s * 0.8f, cyB - s); lineTo(bx + s * 0.4f, cyB); lineTo(bx - s * 0.8f, cyB + s); close() }, p)
+                        c.drawRect(bx + s * 0.55f, cyB - s, bx + s * 0.85f, cyB + s, p) }
+                }
+            }
+            if (lv.drops) LiquidGlass.drop(c, rect.right - rect.height() * 0.13f, rect.top + rect.height() * 0.15f, rect.height() * 0.04f)
+            return out
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- Accesos en gotas
+
+/** Cuatro apps, cada una dentro de una gota de vidrio (las cuatro primeras de tus apps). */
+class DropsDockWidget : CanvasWidget() {
+    override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val sz = Kit.size(ctx, mgr, id, 280, 80)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
+        val pm = ctx.packageManager
+        val apps = (0 until 4).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps))
+        val pick = Kit.openApp(ctx, 760) { putExtra("ficha", "drops") }
+        Kit.hot(v, null, apps.mapIndexed { i, pkg ->
+            pkg?.let { pm.getLaunchIntentForPackage(it)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                ?.let { PendingIntent.getActivity(ctx, 761 + i + (id % 20) * 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) } ?: pick
+        })
+        intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3).forEachIndexed { i, h ->
+            v.setContentDescription(h, apps[i]?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Elegir apps"))
+        }
+        Kit.push(mgr, id, v)
+    }
+
+    companion object {
+        fun updateAll(ctx: Context) = Kit.update(ctx, DropsDockWidget::class.java)
+
+        private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>): Bitmap {
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, round = true)
+            val lv = LiquidGlass.level(ctx)
+            val step = rect.width() / 4f
+            val rad = minOf(step * 0.36f, rect.height() * 0.36f)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            apps.forEachIndexed { i, pkg ->
+                val cx = rect.left + step * (i + 0.5f); val cy = rect.centerY()
+                val circle = Path().apply { addCircle(cx, cy, rad, Path.Direction.CW) }
+                val icon = pkg?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap((rad * 2).toInt(), (rad * 2).toInt()) } catch (e: Exception) { null } }
+                if (icon != null) {
+                    c.save(); c.clipPath(circle)
+                    c.drawBitmap(icon, null, RectF(cx - rad, cy - rad, cx + rad, cy + rad), Paint(Paint.FILTER_BITMAP_FLAG))
+                    c.restore()
+                } else {
+                    p.style = Paint.Style.STROKE; p.strokeWidth = rad * 0.1f; p.strokeCap = Paint.Cap.ROUND; p.color = Color.argb(220, 255, 255, 255)
+                    c.drawLine(cx - rad * 0.32f, cy, cx + rad * 0.32f, cy, p); c.drawLine(cx, cy - rad * 0.32f, cx, cy + rad * 0.32f, p)
+                    p.style = Paint.Style.FILL
+                }
+                LiquidGlass.lens(c, cx, cy, rad, lv, fill = if (icon != null) 8 else 34)
+            }
+            return out
+        }
+    }
+}

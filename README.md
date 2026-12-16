@@ -13,6 +13,12 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 - **Fondos animados** y fondos fijos a partir de tus fotos (recorte, zoom y oscurecido).
 - **Actualización en vivo** opcional: batería al instante y hora con la letra del tema (pide una notificación fija).
 
+## Nuevo en la 19.11
+
+- **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
+- **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- **Reloj lente:** con «Hora y batería en vivo» la lente agranda la hora de verdad; sin ella, la hora es el reloj del sistema con el reflejo de color, sin gastar batería.
+
 ## Nuevo en la 19.10
 
 - 19.10.1: «Battery» ya no sale como «Drums» en inglés; abrir la app nunca espera al dibujo (sin riesgo de congelarse); el fondo va siempre al ritmo del video (sin tirones) y no se deforma en tablets y plegables; el modo de batería se aplica al momento; la batería ya no se lee como 0 % en teléfonos que no la informan; Ligero y la hora en vivo ya no se contradicen.

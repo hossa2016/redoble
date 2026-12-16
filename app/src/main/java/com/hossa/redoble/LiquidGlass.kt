@@ -1,0 +1,199 @@
+package com.hossa.redoble
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.SweepGradient
+import androidx.core.graphics.ColorUtils
+
+/**
+ * Vidrio líquido marcado (19.11): cinco capas que se dibujan una encima de otra.
+ * 1 cuerpo translúcido · 2 bisel grueso · 3 reflejo de color (rosa / cian, como un prisma)
+ * · 4 brillo de luz · 5 gotas y lente. Android no deja a un widget desenfocar lo que tiene
+ * detrás: el efecto sale de estas capas sobre el fondo nítido.
+ *
+ * Intensidad (Ajustes › Vidrio líquido): 0 Sutil (lo de antes), 1 Marcado (de fábrica), 2 Extremo.
+ */
+object LiquidGlass {
+    const val MAGENTA = 0xFFFF46BE.toInt()
+    const val CYAN = 0xFF28DCFF.toInt()
+
+    /** Cuánto se nota cada capa. [cx]: separación del reflejo de color, en fracción del lado corto. */
+    class Level(val fill: Int, val rim: Int, val chroma: Int, val cx: Float, val spec: Int, val drops: Boolean, val legib: Int)
+
+    private val LEVELS = arrayOf(
+        Level(fill = 46, rim = 115, chroma = 0, cx = 0f, spec = 56, drops = false, legib = 0x73),
+        Level(fill = 41, rim = 235, chroma = 120, cx = 0.010f, spec = 110, drops = true, legib = 0x5C),
+        Level(fill = 52, rim = 255, chroma = 205, cx = 0.015f, spec = 155, drops = true, legib = 0x44))
+
+    fun level(ctx: Context): Level = LEVELS[Prefs.glassLevel(ctx).coerceIn(0, 2)]
+
+    /** Color de la capa que hace legible el texto blanco sobre cualquier fondo. */
+    const val INK_BASE = 0xFF0E1230.toInt()
+
+    private fun minSide(r: RectF) = minOf(r.width(), r.height())
+    private fun rr(rect: RectF, r: Float) = Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) }
+
+    /** La tarjeta de vidrio completa (capas 1 a 4). [base]: color de la capa de legibilidad. */
+    fun body(c: Canvas, rect: RectF, r: Float, base: Int, lv: Level) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val m = minSide(rect)
+        val sw = maxOf(1.5f, m / 110f)
+        val clip = rr(rect, r)
+        // 1 · Cuerpo: capa de legibilidad + vidrio blanco en diagonal
+        p.color = ColorUtils.setAlphaComponent(base, lv.legib)
+        c.drawPath(clip, p)
+        p.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+            intArrayOf(Color.argb(lv.fill * 2, 255, 255, 255), Color.argb(lv.fill / 2, 255, 255, 255), Color.argb(lv.fill, 255, 255, 255)),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(clip, p)
+        c.save(); c.clipPath(clip)
+        // 4 · Brillo de luz: una «ventana» grande arriba a la izquierda (elipse aplastada)
+        val sr = rect.width() * 0.62f
+        val g = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(lv.spec, 255, 255, 255), Color.argb(0, 255, 255, 255)),
+            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+        g.setLocalMatrix(Matrix().apply { setScale(sr, sr * 0.58f); postTranslate(rect.left + rect.width() * 0.18f, rect.top - rect.height() * 0.12f) })
+        p.shader = g; c.drawRect(rect, p)
+        // 2 · Bisel: luz que sube desde el canto de abajo
+        p.shader = LinearGradient(0f, rect.bottom, 0f, rect.bottom - rect.height() * 0.32f,
+            Color.argb((lv.rim * 0.24f).toInt(), 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        c.drawRect(rect, p)
+        p.shader = null
+        // 3 · Reflejo de color: rosa en el canto izquierdo, cian en el derecho
+        if (lv.chroma > 0) {
+            val dx = maxOf(1.5f, m * lv.cx)
+            p.style = Paint.Style.STROKE; p.strokeWidth = dx * 2f
+            p.color = ColorUtils.setAlphaComponent(MAGENTA, lv.chroma)
+            c.save(); c.translate(dx, 0f); c.drawRoundRect(rect, r, r, p); c.restore()
+            p.color = ColorUtils.setAlphaComponent(CYAN, lv.chroma)
+            c.save(); c.translate(-dx, 0f); c.drawRoundRect(rect, r, r, p); c.restore()
+            p.style = Paint.Style.FILL
+        }
+        c.restore()
+        // 2 · Bisel: canto fino alrededor, línea de luz arriba y una más tenue abajo
+        p.style = Paint.Style.STROKE; p.strokeWidth = sw
+        p.color = Color.argb((lv.rim * 0.38f).toInt(), 255, 255, 255)
+        val inner = RectF(rect.left + sw / 2, rect.top + sw / 2, rect.right - sw / 2, rect.bottom - sw / 2)
+        c.drawRoundRect(inner, r, r, p)
+        p.style = Paint.Style.FILL
+        p.shader = LinearGradient(rect.left + r * 0.6f, 0f, rect.right - r * 0.6f, 0f,
+            intArrayOf(Color.TRANSPARENT, Color.argb(lv.rim, 255, 255, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+        c.drawRect(rect.left + r * 0.6f, rect.top + sw * 0.6f, rect.right - r * 0.6f, rect.top + sw * 2.2f, p)
+        p.shader = LinearGradient(rect.left + r, 0f, rect.right - r, 0f,
+            intArrayOf(Color.TRANSPARENT, Color.argb(lv.rim / 2, 255, 255, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+        c.drawRect(rect.left + r, rect.bottom - sw * 1.8f, rect.right - r, rect.bottom - sw * 0.6f, p)
+        p.shader = null
+    }
+
+    /** 5 · Una gota de agua con su propio brillo y sombra. */
+    fun drop(c: Canvas, cx: Float, cy: Float, rad: Float, alpha: Float = 1f) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.color = Color.argb((60 * alpha).toInt(), 0, 0, 25)
+        c.drawCircle(cx, cy + rad * 0.18f, rad, p)
+        p.shader = RadialGradient(cx - rad * 0.32f, cy - rad * 0.4f, rad * 1.7f,
+            intArrayOf(Color.argb((245 * alpha).toInt(), 255, 255, 255), Color.argb((64 * alpha).toInt(), 255, 255, 255),
+                Color.argb((14 * alpha).toInt(), 255, 255, 255), Color.argb((90 * alpha).toInt(), 255, 255, 255)),
+            floatArrayOf(0f, 0.14f, 0.45f, 0.75f), Shader.TileMode.CLAMP)
+        c.drawCircle(cx, cy, rad, p)
+        p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, rad * 0.12f)
+        p.color = Color.argb((150 * alpha).toInt(), 255, 255, 255)
+        c.drawArc(RectF(cx - rad, cy - rad, cx + rad, cy + rad), 20f, 140f, false, p)
+    }
+
+    /** Tres gotas en la esquina de arriba a la derecha (solo en Marcado y Extremo). */
+    fun drops(c: Canvas, rect: RectF, lv: Level) {
+        if (!lv.drops) return
+        val m = minSide(rect)
+        drop(c, rect.right - m * 0.13f, rect.top + m * 0.16f, m * 0.045f)
+        drop(c, rect.right - m * 0.25f, rect.top + m * 0.3f, m * 0.024f)
+        drop(c, rect.right - m * 0.1f, rect.bottom - m * 0.2f, m * 0.032f)
+    }
+
+    /** Lente o burbuja: círculo de vidrio con canto, reflejo de color y brillo. */
+    fun lens(c: Canvas, cx: Float, cy: Float, rad: Float, lv: Level, fill: Int = 40) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val circle = Path().apply { addCircle(cx, cy, rad, Path.Direction.CW) }
+        p.shader = RadialGradient(cx - rad * 0.3f, cy - rad * 0.44f, rad * 1.5f,
+            intArrayOf(Color.argb(150, 255, 255, 255), Color.argb(fill / 2, 255, 255, 255), Color.argb(fill, 255, 255, 255)),
+            floatArrayOf(0f, 0.18f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(circle, p)
+        c.save(); c.clipPath(circle)
+        p.shader = LinearGradient(0f, cy + rad, 0f, cy + rad * 0.3f, Color.argb(80, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        c.drawRect(cx - rad, cy - rad, cx + rad, cy + rad, p)
+        p.shader = null
+        if (lv.chroma > 0) {
+            val dx = maxOf(1.5f, rad * 0.06f)
+            p.style = Paint.Style.STROKE; p.strokeWidth = dx * 2f
+            p.color = ColorUtils.setAlphaComponent(MAGENTA, minOf(255, lv.chroma + 40)); c.drawCircle(cx + dx, cy, rad, p)
+            p.color = ColorUtils.setAlphaComponent(CYAN, minOf(255, lv.chroma + 40)); c.drawCircle(cx - dx, cy, rad, p)
+        }
+        c.restore()
+        p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, rad * 0.035f); p.shader = null
+        p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
+        c.drawCircle(cx, cy, rad - p.strokeWidth / 2, p)
+    }
+
+    /** Borde iridiscente de pompa de jabón (clima burbuja). */
+    fun iridescent(c: Canvas, cx: Float, cy: Float, rad: Float, lv: Level) {
+        val a = (40 + lv.chroma * 0.7f).toInt().coerceIn(0, 255)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = rad * 0.16f
+            shader = SweepGradient(cx, cy, intArrayOf(
+                ColorUtils.setAlphaComponent(MAGENTA, a), ColorUtils.setAlphaComponent(0xFFFFE97A.toInt(), a),
+                ColorUtils.setAlphaComponent(CYAN, a), ColorUtils.setAlphaComponent(0xFF9C7BFF.toInt(), a),
+                ColorUtils.setAlphaComponent(MAGENTA, a)), null)
+        }
+        val circle = Path().apply { addCircle(cx, cy, rad, Path.Direction.CW) }
+        c.save(); c.clipPath(circle)
+        c.drawCircle(cx, cy, rad - p.strokeWidth * 0.35f, p)
+        c.restore()
+    }
+
+    /** Texto con el reflejo de color a los lados (y sombra suave para que se lea). */
+    fun chromaText(c: Canvas, text: String, x: Float, y: Float, p: Paint, lv: Level) {
+        val color = p.color
+        if (lv.chroma > 0) {
+            val dx = maxOf(1.2f, p.textSize * (if (lv.chroma > 150) 0.022f else 0.015f))
+            p.clearShadowLayer()
+            p.color = ColorUtils.setAlphaComponent(MAGENTA, minOf(255, (lv.chroma * 1.25f).toInt())); c.drawText(text, x - dx, y, p)
+            p.color = ColorUtils.setAlphaComponent(CYAN, minOf(255, (lv.chroma * 1.25f).toInt())); c.drawText(text, x + dx, y, p)
+        }
+        p.color = color
+        p.setShadowLayer(p.textSize * 0.12f, 0f, p.textSize * 0.02f, Color.argb(90, 0, 0, 40))
+        c.drawText(text, x, y, p)
+        p.clearShadowLayer()
+    }
+
+    /** Lienzo con la tarjeta de vidrio ya dibujada (margen para la sombra exterior). */
+    fun card(ctx: Context, w: Int, h: Int, radiusFrac: Float = 0.14f, round: Boolean = false): Triple<Bitmap, Canvas, RectF> {
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val lv = level(ctx)
+        val m = minOf(w, h) * 0.035f
+        val rect = RectF(m, m * 0.6f, w - m, h - m * 1.4f)
+        val r = if (round) rect.height() / 2f else minOf(rect.width(), rect.height()) * radiusFrac
+        // Sombra suave debajo (el vidrio «flota» sobre el fondo)
+        val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(70, 4, 6, 30)
+            maskFilter = android.graphics.BlurMaskFilter(m * 0.9f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        c.drawRoundRect(RectF(rect.left + m * 0.3f, rect.top + m * 0.7f, rect.right - m * 0.3f, rect.bottom + m * 0.6f), r, r, sp)
+        body(c, rect, r, INK_BASE, lv)
+        return Triple(out, c, rect)
+    }
+
+    /** Agujero (borra lo dibujado dentro del círculo): para la lente que agranda la hora. */
+    fun punch(c: Canvas, cx: Float, cy: Float, rad: Float) {
+        c.drawCircle(cx, cy, rad, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+    }
+}

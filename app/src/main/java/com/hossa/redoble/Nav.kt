@@ -422,6 +422,8 @@ internal val PAGES: List<Page> = listOf(
     Page("apariencia", 4, "Apariencia e idioma", R.drawable.ic_palette,
         { a -> I18n.tr(a, when (Prefs.uiMode(a)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) }, { it.appearancePlate(true) }),
     // Batería: el modo (Ahorro / Equilibrado / Todo), lo que gasta ahora y la hora en vivo
+    Page("vidrio", 4, "Vidrio líquido", R.drawable.ic_tile_liquido,
+        { a -> I18n.tr(a, glassLevelLabel(Prefs.glassLevel(a))) }, { it.glassPlate() }),
     Page("rendimiento", 4, "Batería", R.drawable.ic_bolt,
         { a -> I18n.tr(a, batteryModeLabel(Prefs.batteryMode(a))) }, { it.batteryPlate() }),
     Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo, siempre activa y más") }, { it.tilesPlate() }),
