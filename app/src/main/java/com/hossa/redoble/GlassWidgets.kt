@@ -319,11 +319,12 @@ class GlassPlayerWidget : CanvasWidget() {
         fun updateAll(ctx: Context) = Kit.update(ctx, GlassPlayerWidget::class.java)
 
         private fun draw(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean): Bitmap {
-            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h)
+            // Vidrio más oscuro: el título tiene que leerse aunque detrás se mueva un fondo con luces
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6)
             val lv = LiquidGlass.level(ctx)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val pad = rect.height() * 0.1f
-            val cs = rect.height() * 0.42f
+            val cs = rect.height() * 0.46f
             val cover = RectF(rect.left + pad, rect.top + pad, rect.left + pad + cs, rect.top + pad + cs)
             val cr = cs * 0.28f
             val coverPath = Path().apply { addRoundRect(cover, cr, cr, Path.Direction.CW) }
@@ -341,7 +342,7 @@ class GlassPlayerWidget : CanvasWidget() {
                 c.drawRect(cover, p); p.shader = null
             }
             // El cristal encima de la carátula: reflejo curvo arriba
-            p.shader = LinearGradient(0f, cover.top, 0f, cover.top + cs * 0.5f, Color.argb(140, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, cover.top, 0f, cover.top + cs * 0.5f, Color.argb(95, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawOval(RectF(cover.left - cs * 0.15f, cover.top - cs * 0.35f, cover.right + cs * 0.1f, cover.top + cs * 0.42f), p)
             p.shader = null
             if (lv.chroma > 0) {
@@ -357,13 +358,18 @@ class GlassPlayerWidget : CanvasWidget() {
             // Título, artista y el avance como tubo de líquido
             val tx = cover.right + pad * 0.9f
             val tw = rect.right - pad - tx
-            val title = textPaint(ctx, R.font.inter_semibold, cs * 0.24f)
-            val artist = textPaint(ctx, R.font.inter_regular, cs * 0.19f, Color.argb(215, 255, 255, 255))
             val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando")
             val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
-            LiquidGlass.chromaText(c, Kit.ellipsize(title, t1, tw), tx, cover.top + cs * 0.3f, title, LiquidGlass.Level(0, 0, 0, 0f, 0, false, 0))
-            c.drawText(Kit.ellipsize(artist, t2, tw), tx, cover.top + cs * 0.56f, artist)
-            val th = cs * 0.15f
+            // Título grande (se achica solo si no cabe) y artista en blanco casi pleno, los dos con sombra
+            val title = textPaint(ctx, R.font.inter_semibold, cs * 0.3f)
+            Kit.fit(title, t1, cs * 0.3f, tw, cs * 0.22f)
+            val artist = textPaint(ctx, R.font.inter_medium, cs * 0.22f, Color.argb(240, 255, 255, 255))
+            val shadow = Color.argb(200, 0, 0, 20)
+            title.setShadowLayer(cs * 0.06f, 0f, cs * 0.015f, shadow)
+            artist.setShadowLayer(cs * 0.06f, 0f, cs * 0.015f, shadow)
+            c.drawText(Kit.ellipsize(title, t1, tw), tx, cover.top + cs * 0.32f, title)
+            c.drawText(Kit.ellipsize(artist, t2, tw), tx, cover.top + cs * 0.6f, artist)
+            val th = cs * 0.13f
             val tube = RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
             p.color = Color.argb(30, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
             val prog = Player.nowProgress(ctx)

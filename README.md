@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.11.1: el Reproductor de cristal se lee mejor (vidrio más oscuro detrás del texto, título más grande, artista en blanco con sombra).
 - **Reloj lente:** con «Hora y batería en vivo» la lente agranda la hora de verdad; sin ella, la hora es el reloj del sistema con el reflejo de color, sin gastar batería.
 
 ## Nuevo en la 19.10

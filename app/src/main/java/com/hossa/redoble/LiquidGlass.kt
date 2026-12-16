@@ -175,10 +175,12 @@ object LiquidGlass {
     }
 
     /** Lienzo con la tarjeta de vidrio ya dibujada (margen para la sombra exterior). */
-    fun card(ctx: Context, w: Int, h: Int, radiusFrac: Float = 0.14f, round: Boolean = false): Triple<Bitmap, Canvas, RectF> {
+    fun card(ctx: Context, w: Int, h: Int, radiusFrac: Float = 0.14f, round: Boolean = false, minInk: Int = 0): Triple<Bitmap, Canvas, RectF> {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
-        val lv = level(ctx)
+        val base = level(ctx)
+        // minInk: más oscuridad detrás del texto donde importa leer (el reproductor sobre un fondo animado)
+        val lv = if (minInk > base.legib) Level(base.fill, base.rim, base.chroma, base.cx, base.spec, base.drops, minInk) else base
         val m = minOf(w, h) * 0.035f
         val rect = RectF(m, m * 0.6f, w - m, h - m * 1.4f)
         val r = if (round) rect.height() / 2f else minOf(rect.width(), rect.height()) * radiusFrac
