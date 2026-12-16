@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Reloj lente: vidrio dibujado (fondo), la hora como reloj del sistema con el reflejo de color
-     (rosa y cian desplazados) y la lente con las gotas encima. Con «Hora y batería en vivo»
-     la hora va dibujada en el fondo y la lente la agranda. -->
+     (rosa y cian desplazados), y a la derecha una gota de vidrio que se mueve como líquido
+     (cuadros que se funden en un ViewFlipper: solo anima con la pantalla de inicio a la vista). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/glass_root"
     android:layout_width="match_parent"
@@ -61,6 +61,18 @@
             android:textColor="#FFFFFFFF"
             android:textSize="80dp" />
     </FrameLayout>
+    <ViewFlipper
+        android:id="@+id/glass_orb"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp"
+        android:autoStart="true"
+        android:flipInterval="700"
+        android:inAnimation="@anim/orb_in"
+        android:outAnimation="@anim/orb_out"
+        android:importantForAccessibility="no" />
     <ImageView
         android:id="@+id/glass_fg"
         android:layout_width="match_parent"

@@ -61,9 +61,9 @@ object WidgetCatalog {
         Kind("sleep", "Para dormir", "Música hasta dormir: 15, 30 o 45 minutos.", "2×2", setOf("musica"),
             SleepWidget::class.java, R.layout.preview_sleep, listOf("musica")),
         // Vidrio líquido (19.11): siguen Ajustes › Vidrio líquido (Sutil, Marcado o Extremo)
-        Kind("lens", "Reloj lente", "La hora detrás de una lente de vidrio.", "4×2", setOf("hora"),
+        Kind("lens", "Reloj lente", "La hora con una gota de vidrio que se mueve.", "4×2", setOf("hora"),
             LensClockWidget::class.java, R.layout.preview_lens, listOf("ciudad"),
-            "Con «Hora y batería en vivo» encendida, la lente agranda la hora de verdad; sin ella, la hora es el reloj del sistema (no gasta) y la lente va encima."),
+            "La gota de la derecha se mueve como líquido mientras ves la pantalla de inicio. En modo Ligero o con «Quitar animaciones» queda quieta. La hora es el reloj del sistema: avanza sola y no gasta."),
         Kind("vial", "Batería en frasco", "La batería como líquido en un frasco de vidrio.", "2×2", setOf("util"),
             VialBatteryWidget::class.java, R.layout.preview_vial, emptyList(),
             "Verde con carga, ámbar en la mitad y rojo con poca. Al cargar aparecen el rayo y más burbujas."),

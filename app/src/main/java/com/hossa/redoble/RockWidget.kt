@@ -223,8 +223,6 @@ class RockWidget : PrismaProvider() {
             armClockCheck(ctx)
             // La Pila inteligente con la hora de la letra del tema también va al minuto
             try { if (screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { }
-            // Reloj lente con la hora dibujada (la lente la agranda): al minuto, con la pantalla encendida
-            try { if (screenOn(ctx) && Kit.placed(ctx, LensClockWidget::class.java)) LensClockWidget.updateAll(ctx) } catch (e: Exception) { }
             try { if (screenOn(ctx)) { HeadlineWidget.tick(ctx); if (java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { }
             if (!(Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK)) || !screenOn(ctx)) return
             Prefs.setLastDraw(ctx)

@@ -33,46 +33,55 @@ private fun textPaint(ctx: Context, font: Int, size: Float, color: Int = Color.W
 // ---------------------------------------------------------------------------- Reloj lente
 
 /**
- * La hora detrás de una lente de vidrio. Con «Hora y batería en vivo» la hora se dibuja y la
- * lente la agranda de verdad; sin ella, la hora es un reloj del sistema (avanza solo, no gasta)
- * con el reflejo de color, y la lente va encima.
+ * La hora (reloj del sistema: avanza solo y no gasta) con el reflejo de color, y a la derecha una
+ * gota de vidrio que se mueve como líquido: se balancea, se deforma un poco y su borde iridiscente
+ * gira. Son cuadros que el launcher funde uno en otro solo mientras se ve la pantalla de inicio.
+ * En modo Ligero o con «Quitar animaciones» la gota queda quieta.
  */
 class LensClockWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
         val lv = LiquidGlass.level(ctx)
-        val live = Prefs.liveUpdates(ctx) && LiveService.running
         val d = dpx(sz)
-        val ts = minOf((sz.hDp - 46) * 0.95f, (sz.wDp - 40) / 2.75f).coerceIn(28f, 150f)
-        val geo = geometry(ctx, ts * d, d)
+        // La gota ocupa el espacio libre a la derecha; la hora se achica para dejárselo
+        val orbDp = ((sz.hDp - 40) * 0.66f).coerceIn(52f, 112f)
+        val showOrb = sz.wDp - orbDp >= 150
+        val room = sz.wDp - 34 - (if (showOrb) orbDp + 14 else 0f)
+        val ts = minOf((sz.hDp - 46) * 0.95f, room / 2.45f).coerceIn(28f, 150f)
         val v = RemoteViews(ctx.packageName, R.layout.widget_glass_clock)
-        v.setImageViewBitmap(R.id.glass_bg, background(ctx, sz, lv, live, geo))
-        v.setImageViewBitmap(R.id.glass_fg, overlay(sz, lv, geo))
+        v.setImageViewBitmap(R.id.glass_bg, background(ctx, sz, ts * d))
+        v.setImageViewBitmap(R.id.glass_fg, overlay(sz, lv))
         for (tc in intArrayOf(R.id.glass_tc_c, R.id.glass_tc_m, R.id.glass_tc_w)) v.setTextViewTextSize(tc, TypedValue.COMPLEX_UNIT_DIP, ts)
-        v.setViewVisibility(R.id.glass_time, if (live) View.GONE else View.VISIBLE)
         val fringe = if (lv.chroma > 0) View.VISIBLE else View.GONE
         v.setViewVisibility(R.id.glass_tc_c, fringe); v.setViewVisibility(R.id.glass_tc_m, fringe)
         v.setTextColor(R.id.glass_tc_m, ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, minOf(255, (lv.chroma * 1.25f).toInt())))
         v.setTextColor(R.id.glass_tc_c, ColorUtils.setAlphaComponent(LiquidGlass.CYAN, minOf(255, (lv.chroma * 1.25f).toInt())))
+        v.removeAllViews(R.id.glass_orb)
+        if (showOrb) {
+            v.setViewVisibility(R.id.glass_orb, View.VISIBLE)
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                v.setViewLayoutWidth(R.id.glass_orb, orbDp, TypedValue.COMPLEX_UNIT_DIP)
+                v.setViewLayoutHeight(R.id.glass_orb, orbDp, TypedValue.COMPLEX_UNIT_DIP)
+            }
+            val px = ((if (android.os.Build.VERSION.SDK_INT >= 31) orbDp else 96f) * d).toInt().coerceAtLeast(32)
+            val still = Prefs.batteryMode(ctx) == "ahorro" || !Ui.motionOn(ctx)
+            val n = if (still) 1 else FRAMES
+            for (k in 0 until n) {
+                val f = RemoteViews(ctx.packageName, R.layout.glass_orb_frame)
+                f.setImageViewBitmap(R.id.orb_img, orbFrame(px, k, n, lv))
+                v.addView(R.id.glass_orb, f)
+            }
+        } else v.setViewVisibility(R.id.glass_orb, View.GONE)
         v.setContentDescription(R.id.glass_root, Kit.hm(ctx) + ", " + dateLine(ctx))
         v.setOnClickPendingIntent(R.id.glass_root, Kit.alarms(ctx, 720))
         Kit.push(mgr, id, v)
     }
 
-    /** Dónde va la hora y la lente (iguales en el dibujo y en el reloj del sistema). */
-    class Geo(val paint: Paint, val x: Float, val base: Float, val cx: Float, val cy: Float, val rad: Float)
-
     companion object {
-        fun updateAll(ctx: Context) = Kit.update(ctx, LensClockWidget::class.java)
+        /** Cuadros de la gota: 8 a 0,7 s cada uno = una vuelta cada 5,6 s. */
+        private const val FRAMES = 8
 
-        private fun geometry(ctx: Context, px: Float, d: Float): Geo {
-            val p = textPaint(ctx, R.font.intertight_extralight, px).apply { letterSpacing = -0.03f }
-            val fm = p.fontMetrics
-            val x = 18f * d; val top = 6f * d
-            val base = top - fm.ascent
-            val tw = p.measureText(Kit.hm(ctx))
-            return Geo(p, x, base, x + tw * 0.7f, top + (-fm.ascent) * 0.6f, px * 0.46f)
-        }
+        fun updateAll(ctx: Context) = Kit.update(ctx, LensClockWidget::class.java)
 
         private fun dateLine(ctx: Context): String {
             val loc = I18n.locale(ctx)
@@ -81,38 +90,57 @@ class LensClockWidget : CanvasWidget() {
             return if (Prefs.weatherAt(ctx) > 0L) "$date · ${Prefs.weatherTemp(ctx)}°" else date
         }
 
-        private fun background(ctx: Context, sz: Kit.Size, lv: LiquidGlass.Level, live: Boolean, g: Geo): Bitmap {
+        /** Vidrio y la línea de fecha y clima (la hora es el reloj del sistema, encima). */
+        private fun background(ctx: Context, sz: Kit.Size, timePx: Float): Bitmap {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h)
             val d = dpx(sz)
-            if (live) {
-                // La hora dibujada, con un hueco donde va la lente…
-                val t = Kit.hm(ctx)
-                val layer = c.saveLayer(rect, null)
-                LiquidGlass.chromaText(c, t, g.x, g.base, g.paint, lv)
-                LiquidGlass.punch(c, g.cx, g.cy, g.rad)
-                c.restoreToCount(layer)
-                // …y dentro de la lente, la misma hora un 32 % más grande
-                c.save()
-                c.clipPath(Path().apply { addCircle(g.cx, g.cy, g.rad, Path.Direction.CW) })
-                c.scale(1.32f, 1.32f, g.cx, g.cy)
-                LiquidGlass.chromaText(c, t, g.x, g.base, g.paint, lv)
-                c.restore()
-            }
             val small = textPaint(ctx, R.font.inter_medium, 13.5f * d)
-            Kit.fit(small, dateLine(ctx), 13.5f * d, rect.width() - 40f * d)
+            val line = dateLine(ctx)
+            Kit.fit(small, line, 13.5f * d, rect.width() - 40f * d)
             val y = rect.bottom - 16f * d
-            if (y - small.textSize > g.base) LiquidGlass.chromaText(c, Kit.ellipsize(small, dateLine(ctx), rect.width() - 40f * d), g.x + 4f * d, y, small,
-                LiquidGlass.Level(0, 0, 0, 0f, 0, false, 0))
+            if (y - small.textSize > 6f * d + timePx * 0.9f) {
+                small.setShadowLayer(small.textSize * 0.3f, 0f, small.textSize * 0.05f, Color.argb(160, 0, 0, 20))
+                c.drawText(Kit.ellipsize(small, line, rect.width() - 40f * d), 22f * d, y, small)
+            }
             return out
         }
 
-        /** La lente y las gotas van encima de la hora. */
-        private fun overlay(sz: Kit.Size, lv: LiquidGlass.Level, g: Geo): Bitmap {
+        /** Encima de la hora: solo una gota en la esquina de abajo (la gota grande va aparte). */
+        private fun overlay(sz: Kit.Size, lv: LiquidGlass.Level): Bitmap {
             val out = Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888)
+            if (lv.drops) {
+                val m = minOf(sz.w, sz.h).toFloat()
+                LiquidGlass.drop(Canvas(out), sz.w - m * 0.09f, sz.h - m * 0.17f, m * 0.028f)
+            }
+            return out
+        }
+
+        /** Un cuadro de la gota: se balancea, se aplasta y estira, y el borde de color gira. */
+        private fun orbFrame(px: Int, k: Int, n: Int, lv: LiquidGlass.Level): Bitmap {
+            val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
             val c = Canvas(out)
-            if (lv.chroma > 0 || lv.drops) LiquidGlass.lens(c, g.cx, g.cy, g.rad, lv, fill = 18)
-            val m = minOf(sz.w, sz.h) * 0.035f
-            LiquidGlass.drops(c, RectF(m, m, sz.w - m, sz.h - m), lv)
+            val t = (2 * Math.PI * k / n).toFloat()
+            val r = px * 0.4f
+            val cx = px / 2f
+            val cy = px / 2f + px * 0.035f * kotlin.math.sin(t)
+            val wob = 0.05f * kotlin.math.sin(2 * t)
+            // Sombra suave debajo, que se achica cuando la gota sube
+            val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(70, 0, 0, 25)
+                maskFilter = android.graphics.BlurMaskFilter(r * 0.18f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
+            val sw = r * (0.8f - 0.08f * kotlin.math.sin(t))
+            c.drawOval(RectF(cx - sw, px * 0.86f, cx + sw, px * 0.94f), sh)
+            c.save()
+            c.scale(1f + wob, 1f - wob, cx, cy)
+            LiquidGlass.lens(c, cx, cy, r, lv, fill = 30)
+            c.save(); c.rotate(Math.toDegrees(t.toDouble()).toFloat(), cx, cy)
+            LiquidGlass.iridescent(c, cx, cy, r, lv)
+            c.restore()
+            // Una burbuja de luz que gira por dentro
+            LiquidGlass.drop(c, cx + r * 0.38f * kotlin.math.cos(t), cy + r * 0.3f * kotlin.math.sin(t), r * 0.1f, 0.85f)
+            LiquidGlass.drop(c, cx - r * 0.42f, cy - r * 0.46f, r * 0.13f, 0.95f)
+            c.restore()
             return out
         }
     }
