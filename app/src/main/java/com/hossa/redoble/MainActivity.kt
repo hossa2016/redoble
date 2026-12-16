@@ -325,6 +325,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (rescue) return
         try { Guard.check(this, fromWorker = false) } catch (e: Exception) { }
+        // Tras actualizar la app: redibujar todos los widgets (HyperOS puede no avisar la actualización
+        // y el launcher seguiría mostrando el dibujo de la versión anterior)
+        try {
+            val vc = packageManager.getPackageInfo(packageName, 0).let { if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
+            if (Prefs.drawnVersion(this) != vc) { Prefs.setDrawnVersion(this, vc); RockWidget.updateAll(this) }
+        } catch (e: Exception) { }
         if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }
         maybeAskReview()
         if (intent?.getBooleanExtra("askCalendar", false) == true) {

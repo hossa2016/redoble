@@ -179,6 +179,7 @@ class VialBatteryWidget : CanvasWidget() {
             val vr = vw / 2f
             val path = Path().apply { addRoundRect(vial, vr, vr, Path.Direction.CW) }
             p.color = Color.argb(20, 255, 255, 255); c.drawPath(path, p)
+            p.color = Color.WHITE   // el alfa del pincel multiplica al degradado: opaco para el líquido
             c.save(); c.clipPath(path)
             // Líquido: verde con carga, ámbar en la mitad, rojo con poca
             val (hi, mid, lo) = when {
@@ -210,6 +211,7 @@ class VialBatteryWidget : CanvasWidget() {
                 if (by < vial.bottom - 4) LiquidGlass.drop(c, vial.left + vw * (0.25f + rnd.nextFloat() * 0.5f), by, vw * (0.05f + rnd.nextFloat() * 0.06f), 0.85f)
             }
             // Brillo vertical del frasco
+            p.color = Color.WHITE
             p.shader = LinearGradient(0f, vial.top, 0f, vial.bottom, Color.argb(215, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(vial.left + vw * 0.14f, vial.top + vw * 0.2f, vial.left + vw * 0.27f, vial.bottom - vw * 0.25f), vw, vw, p)
             p.shader = null
@@ -397,12 +399,14 @@ class GlassPlayerWidget : CanvasWidget() {
             artist.setShadowLayer(cs * 0.06f, 0f, cs * 0.015f, shadow)
             c.drawText(Kit.ellipsize(title, t1, tw), tx, cover.top + cs * 0.32f, title)
             c.drawText(Kit.ellipsize(artist, t2, tw), tx, cover.top + cs * 0.6f, artist)
-            val th = cs * 0.13f
+            val th = cs * 0.16f
             val tube = RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
-            p.color = Color.argb(30, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
+            p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
             val prog = Player.nowProgress(ctx)
             if (prog > 0f) {
-                val fill = RectF(tube.left, tube.top, tube.left + tube.width() * prog, tube.bottom)
+                // (antes el líquido salía casi invisible: el alfa del pincel apagaba el degradado)
+                p.color = Color.WHITE
+                val fill = RectF(tube.left, tube.top, tube.left + maxOf(tube.height(), tube.width() * prog), tube.bottom)
                 p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(0xFFFFD0F0.toInt(), 0xFFFF5FC0.toInt(), 0xFFB8278C.toInt()), null, Shader.TileMode.CLAMP)
                 c.drawRoundRect(fill, th, th, p); p.shader = null
                 LiquidGlass.drop(c, fill.right - th * 0.4f, tube.centerY(), th * 0.46f)

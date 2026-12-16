@@ -339,6 +339,9 @@ object Prefs {
     /** Escenario Vivo: con música, el fondo animado pasa a una escena de concierto. */
     fun liveStage(ctx: Context) = p(ctx).getBoolean("liveStage", false)
     fun setLiveStage(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("liveStage", v).apply()
+    /** Versión de la app con la que se dibujaron los widgets por última vez. */
+    fun drawnVersion(ctx: Context) = p(ctx).getLong("drawnVersion", 0L)
+    fun setDrawnVersion(ctx: Context, v: Long) = p(ctx).edit().putLong("drawnVersion", v).apply()
     /** Intensidad del vidrio líquido: 0 Sutil, 1 Marcado (de fábrica), 2 Extremo. */
     fun glassLevel(ctx: Context) = p(ctx).getInt("glassLevel", 1)
     fun setGlassLevel(ctx: Context, v: Int) = p(ctx).edit().putInt("glassLevel", v.coerceIn(0, 2)).apply()

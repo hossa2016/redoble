@@ -359,6 +359,25 @@ class RockWidget : PrismaProvider() {
          * solo se redibuja la tarjeta del reproductor; si cambió, todo (la hora y
          * las apps se acomodan según haya música).
          */
+        /**
+         * La barra de avance del Reproductor de cristal: el sistema no avisa mientras la canción
+         * avanza, así que se redibuja cada 10 s, solo con música sonando y la pantalla encendida.
+         */
+        @Volatile private var ticking = false
+        fun progressTick(ctx: Context) {
+            if (ticking) return
+            val app = ctx.applicationContext
+            ticking = true
+            Draw.handler.postDelayed(object : Runnable {
+                override fun run() {
+                    val go = try { Player.playingNow(app) && screenOn(app) && Kit.placed(app, GlassPlayerWidget::class.java) } catch (e: Exception) { false }
+                    if (!go) { ticking = false; return }
+                    try { GlassPlayerWidget.updateAll(app) } catch (e: Exception) { }
+                    Draw.handler.postDelayed(this, 10_000L)
+                }
+            }, 10_000L)
+        }
+
         fun updatePlayer(ctx: Context) = Draw.coalesce(ctx, "reproductor") { updatePlayerNow(ctx) }
 
         /** Firma de lo que muestra el reproductor: si no cambió, no se redibuja nada. */
@@ -371,7 +390,7 @@ class RockWidget : PrismaProvider() {
             // La firma se guarda al final, solo si el dibujo salió bien (si falla, el próximo aviso reintenta)
             var failed = false
             Widgets.updateKind(ctx, Widgets.PLAYER)
-            try { if (Kit.placed(ctx, GlassPlayerWidget::class.java)) GlassPlayerWidget.updateAll(ctx) } catch (e: Exception) { }
+            try { if (Kit.placed(ctx, GlassPlayerWidget::class.java)) { GlassPlayerWidget.updateAll(ctx); progressTick(ctx) } } catch (e: Exception) { }
             SmartWidget.updateAll(ctx)
             // Widgets nuevos que muestran la canción
             try { Kit.update(ctx, PedalWidget::class.java); Kit.update(ctx, PixelWidget::class.java) } catch (e: Exception) { }
