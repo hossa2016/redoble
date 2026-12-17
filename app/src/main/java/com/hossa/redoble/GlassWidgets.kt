@@ -357,8 +357,10 @@ class GlassPlayerWidget : CanvasWidget() {
             // Ancho (4×2): carátula a la izquierda y texto a su lado.
             val compact = rect.width() < rect.height() * 1.7f
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
-            val cs = if (compact) minOf(rect.height() * 0.34f, rect.width() * 0.42f) else rect.height() * 0.46f
-            val cover = RectF(rect.left + pad, rect.top + pad, rect.left + pad + cs, rect.top + pad + cs)
+            // En compacto todo va centrado; la carátula, lo más grande que quepa sin quitarle lugar al texto
+            val cs = if (compact) minOf(rect.height() * 0.36f, rect.width() - pad * 2) else rect.height() * 0.46f
+            val cl = if (compact) rect.centerX() - cs / 2 else rect.left + pad
+            val cover = RectF(cl, rect.top + pad, cl + cs, rect.top + pad + cs)
             val cr = cs * 0.28f
             val coverPath = Path().apply { addRoundRect(cover, cr, cr, Path.Direction.CW) }
             // Carátula (recortada al centro) o un degradado si no hay
@@ -389,15 +391,16 @@ class GlassPlayerWidget : CanvasWidget() {
             p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, cs * 0.02f); p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
             c.drawPath(coverPath, p); p.style = Paint.Style.FILL
             // Título, artista y el avance como tubo de líquido
-            val tx = if (compact) rect.left + pad else cover.right + pad * 0.9f
-            val tw = rect.right - pad - tx
+            val tx = if (compact) rect.centerX() else cover.right + pad * 0.9f
+            val tw = if (compact) rect.width() - pad * 2 else rect.right - pad - tx
             val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando")
             val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
             // Título grande (se achica solo si no cabe) y artista en blanco casi pleno, los dos con sombra
-            val fs = if (compact) rect.height() * 0.075f else cs * 0.3f
+            val fs = if (compact) minOf(rect.height() * 0.075f, rect.width() * 0.11f) else cs * 0.3f
             val title = textPaint(ctx, R.font.inter_semibold, fs)
             Kit.fit(title, t1, fs, tw, fs * 0.75f)
             val artist = textPaint(ctx, R.font.inter_medium, fs * 0.74f, Color.argb(240, 255, 255, 255))
+            if (compact) { title.textAlign = Paint.Align.CENTER; artist.textAlign = Paint.Align.CENTER }
             val shadow = Color.argb(200, 0, 0, 20)
             title.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)
             artist.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)
@@ -406,7 +409,7 @@ class GlassPlayerWidget : CanvasWidget() {
             c.drawText(Kit.ellipsize(title, t1, tw), tx, titleY, title)
             c.drawText(Kit.ellipsize(artist, t2, tw), tx, artistY, artist)
             val th = if (compact) rect.height() * 0.045f else cs * 0.16f
-            val tube = if (compact) RectF(tx, artistY + fs * 0.55f, rect.right - pad, artistY + fs * 0.55f + th)
+            val tube = if (compact) RectF(rect.left + pad, artistY + fs * 0.55f, rect.right - pad, artistY + fs * 0.55f + th)
                 else RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
             p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
             val prog = Player.nowProgress(ctx)
@@ -424,9 +427,10 @@ class GlassPlayerWidget : CanvasWidget() {
             p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, th * 0.1f); p.color = Color.argb(150, 255, 255, 255)
             c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
             // Botones de vidrio, uno en el centro de cada tercio (las zonas táctiles son esos tercios)
-            val ph = if (compact) rect.height() * 0.19f else rect.height() * 0.27f
-            val cyB = if (compact) rect.bottom - pad - ph / 2 else rect.top + rect.height() * 0.77f
             val third = rect.width() / 3f
+            // Alto del botón limitado por su tercio: en un widget angosto no queda un óvalo parado
+            val ph = if (compact) minOf(rect.height() * 0.19f, third * 0.78f) else minOf(rect.height() * 0.27f, third * 0.7f)
+            val cyB = if (compact) rect.bottom - pad - ph / 2 else rect.top + rect.height() * 0.77f
             for (i in 0..2) {
                 val bx = rect.left + rect.width() * (i + 0.5f) / 3f
                 // Nunca más anchos que su tercio: en el tamaño chico no se montan unos sobre otros
@@ -445,7 +449,8 @@ class GlassPlayerWidget : CanvasWidget() {
                         c.drawRect(bx + s * 0.55f, cyB - s, bx + s * 0.85f, cyB + s, p) }
                 }
             }
-            if (lv.drops) LiquidGlass.drop(c, rect.right - rect.height() * 0.13f, rect.top + rect.height() * 0.15f, rect.height() * 0.04f)
+            val ms = minOf(rect.width(), rect.height())
+            if (lv.drops && !compact) LiquidGlass.drop(c, rect.right - ms * 0.13f, rect.top + ms * 0.15f, ms * 0.04f)
             return out
         }
     }
