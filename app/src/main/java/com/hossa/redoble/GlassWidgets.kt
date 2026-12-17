@@ -445,44 +445,53 @@ class GlassPlayerWidget : CanvasWidget() {
 // ---------------------------------------------------------------------------- Accesos en gotas
 
 /**
- * Apps de tu lista, cada una dentro de una gota de vidrio: 4 en el tamaño normal, 5 o 6 si lo
- * estiras. Una gota vacía («+») abre directamente el selector de apps para ese lugar.
+ * Apps de tu lista, cada una dentro de una gota de vidrio. Al estirarlo caben más: hasta 6 por
+ * fila y hasta 3 filas (18 apps). Una gota vacía («+») abre directamente el selector de apps.
  */
 class DropsDockWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 80)
-        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_glass_grid)
         val pm = ctx.packageManager
-        val n = count(sz)
-        val apps = (0 until n).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps))
-        Kit.hot(v, null, apps.mapIndexed { i, pkg ->
-            pkg?.let { pm.getLaunchIntentForPackage(it)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                ?.let { PendingIntent.getActivity(ctx, 761 + i + (id % 20) * 6, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
-                ?: Kit.openApp(ctx, 900 + i + (id % 20) * 6) { putExtra("pickApp", i) }
-        })
-        HOTS.take(n).forEachIndexed { i, h ->
-            v.setContentDescription(h, apps[i]?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
+        val (cols, rows) = grid(sz)
+        val apps = (0 until cols * rows).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, cols, rows))
+        for (r in 0 until 3) v.setViewVisibility(ROWS[r], if (r < rows) View.VISIBLE else View.GONE)
+        for (k in 0 until 18) {
+            val r = k / 6; val c = k % 6
+            if (r >= rows) continue
+            if (c >= cols) { v.setViewVisibility(CELLS[k], View.GONE); continue }
+            v.setViewVisibility(CELLS[k], View.VISIBLE)
+            val i = r * cols + c
+            val pkg = apps[i]
+            val pi = pkg?.let { pm.getLaunchIntentForPackage(it)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                ?.let { PendingIntent.getActivity(ctx, 2000 + i + (id % 50) * 20, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+                ?: Kit.openApp(ctx, 3000 + i + (id % 50) * 20) { putExtra("pickApp", i) }
+            v.setOnClickPendingIntent(CELLS[k], pi)
+            v.setContentDescription(CELLS[k], pkg?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
         }
         Kit.push(mgr, id, v)
     }
 
     companion object {
-        private val HOTS = intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3, R.id.hot4, R.id.hot5)
+        private val ROWS = intArrayOf(R.id.gr0, R.id.gr1, R.id.gr2)
+        private val CELLS = intArrayOf(R.id.g0, R.id.g1, R.id.g2, R.id.g3, R.id.g4, R.id.g5, R.id.g6, R.id.g7, R.id.g8,
+            R.id.g9, R.id.g10, R.id.g11, R.id.g12, R.id.g13, R.id.g14, R.id.g15, R.id.g16, R.id.g17)
 
         fun updateAll(ctx: Context) = Kit.update(ctx, DropsDockWidget::class.java)
 
-        /** Cuántas gotas caben: 4 en el tamaño normal, hasta 6 si se estira. */
-        private fun count(sz: Kit.Size) = ((sz.wDp - 20) / 70f).toInt().coerceIn(4, 6)
+        /** Columnas (4 a 6) y filas (1 a 3) según el tamaño. */
+        private fun grid(sz: Kit.Size) = Pair(((sz.wDp - 20) / 70f).toInt().coerceIn(4, 6), ((sz.hDp - 8) / 76f).toInt().coerceIn(1, 3))
 
-        private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>): Bitmap {
-            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, round = true)
+        private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>, cols: Int, rows: Int): Bitmap {
+            // Una fila: cápsula. Varias: placa de vidrio con esquinas redondeadas
+            val (out, c, rect) = if (rows == 1) LiquidGlass.card(ctx, sz.w, sz.h, round = true) else LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
             val lv = LiquidGlass.level(ctx)
-            val step = rect.width() / apps.size
-            val rad = minOf(step * 0.36f, rect.height() * 0.36f)
+            val cw = rect.width() / cols; val ch = rect.height() / rows
+            val rad = minOf(cw * 0.36f, ch * 0.36f)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             apps.forEachIndexed { i, pkg ->
-                val cx = rect.left + step * (i + 0.5f); val cy = rect.centerY()
+                val cx = rect.left + cw * (i % cols + 0.5f); val cy = rect.top + ch * (i / cols + 0.5f)
                 val circle = Path().apply { addCircle(cx, cy, rad, Path.Direction.CW) }
                 val icon = pkg?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap((rad * 2).toInt(), (rad * 2).toInt()) } catch (e: Exception) { null } }
                 if (icon != null) {

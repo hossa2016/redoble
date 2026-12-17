@@ -10,7 +10,7 @@
     android:maxResizeHeight="560dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_canvas_hot"
+    android:initialLayout="@layout/widget_glass_grid"
     android:previewLayout="@layout/preview_drops"
     android:description="@string/w_drops_desc"
     android:widgetCategory="home_screen" />
