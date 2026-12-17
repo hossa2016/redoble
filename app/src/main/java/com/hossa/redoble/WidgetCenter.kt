@@ -73,7 +73,7 @@ object WidgetCatalog {
             GlassPlayerWidget::class.java, R.layout.preview_glassplayer, listOf("musica")),
         Kind("drops", "Accesos en gotas", "Tus apps, cada una en una gota de vidrio.", "4×1", setOf("util"),
             DropsDockWidget::class.java, R.layout.preview_drops, emptyList(),
-            "Muestra las primeras apps de tu lista de Apps (Widgets › Apps). Estíralo para que quepan más: hasta 6 por fila y 3 filas. Toca una gota con «+» para elegir su app."))
+            "Muestra las primeras apps de tu lista de Apps (Widgets › Apps). Estíralo para que quepan más: hasta 6 por fila y 4 filas (20 apps); angosto, van 2 por fila. Toca una gota con «+» para elegir su app."))
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
     fun placedCount(ctx: Context) = ALL.count { it.placed(ctx) }

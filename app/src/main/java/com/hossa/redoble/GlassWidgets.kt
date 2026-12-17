@@ -456,8 +456,8 @@ class DropsDockWidget : CanvasWidget() {
         val (cols, rows) = grid(sz)
         val apps = (0 until cols * rows).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, cols, rows))
-        for (r in 0 until 3) v.setViewVisibility(ROWS[r], if (r < rows) View.VISIBLE else View.GONE)
-        for (k in 0 until 18) {
+        for (r in 0 until 4) v.setViewVisibility(ROWS[r], if (r < rows) View.VISIBLE else View.GONE)
+        for (k in 0 until 24) {
             val r = k / 6; val c = k % 6
             if (r >= rows) continue
             if (c >= cols) { v.setViewVisibility(CELLS[k], View.GONE); continue }
@@ -474,14 +474,24 @@ class DropsDockWidget : CanvasWidget() {
     }
 
     companion object {
-        private val ROWS = intArrayOf(R.id.gr0, R.id.gr1, R.id.gr2)
+        private val ROWS = intArrayOf(R.id.gr0, R.id.gr1, R.id.gr2, R.id.gr3)
         private val CELLS = intArrayOf(R.id.g0, R.id.g1, R.id.g2, R.id.g3, R.id.g4, R.id.g5, R.id.g6, R.id.g7, R.id.g8,
-            R.id.g9, R.id.g10, R.id.g11, R.id.g12, R.id.g13, R.id.g14, R.id.g15, R.id.g16, R.id.g17)
+            R.id.g9, R.id.g10, R.id.g11, R.id.g12, R.id.g13, R.id.g14, R.id.g15, R.id.g16, R.id.g17,
+            R.id.g18, R.id.g19, R.id.g20, R.id.g21, R.id.g22, R.id.g23)
 
         fun updateAll(ctx: Context) = Kit.update(ctx, DropsDockWidget::class.java)
 
-        /** Columnas (4 a 6) y filas (1 a 3) según el tamaño. */
-        private fun grid(sz: Kit.Size) = Pair(((sz.wDp - 20) / 70f).toInt().coerceIn(4, 6), ((sz.hDp - 8) / 76f).toInt().coerceIn(1, 3))
+        /**
+         * Columnas y filas según el tamaño: una gota cada ~70 dp (2 a 6 por fila, 1 a 4 filas),
+         * así un widget angosto y alto tiene 2 columnas de gotas grandes y no 4 diminutas.
+         * Como mucho 20 apps (los lugares de la lista).
+         */
+        private fun grid(sz: Kit.Size): Pair<Int, Int> {
+            val cols = kotlin.math.round((sz.wDp - 12) / 70f).toInt().coerceIn(2, 6)
+            var rows = kotlin.math.round((sz.hDp - 8) / 74f).toInt().coerceIn(1, 4)
+            while (cols * rows > Prefs.GROUP_SLOTS) rows--
+            return cols to rows
+        }
 
         private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>, cols: Int, rows: Int): Bitmap {
             // Una fila: cápsula. Varias: placa de vidrio con esquinas redondeadas
