@@ -407,7 +407,10 @@ class GlassPlayerWidget : CanvasWidget() {
                 // (antes el líquido salía casi invisible: el alfa del pincel apagaba el degradado)
                 p.color = Color.WHITE
                 val fill = RectF(tube.left, tube.top, tube.left + maxOf(tube.height(), tube.width() * prog), tube.bottom)
-                p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(0xFFFFD0F0.toInt(), 0xFFFF5FC0.toInt(), 0xFFB8278C.toInt()), null, Shader.TileMode.CLAMP)
+                // El líquido toma el color de la carátula (el tono con más color); sin carátula o en blanco y negro, rosa
+                val acc = art?.let { if (it.isRecycled) null else Player.coverAccent(it, false) } ?: 0xFFFF5FC0.toInt()
+                p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(ColorUtils.blendARGB(acc, Color.WHITE, 0.55f), acc,
+                    ColorUtils.blendARGB(acc, Color.BLACK, 0.35f)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
                 c.drawRoundRect(fill, th, th, p); p.shader = null
                 LiquidGlass.drop(c, fill.right - th * 0.4f, tube.centerY(), th * 0.46f)
             }
