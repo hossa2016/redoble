@@ -344,6 +344,11 @@ class MainActivity : AppCompatActivity() {
         }
         // Tocar un widget abre su ficha (WG-7)
         intent?.getStringExtra("ficha")?.let { id -> intent.removeExtra("ficha"); screen = "w:$id"; Prefs.setNavTab(this, 1) }
+        // Desde una gota vacía de «Accesos en gotas»: elegir la app de ese lugar sin pasos intermedios
+        intent?.getIntExtra("pickApp", -1)?.takeIf { it >= 0 }?.let { slot ->
+            intent.removeExtra("pickApp")
+            onUiDelayed(350) { AppPicker(this, ui, slot, 0) { RockWidget.updateAll(this); build() }.show() }
+        }
         // Desde un widget o un aviso: abrir una sección (Cartel, clima, panel…)
         var opened = false
         intent?.getStringExtra("section")?.let { sec -> intent.removeExtra("section"); openSectionIn(sec); opened = true }

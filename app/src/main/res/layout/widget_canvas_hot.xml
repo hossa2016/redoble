@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget dibujado con zonas táctiles: arriba (1) y una fila de hasta 4 botones (1). -->
+<!-- Widget dibujado con zonas táctiles: arriba (1) y una fila de hasta 6 botones (1). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/canvas_root"
     android:layout_width="match_parent"
@@ -20,6 +20,8 @@
             <FrameLayout android:id="@+id/hot1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
             <FrameLayout android:id="@+id/hot2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
             <FrameLayout android:id="@+id/hot3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+            <FrameLayout android:id="@+id/hot4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:visibility="gone" />
+            <FrameLayout android:id="@+id/hot5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

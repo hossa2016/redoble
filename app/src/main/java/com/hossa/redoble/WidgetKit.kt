@@ -230,7 +230,7 @@ object Kit {
 
     /** Pone las zonas táctiles de un layout con fila de botones ([hot]: una acción por celda). */
     fun hot(v: RemoteViews, top: PendingIntent?, cells: List<PendingIntent?>) {
-        val ids = intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3)
+        val ids = intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3, R.id.hot4, R.id.hot5)
         if (top == null) v.setViewVisibility(R.id.hot_top, android.view.View.GONE)
         else { v.setViewVisibility(R.id.hot_top, android.view.View.VISIBLE); v.setOnClickPendingIntent(R.id.hot_top, top) }
         ids.forEachIndexed { i, cell ->

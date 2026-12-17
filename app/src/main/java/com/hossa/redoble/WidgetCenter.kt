@@ -71,9 +71,9 @@ object WidgetCatalog {
             BubbleWeatherWidget::class.java, R.layout.preview_bubble, listOf("ciudad")),
         Kind("glassplayer", "Reproductor de cristal", "La carátula bajo un cristal y botones de vidrio.", "4×2", setOf("musica"),
             GlassPlayerWidget::class.java, R.layout.preview_glassplayer, listOf("musica")),
-        Kind("drops", "Accesos en gotas", "Cuatro apps, cada una en una gota de vidrio.", "4×1", setOf("util"),
+        Kind("drops", "Accesos en gotas", "Tus apps, cada una en una gota de vidrio.", "4×1", setOf("util"),
             DropsDockWidget::class.java, R.layout.preview_drops, emptyList(),
-            "Muestra las cuatro primeras apps de tu lista de Apps (Widgets › Apps). Una gota vacía abre Prisma para elegirlas."))
+            "Muestra las primeras apps de tu lista de Apps (Widgets › Apps): 4 en el tamaño normal, 5 o 6 si lo estiras. Toca una gota con «+» para elegir su app."))
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
     fun placedCount(ctx: Context) = ALL.count { it.placed(ctx) }

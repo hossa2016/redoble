@@ -444,32 +444,41 @@ class GlassPlayerWidget : CanvasWidget() {
 
 // ---------------------------------------------------------------------------- Accesos en gotas
 
-/** Cuatro apps, cada una dentro de una gota de vidrio (las cuatro primeras de tus apps). */
+/**
+ * Apps de tu lista, cada una dentro de una gota de vidrio: 4 en el tamaño normal, 5 o 6 si lo
+ * estiras. Una gota vacía («+») abre directamente el selector de apps para ese lugar.
+ */
 class DropsDockWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 80)
         val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
         val pm = ctx.packageManager
-        val apps = (0 until 4).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
+        val n = count(sz)
+        val apps = (0 until n).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps))
-        val pick = Kit.openApp(ctx, 760) { putExtra("ficha", "drops") }
         Kit.hot(v, null, apps.mapIndexed { i, pkg ->
             pkg?.let { pm.getLaunchIntentForPackage(it)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                ?.let { PendingIntent.getActivity(ctx, 761 + i + (id % 20) * 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) } ?: pick
+                ?.let { PendingIntent.getActivity(ctx, 761 + i + (id % 20) * 6, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+                ?: Kit.openApp(ctx, 900 + i + (id % 20) * 6) { putExtra("pickApp", i) }
         })
-        intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3).forEachIndexed { i, h ->
-            v.setContentDescription(h, apps[i]?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Elegir apps"))
+        HOTS.take(n).forEachIndexed { i, h ->
+            v.setContentDescription(h, apps[i]?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
         }
         Kit.push(mgr, id, v)
     }
 
     companion object {
+        private val HOTS = intArrayOf(R.id.hot0, R.id.hot1, R.id.hot2, R.id.hot3, R.id.hot4, R.id.hot5)
+
         fun updateAll(ctx: Context) = Kit.update(ctx, DropsDockWidget::class.java)
+
+        /** Cuántas gotas caben: 4 en el tamaño normal, hasta 6 si se estira. */
+        private fun count(sz: Kit.Size) = ((sz.wDp - 20) / 70f).toInt().coerceIn(4, 6)
 
         private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>): Bitmap {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, round = true)
             val lv = LiquidGlass.level(ctx)
-            val step = rect.width() / 4f
+            val step = rect.width() / apps.size
             val rad = minOf(step * 0.36f, rect.height() * 0.36f)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             apps.forEachIndexed { i, pkg ->
