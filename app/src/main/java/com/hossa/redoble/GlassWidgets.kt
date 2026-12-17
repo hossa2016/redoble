@@ -358,7 +358,9 @@ class GlassPlayerWidget : CanvasWidget() {
             val compact = rect.width() < rect.height() * 1.7f
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
             // En compacto todo va centrado; la carátula, lo más grande que quepa sin quitarle lugar al texto
-            val cs = if (compact) minOf(rect.height() * 0.36f, rect.width() - pad * 2) else rect.height() * 0.46f
+            // Alto (2×3): carátula más grande, que ocupe el espacio que antes quedaba vacío
+            val tall = compact && rect.height() > rect.width() * 1.3f
+            val cs = if (compact) minOf(rect.height() * (if (tall) 0.48f else 0.36f), rect.width() - pad * 2) else rect.height() * 0.46f
             val cl = if (compact) rect.centerX() - cs / 2 else rect.left + pad
             val cover = RectF(cl, rect.top + pad, cl + cs, rect.top + pad + cs)
             val cr = cs * 0.28f
@@ -404,7 +406,13 @@ class GlassPlayerWidget : CanvasWidget() {
             val shadow = Color.argb(200, 0, 0, 20)
             title.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)
             artist.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)
-            val titleY = if (compact) cover.bottom + fs * 1.25f else cover.top + cs * 0.32f
+            // En alto, el bloque de texto se centra entre la carátula y los botones (sin hueco abajo)
+            val third0 = rect.width() / 3f
+            val ph0 = minOf(rect.height() * 0.19f, third0 * 0.78f)
+            val block = fs * (1.25f + 1.05f + 0.55f) + rect.height() * 0.045f
+            val free = (rect.bottom - pad - ph0) - cover.bottom - block
+            val shift = if (tall && free > 0f) free * 0.45f else 0f
+            val titleY = if (compact) cover.bottom + shift + fs * 1.25f else cover.top + cs * 0.32f
             val artistY = if (compact) titleY + fs * 1.05f else cover.top + cs * 0.6f
             c.drawText(Kit.ellipsize(title, t1, tw), tx, titleY, title)
             c.drawText(Kit.ellipsize(artist, t2, tw), tx, artistY, artist)
