@@ -353,8 +353,11 @@ class GlassPlayerWidget : CanvasWidget() {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6)
             val lv = LiquidGlass.level(ctx)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            val pad = rect.height() * 0.1f
-            val cs = rect.height() * 0.46f
+            // Compacto (2×2 o casi cuadrado): carátula arriba, texto debajo a todo el ancho y botones abajo.
+            // Ancho (4×2): carátula a la izquierda y texto a su lado.
+            val compact = rect.width() < rect.height() * 1.7f
+            val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
+            val cs = if (compact) minOf(rect.height() * 0.34f, rect.width() * 0.42f) else rect.height() * 0.46f
             val cover = RectF(rect.left + pad, rect.top + pad, rect.left + pad + cs, rect.top + pad + cs)
             val cr = cs * 0.28f
             val coverPath = Path().apply { addRoundRect(cover, cr, cr, Path.Direction.CW) }
@@ -386,21 +389,25 @@ class GlassPlayerWidget : CanvasWidget() {
             p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, cs * 0.02f); p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
             c.drawPath(coverPath, p); p.style = Paint.Style.FILL
             // Título, artista y el avance como tubo de líquido
-            val tx = cover.right + pad * 0.9f
+            val tx = if (compact) rect.left + pad else cover.right + pad * 0.9f
             val tw = rect.right - pad - tx
             val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando")
             val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
             // Título grande (se achica solo si no cabe) y artista en blanco casi pleno, los dos con sombra
-            val title = textPaint(ctx, R.font.inter_semibold, cs * 0.3f)
-            Kit.fit(title, t1, cs * 0.3f, tw, cs * 0.22f)
-            val artist = textPaint(ctx, R.font.inter_medium, cs * 0.22f, Color.argb(240, 255, 255, 255))
+            val fs = if (compact) rect.height() * 0.075f else cs * 0.3f
+            val title = textPaint(ctx, R.font.inter_semibold, fs)
+            Kit.fit(title, t1, fs, tw, fs * 0.75f)
+            val artist = textPaint(ctx, R.font.inter_medium, fs * 0.74f, Color.argb(240, 255, 255, 255))
             val shadow = Color.argb(200, 0, 0, 20)
-            title.setShadowLayer(cs * 0.06f, 0f, cs * 0.015f, shadow)
-            artist.setShadowLayer(cs * 0.06f, 0f, cs * 0.015f, shadow)
-            c.drawText(Kit.ellipsize(title, t1, tw), tx, cover.top + cs * 0.32f, title)
-            c.drawText(Kit.ellipsize(artist, t2, tw), tx, cover.top + cs * 0.6f, artist)
-            val th = cs * 0.16f
-            val tube = RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
+            title.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)
+            artist.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)
+            val titleY = if (compact) cover.bottom + fs * 1.25f else cover.top + cs * 0.32f
+            val artistY = if (compact) titleY + fs * 1.05f else cover.top + cs * 0.6f
+            c.drawText(Kit.ellipsize(title, t1, tw), tx, titleY, title)
+            c.drawText(Kit.ellipsize(artist, t2, tw), tx, artistY, artist)
+            val th = if (compact) rect.height() * 0.045f else cs * 0.16f
+            val tube = if (compact) RectF(tx, artistY + fs * 0.55f, rect.right - pad, artistY + fs * 0.55f + th)
+                else RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
             p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
             val prog = Player.nowProgress(ctx)
             if (prog > 0f) {
@@ -417,11 +424,13 @@ class GlassPlayerWidget : CanvasWidget() {
             p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, th * 0.1f); p.color = Color.argb(150, 255, 255, 255)
             c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
             // Botones de vidrio, uno en el centro de cada tercio (las zonas táctiles son esos tercios)
-            val ph = rect.height() * 0.27f
-            val cyB = rect.top + rect.height() * 0.77f
+            val ph = if (compact) rect.height() * 0.19f else rect.height() * 0.27f
+            val cyB = if (compact) rect.bottom - pad - ph / 2 else rect.top + rect.height() * 0.77f
+            val third = rect.width() / 3f
             for (i in 0..2) {
                 val bx = rect.left + rect.width() * (i + 0.5f) / 3f
-                val pw = if (i == 1) ph * 1.6f else ph * 1.2f
+                // Nunca más anchos que su tercio: en el tamaño chico no se montan unos sobre otros
+                val pw = minOf(if (i == 1) ph * 1.6f else ph * 1.2f, third * (if (i == 1) 0.9f else 0.82f))
                 val pr = RectF(bx - pw / 2, cyB - ph / 2, bx + pw / 2, cyB + ph / 2)
                 LiquidGlass.body(c, pr, ph / 2, LiquidGlass.INK_BASE, lv)
                 p.color = Color.WHITE; p.style = Paint.Style.FILL
