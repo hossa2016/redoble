@@ -64,7 +64,7 @@ class LensClockWidget : CanvasWidget() {
                 v.setViewLayoutHeight(R.id.glass_orb, orbDp, TypedValue.COMPLEX_UNIT_DIP)
             }
             val px = ((if (android.os.Build.VERSION.SDK_INT >= 31) orbDp else 96f) * d).toInt().coerceAtLeast(32)
-            val still = Prefs.batteryMode(ctx) == "ahorro" || !Ui.motionOn(ctx)
+            val still = Prefs.batteryMode(ctx) != "todo" || !Ui.motionOn(ctx)   // la gota solo se mueve en Máximo
             val n = if (still) 1 else FRAMES
             for (k in 0 until n) {
                 val f = RemoteViews(ctx.packageName, R.layout.glass_orb_frame)
@@ -169,6 +169,15 @@ class VialBatteryWidget : CanvasWidget() {
     companion object {
         fun updateAll(ctx: Context) = Kit.update(ctx, VialBatteryWidget::class.java)
 
+        @Volatile private var lastKey = ""
+        /** Desde el monitor de batería: redibuja solo si cambió el porcentaje, la carga o la intensidad. */
+        fun refreshIfChanged(ctx: Context) {
+            val key = "${BatteryMonitor.level(ctx)}|${BatteryMonitor.isCharging(ctx)}|${Prefs.glassLevel(ctx)}"
+            if (key == lastKey) return
+            lastKey = key
+            updateAll(ctx)
+        }
+
         private fun draw(ctx: Context, sz: Kit.Size, level: Int, charging: Boolean): Bitmap {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
             val lv = LiquidGlass.level(ctx)
@@ -204,8 +213,8 @@ class VialBatteryWidget : CanvasWidget() {
                 quadTo(vial.left + vw * 0.75f, top + wave, vial.right, top)
             }, p)
             p.style = Paint.Style.FILL
-            // Burbujas (cambian de lugar con el minuto)
-            val rnd = java.util.Random(System.currentTimeMillis() / 60_000L)
+            // Burbujas fijas: solo cambian de lugar cuando cambia el porcentaje
+            val rnd = java.util.Random(level * 31L + if (charging) 7 else 0)
             repeat(if (charging) 6 else 3) {
                 val by = top + (vial.bottom - top) * (0.15f + rnd.nextFloat() * 0.8f)
                 if (by < vial.bottom - 4) LiquidGlass.drop(c, vial.left + vw * (0.25f + rnd.nextFloat() * 0.5f), by, vw * (0.05f + rnd.nextFloat() * 0.06f), 0.85f)
@@ -226,7 +235,7 @@ class VialBatteryWidget : CanvasWidget() {
             c.restore()
             // Canto del frasco con el reflejo de color
             if (lv.chroma > 0) {
-                val dx = maxOf(1.5f, vw * 0.045f)
+                val dx = maxOf(1f, vw * lv.cx * 4.5f)
                 p.style = Paint.Style.STROKE; p.strokeWidth = dx * 2
                 c.save(); c.clipPath(path)
                 p.color = ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, lv.chroma); c.save(); c.translate(dx, 0f); c.drawPath(path, p); c.restore()
@@ -383,7 +392,7 @@ class GlassPlayerWidget : CanvasWidget() {
             c.drawOval(RectF(cover.left - cs * 0.15f, cover.top - cs * 0.35f, cover.right + cs * 0.1f, cover.top + cs * 0.42f), p)
             p.shader = null
             if (lv.chroma > 0) {
-                val dx = maxOf(1.5f, cs * 0.03f)
+                val dx = maxOf(1f, cs * lv.cx * 3f)
                 p.style = Paint.Style.STROKE; p.strokeWidth = dx * 2
                 p.color = ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, lv.chroma); c.save(); c.translate(dx, 0f); c.drawPath(coverPath, p); c.restore()
                 p.color = ColorUtils.setAlphaComponent(LiquidGlass.CYAN, lv.chroma); c.save(); c.translate(-dx, 0f); c.drawPath(coverPath, p); c.restore()

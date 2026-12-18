@@ -33,8 +33,8 @@ object LiquidGlass {
 
     private val LEVELS = arrayOf(
         Level(fill = 46, rim = 115, chroma = 0, cx = 0f, spec = 56, drops = false, legib = 0x73),
-        Level(fill = 41, rim = 235, chroma = 120, cx = 0.010f, spec = 110, drops = true, legib = 0x5C),
-        Level(fill = 52, rim = 255, chroma = 205, cx = 0.015f, spec = 155, drops = true, legib = 0x44))
+        Level(fill = 41, rim = 235, chroma = 42, cx = 0.005f, spec = 110, drops = true, legib = 0x5C),
+        Level(fill = 52, rim = 255, chroma = 120, cx = 0.010f, spec = 155, drops = true, legib = 0x44))
 
     fun level(ctx: Context): Level = LEVELS[Prefs.glassLevel(ctx).coerceIn(0, 2)]
 

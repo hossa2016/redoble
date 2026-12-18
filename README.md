@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.11.12: el borde rosa y cian se suaviza: en Marcado es un toque leve, el marcado de antes queda para Extremo y Sutil va sin color. Batería: la gota del Reloj lente solo se mueve en Máximo y las burbujas del frasco cambian solo cuando cambia el porcentaje.
 - 19.11.11: en 2×3 la carátula del Reproductor de cristal es más grande y el texto se centra entre la carátula y los botones.
 - 19.11.9–19.11.10: el Reproductor de cristal en 2×2 o 2×3 usa un diseño compacto centrado (carátula arriba, título y artista debajo, botones que no se montan).
 - 19.11.7–19.11.8: Accesos en gotas estirado agrega filas y columnas según el tamaño (2 a 6 por fila, hasta 4 filas, 20 apps) en vez de agrandar la cápsula.

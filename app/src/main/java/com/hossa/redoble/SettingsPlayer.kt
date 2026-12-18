@@ -466,7 +466,7 @@ internal fun MainActivity.batteryPlate(): View = LinearLayout(this).apply {
     })
     card.addView(ui.note(when (mode) {
         "ahorro" -> "Fondo quieto y hora del sistema. Los widgets y la música siguen igual."
-        "todo" -> "Fondo animado y el fondo se mueve al inclinar el teléfono. El que más gasta."
+        "todo" -> "Fondo animado que se mueve al inclinar el teléfono y la gota del Reloj lente en movimiento. El que más gasta."
         else -> "Fondo animado, sin usar el sensor de inclinación. Lo normal."
     }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     if (mode != "ahorro") card.addView(switchRow("El fondo se mueve al inclinar el teléfono", Prefs.tilt(this@batteryPlate)) { on ->
@@ -527,7 +527,7 @@ internal fun MainActivity.glassPlate(): View {
     card.addView(ui.note(when (Prefs.glassLevel(this)) {
         0 -> "Vidrio discreto: canto fino y un brillo suave."
         2 -> "Vidrio a fondo: canto grueso, reflejo rosa y cian bien marcado, brillo fuerte y gotas."
-        else -> "Canto brillante, reflejo de color en los bordes, brillo de luz y gotas."
+        else -> "Canto brillante, un toque suave de color en los bordes, brillo de luz y gotas."
     }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note("Se aplica a Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas, y a los widgets dibujados cuando el estilo es Líquido. Android no deja a un widget desenfocar lo que tiene detrás: el vidrio deja ver tu fondo nítido."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
