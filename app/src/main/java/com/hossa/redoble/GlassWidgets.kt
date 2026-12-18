@@ -122,23 +122,23 @@ class LensClockWidget : CanvasWidget() {
             val t = (2 * Math.PI * k / n).toFloat()
             val r = px * 0.4f
             val cx = px / 2f
-            val cy = px / 2f + px * 0.035f * kotlin.math.sin(t)
-            val wob = 0.05f * kotlin.math.sin(2 * t)
+            val cy = px / 2f + px * 0.012f * kotlin.math.sin(t)   // flota apenas
+            val wob = 0.015f * kotlin.math.sin(t)
             // Sombra suave debajo, que se achica cuando la gota sube
             val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.argb(70, 0, 0, 25)
                 maskFilter = android.graphics.BlurMaskFilter(r * 0.18f, android.graphics.BlurMaskFilter.Blur.NORMAL)
             }
-            val sw = r * (0.8f - 0.08f * kotlin.math.sin(t))
+            val sw = r * (0.8f - 0.03f * kotlin.math.sin(t))
             c.drawOval(RectF(cx - sw, px * 0.86f, cx + sw, px * 0.94f), sh)
             c.save()
             c.scale(1f + wob, 1f - wob, cx, cy)
             LiquidGlass.lens(c, cx, cy, r, lv, fill = 30)
-            c.save(); c.rotate(Math.toDegrees(t.toDouble()).toFloat(), cx, cy)
+            c.save(); c.rotate(18f * kotlin.math.sin(t), cx, cy)   // el brillo de color se mece, no gira
             LiquidGlass.iridescent(c, cx, cy, r, lv)
             c.restore()
-            // Una burbuja de luz que gira por dentro
-            LiquidGlass.drop(c, cx + r * 0.38f * kotlin.math.cos(t), cy + r * 0.3f * kotlin.math.sin(t), r * 0.1f, 0.85f)
+            // Una burbuja de luz que se mece por dentro
+            LiquidGlass.drop(c, cx + r * 0.3f + r * 0.06f * kotlin.math.cos(t), cy + r * 0.25f + r * 0.05f * kotlin.math.sin(t), r * 0.1f, 0.85f)
             LiquidGlass.drop(c, cx - r * 0.42f, cy - r * 0.46f, r * 0.13f, 0.95f)
             c.restore()
             return out
