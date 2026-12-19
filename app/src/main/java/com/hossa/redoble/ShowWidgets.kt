@@ -144,7 +144,8 @@ class PosterWidget : CanvasWidget() {
                 c.drawText(I18n.tr(ctx, "PRÓXIMO SHOW"), x0, pad + t.textSize, t)
                 t.typeface = Kit.font(ctx, spec.semi); t.color = th.head; t.letterSpacing = 0f
                 val msg = I18n.tr(ctx, "Elige tu próximo show")
-                val lines = Kit.wrap(t.apply { textSize = H * 0.16f }, msg, W - x0 - pad, 2)
+                // La letra depende también del ancho: en tamaños altos y angostos no se agranda tanto que corte la frase
+                val lines = Kit.wrap(t.apply { textSize = minOf(H * 0.16f, (W - x0 - pad) * 0.15f) }, msg, W - x0 - pad, 3)
                 lines.forEachIndexed { i, l -> c.drawText(l, x0, H * 0.48f + i * t.textSize * 1.15f, t) }
                 t.typeface = Kit.font(ctx, spec.med); t.color = th.dim
                 Kit.fit(t, I18n.tr(ctx, "Toca para ponerlo o usa tu agenda"), H * 0.09f, W - x0 - pad)
@@ -197,10 +198,10 @@ class PosterWidget : CanvasWidget() {
             Kit.fit(t, label, H * 0.1f, x1 - x0); var y = pad + t.textSize
             c.drawText(label, x0, y, t)
             t.typeface = Kit.font(ctx, spec.title); t.color = th.head; t.letterSpacing = 0.01f
-            t.textSize = H * 0.2f
+            t.textSize = minOf(H * 0.2f, (x1 - x0) * 0.2f)
             val title = if (spec.caps || th.family == "rock") show.title.uppercase(loc) else show.title
             var lines = Kit.wrap(t, title, x1 - x0, 2)
-            if (lines.size == 2 && t.measureText(title) > (x1 - x0) * 2.2f) { t.textSize = H * 0.16f; lines = Kit.wrap(t, title, x1 - x0, 2) }
+            if (lines.size == 2 && t.measureText(title) > (x1 - x0) * 2.2f) { t.textSize *= 0.8f; lines = Kit.wrap(t, title, x1 - x0, 2) }
             lines.forEach { l -> y += t.textSize * 1.05f; c.drawText(l, x0, y, t) }
             t.typeface = Kit.font(ctx, spec.med); t.color = th.dim; t.letterSpacing = 0.04f
             val time = if (show.allDay) "" else Kit.hm(ctx, show.at) + if (android.text.format.DateFormat.is24HourFormat(ctx)) "" else

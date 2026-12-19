@@ -75,7 +75,16 @@ object Kit {
     }
 
     /** Dibuja un widget como si estuviera puesto (con tu estilo real), sin tocar la pantalla de inicio. */
-    fun previewViews(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? {
+    fun previewViews(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? =
+        try { previewCore(ctx, id, wDp, hDp, test = false) } catch (e: Throwable) { null }
+
+    /** Como [previewViews] pero a un tamaño fijo y sin atrapar errores (para las pruebas de capturas). */
+    fun previewAt(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? {
+        forced.set(wDp to hDp)
+        try { return previewCore(ctx, id, wDp, hDp, test = true) } finally { forced.set(null) }
+    }
+
+    private fun previewCore(ctx: Context, id: String, wDp: Int, hDp: Int, test: Boolean): android.widget.RemoteViews? {
         var out: android.widget.RemoteViews? = null
         val mgr = AppWidgetManager.getInstance(ctx)
         capture.set { out = it }
@@ -84,7 +93,7 @@ object Kit {
                 "full" -> out = RockWidget.buildViews(ctx, (wDp * ctx.resources.displayMetrics.density).toInt(), preview = true, hDp = hDp)
                 "clock" -> out = RockWidget.buildViews(ctx, (wDp * ctx.resources.displayMetrics.density).toInt(), preview = true, kind = Widgets.CLOCK, hDp = hDp)
                 "player" -> out = Widgets.playerViews(ctx, wDp, hDp)
-                "apps" -> Widgets.ids(ctx, Widgets.APPS).firstOrNull()?.let { out = Widgets.appsViews(ctx, it, wDp, hDp) }
+                "apps" -> (Widgets.ids(ctx, Widgets.APPS).firstOrNull() ?: if (test) -1 else null)?.let { out = Widgets.appsViews(ctx, it, wDp, hDp) }
                 "mini" -> MiniWidget.update(ctx, mgr, ids(ctx, MiniWidget::class.java).firstOrNull() ?: -1)
                 "week" -> WeekWidget.update(ctx, mgr, ids(ctx, WeekWidget::class.java).firstOrNull() ?: -1)
                 "smart" -> SmartWidget.update(ctx, mgr, ids(ctx, SmartWidget::class.java).firstOrNull() ?: -1)
@@ -95,12 +104,13 @@ object Kit {
                         WidgetLook.with(id) { (c.getDeclaredConstructor().newInstance() as CanvasWidget).render(ctx, mgr, ids(ctx, c).firstOrNull() ?: -1) }
                 }
             }
-        } catch (e: Throwable) { out = null } finally { capture.set(null) }
+        } finally { capture.set(null) }
         return out
     }
 
     /** Tamaño fijo en dp para dibujar fuera de la pantalla de inicio (pruebas de capturas). */
     private val forced = ThreadLocal<Pair<Int, Int>?>()
+    fun forcedSize(): Pair<Int, Int>? = forced.get()
 
     /** Dibuja un widget nuevo a un tamaño dado y devuelve sus vistas, sin atrapar errores (para las pruebas). */
     fun renderAt(ctx: Context, cls: Class<out CanvasWidget>, wDp: Int, hDp: Int): android.widget.RemoteViews? {
@@ -117,7 +127,7 @@ object Kit {
     /** Tamaño en píxeles (y en dp) de una copia del widget. */
     class Size(val wDp: Int, val hDp: Int, val w: Int, val h: Int)
     fun size(ctx: Context, mgr: AppWidgetManager, id: Int, defW: Int = 250, defH: Int = 110): Size {
-        val (w0, h0) = forced.get() ?: Widgets.sizeDp(ctx, mgr, id)
+        val (w0, h0) = Widgets.sizeDp(ctx, mgr, id)
         val w = (if (w0 > 0) w0 else defW).coerceIn(60, 700); val h = (if (h0 > 0) h0 else defH).coerceIn(40, 700)
         val d = ctx.resources.displayMetrics.density
         // Tope de memoria: RemoteViews no admite imágenes enormes

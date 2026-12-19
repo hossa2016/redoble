@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Dibuja cada widget nuevo en los tamaños más comunes (2×1, 2×2, 2×3, 4×2, 4×4 y 5×2) y comprueba
+ * Dibuja los 20 widgets (los 12 de lienzo y los 8 clásicos) en los tamaños más comunes (2×1, 2×2, 2×3, 4×2, 4×4 y 5×2) y comprueba
  * que no falle y que la imagen no salga vacía. Las capturas quedan en build/outputs/widget-shots
  * (el CI las adjunta a la versión de prueba) para revisarlas a ojo antes de entregar un APK.
  */
@@ -34,14 +34,20 @@ class WidgetShotsTest {
     /** Tamaños en dp: ancho × alto, como los da el launcher en vertical. */
     private val sizes = listOf(110 to 50, 110 to 110, 110 to 180, 250 to 110, 250 to 250, 320 to 110)
 
+    /** Widgets clásicos (vistas de Android en vez de lienzo), por su id de vista previa. */
+    private val classic = listOf("full", "clock", "player", "apps", "mini", "week", "smart", "agenda")
+
     @Test fun everyWidgetRendersAtEverySize() {
         val problems = ArrayList<String>()
-        for (cls in Kit.NEW) for ((w, h) in sizes) {
-            val name = "${cls.simpleName}_${w}x$h"
+        val jobs = Kit.NEW.map { cls -> cls.simpleName to { w: Int, h: Int -> Kit.renderAt(ctx, cls, w, h) } to true } +
+            classic.map { id -> "classic-$id" to { w: Int, h: Int -> Kit.previewAt(ctx, id, w, h) } to false }
+        for ((job, canvas) in jobs) for ((w, h) in sizes) {
+            val (label, render) = job
+            val name = "${label}_${w}x$h"
             try {
-                val rv = Kit.renderAt(ctx, cls, w, h)
+                val rv = render(w, h)
                 assertNotNull("$name no entregó vistas", rv)
-                val shot = inflate(rv!!, w, h)
+                val shot = inflate(rv!!, w, h, canvas)
                 if (shot != null) {
                     File(out, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     if (!hasInk(shot)) problems += "$name salió vacío"
@@ -54,7 +60,7 @@ class WidgetShotsTest {
     }
 
     /** Infla las vistas remotas como lo haría el launcher y las dibuja en una imagen. */
-    private fun inflate(rv: android.widget.RemoteViews, wDp: Int, hDp: Int): Bitmap? {
+    private fun inflate(rv: android.widget.RemoteViews, wDp: Int, hDp: Int, canvas: Boolean): Bitmap? {
         val d = ctx.resources.displayMetrics.density
         val w = (wDp * d).toInt(); val h = (hDp * d).toInt()
         val host = FrameLayout(ctx)
@@ -66,8 +72,9 @@ class WidgetShotsTest {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(b); c.drawColor(Color.rgb(96, 104, 120))
         host.draw(c)
-        // Además, al menos una imagen del widget tiene que tener contenido
-        return if (images(host).any { hasInk(it) }) b else null.also { assertTrue("${rv.layoutId}: ninguna imagen con contenido", false) }
+        // Los de lienzo, además, tienen que traer al menos una imagen con contenido
+        if (canvas && images(host).none { hasInk(it) }) throw AssertionError("ninguna imagen con contenido")
+        return b
     }
 
     private fun images(v: View): List<Bitmap> = when (v) {

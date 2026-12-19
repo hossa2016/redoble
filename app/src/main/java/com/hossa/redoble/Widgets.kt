@@ -73,6 +73,7 @@ object Widgets {
 
     /** Tamaño del widget en dp (ancho y alto en vertical). */
     fun sizeDp(ctx: Context, mgr: AppWidgetManager, id: Int): Pair<Int, Int> {
+        Kit.forcedSize()?.let { return it }   // pruebas de capturas: tamaño fijo
         val o = try { mgr.getAppWidgetOptions(id) } catch (e: Exception) { null }
         // Android 12+: lista de tamaños reales (vertical y horizontal). Se toma el ancho
         // más angosto y el alto más alto, que es como se ve con el teléfono vertical.
