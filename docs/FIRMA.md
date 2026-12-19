@@ -9,8 +9,10 @@ clave (APK Signature Scheme v3)**:
 - **Android 9 o superior:** manda la **clave nueva** (`prisma`, guardada cifrada en
   `app/signing/prisma-v2.jks.enc`). La actualización se instala **encima, sin desinstalar**, y
   a partir de ahí Android **rechaza** cualquier APK firmado solo con la clave vieja.
-- **Android 8 (8.0 y 8.1):** Android no entiende la rotación y sigue usando la clave vieja.
-  Esos teléfonos siguen expuestos; no hay forma de cambiarlo sin desinstalar.
+- **Android 8 (8.0 y 8.1):** desde la 19.11.15 la app ya no se instala ahí (`minSdk 28`), así
+  que todos los teléfonos admitidos usan la clave nueva. Quien la tenga instalada de antes en
+  Android 8 puede seguir usándola, pero sin actualizaciones, y ese teléfono sigue aceptando
+  un APK firmado con la clave vieja.
 
 El CI (`.github/workflows/build.yml`, paso «Firmar con la clave nueva») descifra la clave
 nueva con el secreto `PRISMA_KEY_PASSPHRASE`, crea la prueba de rotación con `apksigner rotate`
@@ -44,7 +46,8 @@ compilación para Play falla a propósito.
 
 ## Más adelante
 
-- Borrar la clave vieja del historial (`git filter-repo --path app/redoble.keystore --invert-paths`
-  y `git push --force`) solo cuando ya no haga falta para Android 8 (si algún día se sube
-  `minSdk` a 28). Mientras tanto se necesita para firmar la parte de Android 8.
+- La clave vieja sigue haciendo falta para firmar la prueba de rotación (`apksigner rotate`), que
+  es la que permite actualizar encima sin desinstalar. Se podría borrar del historial
+  (`git filter-repo --path app/redoble.keystore --invert-paths` y `git push --force`) guardando
+  antes la prueba de rotación ya firmada como archivo del CI.
 - No volver a usar la clave vieja para nada más.

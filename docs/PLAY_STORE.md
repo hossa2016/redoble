@@ -54,7 +54,7 @@ Texto sugerido para la declaración:
   > • Música: la canción que suena en cualquier app, con sus botones; el fondo reacciona a lo que escuchas y, en Android 12+ con colores dinámicos, los colores de tu teléfono siguen la canción.
   > • Tu semana de música en un afiche para compartir, sin cuentas y sin subir nada.
   > • Reloj de esfera de vidrio para la pantalla en reposo (se abre desde el centro de control) y botones para el centro de control.
-  > • Pensado para Xiaomi, Redmi y POCO con HyperOS: funciona sobre tu launcher (no pierdes gestos) y vigila que la hora no se congele. También funciona en otros Android 8 o superior.
+  > • Pensado para Xiaomi, Redmi y POCO con HyperOS: funciona sobre tu launcher (no pierdes gestos) y vigila que la hora no se congele. También funciona en otros Android 9 o superior.
   > • Sin anuncios, sin cuentas, sin analítica. Tu historial de música nunca sale del teléfono.
 - Las marcas (Xiaomi, Redmi, POCO, HyperOS) solo como compatibilidad dentro de la descripción; nunca en el título, el ícono ni como lista suelta.
 - Palabras clave (para el texto, no como lista):
