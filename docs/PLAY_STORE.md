@@ -30,6 +30,7 @@ Texto sugerido para la declaración:
 | Historial de escucha (opcional) | No (solo en el teléfono) | No | Bitácora de Gira |
 | Registros de errores | No (solo en el teléfono, el usuario decide compartir) | No | |
 | Ubicación aproximada para conciertos (solo si la versión incluye Ticketmaster) | **Sí**, efímera | **Sí: Ticketmaster** (coordenadas de la ciudad y nombre del artista) | Declarar «Ubicación aproximada · compartida · funcionalidad de la app». Si se publica sin clave de Ticketmaster, esta fila no aplica |
+| Compras (Prisma Plus) | **Sí**: historial de compras, cuando se encienda el cobro | No (Google Play procesa el pago; la app solo guarda en el teléfono si Plus está comprado) | Declarar «Historial de compras · recogido · funcionalidad de la app» al encender `PLUS_PAYWALL` |
 | Ajustes de la app en la copia de seguridad de Android | Lo hace Android, no la app | No | Mencionarlo en la política (ya está) |
 - Portapapeles: al pegar un setup compartido, la app lee el texto copiado solo para buscar un código «PRISMA:».
 - Cifrado en tránsito: sí (HTTPS). Eliminar datos: desinstalar o «Borrar el informe».
