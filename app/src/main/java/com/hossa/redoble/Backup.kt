@@ -68,6 +68,9 @@ object Backup {
         }
         val root = JSONObject().put("app", "prisma-widgets").put("version", 1)
             .put("appVersion", BuildConfig.VERSION_NAME).put("prefs", prefs)
+        // Aspecto de cada tipo de widget (opacidad y esquinas): vive en otro archivo. Va siempre, aunque esté
+        // vacío, para que «Deshacer» también quite un aspecto que llegó con un código
+        root.put("looks", JSONObject().apply { WidgetLook.exportTypes(ctx).forEach { (k, v) -> put(k, v) } })
         if (!share) {
             val photo = File(ctx.filesDir, "fondo.jpg")
             if (photo.exists() && photo.length() < 8_000_000) root.put("photo", Base64.encodeToString(photo.readBytes(), Base64.NO_WRAP))
@@ -113,6 +116,11 @@ object Backup {
             n++
         }
         ed.apply()
+        // Aspecto de los widgets: si el código o la copia lo trae, reemplaza al actual (los códigos viejos no lo traen)
+        root.optJSONObject("looks")?.let { lo ->
+            WidgetLook.importTypes(ctx, lo.keys().asSequence().associateWith { lo.optInt(it, -1) }.filterValues { it >= 0 }, replace = true)
+            n += lo.length()
+        }
         if (only == null) root.optString("photo").takeIf { it.isNotBlank() }?.let {
             File(ctx.filesDir, "fondo.jpg").writeBytes(Base64.decode(it, Base64.NO_WRAP))
         }

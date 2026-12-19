@@ -49,6 +49,20 @@ class IntegrityTest {
         WidgetLook.reset(ctx, "pixel")
     }
 
+    /** El código para compartir lleva el aspecto de cada tipo de widget (no el de cada copia) y lo restaura. */
+    @Test fun shareCodeCarriesWidgetLooks() {
+        WidgetLook.reset(ctx, "band"); WidgetLook.reset(ctx, "band", 9)
+        WidgetLook.setCorners(ctx, "band", 20); WidgetLook.setOpacity(ctx, "band", 40, 9)
+        val code = Backup.shareCode(ctx)
+        WidgetLook.reset(ctx, "band")
+        assertTrue(!WidgetLook.custom(ctx, "band"))
+        Backup.applyCode(ctx, code)
+        assertTrue("Vuelven las esquinas del tipo", WidgetLook.custom(ctx, "band"))
+        assertEquals(0.20f, WidgetLook.radiusFrac(ctx, "band"), 0.001f)
+        assertTrue("El aspecto de una copia no viaja", !Backup.shareCode(ctx).let { java.util.zip.GZIPInputStream(android.util.Base64.decode(it.removePrefix("PRISMA:"), android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE).inputStream()).readBytes().toString(Charsets.UTF_8) }.contains("@9"))
+        WidgetLook.reset(ctx, "band"); WidgetLook.forget(ctx, 9)
+    }
+
     /** Catálogo de fondos: toda escena tiene categoría conocida y las favoritas se marcan y desmarcan. */
     @Test fun sceneCatalog() {
         val cats = VideoScenes.CATEGORIES.map { it.first }.toSet()

@@ -52,6 +52,22 @@ object WidgetLook {
     fun setOpacity(ctx: Context, kind: String, pct: Int, c: Int? = null) = sp(ctx).edit().putInt("a_" + own(kind, c), (pct.coerceIn(0, 100) * 255 + 50) / 100).apply()
     fun setCorners(ctx: Context, kind: String, pct: Int, c: Int? = null) = sp(ctx).edit().putInt("r_" + own(kind, c), pct.coerceIn(0, 25)).apply()
     fun reset(ctx: Context, kind: String, c: Int? = null) = own(kind, c).let { sp(ctx).edit().remove("a_$it").remove("r_$it").apply() }
+    /** Aspecto por tipo de widget (sin los de cada copia, que dependen del teléfono), para copias y códigos. */
+    fun exportTypes(ctx: Context): Map<String, Int> =
+        sp(ctx).all.filter { (k, v) -> TYPE_KEY.matches(k) && v is Int }.mapValues { it.value as Int }
+
+    /** Pone el aspecto por tipo de un código o copia. [replace]: borra antes los que no vengan. */
+    fun importTypes(ctx: Context, m: Map<String, Int>, replace: Boolean) {
+        val e = sp(ctx).edit()
+        if (replace) sp(ctx).all.keys.filter { TYPE_KEY.matches(it) }.forEach { e.remove(it) }
+        m.forEach { (k, v) ->
+            if (!TYPE_KEY.matches(k) || k.substring(2) !in KINDS) return@forEach
+            e.putInt(k, if (k.startsWith("a_")) v.coerceIn(0, 255) else v.coerceIn(0, 25))
+        }
+        e.apply()
+    }
+    private val TYPE_KEY = Regex("^[ar]_[a-z]+$")
+
     /** Al quitar una copia del inicio se borra su aspecto propio. */
     fun forget(ctx: Context, id: Int) {
         val e = sp(ctx).edit(); sp(ctx).all.keys.filter { it.endsWith("@$id") }.forEach { e.remove(it) }; e.apply()
