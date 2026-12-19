@@ -18,5 +18,6 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))   // Apps (lista de apps instaladas)
     implementation("androidx.core:core-ktx:1.17.0")
 }
