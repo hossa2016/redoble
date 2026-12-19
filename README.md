@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.11.24: quinto módulo, `:core:data`, con los ajustes guardados (Prefs). Las 11 funciones de ajustes que además consultan temas, reglas o widgets quedan en la app como extensiones (PrefsApp.kt) y se llaman igual. Los ajustes guardados no cambian: mismo archivo y mismas claves. Sin cambios visibles.
 - 19.11.23: cuarto módulo, `:core:render`: el motor de texto de los widgets (TextArt, que dibuja el texto como imagen, y TextFit, que mide, achica y parte el texto). Kit sigue ofreciendo las mismas funciones. Sin cambios visibles.
 - 19.11.22: tercer módulo, `:core:designsystem`, con las 26 fuentes de letra. Los layouts las siguen usando igual (@font/…) y el código con `DsR.font.…`. Sin cambios visibles.
 - 19.11.21: segundo módulo, `:core:i18n`: las traducciones (I18n.kt y el diccionario i18n.tsv, que ahora está en core/i18n/src/main/assets). Sin cambios visibles.

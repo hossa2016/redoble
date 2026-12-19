@@ -36,15 +36,12 @@ object Prefs {
         listOf("com.google.android.apps.maps")
     )
 
-    private fun p(ctx: Context): SharedPreferences =
+    /** Archivo de ajustes. Público para las funciones de la app que leen y además consultan otras piezas (PrefsApp.kt). */
+    fun p(ctx: Context): SharedPreferences =
         ctx.getSharedPreferences("redoble", Context.MODE_PRIVATE)
 
     fun accentIndex(ctx: Context) = p(ctx).getInt("accent", 0)
     fun setAccentIndex(ctx: Context, i: Int) = p(ctx).edit().putInt("accent", i).apply()
-    fun accent(ctx: Context): Int =
-        if (bgAccent(ctx) != 0) bgAccent(ctx)
-        else if (systemAccent(ctx)) Themes.noViolet(ctx.getColor(android.R.color.system_accent1_300))
-        else ACCENTS[accentIndex(ctx).coerceIn(0, ACCENTS.size - 1)]
 
     /** 0 = silueta (como ahora, en un solo tono), 1 = color original de cada app */
     fun iconMode(ctx: Context) = p(ctx).getInt("iconMode", 0)
@@ -67,22 +64,10 @@ object Prefs {
     fun onlyMusicApp(ctx: Context) = p(ctx).getBoolean("onlyRockPlay", false)
     fun setOnlyMusicApp(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("onlyRockPlay", v).apply()
 
-    /** Tu app de música preferida (paquete). Por defecto, la de rock si está instalada. */
-    fun musicApp(ctx: Context): String = p(ctx).getString("musicApp", null) ?: run {
-        val d = Player.DEFAULT_MUSIC_APP
-        if (ctx.packageManager.getLaunchIntentForPackage(d) != null) d else ""
-    }
     fun setMusicApp(ctx: Context, pkg: String) = p(ctx).edit().putString("musicApp", pkg).apply()
 
     // ---- Tema y distribución ----
     fun theme(ctx: Context) = p(ctx).getInt("theme", 0)
-    fun setTheme(ctx: Context, v: Int) {
-        // Los últimos estilos usados (el botón «Estilo» del panel recorre esos, no los 8)
-        val rec = (listOf(v) + recentThemes(ctx).filter { it != v }).take(3)
-        p(ctx).edit().putInt("theme", v).putString("rulePause", Rules.rawSig(ctx)).putString("recentThemes", rec.joinToString(",")).apply()
-    }
-    fun recentThemes(ctx: Context): List<Int> =
-        (p(ctx).getString("recentThemes", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.filter { it in Themes.ALL.indices }
     /** Regla del Setlist del Día en pausa (firma de la regla que estaba activa al elegir a mano). */
     fun rulePause(ctx: Context) = p(ctx).getString("rulePause", "") ?: ""
 
@@ -129,8 +114,6 @@ object Prefs {
         EDIT_PARTS.forEach { e.remove("es_$it").remove("ec_$it").remove("ef_$it") }
         e.apply()
     }
-    fun el(ctx: Context, key: String) =
-        if ((key == "manana" || key == "bateria") && Rules.musicLayout(ctx)) false else p(ctx).getBoolean("el_$key", true)
     /** Lo que eligió el usuario, sin las reglas automáticas (p. ej. audífonos). */
     fun elRaw(ctx: Context, key: String) = p(ctx).getBoolean("el_$key", true)
     fun setEl(ctx: Context, key: String, v: Boolean) =
@@ -199,10 +182,7 @@ object Prefs {
     fun setSceneFilter(ctx: Context, v: String) = p(ctx).edit().putString("sceneFilter", v).apply()
 
     fun liveScene(ctx: Context) = p(ctx).getString("liveScene", "fogata") ?: "fogata"
-    fun setLiveScene(ctx: Context, id: String) = p(ctx).edit().putString("liveScene", id).putString("rulePause", Rules.rawSig(ctx)).apply()
 
-    /** Ya vio la guía de inicio (quien ya tenía el widget puesto no la necesita). */
-    fun onboarded(ctx: Context) = p(ctx).getBoolean("onboarded", RockWidget.hasWidgets(ctx))
     fun setOnboarded(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("onboarded", v).apply()
 
     /** Si sonaba música en el último redibujo (sobrevive aunque el proceso muera). */
@@ -231,7 +211,6 @@ object Prefs {
     /** El reproductor toma el color de la carátula de cada canción. */
     fun coverColor(ctx: Context) = p(ctx).getBoolean("coverColor", true)
     fun setCoverColor(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("coverColor", on).apply()
-    fun playerLarge(ctx: Context) = Rules.musicLayout(ctx) || p(ctx).getBoolean("playerLarge", false)
     fun setPlayerLarge(ctx: Context, v: Boolean) =
         p(ctx).edit().putBoolean("playerLarge", v).putString("preset", "custom").apply()
 
@@ -394,9 +373,6 @@ object Prefs {
     /** Temperatura en grados Fahrenheit (si no, Celsius). */
     fun tempF(ctx: Context) = p(ctx).getBoolean("tempF", false)
     fun setTempF(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("tempF", v).remove("wxAt").apply()
-    /** Clima con frases de la marca («Tormenta afuera: noche de distorsión»). */
-    /** La voz rock del clima es parte del tema Rock (ya no es un interruptor aparte). */
-    fun rockVoice(ctx: Context) = try { Themes.widget(ctx).family == "rock" } catch (e: Exception) { false }
     fun rockVoiceOld(ctx: Context) = p(ctx).getBoolean("rockVoice", false)
     fun setRockVoice(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("rockVoice", v).apply()
     /** Pronóstico de los próximos días: "día;código;mín;máx" separados por "|". */
@@ -511,13 +487,8 @@ object Prefs {
     fun posterTitle(ctx: Context) = p(ctx).getString("pTitle", "") ?: ""
     fun posterPlace(ctx: Context) = p(ctx).getString("pPlace", "") ?: ""
     fun posterAt(ctx: Context) = p(ctx).getLong("pAt", 0L)
-    fun setPosterShow(ctx: Context, title: String, place: String, at: Long) {
-        p(ctx).edit().putString("pTitle", title.trim()).putString("pPlace", place.trim()).putLong("pAt", at).apply()
-        Poster.forget()
-    }
     /** Usar también la agenda para el Cartel (eventos con «concierto», «festival»…). */
     fun posterCalendar(ctx: Context) = p(ctx).getBoolean("pCal", true)
-    fun setPosterCalendar(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("pCal", v).apply(); Poster.forget() }
 
     /** Banda del día: cuántas veces se tocó «Otra» hoy. */
     fun bandSkip(ctx: Context): Int {
