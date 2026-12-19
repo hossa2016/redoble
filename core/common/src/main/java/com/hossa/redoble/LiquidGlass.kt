@@ -36,7 +36,9 @@ object LiquidGlass {
         Level(fill = 41, rim = 235, chroma = 42, cx = 0.005f, spec = 110, drops = true, legib = 0x5C),
         Level(fill = 52, rim = 255, chroma = 120, cx = 0.010f, spec = 155, drops = true, legib = 0x44))
 
-    fun level(ctx: Context): Level = LEVELS[Prefs.glassLevel(ctx).coerceIn(0, 2)]
+    /** Qué intensidad eligió el usuario (0–2). La app la conecta a sus ajustes al arrancar (PrismaApp). */
+    @Volatile var levelIndex: (Context) -> Int = { 1 }
+    fun level(ctx: Context): Level = LEVELS[levelIndex(ctx).coerceIn(0, 2)]
 
     /** Color de la capa que hace legible el texto blanco sobre cualquier fondo. */
     const val INK_BASE = 0xFF0E1230.toInt()
