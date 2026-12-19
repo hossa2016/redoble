@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.11.21: segundo módulo, `:core:i18n`: las traducciones (I18n.kt y el diccionario i18n.tsv, que ahora está en core/i18n/src/main/assets). Sin cambios visibles.
 - 19.11.20: primer módulo aparte, `:core:common` (paso 2 del plan: modularizar). Pasan ahí el registro de errores, el hilo de dibujo, el motor de vidrio líquido, la lista de apps y la limpieza de títulos de música; no dependen de la app. Sin cambios visibles.
 - 19.11.19: catálogo de fondos animados. Filtros por categoría (Fuego, Lluvia, Música, Luz y Naturaleza) y Favoritas: mantén presionada una escena para marcarla con ★. Nueva fila «Videos descargados» que muestra cuánto ocupan y los borra (salvo el que usas) para liberar espacio.
 - 19.11.18: Google Play Billing integrado con el cobro APAGADO (Plus.kt): todo sigue gratis. Queda listo el producto «prisma_plus» (pago único), la prueba de 3 días, la restauración de la compra en otro teléfono y la confirmación que exige Play. En el APK de GitHub no se conecta con Play.

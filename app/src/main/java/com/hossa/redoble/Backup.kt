@@ -15,6 +15,7 @@ class PrismaApp : Application() {
         super.onCreate()
         ErrorLog.app = applicationContext
         LiquidGlass.levelIndex = { Prefs.glassLevel(it) }   // el motor de vidrio vive en :core:common
+        I18n.langPref = { Prefs.lang(it) }                  // las traducciones viven en :core:i18n
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try { ErrorLog.write(this, e) } catch (x: Throwable) { }

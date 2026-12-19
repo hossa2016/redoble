@@ -15,7 +15,9 @@ class I18nCoverageTest {
 
     @Test fun visibleTextsAreTranslated() {
         val root = listOf(File("src/main"), File("app/src/main")).first { it.exists() }
-        val keys = File(root, "assets/i18n.tsv").readLines()
+        // El diccionario vive en el módulo :core:i18n
+        val tsv = listOf(File("../core/i18n/src/main/assets/i18n.tsv"), File("core/i18n/src/main/assets/i18n.tsv")).first { it.exists() }
+        val keys = tsv.readLines()
             .map { it.split('\t') }.filter { it.size >= 3 && it[1].isNotBlank() && it[2].isNotBlank() }.map { it[0].replace("\\n", "\n") }.toHashSet()
         val missing = ArrayList<String>()
         File(root, "java/com/hossa/redoble").listFiles { f -> f.name.endsWith(".kt") }!!.forEach { f ->

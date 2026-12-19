@@ -16,8 +16,11 @@ object I18n {
     private val upper = HashMap<String, Array<String>>()
 
     /** "es", "en" o "pt". */
+    /** Idioma elegido en Ajustes ("auto", "es", "en" o "pt"). La app lo conecta al arrancar (PrismaApp). */
+    @Volatile var langPref: (Context) -> String = { "auto" }
+
     fun lang(ctx: Context): String {
-        val pref = Prefs.lang(ctx)
+        val pref = langPref(ctx)
         if (pref != "auto") return pref
         // Otros idiomas (hindi, indonesio, alemán…): inglés, que entiende más gente que el español
         return when (Locale.getDefault().language) { "es", "ca", "gl", "eu" -> "es"; "pt" -> "pt"; else -> "en" }  // catalán, gallego y euskera: español
