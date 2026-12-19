@@ -64,7 +64,7 @@ internal fun MainActivity.bottomNav(): View {
         bar.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             minimumHeight = ui.dp(60); isClickable = true; background = ui.rowBg()
-            contentDescription = I18n.tr(this@bottomNav, label) + if (on) ", " + I18n.tr(this@bottomNav, "seleccionado") else ""
+            contentDescription = I18n.tr(this@bottomNav, label); isSelected = on   // TalkBack dice «seleccionado» solo
             tabRole(this)
             addView(FrameLayout(this@bottomNav).apply {
                 background = if (on) ui.rect(ui.accentSoft, 14f) else null
@@ -343,7 +343,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         three.forEachIndexed { n, (id, label) ->
             r.addView(ui.option(label, id == styleTab).apply {
                 textSize = 15f; setPadding(ui.dp(6), 0, ui.dp(6), 0); ui.fitText(this, 15, 12)
-                contentDescription = I18n.tr(this@styleSticky, label) + if (id == styleTab) ", " + I18n.tr(this@styleSticky, "seleccionado") else ""
+                contentDescription = I18n.tr(this@styleSticky, label); isSelected = id == styleTab
                 tabRole(this)
                 setOnClickListener { styleTab = id; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
             }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { if (n > 0) marginStart = ui.dp(6) })
@@ -380,8 +380,7 @@ internal fun MainActivity.iconStylePlate(): View {
         row.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             isClickable = true; background = ui.rowBg(on); setPadding(0, ui.dp(8), 0, ui.dp(6))
-            contentDescription = I18n.tr(this@iconStylePlate, "Íconos {}").replace("{}", I18n.tr(this@iconStylePlate, name)) +
-                if (on) ", " + I18n.tr(this@iconStylePlate, "elegido") else ""
+            contentDescription = I18n.tr(this@iconStylePlate, "Íconos {}").replace("{}", I18n.tr(this@iconStylePlate, name)); isSelected = on
             addView(FrameLayout(this@iconStylePlate).apply {
                 background = ui.iconHolder()
                 addView(ImageView(this@iconStylePlate).apply {

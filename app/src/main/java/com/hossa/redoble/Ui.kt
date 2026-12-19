@@ -384,7 +384,7 @@ class Ui(val ctx: Context, val accent: Int) {
                 gravity = Gravity.CENTER
                 setPadding(dp(8), 0, dp(8), 0)
                 minHeight = dp(48); minimumHeight = dp(48)
-                contentDescription = if (on) "$label, seleccionado" else label
+                contentDescription = label; isSelected = on
                 if (on) current = this
                 setOnClickListener {
                     if (on || picking) return@setOnClickListener

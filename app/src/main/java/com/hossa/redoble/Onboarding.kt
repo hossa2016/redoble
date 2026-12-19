@@ -259,7 +259,7 @@ internal fun MainActivity.themeTile(t: Theme, on: Boolean, wide: Boolean = false
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(0, 0, ui.dp(10), 0)
-        contentDescription = I18n.tr(this@themeTile, if (on) "Tema {}, elegido" else "Tema {}").replace("{}", I18n.tr(this@themeTile, t.name))
+        contentDescription = I18n.tr(this@themeTile, "Tema {}").replace("{}", I18n.tr(this@themeTile, t.name)); isSelected = on
         setOnClickListener { if (!on) onPick() }
     }
     val img = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;

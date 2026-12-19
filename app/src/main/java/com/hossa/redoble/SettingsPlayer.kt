@@ -397,7 +397,7 @@ internal fun <T> MainActivity.miniChoice(options: List<Pair<T, String>>, selecte
         row.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL
             isClickable = true; background = ui.rowBg(on); setPadding(ui.dp(4), ui.dp(8), ui.dp(4), ui.dp(6)); minimumHeight = ui.dp(48)
-            contentDescription = I18n.tr(this@miniChoice, label) + if (on) ", " + I18n.tr(this@miniChoice, "elegido") else ""
+            contentDescription = I18n.tr(this@miniChoice, label); isSelected = on
             addView(android.widget.ImageView(this@miniChoice).apply {
                 setImageBitmap(draw(value)); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

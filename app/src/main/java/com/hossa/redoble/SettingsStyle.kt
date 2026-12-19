@@ -162,7 +162,7 @@ internal fun MainActivity.animSection(card: LinearLayout) {
     (listOf("" to "Todas", "fav" to "★ Favoritas") + VideoScenes.CATEGORIES).forEach { (k, name) ->
         val label = I18n.tr(this, name)
         chips.addView((if (k == filter) ui.primary(label) else ui.secondary(label)).apply {
-            contentDescription = label + if (k == filter) ", " + I18n.tr(this@animSection, "elegido") else ""
+            contentDescription = label; isSelected = k == filter
             setOnClickListener { Prefs.setSceneFilter(this@animSection, k); refreshCard(card) }
         }, LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
     }
@@ -278,7 +278,8 @@ internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h:
         }, LinearLayout.LayoutParams(-1, ui.dp(26)))
         isClickable = true
         foreground = ui.rowBg()
-        contentDescription = "${s.name}: ${s.desc}" + (if (on) ", elegido" else "") + (if (fav) ", " + I18n.tr(this@sceneTile, "favorita") else "") +
+        isSelected = on
+        contentDescription = "${s.name}: ${s.desc}" + (if (fav) ", " + I18n.tr(this@sceneTile, "favorita") else "") +
             (if (!VideoStore.ready(this@sceneTile, s)) ", " + I18n.tr(this@sceneTile, "se descarga al elegirlo") else "")
         // Tocar: verla a pantalla completa (ahí se aplica)
         setOnClickListener { openFullPreview(VideoScenes.ALL.indexOf(s)) }
@@ -535,7 +536,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
             setPadding(ui.dp(2), ui.dp(4), ui.dp(2), 0)
         }, LinearLayout.LayoutParams(-1, ui.dp(26)))
         isClickable = true
-        contentDescription = "Color ${Prefs.NAMES[i]}" + if (selected) ", elegido" else ""
+        contentDescription = "Color ${Prefs.NAMES[i]}"; isSelected = selected
         setOnClickListener {
             animate().scaleX(0.96f).scaleY(0.96f).setDuration(80).withEndAction {
                 scaleX = 1f; scaleY = 1f
@@ -687,7 +688,7 @@ internal fun MainActivity.colorSwatches(cur: Int, onPick: (Int) -> Unit): View {
                     background = ui.oval(c, if (on) ring else Ui.veil(0x33), if (on) 3f else 1f)
                 }, FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
                 background = ui.rowBg()
-                contentDescription = I18n.tr(this@colorSwatches, colorName(c)) + if (on) ", " + I18n.tr(this@colorSwatches, "elegido") else ""
+                contentDescription = I18n.tr(this@colorSwatches, colorName(c)); isSelected = on
                 setOnClickListener { onPick(c) }
             }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
         }
