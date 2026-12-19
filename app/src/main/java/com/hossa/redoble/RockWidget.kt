@@ -718,6 +718,7 @@ class RockWidget : PrismaProvider() {
             v.setViewVisibility(R.id.row2, vis(filled.size > perRow))
             v.setViewVisibility(R.id.row1, vis(filled.isNotEmpty()))
             v.setViewVisibility(R.id.empty, vis(wanted > 0 && filled.isEmpty()))
+            v.setTextViewText(R.id.empty_txt, I18n.tr(ctx, "Toca para elegir tus apps"))   // el XML trae el texto en español
             v.setViewVisibility(R.id.setlist_head, vis(filled.size > perRow))
             twin(v, R.id.setlist_title, R.id.setlist_title_bmp, true, fonts, I18n.tr(ctx, "Tus apps")) {
                 TextArt.render(ctx, if (rock) "SETLIST" else "APPS", S.title, if (rock) 15f else 12f, th.head, S.tls, shadow = S.shadow)

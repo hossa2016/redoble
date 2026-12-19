@@ -287,6 +287,7 @@ object Widgets {
         RockWidget.tintCards(ctx, v, th, PADS + intArrayOf(R.id.aempty), HOLDERS)
         // Sin apps en el grupo: invitación a elegirlas
         v.setViewVisibility(R.id.aempty, if (apps.isEmpty()) View.VISIBLE else View.GONE)
+        v.setTextViewText(R.id.aempty_txt, I18n.tr(ctx, "Toca para elegir tus apps"))   // el XML trae el texto en español
         v.setOnClickPendingIntent(R.id.aempty, Kit.openApp(ctx, 150) { putExtra("ficha", "apps") })
         return v
     }

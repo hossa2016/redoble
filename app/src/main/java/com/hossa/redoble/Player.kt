@@ -324,7 +324,7 @@ object Player {
             val src = try {
                 val pm = ctx.packageManager
                 pm.getApplicationLabel(pm.getApplicationInfo(c.packageName, 0)).toString().uppercase()
-            } catch (e: Exception) { "MÚSICA" }
+            } catch (e: Exception) { I18n.tr(ctx, "MÚSICA") }
             v.setTextViewText(R.id.player_src, src)
             v.setTextViewText(R.id.player_state, if (playing) " · Sonando" else " · En pausa")
             v.setViewVisibility(R.id.player_eq, if (playing) View.VISIBLE else View.GONE)
@@ -411,8 +411,8 @@ object Player {
         } else {
             val (lt, la, lp) = Prefs.lastSong(ctx)
             val useLast = Prefs.pwIdle(ctx) == "last" && lt.isNotBlank()
-            title = if (useLast) lt else "Nada sonando"
-            artist = if (useLast) la else "Toca ▶ para abrir tu música"
+            title = if (useLast) lt else I18n.tr(ctx, "Nada sonando")
+            artist = if (useLast) la else I18n.tr(ctx, "Toca ▶ para abrir tu música")
             playing = false
             pkg = (if (useLast) lp else "").ifBlank { Prefs.musicApp(ctx) }
             val l = launch(pkg)
@@ -424,7 +424,7 @@ object Player {
         val src = try {
             val pm = ctx.packageManager
             pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString().uppercase()
-        } catch (e: Exception) { "MÚSICA" }
+        } catch (e: Exception) { I18n.tr(ctx, "MÚSICA") }
         fun txt(tv: Int, bmp: Int, t: String, font: Int, sp: Float, col: Int, maxW: Int, caps: Boolean = false, sp2: Float = 0f) {
             v.setTextViewText(tv, t); v.setTextColor(tv, col)
             RockWidget.twin(v, tv, bmp, t.isNotBlank(), fonts, t) {
@@ -547,8 +547,8 @@ object Player {
         val W = if (widthPx > 0) widthPx else (360 * d).toInt()
         val (lt, la, lp) = Prefs.lastSong(ctx)
         val useLast = Prefs.pwIdle(ctx) == "last" && lt.isNotBlank()
-        val title = if (useLast) lt else "Nada sonando"
-        val artist = if (useLast) la else "Toca ▶ para abrir tu música"
+        val title = if (useLast) lt else I18n.tr(ctx, "Nada sonando")
+        val artist = if (useLast) la else I18n.tr(ctx, "Toca ▶ para abrir tu música")
         val pkg = (if (useLast) lp else "").ifBlank { Prefs.musicApp(ctx) }
         val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)?.let {
             PendingIntent.getActivity(ctx, 220, it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -567,7 +567,7 @@ object Player {
             val src = try {
                 val pm = ctx.packageManager
                 pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString().uppercase()
-            } catch (e: Exception) { "MÚSICA" }
+            } catch (e: Exception) { I18n.tr(ctx, "MÚSICA") }
             v.setTextViewText(R.id.player_src, src)
             v.setTextViewText(R.id.player_state, if (useLast) " · Última canción" else "")
             v.setTextViewText(R.id.player_title, title)
