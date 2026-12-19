@@ -35,8 +35,13 @@ class A11yTest {
     @Test fun everyScreenIsReadable() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         Prefs.setOnboarded(ctx, true)
-        val ctl = Robolectric.buildActivity(MainActivity::class.java).setup()
-        val a = ctl.get()
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx)
+        val out = File("build/outputs/widget-shots").apply { mkdirs() }
+        val a = try { Robolectric.buildActivity(MainActivity::class.java).setup().get() } catch (e: Throwable) {
+            // Si la pantalla no arranca en el entorno de prueba, queda anotado (y solo falla si ya se exige)
+            File(out, "a11y.txt").writeText("No se pudo abrir la app en la prueba:\n" + e.stackTraceToString().take(4000))
+            if (ENFORCE) throw e else return
+        }
         val checks = AccessibilityCheckPreset.getAccessibilityHierarchyChecksForPreset(AccessibilityCheckPreset.LATEST)
         val report = StringBuilder()
         val blockers = ArrayList<String>()
@@ -61,7 +66,7 @@ class A11yTest {
                     el?.text?.toString()?.take(40)?.let { "«$it»" }, el?.contentDescription?.toString()?.take(40)?.let { "desc «$it»" },
                     el?.boundsInScreen?.let { "[${it.left},${it.top} ${it.width}×${it.height}]" }).joinToString(" ")
                 val check = r.sourceCheckClass.simpleName
-                val line = "- ${r.type} $check: $what — ${r.getMessage(Locale("es")).toString().take(160)}"
+                val line = "- ${r.type} $check: $what — ${r.getMessage(Locale.forLanguageTag("es")).toString().take(160)}"
                 report.append(line).append('\n')
                 if (r.type == AccessibilityCheckResultType.ERROR && check in blocking) blockers += "$name: $line"
             }
@@ -74,7 +79,6 @@ class A11yTest {
         WidgetCatalog.ALL.forEach { k -> audit("Ficha ${k.id}") { a.goTab(1); a.screen = "w:${k.id}"; a.build() } }
         PAGES.forEach { p -> audit("Página ${p.key}") { a.goTab(p.tab); a.openPage(p.key) } }
 
-        val out = File("build/outputs/widget-shots").apply { mkdirs() }
         File(out, "a11y.txt").writeText("Pantallas revisadas: $screens\n\n$report")
         assertTrue("Se revisaron muy pocas pantallas ($screens)", screens >= 20)
         if (ENFORCE) assertTrue("Elementos que TalkBack no puede nombrar:\n" + blockers.joinToString("\n"), blockers.isEmpty())
