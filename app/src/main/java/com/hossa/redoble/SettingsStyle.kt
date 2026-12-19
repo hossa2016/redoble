@@ -382,10 +382,16 @@ internal fun MainActivity.sliderRow(label: String, value: Int, max: Int, unit: S
     })
     val sb = fader(max)
     sb.progress = value
+    // TalkBack: el deslizador dice qué ajusta y cuánto vale
+    val said = I18n.tr(this, label)
+    sb.contentDescription = said
+    fun state(v: Int) { if (android.os.Build.VERSION.SDK_INT >= 30) sb.stateDescription = "$v $unit".trim() }
+    state(value)
     var last = 0L
     sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) {
             valueTv.text = "$v $unit"
+            state(v)
             val now = System.currentTimeMillis()
             if (fromUser && now - last > 60) { last = now; onChange(v, false) }
         }
@@ -729,6 +735,7 @@ internal fun MainActivity.customColor(start: Int, onPick: (Int) -> Unit) {
         box.addView(ui.text(label, ui.cond, 14f, Ui.DIM), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14) })
         box.addView(android.widget.SeekBar(this).apply {
             this.max = max; progress = value
+            contentDescription = I18n.tr(this@customColor, label)
             setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: android.widget.SeekBar, p: Int, u: Boolean) { set(p); refresh() }
                 override fun onStartTrackingTouch(s: android.widget.SeekBar) {}

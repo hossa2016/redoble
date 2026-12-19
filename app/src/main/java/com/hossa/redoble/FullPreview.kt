@@ -91,6 +91,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
                 try {
                     rv?.let {
                         val v = it.apply(app, holder)
+                        v.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS   // imagen del widget
                         systemFonts(v)
                         holder.removeAllViews(); holder.addView(v, FrameLayout.LayoutParams(wPx, if (other) oh else hPx))
                     }

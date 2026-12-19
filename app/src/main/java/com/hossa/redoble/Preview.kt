@@ -134,6 +134,7 @@ internal fun MainActivity.updatePreview() {
                 try {
                     rv?.let {
                         val fresh = it.apply(applicationContext, p.holder)
+                        fresh.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS   // imagen a escala
                         p.holder.removeAllViews()
                         p.holder.addView(fresh, FrameLayout.LayoutParams(childW, childH))
                         fresh.post { snapThumb(); showPreviewError(p, null) }
@@ -171,6 +172,7 @@ internal fun MainActivity.updatePreview() {
                     // vistas normales de Android, como en la pantalla de inicio. Las de AppCompat
                     // rechazan setImageBitmap desde RemoteViews y el widget no se dibujaba.
                     val fresh = it.apply(applicationContext, p.holder)
+                    fresh.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS   // imagen a escala
                     systemFonts(fresh)
                     p.holder.removeAllViews()
                     p.holder.addView(fresh, FrameLayout.LayoutParams(wPx, childH))
