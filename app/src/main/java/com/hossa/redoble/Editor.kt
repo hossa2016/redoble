@@ -84,7 +84,7 @@ internal fun MainActivity.openEditor() {
     val hPx = (sh * 0.78f).toInt()
     val stageH = (sh * 0.46f).toInt()
     val stageW = sw - ui.dp(24)
-    val scale = minOf(stageW.toFloat() / wPx, stageH.toFloat() / hPx)
+    val scale = minOf(stageW.toFloat() / wPx, stageH.toFloat() / hPx).takeIf { it.isFinite() && it > 0f } ?: 1f
     val stage = FrameLayout(this).apply {
         clipToOutline = true
         outlineProvider = object : android.view.ViewOutlineProvider() {

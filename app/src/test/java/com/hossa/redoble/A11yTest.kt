@@ -20,17 +20,15 @@ import java.util.Locale
  * verificador de Google (Accessibility Test Framework) y escribe la lista de problemas en
  * build/outputs/widget-shots/a11y.txt (el CI la adjunta junto a las capturas).
  *
- * Falla si aparece un error de los graves para TalkBack: algo que se puede tocar y no dice
- * qué es (SpeakableTextPresent) o dos elementos que dicen lo mismo sin distinguirse
- * (DuplicateSpeakableText no cuenta: puede ser legítimo).
+ * Falla si una pantalla no abre o si el verificador marca un ERROR (algo que se puede tocar y
+ * no dice qué es, o una zona táctil menor de 48 dp…). Los avisos quedan solo en el informe.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")   // un teléfono real, no la pantalla mínima por defecto
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class A11yTest {
-    private val blocking = setOf("SpeakableTextPresentCheck")
-    /** Primero se mide (informe); cuando estén corregidos, la prueba pasa a exigirlo. */
-    private val ENFORCE = false
+    /** Exige cero errores (los avisos quedan solo en el informe). */
+    private val ENFORCE = true
 
     @Test fun everyScreenIsReadable() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -48,11 +46,12 @@ class A11yTest {
         var screens = 0
 
         fun audit(name: String, go: () -> Unit) {
-            try { go() } catch (e: Throwable) { report.append("## $name: no se pudo abrir (${e.javaClass.simpleName}: ${e.message})\n\n"); return }
+            try { go() } catch (e: Throwable) {
+                report.append("## $name: no se pudo abrir (${e.javaClass.simpleName}: ${e.message})\n\n")
+                blockers += "$name: no se pudo abrir (${e.javaClass.simpleName}: ${e.message})"; return
+            }
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             val root: View = a.window.decorView
-            root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY))
-            root.layout(0, 0, 1080, 2400)
             val h = AccessibilityHierarchyAndroid.newBuilder(root).build()
             val found = checks.flatMap { c ->
                 try { c.runCheckOnHierarchy(h) } catch (e: Throwable) { emptyList() }
@@ -68,7 +67,8 @@ class A11yTest {
                 val check = r.sourceCheckClass.simpleName
                 val line = "- ${r.type} $check: $what — ${r.getMessage(Locale.forLanguageTag("es")).toString().take(160)}"
                 report.append(line).append('\n')
-                if (r.type == AccessibilityCheckResultType.ERROR && check in blocking) blockers += "$name: $line"
+                // Errores (no avisos): un aviso de tamaño suele ser algo cortado por el borde de la pantalla al desplazar
+                if (r.type == AccessibilityCheckResultType.ERROR) blockers += "$name: $line"
             }
             report.append('\n')
         }

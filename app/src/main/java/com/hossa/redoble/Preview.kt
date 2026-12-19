@@ -39,7 +39,8 @@ internal fun MainActivity.previewPlate(compact: Boolean = false): View {
     val hPx = (sh * 0.78f).toInt()
     // Unos 35 % del alto: las pestañas quedan a la vista al abrir (en grande: tocándola)
     val boxW = (sw * (if (compact) 0.31f else 0.36f)).toInt()
-    val scale = boxW.toFloat() / sw
+    // Sin ancho todavía (ventana a medio crear) la cuenta da NaN y cerraría la app: entonces 1
+    val scale = (boxW.toFloat() / sw).takeIf { it.isFinite() && it > 0f } ?: 1f
     val boxH = (sh * scale).toInt()
 
     val frame = FrameLayout(this).apply {

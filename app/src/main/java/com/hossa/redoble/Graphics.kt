@@ -254,7 +254,8 @@ object Graphics {
         val key = "$pkg@$color@$sizePx"
         iconCache.get(key)?.let { return it }
         val pm = ctx.packageManager
-        val icon: Drawable = try { pm.getApplicationIcon(pkg) } catch (e: Exception) { return null }
+        // Un ícono que no llega (app a medio instalar) no debe cerrar la app
+        val icon: Drawable = try { (pm.getApplicationIcon(pkg) as Drawable?) ?: return null } catch (e: Exception) { return null }
 
         val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val tint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
@@ -314,7 +315,7 @@ object Graphics {
     fun colorIcon(ctx: Context, pkg: String, sizePx: Int = 96): Bitmap? {
         val key = "$pkg@color@$sizePx"
         iconCache.get(key)?.let { return it }
-        val icon: Drawable = try { ctx.packageManager.getApplicationIcon(pkg) } catch (e: Exception) { return null }
+        val icon: Drawable = try { (ctx.packageManager.getApplicationIcon(pkg) as Drawable?) ?: return null } catch (e: Exception) { return null }
         val out = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         if (icon is AdaptiveIconDrawable) {

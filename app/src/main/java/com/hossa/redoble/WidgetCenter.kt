@@ -110,13 +110,15 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
         if (rv != null) onUi {
             try {
                 val real = rv.apply(app, frame)
+                // Es una imagen a escala del widget: TalkBack la lee como una sola cosa, sin entrar en sus botones en miniatura
+                real.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 val d = resources.displayMetrics.density
                 val wPx = (wDp * d).toInt(); val hPx = (hWDp * d).toInt()
                 val holder = FrameLayout(this).apply { pivotX = 0f; pivotY = 0f; addView(real, FrameLayout.LayoutParams(wPx, hPx)) }
                 frame.post {
                     val fw = (frame.width - frame.paddingLeft - frame.paddingRight).coerceAtLeast(1)
                     val fh = (frame.height - frame.paddingTop - frame.paddingBottom).coerceAtLeast(1)
-                    val sc = minOf(fw.toFloat() / wPx, fh.toFloat() / hPx)
+                    val sc = minOf(fw.toFloat() / wPx, fh.toFloat() / hPx).takeIf { it.isFinite() && it > 0f } ?: 1f
                     holder.scaleX = sc; holder.scaleY = sc
                     holder.translationX = (fw - wPx * sc) / 2f; holder.translationY = (fh - hPx * sc) / 2f
                     frame.removeAllViews()
