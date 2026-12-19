@@ -27,14 +27,17 @@ import androidx.core.graphics.ColorUtils
 abstract class CanvasWidget : PrismaProvider() {
     abstract fun render(ctx: Context, mgr: AppWidgetManager, id: Int)
 
+    /** Al quitar una copia, se borra su aspecto propio. */
+    override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
+
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         val kind = WidgetLook.kindOf(javaClass)
-        ids.forEach { try { WidgetLook.with(kind) { render(ctx, mgr, it) } } catch (e: Exception) { ErrorLog.soft(ctx, e, javaClass.simpleName) } }
+        ids.forEach { try { WidgetLook.with(kind) { WidgetLook.withCopy(it) { render(ctx, mgr, it) } } } catch (e: Exception) { ErrorLog.soft(ctx, e, javaClass.simpleName) } }
         try { RockWidget.scheduleMidnight(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WidgetKit:33") }
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) {
-        try { WidgetLook.with(WidgetLook.kindOf(javaClass)) { render(ctx, mgr, id) } } catch (e: Exception) { ErrorLog.quiet(e, "WidgetKit:37") }
+        try { WidgetLook.with(WidgetLook.kindOf(javaClass)) { WidgetLook.withCopy(id) { render(ctx, mgr, id) } } } catch (e: Exception) { ErrorLog.quiet(e, "WidgetKit:37") }
     }
 }
 
@@ -62,7 +65,7 @@ object Kit {
         val mgr = AppWidgetManager.getInstance(ctx)
         val w = try { cls.getDeclaredConstructor().newInstance() } catch (e: Exception) { return }
         val kind = WidgetLook.kindOf(cls)
-        ids.forEach { try { WidgetLook.with(kind) { w.render(ctx, mgr, it) } } catch (e: Exception) { ErrorLog.soft(ctx, e, cls.simpleName) } }
+        ids.forEach { try { WidgetLook.with(kind) { WidgetLook.withCopy(it) { w.render(ctx, mgr, it) } } } catch (e: Exception) { ErrorLog.soft(ctx, e, cls.simpleName) } }
     }
 
     fun updateAll(ctx: Context) = Draw.coalesce(ctx, "kit todos") { NEW.forEach { update(ctx, it) } }

@@ -34,6 +34,21 @@ class IntegrityTest {
         }
     }
 
+    /** Aspecto por copia: una copia puede tener el suyo; las demás siguen el del tipo; al quitarla se borra. */
+    @Test fun perCopyLook() {
+        WidgetLook.reset(ctx, "pixel"); WidgetLook.reset(ctx, "pixel", 7)
+        WidgetLook.setOpacity(ctx, "pixel", 50)
+        WidgetLook.setOpacity(ctx, "pixel", 20, 7)
+        val all = WidgetLook.alpha(ctx, "pixel", 0)
+        val seven = WidgetLook.withCopy(7) { WidgetLook.alpha(ctx, "pixel", 0) }
+        val eight = WidgetLook.withCopy(8) { WidgetLook.alpha(ctx, "pixel", 0) }
+        assertEquals("Una copia sin aspecto propio sigue al tipo", all, eight)
+        assertTrue("La copia 7 tiene su propia opacidad", seven < all)
+        WidgetLook.forget(ctx, 7)
+        assertEquals(all, WidgetLook.withCopy(7) { WidgetLook.alpha(ctx, "pixel", 0) })
+        WidgetLook.reset(ctx, "pixel")
+    }
+
     /** Catálogo de fondos: toda escena tiene categoría conocida y las favoritas se marcan y desmarcan. */
     @Test fun sceneCatalog() {
         val cats = VideoScenes.CATEGORIES.map { it.first }.toSet()

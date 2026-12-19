@@ -15,6 +15,8 @@ import android.widget.RemoteViewsService
 
 /** Agenda completa: los eventos de hoy y mañana, en lista, con el estilo del tema. */
 class AgendaWidget : PrismaProvider() {
+    /** Al quitar una copia, se borra su aspecto propio. */
+    override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "agenda") } }
     }
@@ -31,7 +33,8 @@ class AgendaWidget : PrismaProvider() {
             if (ids.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(ids, R.id.agenda_list)
         }
 
-        fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        fun update(ctx: Context, mgr: AppWidgetManager, id: Int) = WidgetLook.withCopy(id) { updateCopy(ctx, mgr, id) }
+        private fun updateCopy(ctx: Context, mgr: AppWidgetManager, id: Int) {
             val th = Themes.widget(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_agenda)
             if (th.id == Themes.LIQUIDO) v.setInt(R.id.agenda_root, "setBackgroundResource", R.drawable.bg_liquid_card)

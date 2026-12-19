@@ -15,6 +15,8 @@ import androidx.core.content.res.ResourcesCompat
 
 /** Widget 1×1: día, número del día y batería, con la letra y el color del tema. */
 class MiniWidget : PrismaProvider() {
+    /** Al quitar una copia, se borra su aspecto propio. */
+    override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "mini") } }
         try { RockWidget.scheduleMidnight(ctx); BatteryMonitor.check(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "MiniWidget:20") }
@@ -35,7 +37,8 @@ class MiniWidget : PrismaProvider() {
             }
         }
 
-        fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        fun update(ctx: Context, mgr: AppWidgetManager, id: Int) = WidgetLook.withCopy(id) { updateCopy(ctx, mgr, id) }
+        private fun updateCopy(ctx: Context, mgr: AppWidgetManager, id: Int) {
             val v = RemoteViews(ctx.packageName, R.layout.widget_mini)
             val dens = ctx.resources.displayMetrics.density
             val opts = mgr.getAppWidgetOptions(id)

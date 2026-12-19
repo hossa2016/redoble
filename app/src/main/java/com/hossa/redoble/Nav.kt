@@ -419,6 +419,7 @@ internal val PAGES: List<Page> = listOf(
         { a -> if (Prefs.tourLog(a)) I18n.tr(a, "{} min esta semana").replace("{}", TourLog.week(a).minutes.toString()) else I18n.tr(a, "Apagado") }, { it.weekPlate() }),
     Page("comparte", 3, "Comparte", R.drawable.ic_share, { a -> I18n.tr(a, "Entrada, afiches y diseño") }, { it.sharePlate() }),
     Page("conciertos", 3, "Conciertos", R.drawable.ic_ticket, { a -> I18n.tr(a, "Tus artistas en tu ciudad") }, { it.concertsPlate() }),
+    Page("plus", 4, "Prisma Plus", R.drawable.ic_key, { a -> plusStatus(a) }, { it.plusPlate() }),
     Page("apariencia", 4, "Apariencia e idioma", R.drawable.ic_palette,
         { a -> I18n.tr(a, when (Prefs.uiMode(a)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) }, { it.appearancePlate(true) }),
     // Batería: el modo (Ahorro / Equilibrado / Todo), lo que gasta ahora y la hora en vivo

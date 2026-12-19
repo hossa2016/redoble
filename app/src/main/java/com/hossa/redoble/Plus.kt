@@ -108,6 +108,18 @@ object Billing : PurchasesUpdatedListener {
         return true
     }
 
+    /** Precio de Plus en la moneda del usuario (de Play). [done] se llama en otro hilo, solo si hay precio. */
+    fun price(done: (String) -> Unit) {
+        val c = client?.takeIf { it.isReady } ?: return
+        val q = QueryProductDetailsParams.newBuilder().setProductList(listOf(
+            QueryProductDetailsParams.Product.newBuilder().setProductId(Plus.PRODUCT).setProductType(BillingClient.ProductType.INAPP).build())).build()
+        c.queryProductDetailsAsync(q) { r, res ->
+            if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
+            @Suppress("DEPRECATION")
+            res.productDetailsList.firstOrNull()?.oneTimePurchaseOfferDetails?.formattedPrice?.let(done)
+        }
+    }
+
     override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
         if (r.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) handle(purchases)
     }

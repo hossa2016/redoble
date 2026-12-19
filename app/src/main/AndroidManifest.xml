@@ -324,6 +324,18 @@
             </intent-filter>
         </receiver>
         <!-- Ventanita al poner un widget de Apps (la abre el sistema) -->
+        <!-- «Editar» un widget desde el inicio: abre su aspecto para esa copia -->
+        <activity
+            android:name=".LookConfig"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".AppsWidgetConfig"
             android:exported="true"

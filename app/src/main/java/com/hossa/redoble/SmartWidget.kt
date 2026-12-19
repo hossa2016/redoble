@@ -21,6 +21,8 @@ import androidx.core.content.res.ResourcesCompat
  *  · Si no → la hora y el clima
  */
 class SmartWidget : PrismaProvider() {
+    /** Al quitar una copia, se borra su aspecto propio. */
+    override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "smart") } }
     }
@@ -48,7 +50,8 @@ class SmartWidget : PrismaProvider() {
             else -> "clock"
         }
 
-        fun update(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        fun update(ctx: Context, mgr: AppWidgetManager, id: Int) = WidgetLook.withCopy(id) { updateCopy(ctx, mgr, id) }
+        private fun updateCopy(ctx: Context, mgr: AppWidgetManager, id: Int) {
             val (w, h) = Widgets.sizeDp(ctx, mgr, id)
             val dens = ctx.resources.displayMetrics.density
             val v = when (mode(ctx)) {

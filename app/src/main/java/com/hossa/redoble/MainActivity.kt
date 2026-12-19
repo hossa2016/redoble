@@ -66,6 +66,8 @@ class MainActivity : AppCompatActivity() {
     internal val navStack = ArrayList<NavPlace>()
     internal var fondoDepth = false
     internal var previewPick: String? = null
+    /** Copia del widget cuyo aspecto se edita en la ficha (-1 = todas). */
+    internal var lookCopy = -1
     internal var cityField: android.widget.EditText? = null
     internal var citySave: (() -> Unit)? = null
     internal var styleTab = "estilo"
@@ -344,7 +346,9 @@ class MainActivity : AppCompatActivity() {
             Prefs.setNavTab(this, when (t) { 0 -> 2; 1 -> 1; 2 -> 3; else -> 4 }); openSections.clear()
         }
         // Tocar un widget abre su ficha (WG-7)
-        intent?.getStringExtra("ficha")?.let { id -> intent.removeExtra("ficha"); screen = "w:$id"; Prefs.setNavTab(this, 1) }
+        intent?.getStringExtra("ficha")?.let { id -> intent.removeExtra("ficha"); screen = "w:$id"; Prefs.setNavTab(this, 1)
+            // Desde «Editar» del widget en el inicio: su aspecto, de esa copia
+            lookCopy = intent.getIntExtra("lookCopy", -1); intent.removeExtra("lookCopy") }
         // Desde una gota vacía de «Accesos en gotas»: elegir la app de ese lugar sin pasos intermedios
         intent?.getIntExtra("pickApp", -1)?.takeIf { it >= 0 }?.let { slot ->
             intent.removeExtra("pickApp")
