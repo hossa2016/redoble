@@ -12,9 +12,11 @@ android {
         applicationId = "com.hossa.redoble"
         minSdk = 28   // Android 9+: la clave nueva (rotación v3) manda en todos los teléfonos admitidos
         targetSdk = 36
-        versionCode = 161
-        versionName = "19.11.17"
+        versionCode = 162
+        versionName = "19.11.18"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
+        // Muro de pago de Prisma Plus: apagado hasta que la app tenga buenas reseñas en Play (Plus.kt)
+        buildConfigField("boolean", "PLUS_PAYWALL", "false")
         buildConfigField("String", "TM_KEY", "\"${System.getenv("TICKETMASTER_KEY") ?: ""}\"")
     }
 
@@ -58,6 +60,8 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
+    // Google Play Billing (versión Java: la -ktx exige Kotlin 2.2)
+    implementation("com.android.billingclient:billing:9.2.1")
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.appcompat:appcompat:1.7.1")

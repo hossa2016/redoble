@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.11.18: Google Play Billing integrado con el cobro APAGADO (Plus.kt): todo sigue gratis. Queda listo el producto «prisma_plus» (pago único), la prueba de 3 días, la restauración de la compra en otro teléfono y la confirmación que exige Play. En el APK de GitHub no se conecta con Play.
 - 19.11.17: textos que salían siempre en español en los widgets clásicos ahora se traducen: «Nada sonando», «Toca ▶ para abrir tu música» y «MÚSICA» en el Reproductor, y «Toca para elegir tus apps» en Apps y en la lista del Completo (los encontró la prueba de capturas).
 - 19.11.16: Próximo show ya no corta el título en tamaños altos (la letra se ajusta también al ancho y la frase usa hasta 3 líneas). La prueba de capturas cubre ahora los 20 widgets: también los 8 clásicos (Completo, Reloj, Reproductor, Apps, Mini, Semana, Pila inteligente y Agenda).
 - 19.11.15: la app pide Android 9 o superior (minSdk 28). Así todos los teléfonos admitidos usan la clave de firma nueva y queda fuera la clave vieja, que es pública (docs/FIRMA.md).

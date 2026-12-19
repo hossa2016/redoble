@@ -333,6 +333,7 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:333") }
         if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }
         maybeAskReview()
+        try { Billing.start(this) } catch (e: Exception) { ErrorLog.quiet(e, "Billing.start") }
         if (intent?.getBooleanExtra("askCalendar", false) == true) {
             intent.removeExtra("askCalendar")
             askCalendar()

@@ -340,6 +340,12 @@ object Prefs {
     fun liveStage(ctx: Context) = p(ctx).getBoolean("liveStage", false)
     fun setLiveStage(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("liveStage", v).apply()
     /** Versión de la app con la que se dibujaron los widgets por última vez. */
+    // Prisma Plus (Plus.kt): compra en Play y prueba de 3 días
+    fun plusOwned(ctx: Context) = p(ctx).getBoolean("plusOwned", false)
+    fun setPlusOwned(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("plusOwned", v).apply()
+    fun plusTrialStart(ctx: Context) = p(ctx).getLong("plusTrialStart", 0L)
+    fun setPlusTrialStart(ctx: Context, v: Long) = p(ctx).edit().putLong("plusTrialStart", v).apply()
+
     fun drawnVersion(ctx: Context) = p(ctx).getLong("drawnVersion", 0L)
     fun setDrawnVersion(ctx: Context, v: Long) = p(ctx).edit().putLong("drawnVersion", v).apply()
     /** Intensidad del vidrio líquido: 0 Sutil, 1 Marcado (de fábrica), 2 Extremo. */

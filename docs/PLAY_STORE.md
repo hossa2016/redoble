@@ -103,7 +103,9 @@ Texto sugerido para la declaración:
 - **Días 61–90:** 3.000 instalaciones, ≥4,4★, conversión ≥4 %, retención a 30 días ≥25 %; medir ingresos por instalación (no solo conversión) en la prueba de COP 7.900 frente a 9.900.
 - **La batería no va detrás del pago:** los tres modos son de todos.
 
-## 7. Modelo de cobro (decidido, por implementar)
+## 7. Modelo de cobro (decidido; integrado y apagado desde la 19.11.18)
+
+El código está en `Plus.kt`: producto integrado `prisma_plus` (pago único, crearlo con ese id en Play Console), prueba de 3 días que lleva la app y lista de funciones en `Plus.Feature`. El muro se enciende con `PLUS_PAYWALL = true` en `app/build.gradle.kts` cuando se cumplan las señales acordadas (nota de 4,3 o más, pocos cierres y retención a 30 días).
 
 Recomendación de las auditorías de producto y mercado (19.8):
 
