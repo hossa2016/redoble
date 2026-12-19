@@ -80,6 +80,12 @@ object WidgetCatalog {
 }
 
 /** Vista previa de un widget (el mismo diseño que muestra la lista de widgets del teléfono). */
+/** Quita los toques de una vista y de todo lo que tiene adentro (vistas previas que son solo imagen). */
+internal fun inert(v: View) {
+    v.isClickable = false; v.isLongClickable = false; v.isFocusable = false
+    if (v is android.view.ViewGroup) for (i in 0 until v.childCount) inert(v.getChildAt(i))
+}
+
 internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     val frame = FrameLayout(this).apply {
         background = ui.rect(if (Ui.light) Color.parseColor("#2A2521") else Color.parseColor("#0A0807"), 14f, Ui.veil(0x14), 1f)
@@ -110,8 +116,10 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
         if (rv != null) onUi {
             try {
                 val real = rv.apply(app, frame)
-                // Es una imagen a escala del widget: TalkBack la lee como una sola cosa, sin entrar en sus botones en miniatura
+                // Es una imagen a escala del widget: TalkBack la lee como una sola cosa y sus botones en miniatura
+                // no reaccionan (antes un toque en la vista previa de Gotas abría el selector de apps)
                 real.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                inert(real)
                 val d = resources.displayMetrics.density
                 val wPx = (wDp * d).toInt(); val hPx = (hWDp * d).toInt()
                 val holder = FrameLayout(this).apply { pivotX = 0f; pivotY = 0f; addView(real, FrameLayout.LayoutParams(wPx, hPx)) }
