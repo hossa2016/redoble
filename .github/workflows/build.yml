@@ -24,6 +24,10 @@ jobs:
           java-version: '17'
       # Gradle del wrapper del repo (versión fija; la acción comprueba que el wrapper sea legítimo)
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          # Guardar la caché también en las ramas de trabajo (liquido-dev): si no, cada compilación
+          # vuelve a bajar todo de Maven Central y a veces responde 429 (demasiados pedidos)
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       # Línea base de lint: si falta, se genera aquí y se publica para guardarla en el repo.
       # Con la línea base, lint frena la compilación solo ante errores NUEVOS.
       - name: Línea base de lint
