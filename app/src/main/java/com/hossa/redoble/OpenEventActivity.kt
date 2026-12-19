@@ -13,7 +13,7 @@ class OpenEventActivity : Activity() {
         try {
             if (d != null && d.scheme == "content" && d.authority == android.provider.CalendarContract.AUTHORITY)
                 startActivity(Intent(Intent.ACTION_VIEW, d).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "OpenEventActivity:16") }
         finish()
     }
 }

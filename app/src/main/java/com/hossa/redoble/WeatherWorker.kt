@@ -22,8 +22,8 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
     override fun doWork(): Result {
         val ctx = applicationContext
         // Modo confiable: si el widget lleva más de 30 min sin redibujarse, se arregla solo
-        try { if (System.currentTimeMillis() - Prefs.lastDraw(ctx) > 30 * 60_000L) RockWidget.updateAllSync(ctx) } catch (e: Exception) { }
-        try { WeeklyPoster.maybeNotify(ctx) } catch (e: Exception) { }
+        try { if (System.currentTimeMillis() - Prefs.lastDraw(ctx) > 30 * 60_000L) RockWidget.updateAllSync(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:25") }
+        try { WeeklyPoster.maybeNotify(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:26") }
         val lat = Prefs.lat(ctx)
         val lon = Prefs.lon(ctx)
         if (lat.isNaN() || lon.isNaN()) return Result.success()
@@ -63,7 +63,7 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
                 val rise = daily.getJSONArray("sunrise").getString(0).substringAfter("T")
                 val set = daily.getJSONArray("sunset").getString(0).substringAfter("T")
                 Prefs.setSunTimes(ctx, rise, set)
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:66") }
             Prefs.setWeather(ctx, "$now, $temp°", tomorrow)
             Prefs.setWeatherExtra(ctx, current.getInt("weather_code"), temp, now)
             fails(ctx, 0)

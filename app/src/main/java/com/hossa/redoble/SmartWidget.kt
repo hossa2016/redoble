@@ -25,7 +25,7 @@ class SmartWidget : PrismaProvider() {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "smart") } }
     }
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) {
-        try { update(ctx, mgr, id) } catch (e: Exception) { }
+        try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "SmartWidget:28") }
     }
 
     companion object {
@@ -35,7 +35,7 @@ class SmartWidget : PrismaProvider() {
         if (!Draw.onThread()) { Draw.coalesce(ctx, "smart") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, SmartWidget::class.java))) {
-                try { update(ctx, mgr, id) } catch (e: Exception) { }
+                try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "SmartWidget:38") }
             }
         }
 

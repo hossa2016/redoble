@@ -30,11 +30,11 @@ abstract class CanvasWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         val kind = WidgetLook.kindOf(javaClass)
         ids.forEach { try { WidgetLook.with(kind) { render(ctx, mgr, it) } } catch (e: Exception) { ErrorLog.soft(ctx, e, javaClass.simpleName) } }
-        try { RockWidget.scheduleMidnight(ctx) } catch (e: Exception) { }
+        try { RockWidget.scheduleMidnight(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WidgetKit:33") }
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) {
-        try { WidgetLook.with(WidgetLook.kindOf(javaClass)) { render(ctx, mgr, id) } } catch (e: Exception) { }
+        try { WidgetLook.with(WidgetLook.kindOf(javaClass)) { render(ctx, mgr, id) } } catch (e: Exception) { ErrorLog.quiet(e, "WidgetKit:37") }
     }
 }
 
@@ -99,10 +99,25 @@ object Kit {
         return out
     }
 
+    /** Tamaño fijo en dp para dibujar fuera de la pantalla de inicio (pruebas de capturas). */
+    private val forced = ThreadLocal<Pair<Int, Int>?>()
+
+    /** Dibuja un widget nuevo a un tamaño dado y devuelve sus vistas, sin atrapar errores (para las pruebas). */
+    fun renderAt(ctx: Context, cls: Class<out CanvasWidget>, wDp: Int, hDp: Int): android.widget.RemoteViews? {
+        var out: android.widget.RemoteViews? = null
+        capture.set { out = it }; forced.set(wDp to hDp)
+        try {
+            WidgetLook.with(WidgetLook.kindOf(cls)) {
+                cls.getDeclaredConstructor().newInstance().render(ctx, AppWidgetManager.getInstance(ctx), -1)
+            }
+        } finally { capture.set(null); forced.set(null) }
+        return out
+    }
+
     /** Tamaño en píxeles (y en dp) de una copia del widget. */
     class Size(val wDp: Int, val hDp: Int, val w: Int, val h: Int)
     fun size(ctx: Context, mgr: AppWidgetManager, id: Int, defW: Int = 250, defH: Int = 110): Size {
-        val (w0, h0) = Widgets.sizeDp(ctx, mgr, id)
+        val (w0, h0) = forced.get() ?: Widgets.sizeDp(ctx, mgr, id)
         val w = (if (w0 > 0) w0 else defW).coerceIn(60, 700); val h = (if (h0 > 0) h0 else defH).coerceIn(40, 700)
         val d = ctx.resources.displayMetrics.density
         // Tope de memoria: RemoteViews no admite imágenes enormes

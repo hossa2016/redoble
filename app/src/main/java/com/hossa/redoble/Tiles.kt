@@ -47,13 +47,13 @@ object Tiles {
     }
 
     fun refresh(ctx: Context) {
-        ALL.forEach { (cls, _, _) -> try { TileService.requestListeningState(ctx, ComponentName(ctx, cls)) } catch (e: Exception) { } }
+        ALL.forEach { (cls, _, _) -> try { TileService.requestListeningState(ctx, ComponentName(ctx, cls)) } catch (e: Exception) { ErrorLog.quiet(e, "Tiles:50") } }
     }
 }
 
 abstract class PrismaTile : TileService() {
     abstract fun paint(t: Tile)
-    override fun onStartListening() { qsTile?.let { try { paint(it); it.updateTile() } catch (e: Exception) { } } }
+    override fun onStartListening() { qsTile?.let { try { paint(it); it.updateTile() } catch (e: Exception) { ErrorLog.quiet(e, "Tiles:56") } } }
     protected fun sub(t: Tile, s: String?) { if (Build.VERSION.SDK_INT >= 29) t.subtitle = s }
 }
 
@@ -98,7 +98,7 @@ class AlwaysOnTile : PrismaTile() {
         try {
             if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 1, i, PendingIntent.FLAG_IMMUTABLE))
             else startActivityAndCollapse(i)
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "Tiles:101") }
     }
 }
 

@@ -23,7 +23,7 @@ class WeekWidget : PrismaProvider() {
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: android.os.Bundle) {
-        try { update(ctx, mgr, id) } catch (e: Exception) { }
+        try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "WeekWidget:26") }
     }
 
     companion object {
@@ -33,7 +33,7 @@ class WeekWidget : PrismaProvider() {
         if (!Draw.onThread()) { Draw.coalesce(ctx, "semana") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, WeekWidget::class.java))) {
-                try { update(ctx, mgr, id) } catch (e: Exception) { }
+                try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "WeekWidget:36") }
             }
         }
 

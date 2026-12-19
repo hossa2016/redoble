@@ -43,7 +43,7 @@ object Gallery {
         val undo = {
             Prefs.setLiveStage(ctx, stage); Prefs.setCoverAll(ctx, cover)
             Prefs.setIconMode(ctx, im); Graphics.clearIcons()
-            try { Backup.applyCode(ctx, code) } catch (e: Exception) { }
+            try { Backup.applyCode(ctx, code) } catch (e: Exception) { ErrorLog.quiet(e, "Gallery:46") }
             Prefs.setWallStyle(ctx, ws); Prefs.setLiveScene(ctx, sc); Prefs.setAccentIndex(ctx, ac)
             Prefs.setBgAccent(ctx, bg); Prefs.setPlayerSkin(ctx, sk)
         }

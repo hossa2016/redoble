@@ -102,7 +102,7 @@ class PrismaDream : DreamService() {
             val rv = RockWidget.buildViews(applicationContext, w, kind = Widgets.CLOCK, hDp = 230)
             host.removeAllViews()
             host.addView(rv.apply(applicationContext, host))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "PrismaDream:105") }
     }
 
     private var lastPlayerKey: String? = null
@@ -122,7 +122,7 @@ class PrismaDream : DreamService() {
             val rv = Widgets.playerViews(applicationContext, wDp, 112)
             host.removeAllViews()
             host.addView(rv.apply(applicationContext, host))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "PrismaDream:125") }
     }
 
     /** Pequeño desplazamiento cada minuto para no dejar marcas en la pantalla. */

@@ -3,6 +3,8 @@ name: Compilar APK
 on:
   push:
     branches: [ main, dev, liquido, liquido-dev ]
+  # Pull requests (también los de Dependabot): compila y prueba, pero no firma ni publica nada
+  pull_request:
   workflow_dispatch:
 
 permissions: {}
@@ -46,6 +48,7 @@ jobs:
       # se instala encima. La clave nueva va cifrada en app/signing/; su contraseña es el
       # secreto PRISMA_KEY_PASSPHRASE. Pasos en docs/FIRMA.md.
       - name: Firmar con la clave nueva (rotación v3)
+        if: github.event_name != 'pull_request'
         env:
           PASS: ${{ secrets.PRISMA_KEY_PASSPHRASE }}
         run: |
@@ -66,6 +69,19 @@ jobs:
           zip -q -d PrismaWidgets.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/nueva.jks" -storepass:env PASS PrismaWidgets.aab prisma > /dev/null
           rm -f "$RUNNER_TEMP/nueva.jks"
+      # Capturas de los widgets dibujados por WidgetShotsTest, para revisarlas a ojo
+      - name: Guardar capturas de widgets
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: widget-shots
+          path: app/build/outputs/widget-shots
+          if-no-files-found: ignore
+      - name: Empaquetar capturas
+        if: always()
+        continue-on-error: true
+        run: cd app/build/outputs && zip -qr "$GITHUB_WORKSPACE/widget-shots.zip" widget-shots
       - name: Guardar informe de lint
         if: always()
         continue-on-error: true
@@ -78,15 +94,17 @@ jobs:
           if-no-files-found: ignore
       # Si falla, el registro queda en una versión de prueba para poder leer el error desde el celular
       - name: Publicar registro del error
-        if: failure()
+        if: failure() && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: log-${{ github.run_number }}
           name: Error de compilación ${{ github.run_number }}
           prerelease: true
-          files: build.log
+          files: |
+            build.log
+            widget-shots.zip
       - name: Publicar línea base de lint nueva
-        if: env.BASELINE_NEW == '1'
+        if: env.BASELINE_NEW == '1' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: lint-baseline-${{ github.run_number }}
@@ -95,16 +113,18 @@ jobs:
           files: app/lint-baseline.xml
       # Ramas de prueba: APK de prueba con su versión en el nombre (no reemplaza la principal)
       - name: Publicar APK de prueba
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: prueba-${{ env.APP_VERSION }}-${{ github.run_number }}
           name: Prueba ${{ env.APP_VERSION }} (${{ github.run_number }})
           prerelease: true
-          files: Prisma.apk
+          files: |
+            Prisma.apk
+            widget-shots.zip
       # main: la versión se etiqueta con su número (v19.6.0), no con el número de compilación
       - name: Publicar APK
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: v${{ env.APP_VERSION }}
@@ -114,7 +134,7 @@ jobs:
             PrismaWidgets.aab
       # Limpieza: deja solo las 6 versiones de prueba más nuevas (y borra sus etiquetas)
       - name: Borrar versiones de prueba viejas
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && github.event_name != 'pull_request'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

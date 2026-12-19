@@ -13,6 +13,7 @@ import java.io.File
 class PrismaApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        ErrorLog.app = applicationContext
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try { ErrorLog.write(this, e) } catch (x: Throwable) { }
@@ -45,6 +46,11 @@ object ErrorLog {
         synchronized(lastSoft) { if (now - (lastSoft[key] ?: 0L) < 10 * 60_000L) return; lastSoft[key] = now }
         try { write(ctx, e, where) } catch (x: Throwable) { }
     }
+
+    /** Contexto de la app, para registrar desde lugares sin Context a mano. */
+    @Volatile var app: Context? = null
+    /** Error atrapado donde antes se ignoraba en silencio: queda en el registro (con el mismo límite). */
+    fun quiet(e: Throwable, where: String) { app?.let { soft(it, e, where) } }
 
     fun has(ctx: Context) = file(ctx).let { it.exists() && it.length() > 0 }
     fun clear(ctx: Context) { file(ctx).delete() }

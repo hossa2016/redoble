@@ -34,7 +34,7 @@ internal fun MainActivity.playerPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
 
     if (!on) card.addView(ui.textButton("Leer la política de privacidad").apply {
-        setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/hossa2016/redoble/blob/main/PRIVACY.md"))) } catch (e: Exception) { } }
+        setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/hossa2016/redoble/blob/main/PRIVACY.md"))) } catch (e: Exception) { ErrorLog.quiet(e, "SettingsPlayer:37") } }
     }, LinearLayout.LayoutParams(-2, -2))
     // El botón solo aparece cuando falta el permiso (con permiso basta el punto verde)
     if (!on) {
@@ -201,7 +201,7 @@ internal fun MainActivity.helpPlate(): View {
     link("Política de privacidad") {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/hossa2016/redoble/blob/main/PRIVACY.md")))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "SettingsPlayer:204") }
     }
     return card
 }

@@ -233,7 +233,7 @@ class AlwaysOnActivity : Activity(), android.hardware.SensorEventListener {
 
     override fun onDestroy() {
         main.removeCallbacks(timeout); main.removeCallbacks(pocket)
-        try { unregisterReceiver(power) } catch (e: Exception) { }
+        try { unregisterReceiver(power) } catch (e: Exception) { ErrorLog.quiet(e, "OrbClock:236") }
         super.onDestroy()
     }
 

@@ -57,7 +57,7 @@ object DepthStore {
                     com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions.Builder()
                         .enableForegroundBitmap().build())
                 seg.process(com.google.mlkit.vision.common.InputImage.fromBitmap(photo, 0))
-                    .addOnSuccessListener { r -> finish(r.foregroundBitmap); try { seg.close() } catch (e: Exception) { } }
+                    .addOnSuccessListener { r -> finish(r.foregroundBitmap); try { seg.close() } catch (e: Exception) { ErrorLog.quiet(e, "Depth:60") } }
                     .addOnFailureListener { e -> ErrorLog.soft(app, e, "profundidad ml"); finish(null); try { seg.close() } catch (x: Exception) { } }
             } catch (e: Throwable) { ErrorLog.soft(app, e, "profundidad ml"); finish(null) }
         }.start()
@@ -203,8 +203,8 @@ class DepthWallpaper : WallpaperService() {
             if (w <= 0 || h <= 0) return
             load()
             val c = try { holder.lockCanvas() } catch (e: Exception) { null } ?: return
-            try { DepthArt.draw(this@DepthWallpaper, c, w, h, bg, subj) } catch (e: Exception) { }
-            finally { try { holder.unlockCanvasAndPost(c) } catch (e: Exception) { } }
+            try { DepthArt.draw(this@DepthWallpaper, c, w, h, bg, subj) } catch (e: Exception) { ErrorLog.quiet(e, "Depth:206") }
+            finally { try { holder.unlockCanvasAndPost(c) } catch (e: Exception) { ErrorLog.quiet(e, "Depth:207") } }
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
@@ -217,12 +217,12 @@ class DepthWallpaper : WallpaperService() {
                     androidx.core.content.ContextCompat.registerReceiver(this@DepthWallpaper, tick, IntentFilter().apply {
                         addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED)
                     }, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED); registered = true
-                } catch (e: Exception) { }
+                } catch (e: Exception) { ErrorLog.quiet(e, "Depth:220") }
                 paint()
             } else unregister()
         }
 
-        private fun unregister() { if (registered) { try { unregisterReceiver(tick) } catch (e: Exception) { }; registered = false } }
+        private fun unregister() { if (registered) { try { unregisterReceiver(tick) } catch (e: Exception) { ErrorLog.quiet(e, "Depth:225") }; registered = false } }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) { unregister(); super.onSurfaceDestroyed(holder) }
         override fun onDestroy() { unregister(); bg = null; subj = null; super.onDestroy() }

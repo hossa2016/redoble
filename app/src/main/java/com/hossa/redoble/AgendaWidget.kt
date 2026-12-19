@@ -26,7 +26,7 @@ class AgendaWidget : PrismaProvider() {
         if (!Draw.onThread()) { Draw.coalesce(ctx, "agenda") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, AgendaWidget::class.java))
-            for (id in ids) try { update(ctx, mgr, id) } catch (e: Exception) { }
+            for (id in ids) try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "AgendaWidget:29") }
             @Suppress("DEPRECATION")
             if (ids.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(ids, R.id.agenda_list)
         }

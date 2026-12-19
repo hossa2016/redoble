@@ -101,7 +101,7 @@ internal fun MainActivity.newExtrasPlate(): View {
         val text = liked.joinToString("\n") { it.replace("|", " — ") }
         ui.sheet("Canciones guardadas", text, actions = listOf(
             "Compartir la lista" to {
-                try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), I18n.tr(this, "Compartir"))) } catch (e: Exception) { }
+                try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), I18n.tr(this, "Compartir"))) } catch (e: Exception) { ErrorLog.quiet(e, "SettingsNew:104") }
             },
             "Borrar la lista" to { Prefs.setLiked(this, emptyList()); PedalWidget.updateAll(this); refreshCard(card) }), dismissLabel = "Listo")
     }

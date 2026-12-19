@@ -256,7 +256,7 @@ object NewActions {
         }
         Kit.update(ctx, PedalWidget::class.java)
         Kit.update(ctx, SleepWidget::class.java)
-        try { SmartWidget.updateAll(ctx) } catch (e: Exception) { }
+        try { SmartWidget.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "ShowWidgets:259") }
     }
 
     /** Tocar el mismo tiempo que ya corre lo apaga. */
@@ -284,7 +284,7 @@ object NewActions {
                 if (ca != null) c.transportControls.sendCustomAction(ca, null)
                 else c.transportControls.sendCustomAction(COMPAT + "SET_SHUFFLE_MODE",
                     Bundle().apply { putInt(COMPAT + "ARGUMENT_SHUFFLE_MODE", if (on) 1 else 0) })
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "ShowWidgets:287") }
         }
         Prefs.setPedalShuffle(ctx, on)
     }
@@ -298,7 +298,7 @@ object NewActions {
                 if (ca != null) c.transportControls.sendCustomAction(ca, null)
                 else c.transportControls.sendCustomAction(COMPAT + "SET_REPEAT_MODE",
                     Bundle().apply { putInt(COMPAT + "ARGUMENT_REPEAT_MODE", next) })
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "ShowWidgets:301") }
         }
         Prefs.setPedalRepeat(ctx, next)
     }
@@ -322,7 +322,7 @@ object NewActions {
                         else -> custom(c, listOf("like", "thumb", "favorit", "heart", "gusta", "love"))?.let { c.transportControls.sendCustomAction(it, null) }
                     }
                 } else custom(c, listOf("like", "thumb", "favorit", "heart", "gusta", "love"))?.let { c.transportControls.sendCustomAction(it, null) }
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "ShowWidgets:325") }
         }
     }
 }
@@ -532,7 +532,7 @@ fun SleepTimer.armTick(ctx: Context) {
         val pi = PendingIntent.getBroadcast(ctx, 78, RockWidget.internal(ctx, NewActions.SLEEP_TICK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 60_000L, 10_000L, pi)
-    } catch (e: Exception) { }
+    } catch (e: Exception) { ErrorLog.quiet(e, "ShowWidgets:535") }
 }
 
 // ====================================================================== Hora dorada

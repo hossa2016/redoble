@@ -17,11 +17,11 @@ import androidx.core.content.res.ResourcesCompat
 class MiniWidget : PrismaProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "mini") } }
-        try { RockWidget.scheduleMidnight(ctx); BatteryMonitor.check(ctx) } catch (e: Exception) { }
+        try { RockWidget.scheduleMidnight(ctx); BatteryMonitor.check(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "MiniWidget:20") }
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: android.os.Bundle) {
-        try { update(ctx, mgr, id) } catch (e: Exception) { }
+        try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "MiniWidget:24") }
     }
 
     companion object {
@@ -31,7 +31,7 @@ class MiniWidget : PrismaProvider() {
         if (!Draw.onThread()) { Draw.coalesce(ctx, "mini") { updateAll(ctx) }; return }
             val mgr = AppWidgetManager.getInstance(ctx)
             for (id in mgr.getAppWidgetIds(ComponentName(ctx, MiniWidget::class.java))) {
-                try { update(ctx, mgr, id) } catch (e: Exception) { }
+                try { update(ctx, mgr, id) } catch (e: Exception) { ErrorLog.quiet(e, "MiniWidget:34") }
             }
         }
 

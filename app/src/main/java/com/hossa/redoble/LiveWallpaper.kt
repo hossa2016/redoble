@@ -197,8 +197,8 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
     /** Hay un cuadro nuevo del video (si no, y el teléfono no se movió, no se redibuja). */
     @Volatile var fresh = true
     private var lastTx = 9f; private var lastTy = 9f
-    fun play() { layers.forEach { try { it.player.play() } catch (e: Exception) { } } }
-    fun pause() { layers.forEach { try { it.player.pause() } catch (e: Exception) { } } }
+    fun play() { layers.forEach { try { it.player.play() } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:200") } } }
+    fun pause() { layers.forEach { try { it.player.pause() } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:201") } } }
 
     fun draw(tx: Float, ty: Float, t: Float, force: Boolean = false) {
         if (prog == 0) return
@@ -211,7 +211,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
         val a = attrA; GLES20.glEnableVertexAttribArray(a)
         GLES20.glVertexAttribPointer(a, 2, GLES20.GL_FLOAT, false, 0, quad)
         layers.forEachIndexed { i, l ->
-            try { l.st.updateTexImage(); l.st.getTransformMatrix(l.m) } catch (e: Exception) { }
+            try { l.st.updateTexImage(); l.st.getTransformMatrix(l.m) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:214") }
             val vs = l.player.videoSize
             val vw = vs.width.coerceAtLeast(1); val vh = vs.height.coerceAtLeast(1)
             val va = vw.toFloat() / vh; val sa = w.toFloat() / h
@@ -240,7 +240,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
     }
 
     fun release() {
-        layers.forEach { try { it.player.release(); it.surface.release(); it.st.release() } catch (e: Exception) { } }
+        layers.forEach { try { it.player.release(); it.surface.release(); it.st.release() } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:243") } }
         layers.clear()
         if (dpy != EGL14.EGL_NO_DISPLAY) {
             EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
@@ -269,7 +269,7 @@ class PrismaWallpaper : WallpaperService() {
         private val t0 = SystemClock.uptimeMillis()
         private val tick = object : Runnable { override fun run() {
             tilt.smooth()
-            try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { }
+            try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:272") }
             // Regla «Calma» (batería baja o No molestar): menos cuadros por segundo para ahorrar
             // Al ritmo del video (30): un ritmo distinto saltaría cuadros y daría tirones. «Calma» va a 4.
             if (visible) gl.postDelayed(this, if (Rules.calm(this@PrismaWallpaper)) 250L else 33L) } }
@@ -294,7 +294,7 @@ class PrismaWallpaper : WallpaperService() {
                     if (android.os.Build.VERSION.SDK_INT >= 27) notifyColorsChanged()
                 } else applyTint()
                 songColors()
-                if (visible) try { renderer?.draw(tilt.tx, tilt.ty, 0f, force = true) } catch (e: Exception) { }
+                if (visible) try { renderer?.draw(tilt.tx, tilt.ty, 0f, force = true) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:297") }
                 // Cambió el modo de batería o la inclinación con el fondo a la vista: se aplica ya
                 if (visible && (saving() != lastStill || tiltOn() != lastTilt)) android.os.Handler(android.os.Looper.getMainLooper()).post { onVisibilityChanged(true) }
             }
@@ -318,7 +318,7 @@ class PrismaWallpaper : WallpaperService() {
             // Android 11+: avisa que basta con 30 Hz; en pantallas de 90/120 Hz el sistema puede bajar el refresco
             if (android.os.Build.VERSION.SDK_INT >= 30) try {
                 holder.surface.setFrameRate(30f, android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:321") }
         }
         /** Ahorro de batería o batería baja: el fondo se queda quieto (un cuadro fijo). */
         private fun saving(): Boolean {
@@ -380,7 +380,7 @@ class PrismaWallpaper : WallpaperService() {
                     if (still) {
                         // Un instante de video para tener un cuadro, y se congela
                         renderer?.play()
-                        gl.postDelayed({ try { renderer?.draw(0f, 0f, 0f, force = true) } catch (e: Exception) { }; renderer?.pause() }, 400)
+                        gl.postDelayed({ try { renderer?.draw(0f, 0f, 0f, force = true) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:383") }; renderer?.pause() }, 400)
                     } else renderer?.play()
                 }
                 gl.removeCallbacks(tick)
@@ -393,7 +393,7 @@ class PrismaWallpaper : WallpaperService() {
             visible = false; tilt.stop(); gl.removeCallbacks(tick)
             val latch = java.util.concurrent.CountDownLatch(1)
             gl.post { renderer?.release(); renderer = null; latch.countDown() }
-            try { latch.await(1, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { }
+            try { latch.await(1, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:396") }
             super.onSurfaceDestroyed(holder)
         }
         override fun onDestroy() { Stage.unlisten(onStage); VideoStore.unlisten(onStage); gl.post { renderer?.release(); renderer = null; thread.quitSafely() }; super.onDestroy() }
@@ -525,7 +525,7 @@ class VideoSurfaceView(ctx: Context) : android.view.SurfaceView(ctx), SurfaceHol
     private val tick = object : Runnable {
         override fun run() {
             tilt.smooth()
-            try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { }
+            try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:528") }
             if (running) gl.postDelayed(this, 33)
         }
     }
@@ -547,7 +547,7 @@ class VideoSurfaceView(ctx: Context) : android.view.SurfaceView(ctx), SurfaceHol
         surfaceOk = false; stop()
         val latch = java.util.concurrent.CountDownLatch(1)
         gl.post { renderer?.release(); renderer = null; latch.countDown() }
-        try { latch.await(1, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { }
+        try { latch.await(1, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:550") }
     }
 
     private fun start() {

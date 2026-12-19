@@ -1,12 +1,21 @@
-# Avisa con un pull request cuando hay versiones nuevas de las librerías y de las acciones del CI
+# Dependabot: revisa cada semana si hay versiones nuevas de las librerías de Gradle y de las
+# acciones del CI, y abre un pull request por cada una. El CI compila y prueba esos PR sin
+# firmar ni publicar nada; se unen a mano después de revisarlos.
 version: 2
 updates:
   - package-ecosystem: gradle
-    directory: "/"
+    directory: /
+    target-branch: liquido-dev
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     open-pull-requests-limit: 5
+    groups:
+      androidx:
+        patterns: [ "androidx.*" ]
   - package-ecosystem: github-actions
-    directory: "/"
+    directory: /
+    target-branch: liquido-dev
     schedule:
       interval: monthly
+    open-pull-requests-limit: 3

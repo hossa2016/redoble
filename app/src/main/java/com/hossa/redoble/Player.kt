@@ -112,7 +112,7 @@ object Player {
 
     /** Pausa la música (temporizador «Bajar el Telón»). */
     fun pause(ctx: Context) {
-        try { controller(ctx)?.transportControls?.pause() } catch (e: Exception) { }
+        try { controller(ctx)?.transportControls?.pause() } catch (e: Exception) { ErrorLog.quiet(e, "Player:115") }
     }
 
     /** Títulos de YouTube vienen con códigos HTML (I&#39;m → I'm). */
@@ -157,7 +157,7 @@ object Player {
                 val bmp = try { loadArt(app, uri) } catch (e: Throwable) { null }
                 if (bmp != null) {
                     artCache.put(uri, bmp)
-                    try { disk.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }; trimDisk(app) } catch (e: Exception) { }
+                    try { disk.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }; trimDisk(app) } catch (e: Exception) { ErrorLog.quiet(e, "Player:160") }
                     artVersion++
                     RockWidget.requestUpdate(app, 100, playerOnly = true)
                 }
@@ -833,7 +833,7 @@ class MediaListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
-        try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).registerAudioDeviceCallback(audioCb, handler) } catch (e: Exception) { }
+        try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).registerAudioDeviceCallback(audioCb, handler) } catch (e: Exception) { ErrorLog.quiet(e, "Player:836") }
         val m = getSystemService(MEDIA_SESSION_SERVICE) as MediaSessionManager
         msm = m
         val me = ComponentName(this, MediaListener::class.java)
@@ -848,8 +848,8 @@ class MediaListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         instance = null
-        try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).unregisterAudioDeviceCallback(audioCb) } catch (e: Exception) { }
-        try { msm?.removeOnActiveSessionsChangedListener(sessions) } catch (e: Exception) { }
+        try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).unregisterAudioDeviceCallback(audioCb) } catch (e: Exception) { ErrorLog.quiet(e, "Player:851") }
+        try { msm?.removeOnActiveSessionsChangedListener(sessions) } catch (e: Exception) { ErrorLog.quiet(e, "Player:852") }
         detach()
         schedule()
         super.onListenerDisconnected()
@@ -863,12 +863,12 @@ class MediaListener : NotificationListenerService() {
                 override fun onMetadataChanged(metadata: MediaMetadata?) = schedule()
                 override fun onSessionDestroyed() = schedule()
             }
-            try { c.registerCallback(cb, handler); attached.add(c to cb) } catch (e: Exception) { }
+            try { c.registerCallback(cb, handler); attached.add(c to cb) } catch (e: Exception) { ErrorLog.quiet(e, "Player:866") }
         }
     }
 
     private fun detach() {
-        attached.forEach { (c, cb) -> try { c.unregisterCallback(cb) } catch (e: Exception) { } }
+        attached.forEach { (c, cb) -> try { c.unregisterCallback(cb) } catch (e: Exception) { ErrorLog.quiet(e, "Player:871") } }
         attached.clear()
     }
 

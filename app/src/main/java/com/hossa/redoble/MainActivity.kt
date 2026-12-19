@@ -105,9 +105,9 @@ class MainActivity : AppCompatActivity() {
         try {
             val rm = com.google.android.play.core.review.ReviewManagerFactory.create(this)
             rm.requestReviewFlow().addOnCompleteListener { t ->
-                if (t.isSuccessful) try { rm.launchReviewFlow(this, t.result) } catch (e: Exception) { }
+                if (t.isSuccessful) try { rm.launchReviewFlow(this, t.result) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:108") }
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:110") }
     }
 
     /** Copia de los ajustes: guardar y restaurar un archivo elegido por el usuario. */
@@ -324,13 +324,13 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (rescue) return
-        try { Guard.check(this, fromWorker = false) } catch (e: Exception) { }
+        try { Guard.check(this, fromWorker = false) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:327") }
         // Tras actualizar la app: redibujar todos los widgets (HyperOS puede no avisar la actualización
         // y el launcher seguiría mostrando el dibujo de la versión anterior)
         try {
             val vc = packageManager.getPackageInfo(packageName, 0).let { if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
             if (Prefs.drawnVersion(this) != vc) { Prefs.setDrawnVersion(this, vc); RockWidget.updateAll(this) }
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:333") }
         if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }
         maybeAskReview()
         if (intent?.getBooleanExtra("askCalendar", false) == true) {
@@ -360,7 +360,7 @@ class MainActivity : AppCompatActivity() {
         retryPendingPin()
         // El widget se redibuja fuera del hilo principal para que la app abra fluida
         val app = applicationContext
-        io.execute { try { RockWidget.updateAll(app) } catch (e: Exception) { } }
+        io.execute { try { RockWidget.updateAll(app) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:363") } }
         BatteryMonitor.check(this)
         LiveService.start(this)
         if (!opened) try { build() } catch (e: Throwable) { ErrorLog.write(this, e, "pantalla"); rescue = true; showRescue(); return }
@@ -448,7 +448,7 @@ class MainActivity : AppCompatActivity() {
             // El video no se copia con draw(): se pinta su cuadro actual primero
             preview?.video?.frame()?.let { c.drawBitmap(it, null, android.graphics.Rect(0, 0, fr.width, fr.height), null) }
             fr.draw(c); t.setImageBitmap(bmp)
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:451") }
     }
 
     /** Aplica el modo claro u oscuro de la configuración (y los íconos de la barra de estado). */

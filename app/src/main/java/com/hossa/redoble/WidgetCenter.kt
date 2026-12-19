@@ -96,7 +96,7 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
         val v = LayoutInflater.from(fixed).inflate(k.preview, frame, false)
         val square = k.size == "1×1" || k.size == "2×2"
         frame.addView(v, FrameLayout.LayoutParams(if (square) ui.dp(hDp - 16) else -1, -1, Gravity.CENTER))
-    } catch (e: Exception) { }
+    } catch (e: Exception) { ErrorLog.quiet(e, "WidgetCenter:99") }
     frame.layoutParams = LinearLayout.LayoutParams(-1, ui.dp(hDp))
     // El widget real, con tu estilo, tu acento y tus datos (WG: vistas previas que muestran tu personalización)
     val (wDp, hWDp) = previewSize(k, this)
@@ -154,7 +154,7 @@ internal fun previewSize(k: WidgetCatalog.Kind, ctx: android.content.Context? = 
             val (w, h) = Widgets.sizeDp(ctx, mgr, id)
             if (w > 40 && h > 40) return w to h
         }
-    } catch (e: Exception) { }
+    } catch (e: Exception) { ErrorLog.quiet(e, "WidgetCenter:157") }
     val m = Regex("(\\d)×(\\d)").find(k.size)
     val c = m?.groupValues?.get(1)?.toIntOrNull() ?: 4
     val r = m?.groupValues?.get(2)?.toIntOrNull() ?: 2

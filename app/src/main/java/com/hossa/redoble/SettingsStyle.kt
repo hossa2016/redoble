@@ -59,7 +59,7 @@ internal fun MainActivity.useSuggested(res: Int, name: String) {
     io.execute {
         val bmp = try { BitmapFactory.decodeResource(resources, res, BitmapFactory.Options().apply { inScaled = false }) } catch (e: Throwable) { null }
         if (bmp != null) {
-            try { photoFile.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) } } catch (e: Exception) { }
+            try { photoFile.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) } } catch (e: Exception) { ErrorLog.quiet(e, "SettingsStyle:62") }
             getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE).edit().putString("photoName", name).apply()
         }
         onUi {
@@ -604,7 +604,7 @@ internal fun MainActivity.openAppInfo() {
     try {
         startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             android.net.Uri.fromParts("package", packageName, null)))
-    } catch (e: Exception) { }
+    } catch (e: Exception) { ErrorLog.quiet(e, "SettingsStyle:607") }
 }
 
 /** Pantalla de Inicio automático de Xiaomi; en otros teléfonos, la información de la app. */
@@ -722,9 +722,9 @@ internal fun MainActivity.loadPhoto(uri: Uri) {
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) name = c.getString(0) ?: name
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "SettingsStyle:725") }
         if (bmp != null) {
-            try { photoFile.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) } } catch (e: Exception) { }
+            try { photoFile.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) } } catch (e: Exception) { ErrorLog.quiet(e, "SettingsStyle:727") }
             getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE).edit().putString("photoName", name).apply()
         }
         onUi {

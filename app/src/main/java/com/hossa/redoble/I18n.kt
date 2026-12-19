@@ -44,7 +44,7 @@ object I18n {
                         } else exact[c[0]] = tr
                     }
                 }
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "I18n:47") }
             exact.forEach { (k, v) -> upper.putIfAbsent(k.uppercase(), v) }
             // Los patrones más largos primero («Tema {}, elegido» antes que «Tema {}»)
             patterns.sortByDescending { it.first.pattern.length }

@@ -133,7 +133,7 @@ internal fun MainActivity.openMiuiPermissions() {
             "com.miui.permcenter.permissions.PermissionsEditorActivity").putExtra("extra_pkgname", packageName),
         Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", packageName),
         Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
-    for (i in tries) { try { startActivity(i); return } catch (e: Exception) { } }
+    for (i in tries) { try { startActivity(i); return } catch (e: Exception) { ErrorLog.quiet(e, "AddFlow:136") } }
 }
 
 /** Al volver de los permisos: si quedó un widget pendiente y ya hay permiso, se reintenta solo. */

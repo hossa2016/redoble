@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.11.14: calidad. Los 99 errores que se ignoraban en silencio quedan en el informe de errores del teléfono (Ajustes › Enviar informe de errores; nunca se envía solo). Nueva prueba que dibuja los 12 widgets de lienzo en 6 tamaños y revisa que no fallen ni salgan vacíos; las capturas se adjuntan a cada versión de prueba. Dependabot revisa las librerías y el CI prueba los pull request sin publicar nada.
 - 19.11.13: la gota del Reloj lente se mueve mucho menos: flota apenas, el brillo de color se mece en vez de girar y cada cambio dura más (una vuelta completa en unos 13 s).
 - 19.11.12: el borde rosa y cian se suaviza: en Marcado es un toque leve, el marcado de antes queda para Extremo y Sutil va sin color. Batería: la gota del Reloj lente solo se mueve en Máximo y las burbujas del frasco cambian solo cuando cambia el porcentaje.
 - 19.11.11: en 2×3 la carátula del Reproductor de cristal es más grande y el texto se centra entre la carátula y los botones.

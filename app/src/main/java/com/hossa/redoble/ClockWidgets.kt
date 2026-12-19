@@ -222,7 +222,7 @@ class HeadlineWidget : CanvasWidget() {
                 val v = RemoteViews(ctx.packageName, R.layout.widget_headline)
                 setTime(ctx, v, th, timeDp(sz.wDp, sz.hDp, sz.hDp >= 150, sz.hDp >= 110), sz.w.toFloat() / sz.wDp)
                 mgr.partiallyUpdateAppWidget(id, v)
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "ClockWidgets:225") }
         }
 
         private fun setTime(ctx: Context, v: RemoteViews, th: Theme, dp: Float, dens: Float) {

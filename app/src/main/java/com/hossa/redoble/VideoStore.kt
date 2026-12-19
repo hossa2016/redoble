@@ -74,8 +74,8 @@ object VideoStore {
         if (synchronized(running) { running.add("verificar:$name") }) io.execute {
             try {
                 if (sha256(f) == SHA256[name]) mark(f).createNewFile()
-                else { f.delete(); synchronized(listeners) { listeners.toList() }.forEach { try { it() } catch (e: Exception) { } } }
-            } catch (e: Exception) { }
+                else { f.delete(); synchronized(listeners) { listeners.toList() }.forEach { try { it() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:77") } } }
+            } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:78") }
             synchronized(running) { running.remove("verificar:$name") }
         }
         return true
@@ -108,7 +108,7 @@ object VideoStore {
             }
             synchronized(running) { running.remove(s.id) }
             done?.invoke(ok)
-            if (ok) synchronized(listeners) { listeners.toList() }.forEach { try { it() } catch (e: Exception) { } }
+            if (ok) synchronized(listeners) { listeners.toList() }.forEach { try { it() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:111") } }
         }
     }
 
@@ -135,10 +135,10 @@ object VideoStore {
                 c.disconnect()
                 val expected = SHA256[name]
                 if (tmp.length() > 10_000 && (expected == null || sha256(tmp) == expected) && tmp.renameTo(out)) {
-                    try { mark(out).createNewFile() } catch (e: Exception) { }
+                    try { mark(out).createNewFile() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:138") }
                     return true
                 }
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:141") }
             tmp.delete()
         }
         return false

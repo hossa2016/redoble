@@ -123,6 +123,6 @@ object MtzExport {
         val uri = FileProvider.getUriForFile(a, a.packageName + ".files", cache)
         val send = Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try { a.startActivity(Intent.createChooser(send, I18n.tr(a, "Compartir tema"))) } catch (e: Exception) { }
+        try { a.startActivity(Intent.createChooser(send, I18n.tr(a, "Compartir tema"))) } catch (e: Exception) { ErrorLog.quiet(e, "MtzExport:126") }
     }
 }

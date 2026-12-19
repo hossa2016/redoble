@@ -242,6 +242,6 @@ class SleepReceiver : BroadcastReceiver() {
         Player.pause(ctx)
         Prefs.setSleepAt(ctx, 0L)
         RockWidget.updateAll(ctx)
-        try { Kit.update(ctx, SleepWidget::class.java); Kit.update(ctx, PedalWidget::class.java) } catch (e: Exception) { }
+        try { Kit.update(ctx, SleepWidget::class.java); Kit.update(ctx, PedalWidget::class.java) } catch (e: Exception) { ErrorLog.quiet(e, "TourLog:245") }
     }
 }

@@ -93,7 +93,7 @@ class LiveService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
-        try { unregisterReceiver(receiver) } catch (e: Exception) { }
+        try { unregisterReceiver(receiver) } catch (e: Exception) { ErrorLog.quiet(e, "LiveService:96") }
         running = false
         // Sin servicio, volver al reloj del sistema (que avanza solo)
         val app = applicationContext
@@ -138,7 +138,7 @@ class LiveService : Service() {
             private set
 
         fun stop(ctx: Context) {
-            try { ctx.stopService(Intent(ctx, LiveService::class.java)) } catch (e: Exception) { }
+            try { ctx.stopService(Intent(ctx, LiveService::class.java)) } catch (e: Exception) { ErrorLog.quiet(e, "LiveService:141") }
         }
 
         /** Arranca el servicio si se puede (desde segundo plano Android puede negarlo). */

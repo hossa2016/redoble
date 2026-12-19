@@ -610,6 +610,6 @@ internal fun MainActivity.feedbackSheet() {
                 type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "Prisma Widgets ${BuildConfig.VERSION_NAME}")
                 putExtra(Intent.EXTRA_TEXT, t + "\n\n— Prisma ${BuildConfig.VERSION_NAME} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}")
             }, I18n.tr(this, "Enviar con")))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "Nav:613") }
     }), dismissLabel = "Cancelar")
 }

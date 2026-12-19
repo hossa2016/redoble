@@ -77,7 +77,7 @@ internal fun MainActivity.concertsPlate(): View {
     arts.forEach { a ->
         val row = ui.actionRow(a, R.drawable.ic_ticket, I18n.tr(this, "Buscar fechas"))
         row.contentDescription = I18n.tr(this, "Buscar conciertos de {}").replace("{}", a)
-        row.setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Concerts.searchUri(this, a))) } catch (e: Exception) { } }
+        row.setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Concerts.searchUri(this, a))) } catch (e: Exception) { ErrorLog.quiet(e, "Concerts:80") } }
         card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         if (Concerts.hasKey) {
             val holder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -87,7 +87,7 @@ internal fun MainActivity.concertsPlate(): View {
                 onUi { shows.forEach { s ->
                     holder.addView(ui.actionRow("${s.date} · ${s.place}", R.drawable.ic_ticket, s.name).apply {
                         setOnClickListener { ui.sheet(s.name, "${s.date} · ${s.place}", actions = listOf(
-                            "Ver entradas" to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.url))) } catch (e: Exception) { } },
+                            "Ver entradas" to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.url))) } catch (e: Exception) { ErrorLog.quiet(e, "Concerts:90") } },
                             "Poner en el Cartel" to {
                                 val at = try { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).parse(s.date + " 20:00")?.time ?: 0L } catch (e: Exception) { 0L }
                                 if (at > 0) { Prefs.setPosterShow(this@concertsPlate, s.name, s.place, at); PosterWidget.updateAll(this@concertsPlate); toast("Listo: está en el Cartel") }

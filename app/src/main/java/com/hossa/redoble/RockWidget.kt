@@ -30,7 +30,7 @@ class RockWidget : PrismaProvider() {
             scheduleMidnight(ctx)
             WeatherWorker.schedule(ctx)
             BatteryMonitor.check(ctx)
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:33") }
         // Desde segundo plano Android 12+ no deja arrancarlo: solo si no hay restricción
         if (Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx)) LiveService.start(ctx)
     }
@@ -139,7 +139,7 @@ class RockWidget : PrismaProvider() {
         fun onScreenOn(ctx: Context) {
             Rules.check(ctx)
             if (pendingWhileOff) { pendingWhileOff = false; updateAll(ctx) } else updateClock(ctx)
-            try { Kit.update(ctx, GoldenWidget::class.java) } catch (e: Exception) { }
+            try { Kit.update(ctx, GoldenWidget::class.java) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:142") }
         }
 
         private fun vis(b: Boolean) = if (b) View.VISIBLE else View.GONE
@@ -222,8 +222,8 @@ class RockWidget : PrismaProvider() {
             // La alarma de respaldo se vuelve a armar siempre, aunque la pantalla esté apagada
             armClockCheck(ctx)
             // La Pila inteligente con la hora de la letra del tema también va al minuto
-            try { if (screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { }
-            try { if (screenOn(ctx)) { HeadlineWidget.tick(ctx); if (java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { }
+            try { if (screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:225") }
+            try { if (screenOn(ctx)) { HeadlineWidget.tick(ctx); if (java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:226") }
             if (!(Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK)) || !screenOn(ctx)) return
             Prefs.setLastDraw(ctx)
             val mgr = AppWidgetManager.getInstance(ctx)
@@ -260,7 +260,7 @@ class RockWidget : PrismaProvider() {
                 val pi = PendingIntent.getBroadcast(ctx, 9, internal(ctx, ACTION_CLOCK_CHECK),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 150_000L, 60_000L, pi)
-            } catch (e: Exception) { }
+            } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:263") }
         }
 
         /** Lo atiende el receptor privado cuando salta la alarma de respaldo. */
@@ -372,7 +372,7 @@ class RockWidget : PrismaProvider() {
                 override fun run() {
                     val go = try { Player.playingNow(app) && screenOn(app) && Kit.placed(app, GlassPlayerWidget::class.java) } catch (e: Exception) { false }
                     if (!go) { ticking = false; return }
-                    try { GlassPlayerWidget.updateAll(app) } catch (e: Exception) { }
+                    try { GlassPlayerWidget.updateAll(app) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:375") }
                     Draw.handler.postDelayed(this, 10_000L)
                 }
             }, 10_000L)
@@ -390,10 +390,10 @@ class RockWidget : PrismaProvider() {
             // La firma se guarda al final, solo si el dibujo salió bien (si falla, el próximo aviso reintenta)
             var failed = false
             Widgets.updateKind(ctx, Widgets.PLAYER)
-            try { if (Kit.placed(ctx, GlassPlayerWidget::class.java)) { GlassPlayerWidget.updateAll(ctx); progressTick(ctx) } } catch (e: Exception) { }
+            try { if (Kit.placed(ctx, GlassPlayerWidget::class.java)) { GlassPlayerWidget.updateAll(ctx); progressTick(ctx) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:393") }
             SmartWidget.updateAll(ctx)
             // Widgets nuevos que muestran la canción
-            try { Kit.update(ctx, PedalWidget::class.java); Kit.update(ctx, PixelWidget::class.java) } catch (e: Exception) { }
+            try { Kit.update(ctx, PedalWidget::class.java); Kit.update(ctx, PixelWidget::class.java) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:396") }
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))
             if (ids.isEmpty()) { lastPlayerSig = sig; return }

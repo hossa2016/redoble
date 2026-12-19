@@ -82,7 +82,7 @@ object Guard {
                 if (fromWorker) notifyFrozen(ctx, staleMin)
             }
             // Worker: espera el dibujo. Desde la app (hilo principal): solo se encola, nunca se bloquea la pantalla
-            try { if (fromWorker) RockWidget.updateAllSync(ctx) else RockWidget.updateAll(ctx) } catch (e: Exception) { }
+            try { if (fromWorker) RockWidget.updateAllSync(ctx) else RockWidget.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "Guard:85") }
         }
     }
 
@@ -175,7 +175,7 @@ class GuardWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
 }
 
 class GuardTestWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
-    override fun doWork(): Result { try { Guard.finishTest(applicationContext) } catch (e: Exception) { }; return Result.success() }
+    override fun doWork(): Result { try { Guard.finishTest(applicationContext) } catch (e: Exception) { ErrorLog.quiet(e, "Guard:178") }; return Result.success() }
 }
 
 /** Pantalla del guardián: cómo va y los 3 pasos para que HyperOS no congele el widget. */

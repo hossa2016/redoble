@@ -44,13 +44,13 @@ internal fun MainActivity.showReliable() {
             box.addView(ui.text(I18n.tr(this, "Tamaño del Completo: {} dp").replace("{}", "$w × $h"), ui.cond, 14f, Ui.DIM),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         }
-    } catch (e: Exception) { }
+    } catch (e: Exception) { ErrorLog.quiet(e, "Reliable:47") }
     line(bat, if (bat) "Batería: sin restricciones" else "Batería: con restricciones (puede congelarse)")
     box.addView(ui.note("En Xiaomi también activa «Inicio automático». Si el widget se queda en otra hora, Prisma lo repara solo cada media hora.", sp = 14f),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     ui.sheet("Modo confiable", null, content = box, actions = listOfNotNull(
         ("Batería sin restricciones" to {
-            try { startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) { }
+            try { startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) { ErrorLog.quiet(e, "Reliable:53") }
         }).takeIf { !bat },
         "Inicio automático y pasos" to { showKeepAliveSteps() }), dismissLabel = "Listo")
     build()

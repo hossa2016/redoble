@@ -33,7 +33,7 @@ object BatteryMonitor {
                 val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
                 if (plugged != 0 || status == BatteryManager.BATTERY_STATUS_CHARGING) return true
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "BatteryMonitor:36") }
         val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         return bm.isCharging
     }
@@ -66,8 +66,8 @@ object BatteryMonitor {
     }
 
     private fun refreshLocked(ctx: Context) {
-        try { MiniWidget.updateAll(ctx) } catch (e: Exception) { }
-        try { if (Kit.placed(ctx, VialBatteryWidget::class.java)) VialBatteryWidget.refreshIfChanged(ctx) } catch (e: Exception) { }
+        try { MiniWidget.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "BatteryMonitor:69") }
+        try { if (Kit.placed(ctx, VialBatteryWidget::class.java)) VialBatteryWidget.refreshIfChanged(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "BatteryMonitor:70") }
         val mgr = AppWidgetManager.getInstance(ctx)
         // El Completo y el de Hora y clima usan el mismo diseño: se actualizan igual
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java)) + Widgets.ids(ctx, Widgets.CLOCK)

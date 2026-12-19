@@ -27,7 +27,7 @@ class ClockWidget : PrismaProvider() {
             RockWidget.scheduleMidnight(ctx)
             WeatherWorker.schedule(ctx)
             BatteryMonitor.check(ctx)
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "Widgets:30") }
         // Desde segundo plano Android 12+ no deja arrancarlo: solo si no hay restricción
         if (Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx)) LiveService.start(ctx)
     }
@@ -100,7 +100,7 @@ object Widgets {
             }
             val (w, h) = sizeDp(ctx, mgr, id)
             mgr.updateAppWidget(id, build(w, h))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "Widgets:103") }
     }
 
     /** Redibuja las tres piezas sueltas (el Completo lo hace RockWidget). */
@@ -371,7 +371,7 @@ class AppsWidgetConfig : AppCompatActivity() {
         try {
             val rv = Widgets.appsViews(applicationContext, widgetId, shown, ph, Widgets.AwCfg(group, names, auto, cols, rows))
             frame.addView(rv.apply(applicationContext, frame))
-        } catch (e: Exception) { }
+        } catch (e: Exception) { ErrorLog.quiet(e, "Widgets:374") }
         col.addView(frame, LinearLayout.LayoutParams(ui.dp(shown + 12), ui.dp(ph + 12)).apply {
             topMargin = ui.dp(16); gravity = android.view.Gravity.CENTER_HORIZONTAL })
 
