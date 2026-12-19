@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Dibuja los 20 widgets (los 12 de lienzo y los 8 clásicos) en los tamaños más comunes (2×1, 2×2, 2×3, 4×2, 4×4 y 5×2) y comprueba
+ * Dibuja los 20 widgets (los 12 de lienzo y los 8 clásicos) en los tamaños a los que Android los deja llevar, de entre los más comunes (2×1, 2×2, 2×3, 4×2, 4×4, 5×2 y el 4×4 grande del Completo) y comprueba
  * que no falle y que la imagen no salga vacía. Las capturas quedan en build/outputs/widget-shots
  * (el CI las adjunta a la versión de prueba) para revisarlas a ojo antes de entregar un APK.
  */
@@ -32,17 +32,23 @@ class WidgetShotsTest {
     private val out = File("build/outputs/widget-shots").apply { mkdirs() }
 
     /** Tamaños en dp: ancho × alto, como los da el launcher en vertical. */
-    private val sizes = listOf(110 to 50, 110 to 110, 110 to 180, 250 to 110, 250 to 250, 320 to 110)
+    private val sizes = listOf(110 to 50, 110 to 110, 110 to 180, 250 to 110, 250 to 250, 320 to 110, 350 to 320)
 
     /** Widgets clásicos (vistas de Android en vez de lienzo), por su id de vista previa. */
     private val classic = listOf("full", "clock", "player", "apps", "mini", "week", "smart", "agenda")
 
     @Test fun everyWidgetRendersAtEverySize() {
         val problems = ArrayList<String>()
-        val jobs = Kit.NEW.map { cls -> cls.simpleName to { w: Int, h: Int -> Kit.renderAt(ctx, cls, w, h) } to true } +
-            classic.map { id -> "classic-$id" to { w: Int, h: Int -> Kit.previewAt(ctx, id, w, h) } to false }
-        for ((job, canvas) in jobs) for ((w, h) in sizes) {
-            val (label, render) = job
+        val jobs = Kit.NEW.map { cls -> Triple(cls.simpleName, cls as Class<*>, { w: Int, h: Int -> Kit.renderAt(ctx, cls, w, h) }) to true } +
+            classic.map { id -> Triple("classic-$id", WidgetCatalog.byId(id)!!.cls, { w: Int, h: Int -> Kit.previewAt(ctx, id, w, h) }) to false }
+        var drawn = 0
+        for ((job, canvas) in jobs) {
+            val (label, cls, render) = job
+            // Solo los tamaños a los que Android deja llevar ese widget (su mínimo, en el XML del widget)
+            val (minW, minH) = minSize(cls)
+            for ((w, h) in sizes) {
+            if (w + 1 < minW || h + 1 < minH) continue
+            drawn++
             val name = "${label}_${w}x$h"
             try {
                 val rv = render(w, h)
@@ -55,8 +61,25 @@ class WidgetShotsTest {
             } catch (e: Throwable) {
                 problems += "$name falló: ${e.javaClass.simpleName}: ${e.message}"
             }
+            }
         }
+        assertTrue("Se dibujaron muy pocas capturas ($drawn): ¿se leyó mal el tamaño mínimo?", drawn >= 40)
         assertTrue("Widgets con problemas:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** Tamaño mínimo en dp (minResize, o el mínimo si no tiene) leído del XML del widget en el Manifest. */
+    private fun minSize(cls: Class<*>): Pair<Int, Int> {
+        val info = ctx.packageManager.getReceiverInfo(android.content.ComponentName(ctx, cls), android.content.pm.PackageManager.GET_META_DATA)
+        val res = info.metaData?.getInt("android.appwidget.provider") ?: return 0 to 0
+        val p = ctx.resources.getXml(res)
+        val ns = "http://schemas.android.com/apk/res/android"
+        while (p.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+            if (p.eventType == org.xmlpull.v1.XmlPullParser.START_TAG && p.name == "appwidget-provider") {
+                fun dp(n: String) = p.getAttributeValue(ns, n)?.let { Regex("^[0-9.]+").find(it)?.value?.toFloat()?.toInt() }
+                return (dp("minResizeWidth") ?: dp("minWidth") ?: 0) to (dp("minResizeHeight") ?: dp("minHeight") ?: 0)
+            }
+        }
+        return 0 to 0
     }
 
     /** Infla las vistas remotas como lo haría el launcher y las dibuja en una imagen. */
