@@ -155,10 +155,32 @@ internal fun MainActivity.animSection(card: LinearLayout) {
     val gap = ui.dp(8)
     val tileW = (sw - ui.dp(16 + 18) * 2 - gap * 2) / 3
     val tileH = (tileW * 1.45f).toInt()
+    // Catálogo: filtro por categoría o favoritas (se recuerda)
+    val filter = Prefs.sceneFilter(this)
+    val favs = Prefs.favScenes(this)
+    val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    (listOf("" to "Todas", "fav" to "★ Favoritas") + VideoScenes.CATEGORIES).forEach { (k, name) ->
+        val label = I18n.tr(this, name)
+        chips.addView((if (k == filter) ui.primary(label) else ui.secondary(label)).apply {
+            contentDescription = label + if (k == filter) ", " + I18n.tr(this@animSection, "elegido") else ""
+            setOnClickListener { Prefs.setSceneFilter(this@animSection, k); refreshCard(card) }
+        }, LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
+    }
+    card.addView(android.widget.HorizontalScrollView(this).apply {
+        isHorizontalScrollBarEnabled = false; clipToPadding = false
+        setPadding(ui.dp(18), 0, ui.dp(18), 0); addView(chips)
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); marginStart = -ui.dp(18); marginEnd = -ui.dp(18) })
+    val shown = when (filter) {
+        "" -> VideoScenes.ALL
+        "fav" -> VideoScenes.ALL.filter { it.id in favs }
+        else -> VideoScenes.ALL.filter { VideoScenes.category(it.id) == filter }
+    }
+    if (shown.isEmpty()) card.addView(ui.note("Todavía no tienes favoritas. Mantén presionada una escena para marcarla con ★."),
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    VideoScenes.ALL.chunked(3).forEach { trio ->
+    shown.chunked(3).forEach { trio ->
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
-        trio.forEachIndexed { i, s -> row.addView(sceneTile(s, s.id == info.id, tileW, tileH),
+        trio.forEachIndexed { i, s -> row.addView(sceneTile(s, s.id == info.id, tileW, tileH, s.id in favs) { refreshCard(card) },
             LinearLayout.LayoutParams(tileW, -2).apply { if (i > 0) marginStart = gap }) }
         grid.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     }
@@ -188,6 +210,22 @@ internal fun MainActivity.animSection(card: LinearLayout) {
         card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         busyRow("fondos") { download() }?.let { card.addView(it) }
     }
+    // Videos bajados: cuánto ocupan y borrarlos (se vuelven a bajar al elegirlos)
+    val mbDown = VideoStore.downloadedMb(this)
+    if (mbDown >= 0.5) {
+        val mbTxt = Math.round(mbDown).toInt().coerceAtLeast(1).toString()
+        card.addView(ui.actionRow("Videos descargados", R.drawable.ic_video,
+            I18n.tr(this, "Ocupan {} MB · toca para liberar espacio").replace("{}", mbTxt)).apply {
+            setOnClickListener {
+                ui.sheet("Liberar espacio", "Se borran los videos descargados, salvo el que usas ahora. Si eliges otro, se vuelve a bajar.",
+                    actions = listOf("Borrar videos" to {
+                        val keep = listOf(VideoScenes.find(Prefs.liveScene(this@animSection)), VideoScenes.find(Prefs.stageScene(this@animSection)))
+                        VideoStore.clearDownloads(this@animSection, keep)
+                        toast("Videos borrados"); refreshCard(card)
+                    }))
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+    }
     // Mi video: un clip propio como fondo animado (va con los demás fondos)
     busyRow("video")?.let { card.addView(it) }
     val hasOwn = java.io.File(filesDir, "video_propio.mp4").exists()
@@ -198,13 +236,14 @@ internal fun MainActivity.animSection(card: LinearLayout) {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     card.addView(ui.note("Toca uno para verlo en grande y aplicarlo.",
         "Al tocar uno lo ves a pantalla completa, donde puedes deslizar para ver los demás y aplicarlo. " +
+        "Mantén presionada una escena para marcarla como favorita (★). " +
         "Los que tienen ↓ se descargan la primera vez (1 a 3 MB) y quedan guardados. " +
         "Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
 }
 
 /** Miniatura de una escena: imagen, nombre debajo y borde del acento si es la elegida. */
-internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h: Int): View {
+internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h: Int, fav: Boolean = false, changed: () -> Unit = {}): View {
     val img = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
         scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
         VideoScenes.thumb(s.id)?.let { setImageResource(it) }
@@ -220,6 +259,10 @@ internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h:
             gravity = Gravity.CENTER
             background = ui.oval(Color.argb(0xB3, 0, 0, 0))
         }, FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.TOP or Gravity.END).apply { topMargin = ui.dp(6); marginEnd = ui.dp(6) })
+        if (fav) addView(ui.text("★", ui.condSemi, 13f, Color.WHITE).apply {
+            gravity = Gravity.CENTER
+            background = ui.oval(Color.argb(0xB3, 0, 0, 0))
+        }, FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.TOP or Gravity.START).apply { topMargin = ui.dp(6); marginStart = ui.dp(6) })
         if (on) addView(ui.text("✓", ui.condSemi, 13f, ui.onAccent).apply {
             gravity = Gravity.CENTER
             background = ui.oval(ui.accent)
@@ -235,10 +278,16 @@ internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h:
         }, LinearLayout.LayoutParams(-1, ui.dp(26)))
         isClickable = true
         foreground = ui.rowBg()
-        contentDescription = "${s.name}: ${s.desc}" + (if (on) ", elegido" else "") +
+        contentDescription = "${s.name}: ${s.desc}" + (if (on) ", elegido" else "") + (if (fav) ", " + I18n.tr(this@sceneTile, "favorita") else "") +
             (if (!VideoStore.ready(this@sceneTile, s)) ", " + I18n.tr(this@sceneTile, "se descarga al elegirlo") else "")
         // Tocar: verla a pantalla completa (ahí se aplica)
         setOnClickListener { openFullPreview(VideoScenes.ALL.indexOf(s)) }
+        // Mantener presionado: favorita sí o no
+        setOnLongClickListener {
+            val nowFav = Prefs.toggleFavScene(this@sceneTile, s.id)
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            toast(if (nowFav) "Agregada a favoritas" else "Quitada de favoritas"); changed(); true
+        }
     }
 }
 

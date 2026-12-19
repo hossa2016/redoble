@@ -80,6 +80,20 @@ object VideoStore {
         }
         return true
     }
+    /** MB que ocupan los videos bajados (los que vienen dentro de la app no cuentan). */
+    fun downloadedMb(ctx: Context): Double = (dir(ctx).listFiles { f -> f.name.endsWith(".mp4") }?.sumOf { it.length() } ?: 0L) / 1_048_576.0
+
+    /** Borra los videos bajados salvo los de [keep] (la escena en uso y la de Escenario Vivo). Se vuelven a bajar al elegirlas. */
+    fun clearDownloads(ctx: Context, keep: Collection<VideoScenes.Info>): Int {
+        val need = keep.flatMap { listOfNotNull(it.base, it.over) }.toSet()
+        var n = 0
+        dir(ctx).listFiles()?.forEach { f ->
+            val name = f.name.removeSuffix(".ok").removeSuffix(".mp4").removeSuffix(".part")
+            if (name !in need && f.delete() && f.name.endsWith(".mp4")) n++
+        }
+        return n
+    }
+
     fun ready(ctx: Context, s: VideoScenes.Info) = s.id == "propio" || (has(ctx, s.base) && (s.over == null || has(ctx, s.over)))
     fun sizeMb(s: VideoScenes.Info) = (SIZE_MB[s.base] ?: 0.0) + (s.over?.let { SIZE_MB[it] } ?: 0.0)
     fun downloading(id: String) = synchronized(running) { id in running }

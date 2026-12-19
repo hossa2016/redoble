@@ -34,6 +34,15 @@ class IntegrityTest {
         }
     }
 
+    /** Catálogo de fondos: toda escena tiene categoría conocida y las favoritas se marcan y desmarcan. */
+    @Test fun sceneCatalog() {
+        val cats = VideoScenes.CATEGORIES.map { it.first }.toSet()
+        VideoScenes.ALL.forEach { assertTrue("${it.id} sin categoría", VideoScenes.category(it.id) in cats) }
+        val id = VideoScenes.ALL[3].id
+        assertTrue(Prefs.toggleFavScene(ctx, id)); assertTrue(id in Prefs.favScenes(ctx))
+        assertTrue(!Prefs.toggleFavScene(ctx, id)); assertTrue(id !in Prefs.favScenes(ctx))
+    }
+
     /** Cada escenario apunta a un tema que existe y su id no se repite. */
     @Test fun galleryLooksValid() {
         val ids = HashSet<String>()

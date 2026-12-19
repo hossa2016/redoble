@@ -188,6 +188,16 @@ object Prefs {
     /** Apariencia de la configuración: "system", "dark" o "light". */
     fun uiMode(ctx: Context) = p(ctx).getString("uiMode", "dark") ?: "dark"
     fun setUiMode(ctx: Context, v: String) = p(ctx).edit().putString("uiMode", v).apply()
+    /** Escenas favoritas del fondo animado (ids). */
+    fun favScenes(ctx: Context): Set<String> = p(ctx).getStringSet("favScenes", emptySet())?.toSet() ?: emptySet()
+    fun toggleFavScene(ctx: Context, id: String): Boolean {
+        val s = favScenes(ctx).toMutableSet(); val on = s.add(id); if (!on) s.remove(id)
+        p(ctx).edit().putStringSet("favScenes", s).apply(); return on
+    }
+    /** Filtro del catálogo: "" todas, "fav" favoritas o una categoría. */
+    fun sceneFilter(ctx: Context) = p(ctx).getString("sceneFilter", "") ?: ""
+    fun setSceneFilter(ctx: Context, v: String) = p(ctx).edit().putString("sceneFilter", v).apply()
+
     fun liveScene(ctx: Context) = p(ctx).getString("liveScene", "fogata") ?: "fogata"
     fun setLiveScene(ctx: Context, id: String) = p(ctx).edit().putString("liveScene", id).putString("rulePause", Rules.rawSig(ctx)).apply()
 

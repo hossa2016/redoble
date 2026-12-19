@@ -691,7 +691,7 @@ Fondos descargados	Backgrounds downloaded	Fundos baixados
 Algunos no se pudieron bajar: revisa tu internet	Some couldn't be downloaded: check your internet	Alguns não puderam ser baixados: verifique a internet
 se descarga al elegirlo	downloads when you choose it	baixa ao escolher
 Se está descargando «{}»: el fondo cambia solo al terminar	Downloading “{}”: the background changes when it's done	Baixando “{}”: o fundo muda ao terminar
-Al tocar uno lo ves a pantalla completa, donde puedes deslizar para ver los demás y aplicarlo. Los que tienen ↓ se descargan la primera vez (1 a 3 MB) y quedan guardados. Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería.	Tap one to see it full screen, where you can swipe through the others and apply it. Those with ↓ download the first time (1 to 3 MB) and stay saved. It only moves with the screen on and on the home screen; opening an app or locking the phone pauses it to save battery.	Toque um para vê-lo em tela cheia, onde você pode deslizar para ver os outros e aplicá-lo. Os que têm ↓ baixam na primeira vez (1 a 3 MB) e ficam salvos. Só se move com a tela ligada e na tela inicial; ao abrir um app ou bloquear o celular ele pausa para economizar bateria.
+Al tocar uno lo ves a pantalla completa, donde puedes deslizar para ver los demás y aplicarlo. Mantén presionada una escena para marcarla como favorita (★). Los que tienen ↓ se descargan la primera vez (1 a 3 MB) y quedan guardados. Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería.	Tap one to see it full screen, where you can swipe through the others and apply it. Press and hold a scene to mark it as a favorite (★). Those with ↓ download the first time (1 to 3 MB) and stay saved. It only moves with the screen on and on the home screen; opening an app or locking the phone pauses it to save battery.	Toque um para vê-lo em tela cheia, onde você pode deslizar para ver os outros e aplicá-lo. Toque e segure uma cena para marcá-la como favorita (★). Os que têm ↓ baixam na primeira vez (1 a 3 MB) e ficam salvos. Só se move com a tela ligada e na tela inicial; ao abrir um app ou bloquear o celular ele pausa para economizar bateria.
 Conciertos cerca	Concerts nearby	Shows perto
 Tus artistas en tu ciudad	Your artists in your city	Seus artistas na sua cidade
 Activa el historial de escucha (arriba) o pon música: aquí salen tus artistas.	Turn on listening history (above) or play music: your artists show up here.	Ative o histórico de escuta (acima) ou toque música: seus artistas aparecem aqui.
@@ -1403,3 +1403,18 @@ Tus apps, cada una en una gota de vidrio.	Your apps, each in a glass drop.	Seus 
 Muestra las primeras apps de tu lista de Apps (Widgets › Apps): 4 en el tamaño normal, 5 o 6 si lo estiras. Toca una gota con «+» para elegir su app.	Shows the first apps of your Apps list (Widgets › Apps): 4 at normal size, 5 or 6 if you stretch it. Tap a drop with "+" to choose its app.	Mostra os primeiros apps da sua lista de Apps (Widgets › Apps): 4 no tamanho normal, 5 ou 6 se você esticar. Toque numa gota com "+" para escolher o app.
 Muestra las primeras apps de tu lista de Apps (Widgets › Apps). Estíralo para que quepan más: hasta 6 por fila y 4 filas (20 apps); angosto, van 2 por fila. Toca una gota con «+» para elegir su app.	Shows the first apps of your Apps list (Widgets › Apps). Stretch it to fit more: up to 6 per row and 4 rows (20 apps); narrow, 2 per row. Tap a drop with "+" to choose its app.	Mostra os primeiros apps da sua lista de Apps (Widgets › Apps). Estique para caber mais: até 6 por fileira e 4 fileiras (20 apps); estreito, 2 por fileira. Toque numa gota com "+" para escolher o app.
 Toca para elegir tus apps	Tap to pick your apps	Toque para escolher seus apps
+Todas	All	Todas
+★ Favoritas	★ Favorites	★ Favoritas
+Fuego	Fire	Fogo
+Luz	Light	Luz
+Naturaleza	Nature	Natureza
+favorita	favorite	favorita
+Videos descargados	Downloaded videos	Vídeos baixados
+Ocupan {} MB · toca para liberar espacio	They take {} MB · tap to free up space	Ocupam {} MB · toque para liberar espaço
+Liberar espacio	Free up space	Liberar espaço
+Se borran los videos descargados, salvo el que usas ahora. Si eliges otro, se vuelve a bajar.	Downloaded videos are deleted, except the one you're using. If you pick another, it downloads again.	Os vídeos baixados são apagados, exceto o que você está usando. Se escolher outro, ele é baixado de novo.
+Borrar videos	Delete videos	Apagar vídeos
+Videos borrados	Videos deleted	Vídeos apagados
+Agregada a favoritas	Added to favorites	Adicionada às favoritas
+Quitada de favoritas	Removed from favorites	Removida das favoritas
+Todavía no tienes favoritas. Mantén presionada una escena para marcarla con ★.	No favorites yet. Press and hold a scene to mark it with ★.	Você ainda não tem favoritas. Toque e segure uma cena para marcá-la com ★.

@@ -58,6 +58,16 @@ object VideoScenes {
         Info("agua", "Agua", "Superficie del mar moviéndose en calma", "vid_agua"),
         Info("brasas", "Brasas", "Chispas naranjas saltando en la oscuridad", "vid_brasas", null, true),
     )
+    /** Categorías del catálogo (clave, nombre visible). */
+    val CATEGORIES = listOf("fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "luz" to "Luz", "naturaleza" to "Naturaleza")
+    private val CAT_OF = mapOf(
+        "fogata" to "fuego", "brasero" to "fuego", "chispas" to "fuego", "brasas" to "fuego",
+        "ciudad" to "lluvia", "cafe" to "lluvia", "ventana" to "lluvia", "neon" to "lluvia",
+        "bateria" to "musica", "concierto" to "musica", "escenario" to "musica",
+        "cristal" to "luz", "oro" to "luz", "luces" to "luz", "estallido" to "luz", "ambar" to "luz", "ondas" to "luz",
+        "aurora" to "naturaleza", "nieve" to "naturaleza", "hojas" to "naturaleza", "agua" to "naturaleza")
+    fun category(id: String) = CAT_OF[id] ?: ""
+
     /** Escena con un video propio del usuario (guardado en la app). */
     val PROPIO = Info("propio", "Mi video", "Tu propio clip como fondo animado", "propio")
     fun find(id: String) = if (id == "propio") PROPIO else ALL.firstOrNull { it.id == id } ?: ALL[0]
