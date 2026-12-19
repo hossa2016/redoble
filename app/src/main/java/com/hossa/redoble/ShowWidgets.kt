@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -441,7 +443,7 @@ class PedalWidget : CanvasWidget() {
                 p.style = Paint.Style.FILL
             }
             // Nombre
-            val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Kit.font(ctx, R.font.anton_regular); color = lk.ink; letterSpacing = 0.06f }
+            val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Kit.font(ctx, DsR.font.anton_regular); color = lk.ink; letterSpacing = 0.06f }
             Kit.fit(t, name, r.height() * 0.16f, r.width() * 0.82f)
             val ny = r.top + r.height() * 0.42f
             c.drawText(name, cx, ny, t)
@@ -704,7 +706,7 @@ class BandWidget : CanvasWidget() {
             var rr = dr * 0.9f; while (rr > dr * 0.42f) { c.drawCircle(dx, dy, rr, p); rr -= dr * 0.09f }
             p.style = Paint.Style.FILL; p.color = Color.argb(200, 12, 10, 9); c.drawCircle(dx, dy, dr * 0.32f, p)
             val ini = b.name.split(" ").filter { it.isNotEmpty() && it[0].isLetterOrDigit() }.take(2).joinToString("") { it.take(1) }.uppercase()
-            t.typeface = Kit.font(ctx, R.font.anton_regular); t.color = Color.WHITE; t.textAlign = Paint.Align.CENTER
+            t.typeface = Kit.font(ctx, DsR.font.anton_regular); t.color = Color.WHITE; t.textAlign = Paint.Align.CENTER
             Kit.fit(t, ini, dr * 0.34f, dr * 0.5f); c.drawText(ini, dx, dy + t.textSize * 0.36f, t)
             // Textos
             val tw = dx - dr - pad * 1.6f

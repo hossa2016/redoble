@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -27,8 +29,8 @@ import java.util.Locale
  */
 class OrbClockView(ctx: Context) : View(ctx) {
     private val d = resources.displayMetrics.density
-    private val light = try { ResourcesCompat.getFont(ctx, R.font.jakarta_light) } catch (e: Exception) { null }
-    private val regular = try { ResourcesCompat.getFont(ctx, R.font.jakarta_regular) } catch (e: Exception) { null }
+    private val light = try { ResourcesCompat.getFont(ctx, DsR.font.jakarta_light) } catch (e: Exception) { null }
+    private val regular = try { ResourcesCompat.getFont(ctx, DsR.font.jakarta_regular) } catch (e: Exception) { null }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val timeFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = light }

@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -132,7 +134,7 @@ class PixelWidget : CanvasWidget() {
 
         /** Texto con la letra de matriz. */
         fun dotText(ctx: Context, s: String, px: Float, color: Int, maxW: Float): Bitmap {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Kit.font(ctx, R.font.doto_bold); this.color = color; letterSpacing = 0.06f }
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Kit.font(ctx, DsR.font.doto_bold); this.color = color; letterSpacing = 0.06f }
             Kit.fit(p, s, px, maxW)
             val t = Kit.ellipsize(p, s, maxW)
             val fm = p.fontMetrics
@@ -157,7 +159,7 @@ class PixelWidget : CanvasWidget() {
             val c = Canvas(out)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val label = "$lvl%" + if (chg) " +" else ""
-            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Kit.font(ctx, R.font.doto_black); textSize = dot * 2.4f; color = ink }
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Kit.font(ctx, DsR.font.doto_black); textSize = dot * 2.4f; color = ink }
             val dotsW = 10 * dot * 2 + 9 * gap
             val total = dotsW + gap * 2 + tp.measureText(label)
             var x = (w - total) / 2f + dot
@@ -239,8 +241,8 @@ class HeadlineWidget : CanvasWidget() {
         }
 
         private fun timeFont(family: String) = when (family) {
-            "rock" -> R.font.anton_regular; "neon" -> R.font.orbitron_bold; "lujo" -> R.font.cormorant_medium
-            "claro" -> R.font.inter_semibold; else -> R.font.jakarta_bold
+            "rock" -> DsR.font.anton_regular; "neon" -> DsR.font.orbitron_bold; "lujo" -> DsR.font.cormorant_medium
+            "claro" -> DsR.font.inter_semibold; else -> DsR.font.jakarta_bold
         }
 
         /** La hora con el degradado del tema (acento → segundo color). */

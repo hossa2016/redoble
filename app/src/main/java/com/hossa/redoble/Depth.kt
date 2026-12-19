@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -116,8 +118,8 @@ object DepthArt {
     val COLORS = listOf("blanco" to "Blanco", "acento" to "Acento", "negro" to "Negro")
 
     private fun fontId(name: String) = when (name) {
-        "jakarta" -> R.font.jakarta_bold; "orbitron" -> R.font.orbitron_bold; "cormorant" -> R.font.cormorant_medium
-        "doto" -> R.font.doto_black; else -> R.font.anton_regular
+        "jakarta" -> DsR.font.jakarta_bold; "orbitron" -> DsR.font.orbitron_bold; "cormorant" -> DsR.font.cormorant_medium
+        "doto" -> DsR.font.doto_black; else -> DsR.font.anton_regular
     }
 
     fun draw(ctx: Context, c: Canvas, w: Int, h: Int, bg: Bitmap?, subj: Bitmap?) {
@@ -148,7 +150,7 @@ object DepthArt {
             val loc = I18n.locale(ctx)
             val d = java.text.SimpleDateFormat("EEEE d MMMM", loc).format(java.util.Date()).uppercase(loc)
             val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = Kit.font(ctx, R.font.jakarta_semibold); color = col; textAlign = Paint.Align.CENTER
+                typeface = Kit.font(ctx, DsR.font.jakarta_semibold); color = col; textAlign = Paint.Align.CENTER
                 textSize = w * 0.038f; letterSpacing = 0.22f
                 setShadowLayer(w * 0.01f, 0f, 0f, Color.argb(90, 0, 0, 0))
             }

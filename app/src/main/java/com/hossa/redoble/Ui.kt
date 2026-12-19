@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -108,12 +110,12 @@ class Ui(val ctx: Context, val accent: Int) {
         ResourcesCompat.getFont(ctx, id) ?: Typeface.DEFAULT
     }
 
-    val anton get() = font(R.font.anton_regular)
-    val condLight get() = font(R.font.barlow_condensed_light)
-    val cond get() = font(R.font.barlow_condensed_regular)
-    val condMedium get() = font(R.font.barlow_condensed_medium)
-    val condSemi get() = font(R.font.barlow_condensed_semibold)
-    val body get() = font(R.font.barlow_regular)
+    val anton get() = font(DsR.font.anton_regular)
+    val condLight get() = font(DsR.font.barlow_condensed_light)
+    val cond get() = font(DsR.font.barlow_condensed_regular)
+    val condMedium get() = font(DsR.font.barlow_condensed_medium)
+    val condSemi get() = font(DsR.font.barlow_condensed_semibold)
+    val body get() = font(DsR.font.barlow_regular)
 
     fun dp(v: Float): Int = (v * ctx.resources.displayMetrics.density + 0.5f).toInt()
     fun dp(v: Int): Int = dp(v.toFloat())

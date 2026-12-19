@@ -9,3 +9,4 @@ include(":app")
 // Módulos compartidos (paso 2 del plan: modularizar). :core:common no depende de la app.
 include(":core:common")
 include(":core:i18n")
+include(":core:designsystem")

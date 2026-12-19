@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -46,7 +48,7 @@ object Graphics {
     private var anton: Typeface? = null
     fun anton(ctx: Context): Typeface {
         anton?.let { return it }
-        val t = ResourcesCompat.getFont(ctx, R.font.anton_regular) ?: Typeface.DEFAULT_BOLD
+        val t = ResourcesCompat.getFont(ctx, DsR.font.anton_regular) ?: Typeface.DEFAULT_BOLD
         anton = t
         return t
     }

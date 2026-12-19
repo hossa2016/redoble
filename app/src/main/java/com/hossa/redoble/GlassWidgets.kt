@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -94,7 +96,7 @@ class LensClockWidget : CanvasWidget() {
         private fun background(ctx: Context, sz: Kit.Size, timePx: Float): Bitmap {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h)
             val d = dpx(sz)
-            val small = textPaint(ctx, R.font.inter_medium, 13.5f * d)
+            val small = textPaint(ctx, DsR.font.inter_medium, 13.5f * d)
             val line = dateLine(ctx)
             Kit.fit(small, line, 13.5f * d, rect.width() - 40f * d)
             val y = rect.bottom - 16f * d
@@ -244,7 +246,7 @@ class VialBatteryWidget : CanvasWidget() {
             }
             p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, vw * 0.03f); p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
             c.drawPath(path, p); p.style = Paint.Style.FILL
-            val t = textPaint(ctx, R.font.inter_semibold, rect.height() * 0.13f).apply { textAlign = Paint.Align.CENTER }
+            val t = textPaint(ctx, DsR.font.inter_semibold, rect.height() * 0.13f).apply { textAlign = Paint.Align.CENTER }
             LiquidGlass.chromaText(c, "$level %", rect.centerX(), rect.bottom - rect.height() * 0.07f, t, lv)
             return out
         }
@@ -279,7 +281,7 @@ class BubbleWeatherWidget : CanvasWidget() {
             icon(c, if (has) Prefs.weatherCode(ctx) else -1, cx, cy, rad * 0.55f)
             // Brillo de la pompa por encima del dibujo
             LiquidGlass.drop(c, cx - rad * 0.42f, cy - rad * 0.48f, rad * 0.12f, 0.9f)
-            val t = textPaint(ctx, R.font.intertight_extralight, rect.height() * 0.2f).apply { textAlign = Paint.Align.CENTER }
+            val t = textPaint(ctx, DsR.font.intertight_extralight, rect.height() * 0.2f).apply { textAlign = Paint.Align.CENTER }
             val label = if (has) "${Prefs.weatherTemp(ctx)}°" else "—"
             LiquidGlass.chromaText(c, label, cx, rect.bottom - rect.height() * 0.07f, t, lv)
             return out
@@ -408,9 +410,9 @@ class GlassPlayerWidget : CanvasWidget() {
             val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
             // Título grande (se achica solo si no cabe) y artista en blanco casi pleno, los dos con sombra
             val fs = if (compact) minOf(rect.height() * 0.075f, rect.width() * 0.11f) else cs * 0.3f
-            val title = textPaint(ctx, R.font.inter_semibold, fs)
+            val title = textPaint(ctx, DsR.font.inter_semibold, fs)
             Kit.fit(title, t1, fs, tw, fs * 0.75f)
-            val artist = textPaint(ctx, R.font.inter_medium, fs * 0.74f, Color.argb(240, 255, 255, 255))
+            val artist = textPaint(ctx, DsR.font.inter_medium, fs * 0.74f, Color.argb(240, 255, 255, 255))
             if (compact) { title.textAlign = Paint.Align.CENTER; artist.textAlign = Paint.Align.CENTER }
             val shadow = Color.argb(200, 0, 0, 20)
             title.setShadowLayer(fs * 0.2f, 0f, fs * 0.05f, shadow)

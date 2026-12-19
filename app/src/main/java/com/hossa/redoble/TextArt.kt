@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import com.hossa.redoble.designsystem.R as DsR
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -27,20 +29,20 @@ object TextArt {
     )
 
     private val SPECS = mapOf(
-        "rock" to Spec(R.font.barlow_condensed_extralight, R.font.barlow_condensed_light, R.font.barlow_condensed_regular,
-            R.font.barlow_condensed_medium, R.font.barlow_condensed_semibold, R.font.anton_regular, R.font.barlow_condensed_regular,
+        "rock" to Spec(DsR.font.barlow_condensed_extralight, DsR.font.barlow_condensed_light, DsR.font.barlow_condensed_regular,
+            DsR.font.barlow_condensed_medium, DsR.font.barlow_condensed_semibold, DsR.font.anton_regular, DsR.font.barlow_condensed_regular,
             64f, 17f, 16f, 14f, 13f, 0.06f, 0f, 0f, caps = false, shadow = true),
-        "cristal" to Spec(R.font.jakarta_light, R.font.jakarta_light, R.font.jakarta_regular, R.font.jakarta_semibold,
-            R.font.jakarta_bold, R.font.jakarta_bold, R.font.jakarta_semibold,
+        "cristal" to Spec(DsR.font.jakarta_light, DsR.font.jakarta_light, DsR.font.jakarta_regular, DsR.font.jakarta_semibold,
+            DsR.font.jakarta_bold, DsR.font.jakarta_bold, DsR.font.jakarta_semibold,
             76f, 15f, 15f, 13f, 12f, 0.04f, 0f, -0.03f, caps = false, shadow = true),
-        "claro" to Spec(R.font.intertight_extralight, R.font.intertight_extralight, R.font.inter_regular, R.font.inter_medium,
-            R.font.inter_semibold, R.font.inter_semibold, R.font.inter_medium,
+        "claro" to Spec(DsR.font.intertight_extralight, DsR.font.intertight_extralight, DsR.font.inter_regular, DsR.font.inter_medium,
+            DsR.font.inter_semibold, DsR.font.inter_semibold, DsR.font.inter_medium,
             76f, 14f, 15f, 13f, 12f, 0.2f, 0f, -0.04f, caps = false, shadow = true),
-        "neon" to Spec(R.font.orbitron_medium, R.font.orbitron_medium, R.font.rajdhani_medium, R.font.rajdhani_semibold,
-            R.font.rajdhani_semibold, R.font.orbitron_bold, R.font.rajdhani_semibold,
+        "neon" to Spec(DsR.font.orbitron_medium, DsR.font.orbitron_medium, DsR.font.rajdhani_medium, DsR.font.rajdhani_semibold,
+            DsR.font.rajdhani_semibold, DsR.font.orbitron_bold, DsR.font.rajdhani_semibold,
             54f, 15f, 16f, 14f, 12f, 0.25f, 0.1f, 0f, caps = true, shadow = false, glow = Color.parseColor("#3DF2FF")),
-        "lujo" to Spec(R.font.cormorant_light, R.font.cormorant_light, R.font.cormorant_italic, R.font.montserrat_medium,
-            R.font.cormorant_medium, R.font.montserrat_medium, R.font.montserrat_medium,
+        "lujo" to Spec(DsR.font.cormorant_light, DsR.font.cormorant_light, DsR.font.cormorant_italic, DsR.font.montserrat_medium,
+            DsR.font.cormorant_medium, DsR.font.montserrat_medium, DsR.font.montserrat_medium,
             80f, 12f, 18f, 12f, 12f, 0.22f, 0.12f, 0f, caps = true, shadow = true),
     )
 
@@ -69,9 +71,9 @@ object TextArt {
         Bitmap.createScaledBitmap(b, (b.width * k).toInt().coerceAtLeast(1), (b.height * k).toInt().coerceAtLeast(1), true)
 
     /** Letras disponibles en el Taller de Afiches. */
-    val WORKSHOP_FONTS = listOf("tema" to 0, "Anton" to R.font.anton_regular, "Orbitron" to R.font.orbitron_medium,
-        "Rajdhani" to R.font.rajdhani_semibold, "Jakarta" to R.font.jakarta_semibold, "Cormorant" to R.font.cormorant_medium,
-        "Montserrat" to R.font.montserrat_medium, "Barlow" to R.font.barlow_condensed_medium)
+    val WORKSHOP_FONTS = listOf("tema" to 0, "Anton" to DsR.font.anton_regular, "Orbitron" to DsR.font.orbitron_medium,
+        "Rajdhani" to DsR.font.rajdhani_semibold, "Jakarta" to DsR.font.jakarta_semibold, "Cormorant" to DsR.font.cormorant_medium,
+        "Montserrat" to DsR.font.montserrat_medium, "Barlow" to DsR.font.barlow_condensed_medium)
 
     private val faces = java.util.concurrent.ConcurrentHashMap<Int, Typeface>()
     private fun face(ctx: Context, id: Int): Typeface = faces.getOrPut(id) {
@@ -261,7 +263,7 @@ object TextArt {
             textSize = sp * dm.density * minOf(ctx.resources.configuration.fontScale, 1.6f)
             this.color = color
             letterSpacing = spacing
-            if (font == R.font.cormorant_light || font == R.font.cormorant_medium || font == R.font.cormorant_italic)
+            if (font == DsR.font.cormorant_light || font == DsR.font.cormorant_medium || font == DsR.font.cormorant_italic)
                 fontFeatureSettings = "'lnum'"
             val d = ctx.resources.displayMetrics.density
             when {
