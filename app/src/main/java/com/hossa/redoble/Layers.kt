@@ -87,7 +87,7 @@ object Layers {
             Layer("battery", "text", data = "battery", size = 13, color = "ice"),
             Layer("drop", "drop", size = 12)) },
         "Saludo" to { mutableListOf(
-            Layer("glass", "glass", level = 2),
+            Layer("glass", "glass", level = 1),
             Layer("hello", "text", data = "free", text = "", size = 24, bold = true, align = "center"),
             Layer("date", "text", data = "date", size = 13, color = "ice", align = "center"),
             Layer("weather", "text", data = "weather", size = 13, color = "cover", align = "center")) },
@@ -168,7 +168,7 @@ object Layers {
         "time" -> Kit.hm(ctx)
         "date" -> java.text.SimpleDateFormat("EEEE d", java.util.Locale.forLanguageTag(I18n.lang(ctx))).format(java.util.Date())
             .replaceFirstChar { it.uppercase() }
-        "battery" -> "${BatteryMonitor.level(ctx)} %"
+        "battery" -> BatteryMonitor.level(ctx).let { if (it < 0) "— %" else "$it %" }
         "weather" -> if (Prefs.weatherAt(ctx) > 0L) "${Prefs.weatherTemp(ctx)}°" + Prefs.weatherDesc(ctx).takeIf { it.isNotBlank() }?.let { " · ${I18n.tr(ctx, it)}" }.orEmpty()
             else I18n.tr(ctx, "Sin clima")
         else -> l.text.ifBlank { I18n.tr(ctx, "Buen día") }

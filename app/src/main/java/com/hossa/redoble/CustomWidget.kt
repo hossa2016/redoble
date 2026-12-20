@@ -90,8 +90,8 @@ class CustomWidget : CanvasWidget() {
             // Escala: los tamaños de las capas están pensados para un widget de 4×2 (alto de referencia 140,
             // así el título de 17 queda como el del Reproductor de cristal)
             // …y también el ancho: en un widget alto y angosto la letra no crece sin límite
-            val k = minOf(rect.height() / 140f, rect.width() / 290f)
             val compact = rect.width() < rect.height() * 1.7f
+            val k = minOf(rect.height() / 140f, rect.width() / (if (compact) 170f else 290f))
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
             // En lugar de la carátula: la foto propia ocupa su sitio siempre
             val art = if (photo != null && imgL.shape == "cover") photo
@@ -131,6 +131,14 @@ class CustomWidget : CanvasWidget() {
             val tw = if (compact) rect.width() - pad * 2 else rect.right - pad - (if (cover == null) rect.left + pad else tx)
             var y = if (compact && cover != null) cover.bottom + pad * 0.6f else rect.top + pad
             val limit = buttonsTop - pad * 0.3f
+            // Sin carátula, el bloque de textos va centrado en el alto libre (no pegado arriba)
+            if (cover == null) {
+                val need = doc.filter { it.visible }.sumOf { l -> when (l.kind) {
+                    "text" -> (l.size * k * 1.24f).toDouble()
+                    "progress" -> (rect.height() * 0.054f * 2.2f).toDouble()
+                    else -> 0.0 } }.toFloat()
+                if (need < limit - y) y += (limit - y - need) / 2f
+            }
             for (l in doc) {
                 if (!l.visible) continue
                 when (l.kind) {
