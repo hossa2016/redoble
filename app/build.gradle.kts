@@ -69,7 +69,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:render"))
     implementation(project(":core:data"))
-    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.core:core-ktx:1.17.0")
     // Google Play Billing (versión Java)
     implementation("com.android.billingclient:billing:9.2.1")
     implementation("androidx.palette:palette-ktx:1.1.0")
