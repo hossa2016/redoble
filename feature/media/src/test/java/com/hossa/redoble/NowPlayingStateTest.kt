@@ -18,11 +18,14 @@ import org.robolectric.annotation.Config
 class NowPlayingStateTest {
     private val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
 
-    private fun session(title: String, state: Int, pos: Long = 0) = MediaSession(ctx, "prueba").apply {
-        setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Anthrax").build())
-        setPlaybackState(PlaybackState.Builder().setState(state, pos, 1f).build())
-        isActive = true
+    /** Una sesión de música simulada (Robolectric: el controlador se llena con su sombra). */
+    private fun session(title: String, state: Int, pos: Long = 0) = object {
+        val controller = android.media.session.MediaController(ctx, MediaSession(ctx, "prueba").sessionToken).also { c ->
+            val sh = org.robolectric.Shadows.shadowOf(c)
+            sh.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, "Anthrax").build())
+            sh.setPlaybackState(PlaybackState.Builder().setState(state, pos, 1f).build())
+        }
     }
 
     @Test fun snapshotReadsTheSession() {
