@@ -150,7 +150,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
     fun applyAnim() {
         val s = scenes[index]
         Prefs.setLiveScene(this, s.id); Prefs.setWallStyle(this, "anim")
-        RockWidget.updateAll(this)
+        WidgetUpdates.updateAll(this)
         close()
         if (!VideoStore.ready(this, s)) {
             VideoStore.fetch(this, s)
@@ -184,10 +184,10 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
             panel.addView(ui.text("FONDO DEL WIDGET", ui.anton, 19f, Ui.HEAD, 0.03f))
             val gs = Prefs.widgetStyle(this)
             panel.addView(ui.segmented(listOf("orig" to "Sin fondo", "fade" to "Desvanecido", "solid" to "Fijo"), gs) {
-                Prefs.setWidgetStyle(this, it); RockWidget.updateAll(this); refreshWidget(); fill()
+                Prefs.setWidgetStyle(this, it); WidgetUpdates.updateAll(this); refreshWidget(); fill()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
             if (gs != "orig") panel.addView(colorSwatches(Prefs.widgetColor(this)) {
-                Prefs.setWidgetColor(this, it); RockWidget.updateAll(this); refreshWidget(); fill()
+                Prefs.setWidgetColor(this, it); WidgetUpdates.updateAll(this); refreshWidget(); fill()
             })
             panel.addView(ui.primary("Listo").apply { setOnClickListener { styleOpen = false; fill() } },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })

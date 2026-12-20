@@ -31,7 +31,7 @@ fun Prefs.el(ctx: Context, key: String) =
 fun Prefs.setLiveScene(ctx: Context, id: String) = p(ctx).edit().putString("liveScene", id).putString("rulePause", Rules.rawSig(ctx)).apply()
 
 /** Ya vio la guía de inicio (quien ya tenía el widget puesto no la necesita). */
-fun Prefs.onboarded(ctx: Context) = p(ctx).getBoolean("onboarded", RockWidget.hasWidgets(ctx))
+fun Prefs.onboarded(ctx: Context) = p(ctx).getBoolean("onboarded", WidgetUpdates.hasWidgets(ctx))
 
 fun Prefs.playerLarge(ctx: Context) = Rules.musicLayout(ctx) || p(ctx).getBoolean("playerLarge", false)
 

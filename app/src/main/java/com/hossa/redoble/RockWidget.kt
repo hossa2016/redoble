@@ -44,7 +44,7 @@ class RockWidget : PrismaProvider() {
         when (intent.action) {
             // (El servicio en vivo ya no redibuja por esto: un solo redibujo, aquí)
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
-                updateAll(ctx)
+                WidgetUpdates.updateAll(ctx)
                 scheduleMidnight(ctx)
             }
         }
@@ -70,77 +70,11 @@ class RockWidget : PrismaProvider() {
         private val LABEL_BMPS = intArrayOf(R.id.label0_bmp, R.id.label1_bmp, R.id.label2_bmp, R.id.label3_bmp, R.id.label4_bmp, R.id.label5_bmp, R.id.label6_bmp, R.id.label7_bmp)
         private val LABELS = intArrayOf(R.id.label0, R.id.label1, R.id.label2, R.id.label3, R.id.label4, R.id.label5, R.id.label6, R.id.label7)
 
-        /** ¿Hay algún widget de Prisma puesto (el Completo o una de las piezas)? */
-        fun hasWidgets(ctx: Context): Boolean =
-            intArrayOf(Widgets.FULL, Widgets.CLOCK, Widgets.APPS, Widgets.PLAYER).any { Widgets.has(ctx, it) } ||
-                listOf(MiniWidget::class.java, WeekWidget::class.java, SmartWidget::class.java, AgendaWidget::class.java).any {
-                    try { AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, it)).isNotEmpty() } catch (e: Exception) { false }
-                } || Kit.anyPlaced(ctx)
-
         /** Alto real (dp) del primer widget Completo, para que las vistas previas sean fieles. */
         fun fullHeightDp(ctx: Context): Int = try {
             val mgr = AppWidgetManager.getInstance(ctx)
             mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java)).firstOrNull()?.let { Widgets.sizeDp(ctx, mgr, it).second } ?: 0
         } catch (e: Exception) { 0 }
-
-        /** Redibuja todo, siempre en el hilo de dibujo (desde otro hilo se encola y se agrupa). */
-        fun updateAll(ctx: Context) = Draw.coalesce(ctx, "redibujar todo") { updateAllNow(ctx) }
-
-        /** Para workers: redibuja y espera a que termine (el worker no debe acabar con el dibujo encolado). */
-        fun updateAllSync(ctx: Context) = Draw.sync(ctx, "redibujar todo (worker)") { updateAllNow(ctx) }
-
-        @Synchronized
-        private fun updateAllNow(ctx: Context) {
-            lastPlayerSig = null
-            val mgr = AppWidgetManager.getInstance(ctx)
-            var ok = false; var any = false
-            for (id in mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java))) {
-                any = true
-                try { update(ctx, mgr, id); ok = true } catch (e: Exception) { ErrorLog.soft(ctx, e, "widget Completo") }
-            }
-            Widgets.updatePieces(ctx)
-            MiniWidget.updateAll(ctx)
-            WeekWidget.updateAll(ctx)
-            SmartWidget.updateAll(ctx)
-            AgendaWidget.updateAll(ctx)
-            Kit.updateAll(ctx)
-            if (ok || !any) Prefs.setLastDraw(ctx)
-        }
-
-        // Los redibujos agrupados corren en el hilo de dibujo, no en el principal
-        private val mainH get() = Draw.handler
-        @Volatile private var appCtx: Context? = null
-        @Volatile private var pendingWhileOff = false
-        @Volatile private var pendingFull = false
-        private val debounced = Runnable {
-            val c = appCtx ?: return@Runnable
-            if (pendingFull) { pendingFull = false; updateAll(c) } else updatePlayer(c)
-        }
-
-        private fun screenOn(ctx: Context) = try {
-            (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
-        } catch (e: Exception) { true }
-
-        /**
-         * Pide un redibujo agrupando cambios seguidos (reproductor). Con la pantalla
-         * apagada no redibuja: lo deja pendiente para cuando se encienda (si el
-         * servicio en vivo está activo para avisar).
-         */
-        fun requestUpdate(ctx: Context, delayMs: Long = 600, playerOnly: Boolean = false) {
-            val app = ctx.applicationContext
-            if (!screenOn(app) && LiveService.running) { pendingWhileOff = true; return }
-            if (!playerOnly) pendingFull = true
-            appCtx = app
-            mainH.removeCallbacks(debounced)
-            mainH.postDelayed(debounced, delayMs)
-        }
-
-        /** Al encender la pantalla: hora al día y lo que quedó pendiente. */
-        fun onScreenOn(ctx: Context) {
-            Rules.check(ctx)
-            if (pendingWhileOff) { pendingWhileOff = false; updateAll(ctx) } else updateClock(ctx)
-            try { Kit.update(ctx, GoldenWidget::class.java) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:142") }
-        }
 
         private fun vis(b: Boolean) = if (b) View.VISIBLE else View.GONE
 
@@ -266,7 +200,7 @@ class RockWidget : PrismaProvider() {
         /** Lo atiende el receptor privado cuando salta la alarma de respaldo. */
         internal fun onClockCheck(ctx: Context) {
             if (LiveService.running) updateClock(ctx)
-            else { updateAll(ctx); LiveService.start(ctx) }
+            else { WidgetUpdates.updateAll(ctx); LiveService.start(ctx) }
         }
 
         /** Tamaño base de la hora por familia de tema (sp). */
@@ -382,6 +316,8 @@ class RockWidget : PrismaProvider() {
 
         /** Firma de lo que muestra el reproductor: si no cambió, no se redibuja nada. */
         @Volatile private var lastPlayerSig: String? = null
+        /** Olvida la firma del reproductor: el próximo dibujo lo rehace aunque nada cambie. */
+        internal fun forgetPlayerSig() { lastPlayerSig = null }
 
         @Synchronized
         private fun updatePlayerNow(ctx: Context) {
@@ -864,7 +800,7 @@ class ActionReceiver : android.content.BroadcastReceiver() {
                 Player.ACTION_PLAY_PAUSE, Player.ACTION_NEXT, Player.ACTION_PREV, Player.ACTION_CLOSE ->
                     Player.handle(ctx, intent.action)
                 RockWidget.ACTION_REFRESH -> {
-                    RockWidget.updateAll(ctx)
+                    WidgetUpdates.updateAll(ctx)
                     RockWidget.scheduleMidnight(ctx)
                 }
                 RockWidget.ACTION_CLOCK_CHECK -> RockWidget.onClockCheck(ctx)

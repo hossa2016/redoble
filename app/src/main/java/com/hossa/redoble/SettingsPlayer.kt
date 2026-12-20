@@ -78,7 +78,7 @@ internal fun MainActivity.playerPlate(): View {
     val colorMode = when { !Prefs.coverColor(this) -> 0; Prefs.coverAll(this) -> 2; else -> 1 }
     card.addView(miniChoice(listOf(0 to "Del tema", 1 to "Carátula", 2 to "Carátula en todo"), colorMode, { m -> playerMini("normal", m) }) { m ->
         Prefs.setCoverColor(this, m > 0); Prefs.setCoverAll(this, m == 2)
-        Stage.changed(this); RockWidget.updateAll(this); refreshCard(card)
+        Stage.changed(this); WidgetUpdates.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
     card.addView(ui.note("«Carátula en todo»: mientras suena, la hora y el clima también toman el color del disco.", sp = 14f))
     // Piel del reproductor
@@ -154,7 +154,7 @@ internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
     card.addView(ui.segmented(listOf("auto" to "Automático", "es" to "Español", "en" to "English", "pt" to "Português"), Prefs.lang(this)) { l ->
         Prefs.setLang(this, l)
         WeatherWorker.runNow(this, force = true)
-        RockWidget.updateAll(this)
+        WidgetUpdates.updateAll(this)
         recreate()
     })
 
@@ -375,7 +375,7 @@ internal fun MainActivity.performancePlate(): View {
         // En Ligero no hay hora en vivo: encenderla pasa a Equilibrado (y se avisa)
         if (on && Prefs.batteryMode(this) == "ahorro") { Prefs.setBatteryMode(this, "equilibrado"); toast("Pasaste a Equilibrado para tener la hora en vivo."); build() }
         if (on) { askNotifications(); LiveService.start(this) } else LiveService.stop(this)
-        RockWidget.updateAll(this); refreshCard(card)
+        WidgetUpdates.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note("Queda trabajando en segundo plano: gasta un poco más de batería. Apágalo si te basta con la hora del sistema.",
         "Mantiene la batería al día y permite la hora con la letra del tema. Android exige mostrar una " +
@@ -505,11 +505,11 @@ internal fun MainActivity.applyBatteryMode(m: String) {
     Prefs.setBatteryMode(this, m)
     if (m == "ahorro" && Prefs.liveUpdates(this)) {
         Prefs.setLiveBeforeLight(this, true)
-        Prefs.setLiveUpdates(this, false); LiveService.stop(this); RockWidget.updateAll(this)
+        Prefs.setLiveUpdates(this, false); LiveService.stop(this); WidgetUpdates.updateAll(this)
     } else if (was == "ahorro" && m != "ahorro" && Prefs.liveBeforeLight(this)) {
         // Al salir de Ligero vuelve la hora en vivo si estaba encendida antes
         Prefs.setLiveBeforeLight(this, false)
-        Prefs.setLiveUpdates(this, true); LiveService.start(this); RockWidget.updateAll(this)
+        Prefs.setLiveUpdates(this, true); LiveService.start(this); WidgetUpdates.updateAll(this)
     }
     Stage.changed(this)   // el fondo vuelve a leer el modo
 }
@@ -522,7 +522,7 @@ internal fun MainActivity.glassPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Intensidad del vidrio"))
     card.addView(ui.segmented(listOf("0" to "Sutil", "1" to "Marcado", "2" to "Extremo"), Prefs.glassLevel(this).toString()) { v ->
-        Prefs.setGlassLevel(this, v.toInt()); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.setGlassLevel(this, v.toInt()); WidgetUpdates.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note(when (Prefs.glassLevel(this)) {
         0 -> "Vidrio discreto: canto fino y un brillo suave."

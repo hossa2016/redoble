@@ -67,7 +67,7 @@ object Guard {
         // la hora avanza sola aunque Prisma no redibuje: ahí no hay nada que vigilar.
         val drawnClock = Prefs.themeFonts(ctx) && Prefs.themeClock(ctx) && Prefs.liveUpdates(ctx) &&
             (Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK))
-        if (!RockWidget.hasWidgets(ctx) || !drawnClock) return
+        if (!WidgetUpdates.hasWidgets(ctx) || !drawnClock) return
         val pm = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         if (!pm.isInteractive) return
         val last = Prefs.lastDraw(ctx); if (last == 0L) return
@@ -82,7 +82,7 @@ object Guard {
                 if (fromWorker) notifyFrozen(ctx, staleMin)
             }
             // Worker: espera el dibujo. Desde la app (hilo principal): solo se encola, nunca se bloquea la pantalla
-            try { if (fromWorker) RockWidget.updateAllSync(ctx) else RockWidget.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "Guard:85") }
+            try { if (fromWorker) WidgetUpdates.updateAllSync(ctx) else WidgetUpdates.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "Guard:85") }
         }
     }
 

@@ -105,11 +105,11 @@ object Player {
         }
         // ⏮ ⏯ ⏭ solo redibujan la tarjeta del reproductor (sin parpadeo de todo el
         // widget). Cerrar sí redibuja todo, porque la tarjeta desaparece.
-        RockWidget.requestUpdate(ctx, 350, playerOnly = action != ACTION_CLOSE)
+        WidgetUpdates.requestUpdate(ctx, 350, playerOnly = action != ACTION_CLOSE)
     }
 
     /** Redibuja los widgets (el tamaño de la cabecera depende del reproductor). */
-    fun updateAll(ctx: Context) = RockWidget.updateAll(ctx)
+    fun updateAll(ctx: Context) = WidgetUpdates.updateAll(ctx)
 
     private fun broadcast(ctx: Context, action: String, code: Int): PendingIntent =
         PendingIntent.getBroadcast(

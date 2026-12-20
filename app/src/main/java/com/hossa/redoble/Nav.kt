@@ -313,7 +313,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     if (snap != null && snap != Backup.shareCode(this)) side.addView(ui.secondary("Deshacer cambios").apply {
         setOnClickListener {
             Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
-            RockWidget.updateAll(this@styleSticky)
+            WidgetUpdates.updateAll(this@styleSticky)
             Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
             toast("Estilo como estaba"); build()
         }
@@ -331,7 +331,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         if (snap != null && snap != Backup.shareCode(this@styleSticky)) addView(ui.textButton("Deshacer").apply { setTextColor(ui.accentText)
             setOnClickListener {
                 Backup.restoreStyle(this@styleSticky, snap); Graphics.clearIcons()
-                RockWidget.updateAll(this@styleSticky)
+                WidgetUpdates.updateAll(this@styleSticky)
                 Player.updateAll(this@styleSticky); Stage.changed(this@styleSticky)
                 toast("Estilo como estaba"); build()
             } }, LinearLayout.LayoutParams(-2, -2))
@@ -393,7 +393,7 @@ internal fun MainActivity.iconStylePlate(): View {
             setOnClickListener {
                 if (on) return@setOnClickListener
                 Prefs.setIconMode(this@iconStylePlate, m); Graphics.clearIcons()
-                RockWidget.updateAll(this@iconStylePlate); refreshCard(card)
+                WidgetUpdates.updateAll(this@iconStylePlate); refreshCard(card)
             }
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (m > 0) marginStart = ui.dp(4) })
     }

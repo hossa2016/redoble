@@ -54,7 +54,7 @@ class LiveService : Service() {
                 Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> { } // lo redibuja el widget (una sola vez)
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> Draw.post(ctx, "pantalla encendida") {
                     BatteryMonitor.refresh(ctx)
-                    RockWidget.onScreenOn(ctx)
+                    WidgetUpdates.onScreenOn(ctx)
                 }
             }
         }
@@ -87,7 +87,7 @@ class LiveService : Service() {
         running = true
         // Ya hay quien avance la hora: pasar al reloj con la letra del tema
         val app = applicationContext
-        Draw.post(app, "en vivo encendido") { RockWidget.updateAll(app) }
+        Draw.post(app, "en vivo encendido") { WidgetUpdates.updateAll(app) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -97,7 +97,7 @@ class LiveService : Service() {
         running = false
         // Sin servicio, volver al reloj del sistema (que avanza solo)
         val app = applicationContext
-        Draw.post(app, "en vivo apagado") { RockWidget.updateAll(app) }
+        Draw.post(app, "en vivo apagado") { WidgetUpdates.updateAll(app) }
         super.onDestroy()
     }
 
@@ -166,7 +166,7 @@ class BootReceiver : BroadcastReceiver() {
 
     private fun boot(ctx: Context) {
         LiveService.start(ctx)
-        RockWidget.updateAll(ctx)
+        WidgetUpdates.updateAll(ctx)
         BatteryMonitor.check(ctx)
         // «Bajar el Telón» sobrevive a un reinicio (las alarmas del sistema se borran al apagar)
         val left = Prefs.sleepAt(ctx) - System.currentTimeMillis()

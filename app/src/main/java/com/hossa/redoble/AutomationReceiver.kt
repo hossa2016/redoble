@@ -35,7 +35,7 @@ class AutomationReceiver : BroadcastReceiver() {
                 }
                 ACTION_TEMPLATE -> if (template in TEMPLATES) Prefs.applyPreset(ctx, template!!)
             }
-            RockWidget.updateAll(ctx)
+            WidgetUpdates.updateAll(ctx)
         }
     }
 

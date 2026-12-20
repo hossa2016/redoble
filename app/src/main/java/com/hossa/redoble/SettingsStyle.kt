@@ -118,7 +118,7 @@ internal fun MainActivity.wallpaperPlate(): View {
     card.addView(ui.segmented(listOf("orig" to "Del tema", "fade" to "Degradado", "solid" to "Color", "photo" to "Foto", "anim" to "Animado", "depth" to "Profundidad"),
         if (fondoDepth) "depth" else ws) {
         if (it == "depth") fondoDepth = true
-        else { fondoDepth = false; Prefs.setWallStyle(this, it); RockWidget.updateAll(this) }
+        else { fondoDepth = false; Prefs.setWallStyle(this, it); WidgetUpdates.updateAll(this) }
         refreshCard(card)
     })
     if (fondoDepth) {
@@ -128,7 +128,7 @@ internal fun MainActivity.wallpaperPlate(): View {
     }
 
     if (ws == "fade" || ws == "solid") {
-        card.addView(colorSwatches(Prefs.wallColor(this)) { Prefs.setWallColor(this, it); RockWidget.updateAll(this); refreshCard(card) })
+        card.addView(colorSwatches(Prefs.wallColor(this)) { Prefs.setWallColor(this, it); WidgetUpdates.updateAll(this); refreshCard(card) })
     }
     if (ws == "anim") {
         animSection(card)
@@ -452,7 +452,7 @@ internal fun MainActivity.accentPlate(): View {
     val th = Themes.saved(this)
     if (!th.usesUserAccent) {
         card.addView(switchRow(I18n.tr(this, "Usar mi color en {}").replace("{}", th.name), Prefs.ownAccent(this, th.id)) { on ->
-            Prefs.setOwnAccent(this, th.id, on); RockWidget.updateAll(this); build()
+            Prefs.setOwnAccent(this, th.id, on); WidgetUpdates.updateAll(this); build()
         })
         card.addView(ui.note(if (Prefs.ownAccent(this, th.id)) "Este estilo usa el color que elijas abajo." else "Este estilo trae su propio color. Enciende el interruptor para cambiarlo."),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
@@ -467,7 +467,7 @@ internal fun MainActivity.accentPlate(): View {
     }
     if (!th.usesUserAccent && !Prefs.ownAccent(this, th.id)) card.alpha = 1f
     card.addView(switchRow("Color de tu fondo", Prefs.bgAccent(this) != 0) { on ->
-        if (!on) { Prefs.setBgAccent(this, 0); RockWidget.updateAll(this); build(); return@switchRow }
+        if (!on) { Prefs.setBgAccent(this, 0); WidgetUpdates.updateAll(this); build(); return@switchRow }
         io.execute {
             val bmp = try { stillWallpaper(160, 320) } catch (e: Throwable) { null }
             val c = bmp?.let { b ->
@@ -476,7 +476,7 @@ internal fun MainActivity.accentPlate(): View {
             } ?: 0
             onUi {
                 if (c == 0) toast("No pude sacar un color de tu fondo")
-                else { Prefs.setBgAccent(this, c or 0xFF000000.toInt()); Prefs.setSystemAccent(this, false); RockWidget.updateAll(this) }
+                else { Prefs.setBgAccent(this, c or 0xFF000000.toInt()); Prefs.setSystemAccent(this, false); WidgetUpdates.updateAll(this) }
                 build()
             }
         }
@@ -485,7 +485,7 @@ internal fun MainActivity.accentPlate(): View {
     if (android.os.Build.VERSION.SDK_INT >= 31) {
         card.addView(switchRow("Color del sistema (Material You)", Prefs.systemAccent(this)) { on ->
             if (on) Prefs.setBgAccent(this, 0)
-            Prefs.setSystemAccent(this, on); RockWidget.updateAll(this); build()
+            Prefs.setSystemAccent(this, on); WidgetUpdates.updateAll(this); build()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
         card.addView(ui.note("Usa el color que Android saca de tu fondo de pantalla."))
     }
@@ -542,7 +542,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
                 scaleX = 1f; scaleY = 1f
                 Prefs.setAccentIndex(this@knob, i)
                 Themes.saved(this@knob).let { t -> if (!t.usesUserAccent) Prefs.setOwnAccent(this@knob, t.id, true) }
-                RockWidget.updateAll(this@knob)
+                WidgetUpdates.updateAll(this@knob)
                 build()
             }.start()
         }
@@ -558,7 +558,7 @@ internal fun MainActivity.themePlate(part: String = "all"): View {
     Themes.ALL.forEach { t ->
         strip.addView(themeTile(t, t.id == cur.id) {
             Prefs.setTheme(this, t.id)
-            RockWidget.updateAll(this)
+            WidgetUpdates.updateAll(this)
             build()
         })
     }
@@ -607,7 +607,7 @@ internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
                     setOnClickListener {
                         if (name == "sistema") { Prefs.setThemeFonts(this@fontSection, false); Prefs.setThemeClock(this@fontSection, false) }
                         else { Prefs.setThemeFonts(this@fontSection, true); Prefs.setWorkshopFont(this@fontSection, name) }
-                        RockWidget.updateAll(this@fontSection); refreshCard(card)
+                        WidgetUpdates.updateAll(this@fontSection); refreshCard(card)
                     }
                 }, LinearLayout.LayoutParams(-2, ui.dp(48)).apply { marginEnd = ui.dp(8) })
             }
@@ -623,7 +623,7 @@ internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
             fun go() {
                 Prefs.setThemeClock(this, on)
                 if (on && !liveOn) { Prefs.setLiveUpdates(this, true); askNotifications(); LiveService.start(this) }
-                RockWidget.updateAll(this); build()
+                WidgetUpdates.updateAll(this); build()
                 if (on) showKeepAliveSteps()
             }
             // Antes de encender: qué implica (notificación fija y permisos de Xiaomi)
@@ -714,10 +714,10 @@ internal fun MainActivity.widgetBgPlate(): View {
     card.addView(ui.sectionTitle("Tarjeta del widget"))
     val gs = Prefs.widgetStyle(this)
     card.addView(ui.segmented(listOf("orig" to "Sin fondo", "fade" to "Desvanecido", "solid" to "Fijo"), gs) {
-        Prefs.setWidgetStyle(this, it); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.setWidgetStyle(this, it); WidgetUpdates.updateAll(this); refreshCard(card)
     })
     if (gs != "orig") card.addView(colorSwatches(Prefs.widgetColor(this)) {
-        Prefs.setWidgetColor(this, it); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.setWidgetColor(this, it); WidgetUpdates.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note("Las letras se ajustan solas al color.", "Con colores claros, las letras del widget pasan a oscuras solas."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
@@ -813,7 +813,7 @@ internal fun MainActivity.rulesPlate(): View {
         "Tus ajustes no se tocan: al pasar el momento, todo vuelve. Si eliges algo a mano mientras una regla actúa, " +
         "manda lo que elegiste hasta el próximo cambio. La noche y los audífonos se revisan solos; la lluvia, con cada dato del clima."))
     fun rule(label: String, key: String, on: Boolean, hint: String) {
-        card.addView(switchRow(label, on) { v -> Prefs.setRule(this, key, v); RockWidget.scheduleMidnight(this); Rules.forget(); RockWidget.updateAll(this); refreshCard(card) },
+        card.addView(switchRow(label, on) { v -> Prefs.setRule(this, key, v); RockWidget.scheduleMidnight(this); Rules.forget(); WidgetUpdates.updateAll(this); refreshCard(card) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         card.addView(ui.note(hint))
     }
@@ -858,7 +858,7 @@ internal fun MainActivity.encoreSection(card: LinearLayout) {
             val shown = try { java.text.SimpleDateFormat("d MMM", I18n.locale(this@encoreSection))
                 .format(java.text.SimpleDateFormat("MM-dd", java.util.Locale.US).parse(md)!!) } catch (e: Exception) { md }
             addView(ui.text("$shown · $text", ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(ui.textButton("Quitar").apply { setOnClickListener { Encore.remove(this@encoreSection, i); RockWidget.updateAll(this@encoreSection); refreshCard(card) } })
+            addView(ui.textButton("Quitar").apply { setOnClickListener { Encore.remove(this@encoreSection, i); WidgetUpdates.updateAll(this@encoreSection); refreshCard(card) } })
         })
     }
     card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
@@ -871,7 +871,7 @@ internal fun MainActivity.encoreSection(card: LinearLayout) {
                 }
                 ui.sheet("¿Qué se celebra?", content = field, actions = listOf("Guardar" to {
                     val t = field.text.toString().trim()
-                    if (t.isNotEmpty()) { Encore.add(this@encoreSection, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); RockWidget.updateAll(this@encoreSection); refreshCard(card) }
+                    if (t.isNotEmpty()) { Encore.add(this@encoreSection, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); WidgetUpdates.updateAll(this@encoreSection); refreshCard(card) }
                 }))
             }
         }

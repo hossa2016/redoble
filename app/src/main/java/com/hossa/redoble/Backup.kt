@@ -27,7 +27,7 @@ class PrismaApp : Application() {
         // pantalla apagada), el Escenario Vivo y el registro de canciones
         val app = this
         NowPlaying.state.drop(1).onEach {
-            RockWidget.requestUpdate(app, 600, playerOnly = true)
+            WidgetUpdates.requestUpdate(app, 600, playerOnly = true)
             Stage.changed(app)
             TourLog.changed(app)
         }.launchIn(kotlinx.coroutines.MainScope())

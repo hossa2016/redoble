@@ -220,7 +220,7 @@ internal fun MainActivity.openEditor() {
     }
 
     fun changed() {
-        RockWidget.updateAll(app)
+        WidgetUpdates.updateAll(app)
         refresh()
     }
 

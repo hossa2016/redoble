@@ -81,7 +81,7 @@ internal fun MainActivity.onboardingView(): View {
                     setOnClickListener {
                         Gallery.apply(this@onboardingView, l); onbLook = l.id
                         val app = applicationContext
-                        Draw.post(app, "escenario") { RockWidget.updateAll(app) }
+                        Draw.post(app, "escenario") { WidgetUpdates.updateAll(app) }
                         build()
                     }
                 }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ui.dp(10) })
@@ -101,7 +101,7 @@ internal fun MainActivity.onboardingView(): View {
                 pair.forEach { t -> row.addView(themeTile(t, t.id == cur.id, wide = true) {
                     Prefs.setTheme(this, t.id); onbLook = null
                     val app = applicationContext
-                    Draw.post(app, "estilo") { RockWidget.updateAll(app) }
+                    Draw.post(app, "estilo") { WidgetUpdates.updateAll(app) }
                     build()
                 }, LinearLayout.LayoutParams(0, -2, 1f)) }
                 if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
@@ -110,7 +110,7 @@ internal fun MainActivity.onboardingView(): View {
         }
         1 -> content.addView(weatherPlate().apply { (layoutParams as? LinearLayout.LayoutParams)?.setMargins(0, 0, 0, 0) })
         2 -> {
-            val has = RockWidget.hasWidgets(this)
+            val has = WidgetUpdates.hasWidgets(this)
             val add = if (has) ui.secondary("Widget agregado ✓") else ui.primary("Agregar el Completo")
             add.setOnClickListener { if (!has) addWidget(RockWidget::class.java) }
             content.addView(add, LinearLayout.LayoutParams(-1, ui.dp(52)))
@@ -174,7 +174,7 @@ internal fun MainActivity.onboardingView(): View {
                 if (!ourWallpaper()) done(false, "Fondo animado sin poner (Inicio › Escenarios)")
             } else done(true, I18n.tr(this, "Estilo: {}").replace("{}", I18n.tr(this, Themes.saved(this).name)))
             done(Prefs.city(this).isNotBlank(), if (Prefs.city(this).isNotBlank()) I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")) else "Sin ciudad (puedes ponerla en Widgets › Tus datos)")
-            done(RockWidget.hasWidgets(this), if (RockWidget.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")
+            done(WidgetUpdates.hasWidgets(this), if (WidgetUpdates.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")
             done(Player.enabled(this), if (Player.enabled(this)) "Música conectada" else "Música sin conectar (opcional)")
             content.addView(ui.secondary(I18n.tr(this, "Ver los {} widgets").replace("{}", WidgetCatalog.ALL.size.toString())).apply {
                 setOnClickListener { Prefs.setNavTab(this@onboardingView, 1); finishOnboarding() }

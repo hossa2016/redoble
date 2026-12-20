@@ -137,7 +137,7 @@ class MainActivity : AppCompatActivity() {
     /** Tras restaurar una copia o un setup: se redibuja todo con los ajustes nuevos. */
     internal fun afterRestore(n: Int) {
         if (n < 0) { toast("Ese archivo no es una copia de Prisma"); return }
-        RockWidget.updateAll(this)
+        WidgetUpdates.updateAll(this)
         Widgets.updateKind(this, Widgets.APPS)
         toast("Ajustes restaurados")
         preview = null; mainCol = null; photo = null
@@ -168,7 +168,7 @@ class MainActivity : AppCompatActivity() {
                 busy.remove("video")
                 if (!ok) { failed["video"] = I18n.tr(this, "Ese video es muy grande o no se pudo abrir (máximo 80 MB)."); build(); return@onUi }
                 Prefs.setLiveScene(this, "propio"); Prefs.setWallStyle(this, "anim")
-                RockWidget.updateAll(this)
+                WidgetUpdates.updateAll(this)
                 val ours = android.app.WallpaperManager.getInstance(this).wallpaperInfo?.packageName == packageName
                 if (ours) toast("Fondo aplicado: Mi video") else launchLiveWallpaper()
                 build()
@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
         calForHeader = false
         calAfter?.invoke(ok); calAfter = null
         if (!ok) toast("Sin permiso de la agenda no se ven tus eventos")
-        Poster.forget(); RockWidget.updateAll(this); PosterWidget.updateAll(this); build()
+        Poster.forget(); WidgetUpdates.updateAll(this); PosterWidget.updateAll(this); build()
     }
 
     /** Android 13+: permiso para que se vea la notificación del widget en vivo. */
@@ -341,7 +341,7 @@ class MainActivity : AppCompatActivity() {
         // y el launcher seguiría mostrando el dibujo de la versión anterior)
         try {
             val vc = packageManager.getPackageInfo(packageName, 0).longVersionCode
-            if (Prefs.drawnVersion(this) != vc) { Prefs.setDrawnVersion(this, vc); RockWidget.updateAll(this) }
+            if (Prefs.drawnVersion(this) != vc) { Prefs.setDrawnVersion(this, vc); WidgetUpdates.updateAll(this) }
         } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:333") }
         if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }
         maybeAskReview()
@@ -362,7 +362,7 @@ class MainActivity : AppCompatActivity() {
         // Desde una gota vacía de «Accesos en gotas»: elegir la app de ese lugar sin pasos intermedios
         intent?.getIntExtra("pickApp", -1)?.takeIf { it >= 0 }?.let { slot ->
             intent.removeExtra("pickApp")
-            onUiDelayed(350) { AppPicker(this, ui, slot, 0) { RockWidget.updateAll(this); build() }.show() }
+            onUiDelayed(350) { AppPicker(this, ui, slot, 0) { WidgetUpdates.updateAll(this); build() }.show() }
         }
         // Desde un widget o un aviso: abrir una sección (Cartel, clima, panel…)
         var opened = false
@@ -375,7 +375,7 @@ class MainActivity : AppCompatActivity() {
         retryPendingPin()
         // El widget se redibuja fuera del hilo principal para que la app abra fluida
         val app = applicationContext
-        io.execute { try { RockWidget.updateAll(app) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:363") } }
+        io.execute { try { WidgetUpdates.updateAll(app) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:363") } }
         BatteryMonitor.check(this)
         LiveService.start(this)
         if (!opened) try { build() } catch (e: Throwable) { ErrorLog.write(this, e, "pantalla"); rescue = true; showRescue(); return }
@@ -565,7 +565,7 @@ class MainActivity : AppCompatActivity() {
                 addView(ui.text("WIDGETS", ui.condSemi, 14f, Ui.MUTED, 0.2f).apply { setPadding(ui.dp(8), 0, 0, ui.dp(8)) })
             })
             // Estado en un chip pequeño bajo el logo (secundario, no compite con la marca)
-            val active = RockWidget.hasWidgets(this@MainActivity)
+            val active = WidgetUpdates.hasWidgets(this@MainActivity)
             // Modo confiable: el chip dice si el widget está al día; si se congeló, lo avisa y lleva a arreglarlo
             val stale = active && Reliable.stale(this@MainActivity)
             val pending = if (active) Ready.pending(this@MainActivity) else 0

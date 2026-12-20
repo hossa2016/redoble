@@ -126,6 +126,6 @@ object Extras {
 class AlarmChangeReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action != android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED) return
-        Draw.async(this, ctx, "alarma cambiada") { RockWidget.updateAll(ctx) }
+        Draw.async(this, ctx, "alarma cambiada") { WidgetUpdates.updateAll(ctx) }
     }
 }

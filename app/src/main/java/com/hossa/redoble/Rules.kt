@@ -125,7 +125,7 @@ object Rules {
     /** Al encender la pantalla: si cambió alguna regla, se redibuja todo. */
     fun check(ctx: Context) {
         val sig = "${scene(ctx)}|${theme(ctx)}|${musicLayout(ctx)}"
-        if (sig != lastSig) { val first = lastSig.isEmpty(); lastSig = sig; if (!first) RockWidget.updateAll(ctx) }
+        if (sig != lastSig) { val first = lastSig.isEmpty(); lastSig = sig; if (!first) WidgetUpdates.updateAll(ctx) }
     }
 }
 

@@ -33,7 +33,7 @@ object Stage {
             playing = p; accent = a
             listeners.forEach { try { it() } catch (e: Exception) { ErrorLog.quiet(e, "Stage:34") } }
             // Color de la carátula en todo el widget: se redibuja entero
-            if (colorChanged && Prefs.coverAll(app)) RockWidget.updateAll(app)
+            if (colorChanged && Prefs.coverAll(app)) WidgetUpdates.updateAll(app)
         }
         pending = r
         main.postDelayed(r, 2500)

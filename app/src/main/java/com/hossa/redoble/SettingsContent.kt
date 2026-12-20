@@ -68,7 +68,7 @@ internal fun MainActivity.weatherPlate(): View {
                         setStatus(Ui.DIM, r.first, " Consultando el clima…")
                         WeatherWorker.runNow(this, force = true)
                         WeatherWorker.schedule(this)
-                        RockWidget.updateAll(this)
+                        WidgetUpdates.updateAll(this)
                         onUiDelayed(5000) { refreshCityStatus() }
                         // En el primer uso, el botón pasa de «Ahora no» a «Siguiente»
                         if (!Prefs.onboarded(this)) build()
@@ -161,7 +161,7 @@ internal fun MainActivity.setlistPlate(): View {
     val showAll = moreSlots || extraFilled
     val used = if (appsWidget) (if (showAll) Prefs.GROUP_SLOTS else 8) else Prefs.usedSlots(this)
     // Sin huecos: las apps suben a los primeros lugares (el número de la fila es su posición real)
-    if (Prefs.compactApps(this, group, used)) RockWidget.updateAll(this)
+    if (Prefs.compactApps(this, group, used)) WidgetUpdates.updateAll(this)
     val filled = (0 until used).count { Prefs.app(this, it, group).isNotBlank() }
     card.addView(ui.sectionTitle("Apps y grupos", if (appsWidget) "${Prefs.groupName(this, group)} · " + I18n.tr(this, if (filled == 1) "{} app" else "{} apps").replace("{}", filled.toString())
         else "$filled de $used · ${Prefs.perRow(this)} por fila"))
@@ -195,7 +195,7 @@ internal fun MainActivity.setlistPlate(): View {
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
     // Cuántas por fila: 3 (más grandes) o 4 (más apps a la mano)
     card.addView(ui.segmented(listOf(3 to "3 por fila", 4 to "4 por fila"), Prefs.perRow(this)) { n ->
-        Prefs.setPerRow(this, n); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.setPerRow(this, n); WidgetUpdates.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(12) })
     // Las apps llenas, y después una sola fila «+ Agregar app» (antes, una fila por cada espacio vacío)
     val free = (0 until used).count { Prefs.app(this, it, group).isBlank() }
@@ -232,10 +232,10 @@ internal fun MainActivity.renameSlot(slot: Int, group: Int = 0) {
         "Guardar" to {
             val t = field.text.toString().trim()
             Prefs.setLabel(this, slot, if (t == original) null else t, group)
-            RockWidget.updateAll(this); build()
+            WidgetUpdates.updateAll(this); build()
         },
         "Usar el original" to {
-            Prefs.setLabel(this, slot, null, group); RockWidget.updateAll(this); build()
+            Prefs.setLabel(this, slot, null, group); WidgetUpdates.updateAll(this); build()
         }))
     field.requestFocus()
 }
@@ -262,7 +262,7 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
         contentDescription = if (empty) I18n.tr(this@slotRow, "Agregar app") + ", $free" else "$name, espacio ${i + 1}, ver opciones"
         val pick = {
             AppPicker(this@slotRow, ui, i, group) {
-                RockWidget.updateAll(this@slotRow)
+                WidgetUpdates.updateAll(this@slotRow)
                 build()
             }.show()
         }
@@ -285,7 +285,7 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
                                 Prefs.setLabel(this@slotRow, k, nextLabel, group)
                             }
                             Prefs.setApp(this@slotRow, last, "", group)
-                            RockWidget.updateAll(this@slotRow)  // también redibuja los widgets de Apps
+                            WidgetUpdates.updateAll(this@slotRow)  // también redibuja los widgets de Apps
                             build()
                             toast("$name quitada del widget")
                         }))
@@ -304,9 +304,9 @@ internal fun MainActivity.designPlate(): View {
     card.addView(ui.segmented(names.entries.map { it.key to it.value }, preset) { k ->
         // Se aplica de una vez y se puede deshacer (WG-5: antes preguntaba con una ventana del sistema)
         val before = Backup.shareCode(this)
-        Prefs.applyPreset(this, k); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.applyPreset(this, k); WidgetUpdates.updateAll(this); refreshCard(card)
         if (touched) undoBar(I18n.tr(this, "Plantilla aplicada: se quitaron tus ajustes del editor")) {
-            Backup.restoreStyle(this, before); RockWidget.updateAll(this); refreshCard(card)
+            Backup.restoreStyle(this, before); WidgetUpdates.updateAll(this); refreshCard(card)
         }
     })
     val pr = Prefs.perRow(this)
@@ -364,16 +364,16 @@ internal fun MainActivity.headerExtrasPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Fecha, alarma y agenda"))
     card.addView(switchRow("Fecha estilo afiche", Prefs.poster(this)) { on ->
-        Prefs.setPoster(this, on); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.setPoster(this, on); WidgetUpdates.updateAll(this); refreshCard(card)
     })
     card.addView(ui.note("«${Extras.posterLine(this)}», como un afiche de concierto."))
     card.addView(switchRow("Próxima alarma", Prefs.showAlarm(this)) { on ->
-        Prefs.setShowAlarm(this, on); RockWidget.updateAll(this); refreshCard(card)
+        Prefs.setShowAlarm(this, on); WidgetUpdates.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note("Si suena en las próximas 24 horas."))
     card.addView(switchRow("Próximo evento de la agenda", Prefs.showAgenda(this) && Extras.hasCalendar(this)) { on ->
         if (on && !Extras.hasCalendar(this)) { calForHeader = true; askCalendar() }
-        else { Prefs.setShowAgenda(this, on); RockWidget.updateAll(this); refreshCard(card) }
+        else { Prefs.setShowAgenda(this, on); WidgetUpdates.updateAll(this); refreshCard(card) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note(if (Extras.hasCalendar(this)) "Permiso del calendario dado ✓" else "Pide permiso para leer tu calendario.",
         "Solo se lee en el teléfono; nada sale de él."))

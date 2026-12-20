@@ -22,7 +22,7 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
     override fun doWork(): Result {
         val ctx = applicationContext
         // Modo confiable: si el widget lleva más de 30 min sin redibujarse, se arregla solo
-        try { if (System.currentTimeMillis() - Prefs.lastDraw(ctx) > 30 * 60_000L) RockWidget.updateAllSync(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:25") }
+        try { if (System.currentTimeMillis() - Prefs.lastDraw(ctx) > 30 * 60_000L) WidgetUpdates.updateAllSync(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:25") }
         try { WeeklyPoster.maybeNotify(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:26") }
         val lat = Prefs.lat(ctx)
         val lon = Prefs.lon(ctx)
@@ -67,7 +67,7 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             Prefs.setWeather(ctx, "$now, $temp°", tomorrow)
             Prefs.setWeatherExtra(ctx, current.getInt("weather_code"), temp, now)
             fails(ctx, 0)
-            RockWidget.updateAllSync(ctx)
+            WidgetUpdates.updateAllSync(ctx)
             Result.success()
         } catch (e: java.io.IOException) {
             // Sin red o servidor caído: reintenta, pero no para siempre

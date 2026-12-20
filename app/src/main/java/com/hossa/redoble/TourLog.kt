@@ -243,7 +243,7 @@ class SleepReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) = Draw.async(this, ctx, "dormir") {
         Player.pause(ctx)
         Prefs.setSleepAt(ctx, 0L)
-        RockWidget.updateAll(ctx)
+        WidgetUpdates.updateAll(ctx)
         try { Kit.update(ctx, SleepWidget::class.java); Kit.update(ctx, PedalWidget::class.java) } catch (e: Exception) { ErrorLog.quiet(e, "TourLog:245") }
     }
 }

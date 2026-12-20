@@ -132,13 +132,13 @@ internal fun MainActivity.openLook(l: Gallery.Look) {
     }
     ui.sheet(l.name, l.desc, content = look, actions = listOf("Aplicar" to {
         val undo = Gallery.apply(this@openLook, l)
-        RockWidget.updateAll(this@openLook)
+        WidgetUpdates.updateAll(this@openLook)
         build()
         val ours = try { android.app.WallpaperManager.getInstance(this@openLook).wallpaperInfo?.packageName == packageName } catch (e: Exception) { true }
         if (!ours) ui.sheet("Escenario aplicado", I18n.tr(this@openLook, "Para ver el fondo animado, ponlo como fondo de pantalla."),
             actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
         undoBar(I18n.tr(this@openLook, "«{}» aplicado").replace("{}", I18n.tr(this@openLook, l.name))) {
-            undo(); Graphics.clearIcons(); RockWidget.updateAll(this@openLook); build()
+            undo(); Graphics.clearIcons(); WidgetUpdates.updateAll(this@openLook); build()
         }
     }))
 }

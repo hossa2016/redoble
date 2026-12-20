@@ -31,7 +31,7 @@ object Reliable {
 }
 
 internal fun MainActivity.showReliable() {
-    RockWidget.updateAll(this)  // de una vez lo pone al día
+    WidgetUpdates.updateAll(this)  // de una vez lo pone al día
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val bat = Reliable.batteryFree(this)
     fun line(ok: Boolean, text: String) = box.addView(ui.text((if (ok) "✓  " else "✗  ") + I18n.tr(this, text), ui.cond, 16f,

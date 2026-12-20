@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.22.1: Reproductor, paso 4a: cuándo se redibujan los widgets (agrupar, pantalla apagada, todos juntos) pasa de RockWidget a WidgetUpdates.
 - 19.22.0: Reproductor, paso 3: los widgets de vidrio y Mi widget leen la música del estado compartido (NowPlaying.current*), sin preguntarle al sistema en cada dibujo; el avance se calcula con la hora.
 - 19.21.0: Reproductor, paso 2: estado compartido de lo que suena (NowPlaying.state, StateFlow). Cada aviso del sistema actualiza la foto y solo se redibuja si cambió algo visible.
 - 19.20.0: Reproductor, paso 1: módulo :feature:media (NowPlaying) con la lectura de la música: sesión a mostrar, título, avance, carátulas y su color. Player queda como el dibujo de los widgets.
