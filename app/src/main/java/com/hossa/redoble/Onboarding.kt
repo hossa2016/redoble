@@ -179,6 +179,22 @@ internal fun MainActivity.onboardingView(): View {
             content.addView(ui.secondary(I18n.tr(this, "Ver los {} widgets").replace("{}", WidgetCatalog.ALL.size.toString())).apply {
                 setOnClickListener { Prefs.setNavTab(this@onboardingView, 1); finishOnboarding() }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+            // Lo más vistoso, que antes nadie encontraba: un toque y se abre ahí mismo
+            content.addView(ui.label("PRUEBA TAMBIÉN"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(22); bottomMargin = ui.dp(6) })
+            fun feature(title: String, sub: String, go: () -> Unit) = content.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; isClickable = true; isFocusable = true
+                background = ui.rowBg(false); setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12)); minimumHeight = ui.dp(56)
+                contentDescription = I18n.tr(this@onboardingView, title) + ". " + I18n.tr(this@onboardingView, sub)
+                addView(ui.text(title, ui.condSemi, 17f, Ui.HEAD))
+                addView(ui.text(sub, ui.cond, 14f, Ui.MUTED))
+                setOnClickListener { go() }
+            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
+            feature("Mi widget  ›", "Arma tu propio widget por capas: textos, carátula, una foto tuya.") {
+                finishOnboarding(); openFicha("custom")
+            }
+            feature("Profundidad  ›", "La hora detrás de ti: tu foto con la hora entre el fondo y la persona.") {
+                finishOnboarding(); openSectionIn("profundidad")
+            }
         }
     }
     col.addView(content, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) })
