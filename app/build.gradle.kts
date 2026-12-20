@@ -52,7 +52,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { buildConfig = true }
     // Lint frena la compilación ante errores nuevos; los que ya existían están en la línea base
     lint {
@@ -71,15 +70,15 @@ dependencies {
     implementation(project(":core:render"))
     implementation(project(":core:data"))
     implementation("androidx.core:core-ktx:1.17.0")
-    // Google Play Billing (versión Java: la -ktx exige Kotlin 2.2)
+    // Google Play Billing (versión Java)
     implementation("com.android.billingclient:billing:9.2.1")
-    implementation("androidx.palette:palette-ktx:1.0.0")
+    implementation("androidx.palette:palette-ktx:1.1.0")
     implementation("com.google.zxing:core:3.5.3")
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("androidx.activity:activity-ktx:1.11.0")
-    implementation("androidx.work:work-runtime-ktx:2.10.5")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.activity:activity-ktx:1.13.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     // Repetición del fondo animado sin salto
-    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
     // Reseña dentro de la app (solo funciona si se instaló desde Google Play)
     implementation("com.google.android.play:review-ktx:2.0.2")
     // Profundidad: recorte del sujeto de la foto en el teléfono (el modelo lo baja Google Play)
@@ -89,5 +88,7 @@ dependencies {
     testImplementation("androidx.test:core:1.7.0")
     // Verificador de accesibilidad de Google (A11yTest)
     testImplementation("com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework:4.1.1")
-    testImplementation("androidx.work:work-testing:2.10.5")
+    testImplementation("androidx.work:work-testing:2.12.0")
 }
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
