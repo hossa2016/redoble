@@ -72,8 +72,9 @@ class CustomWidget : CanvasWidget() {
             val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6, lvl = lv)
                 else Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888).let { b -> Triple(b, Canvas(b), RectF(0f, 0f, sz.w.toFloat(), sz.h.toFloat())) }
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            // Escala: los tamaños de las capas están pensados para un widget de 4×2 (alto de referencia 168)
-            val k = rect.height() / 168f
+            // Escala: los tamaños de las capas están pensados para un widget de 4×2 (alto de referencia 140,
+            // así el título de 17 queda como el del Reproductor de cristal)
+            val k = rect.height() / 140f
             val compact = rect.width() < rect.height() * 1.7f
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
             val art = if (track != null) Player.nowArt(ctx)?.takeIf { !it.isRecycled } else null
