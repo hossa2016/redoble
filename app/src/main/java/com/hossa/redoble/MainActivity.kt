@@ -84,7 +84,9 @@ class MainActivity : AppCompatActivity() {
     }
     internal var cityField: android.widget.EditText? = null
     internal var citySave: (() -> Unit)? = null
-    internal var styleTab = "estilo"
+    /** Estado de la pantalla de Estilo (la pestaña): ver [StyleModel]. */
+    internal val style: StyleModel by viewModels()
+    internal var styleTab: String get() = style.state.value.tab; set(v) = style.tab(v)
     /** Foto del estilo al entrar a Estilo, para «Deshacer cambios». */
     internal var styleSnap: String? = null
     internal var widgetFilter: String get() = widgets.state.value.filter; set(v) = widgets.filter(v)
@@ -248,6 +250,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()  // Android 15+ lo exige; los márgenes se ajustan en build()
         super.onCreate(savedInstanceState)
         observeWidgetsState()   // las tarjetas de Widgets se rehacen solas cuando cambia su estado
+        observeStyleState()     // en Estilo, cambiar de pestaña rehace solo su contenido
         savedInstanceState?.let { b ->
             screen = b.getString("screen", "main"); styleTab = b.getString("styleTab", "estilo")
             b.getStringArrayList("navStack")?.forEach { e -> e.split("|").takeIf { it.size == 4 }?.let { p ->

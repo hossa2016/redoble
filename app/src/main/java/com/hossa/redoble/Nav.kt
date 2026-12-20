@@ -340,27 +340,24 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
                 toast("Estilo como estaba"); build()
             } }, LinearLayout.LayoutParams(-2, -2))
     })
-    // Las 6 pestañas en dos filas de 3 (todas a la vista, sin deslizar) y de 48 dp
-    val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(14), ui.dp(4), ui.dp(14), ui.dp(8)) }
-    STYLE_TABS.chunked(3).forEach { three ->
-        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        three.forEachIndexed { n, (id, label) ->
-            r.addView(ui.option(label, id == styleTab).apply {
-                textSize = 15f; setPadding(ui.dp(6), 0, ui.dp(6), 0); ui.fitText(this, 15, 12)
-                contentDescription = I18n.tr(this@styleSticky, label); isSelected = id == styleTab
-                tabRole(this)
-                setOnClickListener { styleTab = id; build(); scroll?.post { scroll?.scrollTo(0, 0) } }
-            }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { if (n > 0) marginStart = ui.dp(6) })
-        }
-        chips.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
-    }
-    box.addView(chips)
+    box.addView(styleChips())
     box.addView(View(this).apply { setBackgroundColor(Ui.veil(0x12)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
 }
 
 internal fun MainActivity.styleView(col: LinearLayout) {
     if (styleSnap == null) styleSnap = Backup.shareCode(this)
     col.setPadding(0, ui.dp(12), 0, ui.dp(24))
+    // El contenido de la pestaña va en su propia caja: al cambiar de pestaña se rehace solo ella
+    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    fillStyleTab(box)
+    stateCards["styleTab"] = java.lang.ref.WeakReference(box)
+    col.addView(box, LinearLayout.LayoutParams(-1, -2))
+}
+
+/** Las tarjetas de la pestaña de Estilo elegida. */
+internal fun MainActivity.fillStyleTab(col: LinearLayout) {
+    col.removeAllViews()
+    col.tag = styleTab   // qué pestaña tiene dentro (para no rehacerla dos veces)
     when (styleTab) {
         "acento" -> col.addView(plate { accentPlate() })
         "fondo" -> { col.addView(plate { wallpaperPlate() }); col.addView(plate { widgetBgPlate() }) }
@@ -368,6 +365,50 @@ internal fun MainActivity.styleView(col: LinearLayout) {
         "letra" -> col.addView(plate { themePlate("letra") })
         "auto" -> col.addView(plate { rulesPlate() })
         else -> col.addView(plate { themePlate("tema") })
+    }
+    I18n.translateTree(this, col)
+}
+
+/** Las 6 pestañas de Estilo, en dos filas de 3 (todas a la vista, sin deslizar) y de 48 dp. */
+internal fun MainActivity.styleChips(): View {
+    val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(14), ui.dp(4), ui.dp(14), ui.dp(8)) }
+    STYLE_TABS.chunked(3).forEach { three ->
+        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        three.forEachIndexed { n, (id, label) ->
+            r.addView(ui.option(label, id == styleTab).apply {
+                textSize = 15f; setPadding(ui.dp(6), 0, ui.dp(6), 0); ui.fitText(this, 15, 12)
+                contentDescription = I18n.tr(this@styleChips, label); isSelected = id == styleTab
+                tabRole(this)
+                setOnClickListener { styleTab = id }
+            }, LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { if (n > 0) marginStart = ui.dp(6) })
+        }
+        chips.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+    }
+    stateCards["styleChips"] = java.lang.ref.WeakReference(chips)
+    return chips
+}
+
+/** Al cambiar de pestaña: su contenido y las pestañas marcadas, nada más (se llama una vez en onCreate). */
+internal fun MainActivity.observeStyleState() {
+    lifecycleScope.launch {
+        repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            var prev = style.state.value
+            style.state.collect { s ->
+                if (s.tab == prev.tab) return@collect
+                prev = s
+                val box = stateCards["styleTab"]?.get() as? LinearLayout
+                val chips = stateCards["styleChips"]?.get()
+                if (screen != "main" || Prefs.navTab(this@observeStyleState) != 2 || box?.isAttachedToWindow != true) return@collect
+                if (box.tag == s.tab) return@collect   // ya la armó una construcción completa (p. ej. al llegar desde otra pantalla)
+                fillStyleTab(box)
+                (chips?.parent as? android.view.ViewGroup)?.let { p ->
+                    val i = p.indexOfChild(chips); val lp = chips.layoutParams
+                    p.removeViewAt(i); val fresh = styleChips(); I18n.translateTree(this@observeStyleState, fresh)
+                    if (lp != null) p.addView(fresh, i, lp) else p.addView(fresh, i)
+                }
+                scroll?.post { scroll?.scrollTo(0, 0) }
+            }
+        }
     }
 }
 

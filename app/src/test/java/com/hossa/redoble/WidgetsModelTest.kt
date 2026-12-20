@@ -18,4 +18,10 @@ class WidgetsModelTest {
         assertNull(m.state.value.layer)
         m.filter("musica"); assertEquals("musica", m.state.value.filter)
     }
+
+    @Test fun styleTabChanges() {
+        val m = StyleModel()
+        assertEquals("estilo", m.state.value.tab)
+        m.tab("fondo"); assertEquals("fondo", m.state.value.tab)
+    }
 }
