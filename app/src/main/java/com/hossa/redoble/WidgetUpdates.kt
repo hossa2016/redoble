@@ -51,7 +51,8 @@ object WidgetUpdates {
         if (pendingFull) { pendingFull = false; updateAll(c) } else RockWidget.updatePlayer(c)
     }
 
-    private fun screenOn(ctx: Context) = try {
+    /** ¿Pantalla encendida? (si no se sabe, sí) */
+    fun screenOn(ctx: Context) = try {
         (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
     } catch (e: Exception) { true }
 
