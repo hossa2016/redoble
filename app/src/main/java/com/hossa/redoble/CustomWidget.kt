@@ -74,7 +74,8 @@ class CustomWidget : CanvasWidget() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             // Escala: los tamaños de las capas están pensados para un widget de 4×2 (alto de referencia 140,
             // así el título de 17 queda como el del Reproductor de cristal)
-            val k = rect.height() / 140f
+            // …y también el ancho: en un widget alto y angosto la letra no crece sin límite
+            val k = minOf(rect.height() / 140f, rect.width() / 290f)
             val compact = rect.width() < rect.height() * 1.7f
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
             val art = if (track != null) Player.nowArt(ctx)?.takeIf { !it.isRecycled } else null
@@ -173,7 +174,8 @@ class CustomWidget : CanvasWidget() {
 
             // Gota
             doc.firstOrNull { it.kind == "drop" && it.visible }?.let { d ->
-                val rad = d.size * k / 2f
+                // Con tope: en un widget grande la gota no crece hasta parecer un ojo
+                val rad = minOf(d.size * k / 2f, minOf(rect.width(), rect.height()) * 0.045f)
                 LiquidGlass.drop(c, rect.right - pad * 0.6f - rad, rect.top + pad * 0.6f + rad, rad)
             }
             return out
