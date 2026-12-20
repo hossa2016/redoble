@@ -1,0 +1,70 @@
+{
+ "format": 1,
+ "minVersionCode": 185,
+ "scenes": [
+  {
+   "id": "nieve_luces",
+   "name": {
+    "es": "Noche de nieve",
+    "en": "Snowy night",
+    "pt": "Noite de neve"
+   },
+   "desc": {
+    "es": "Copos sobre el bosque con luces azules y ámbar flotando",
+    "en": "Snow over the forest with blue and amber lights floating",
+    "pt": "Neve sobre a floresta com luzes azuis e âmbar flutuando"
+   },
+   "category": "naturaleza",
+   "base": "vid_nieve",
+   "over": "vid_luces",
+   "thumb": {
+    "file": "thumb_nieve_luces",
+    "sha256": "88f99898f3e5af5ec77f5a2bc03035f6f1ef7b7c1426c16a2c1e6d7cf5c73c45",
+    "pin": "04d41ed02b22a099d74cc0e6955d19591174ac0f"
+   }
+  },
+  {
+   "id": "ventana_oro",
+   "name": {
+    "es": "Lluvia dorada",
+    "en": "Golden rain",
+    "pt": "Chuva dourada"
+   },
+   "desc": {
+    "es": "Lluvia en el vidrio con polvo de oro subiendo al frente",
+    "en": "Rain on the glass with gold dust rising in front",
+    "pt": "Chuva no vidro com pó de ouro subindo na frente"
+   },
+   "category": "lluvia",
+   "base": "vid_ventana",
+   "over": "vid_oro",
+   "thumb": {
+    "file": "thumb_ventana_oro",
+    "sha256": "690a84b9542632d3f466e3f00bf1b8c239842cac4a8a8468d63039bedf310ea3",
+    "pin": "04d41ed02b22a099d74cc0e6955d19591174ac0f"
+   }
+  },
+  {
+   "id": "agua_copos",
+   "name": {
+    "es": "Mar de invierno",
+    "en": "Winter sea",
+    "pt": "Mar de inverno"
+   },
+   "desc": {
+    "es": "El mar en calma con copos de nieve cayendo",
+    "en": "A calm sea with snowflakes falling",
+    "pt": "O mar calmo com flocos de neve caindo"
+   },
+   "category": "naturaleza",
+   "base": "vid_agua",
+   "over": "vid_copos",
+   "thumb": {
+    "file": "thumb_agua_copos",
+    "sha256": "f9beac1954c6afda7f9292f822513e3407828cfb818bff291eb54fe77581d1a2",
+    "pin": "04d41ed02b22a099d74cc0e6955d19591174ac0f"
+   }
+  }
+ ],
+ "videos": []
+}

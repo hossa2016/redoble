@@ -34,7 +34,11 @@ import kotlin.math.sin
 
 /** Escenas de video real. [over]: capa delantera opcional (se mezcla en modo "pantalla"). */
 object VideoScenes {
-    class Info(val id: String, val name: String, val desc: String, val base: String, val over: String? = null, val fire: Boolean = false)
+    class Info(val id: String, val name: String, val desc: String, val base: String, val over: String? = null, val fire: Boolean = false,
+               val cat: String? = null, val thumbFile: String? = null) {
+        /** Viene del catálogo de internet ([Catalog]). */
+        val remote get() = thumbFile != null || cat != null
+    }
     val ALL = listOf(
         Info("fogata", "Fogata", "Fogata real con chispas por delante y la luz del fuego", "vid_fogata", "vid_chispas", true),
         Info("brasero", "Brasero", "Fuego intenso con chispas al frente y resplandor cálido", "vid_brasero", "vid_chispas", true),
@@ -66,11 +70,16 @@ object VideoScenes {
         "bateria" to "musica", "concierto" to "musica", "escenario" to "musica",
         "cristal" to "luz", "oro" to "luz", "luces" to "luz", "estallido" to "luz", "ambar" to "luz", "ondas" to "luz",
         "aurora" to "naturaleza", "nieve" to "naturaleza", "hojas" to "naturaleza", "agua" to "naturaleza")
-    fun category(id: String) = CAT_OF[id] ?: ""
+    fun category(id: String) = CAT_OF[id] ?: remote.firstOrNull { it.id == id }?.cat ?: ""
+
+    /** Escenas del catálogo de internet (ya validadas por [Catalog]); vacío si nunca llegó. */
+    @Volatile var remote: List<Info> = emptyList()
+    /** Todas las escenas para elegir: las de la app y las del catálogo. */
+    fun all(): List<Info> = ALL + remote
 
     /** Escena con un video propio del usuario (guardado en la app). */
     val PROPIO = Info("propio", "Mi video", "Tu propio clip como fondo animado", "propio")
-    fun find(id: String) = if (id == "propio") PROPIO else ALL.firstOrNull { it.id == id } ?: ALL[0]
+    fun find(id: String) = if (id == "propio") PROPIO else ALL.firstOrNull { it.id == id } ?: remote.firstOrNull { it.id == id } ?: ALL[0]
     /** Miniatura (un cuadro del video, con su capa delantera) para elegir la escena. */
     private val THUMBS = mapOf(
         "fogata" to R.drawable.thumb_fogata,
@@ -96,6 +105,12 @@ object VideoScenes {
         "agua" to R.drawable.thumb_agua
     )
     fun thumb(id: String): Int? = THUMBS[id]
+    /** Pone la miniatura de la escena (de la app o del catálogo); false si no hay ninguna todavía. */
+    fun setThumb(v: android.widget.ImageView, id: String): Boolean {
+        THUMBS[id]?.let { v.setImageResource(it); return true }
+        val bmp = remote.firstOrNull { it.id == id }?.thumbFile?.let { Catalog.thumb(v.context, it) } ?: return false
+        v.setImageBitmap(bmp); return true
+    }
 }
 
 /**
@@ -451,7 +466,7 @@ class VideoPreview(ctx: Context) : FrameLayout(ctx), TextureView.SurfaceTextureL
         val st = tv.surfaceTexture ?: return
         val s = scene
         if (s.id != "propio" && !VideoStore.ready(context, s)) {
-            VideoScenes.thumb(s.id)?.let { cover.setImageResource(it); cover.visibility = View.VISIBLE }
+            if (VideoScenes.setThumb(cover, s.id)) cover.visibility = View.VISIBLE
             status.visibility = View.VISIBLE
             status.text = I18n.tr(context, "Descargando el video…")
             VideoStore.fetch(context, s, progress = { p -> post { if (scene === s) status.text = I18n.tr(context, "Descargando el video… {} %").replace("{}", p.toString()) } },
@@ -463,7 +478,7 @@ class VideoPreview(ctx: Context) : FrameLayout(ctx), TextureView.SurfaceTextureL
         }
         // «Quitar animaciones» del sistema: el cuadro fijo de la escena, sin video
         if (!Ui.motionOn(context) && s.id != "propio") {
-            VideoScenes.thumb(s.id)?.let { cover.setImageResource(it); cover.visibility = View.VISIBLE; status.visibility = View.GONE; return }
+            if (VideoScenes.setThumb(cover, s.id)) { cover.visibility = View.VISIBLE; status.visibility = View.GONE; return }
         }
         cover.visibility = View.GONE; status.visibility = View.GONE
         val uri = if (s.id == "propio") android.net.Uri.fromFile(java.io.File(context.filesDir, "video_propio.mp4")) else VideoStore.uri(context, s.base) ?: return

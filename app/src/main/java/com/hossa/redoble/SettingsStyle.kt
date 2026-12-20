@@ -171,9 +171,9 @@ internal fun MainActivity.animSection(card: LinearLayout) {
         setPadding(ui.dp(18), 0, ui.dp(18), 0); addView(chips)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); marginStart = -ui.dp(18); marginEnd = -ui.dp(18) })
     val shown = when (filter) {
-        "" -> VideoScenes.ALL
-        "fav" -> VideoScenes.ALL.filter { it.id in favs }
-        else -> VideoScenes.ALL.filter { VideoScenes.category(it.id) == filter }
+        "" -> VideoScenes.all()
+        "fav" -> VideoScenes.all().filter { it.id in favs }
+        else -> VideoScenes.all().filter { VideoScenes.category(it.id) == filter }
     }
     if (shown.isEmpty()) card.addView(ui.note("Todavía no tienes favoritas. Mantén presionada una escena para marcarla con ★."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
@@ -246,7 +246,7 @@ internal fun MainActivity.animSection(card: LinearLayout) {
 internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h: Int, fav: Boolean = false, changed: () -> Unit = {}): View {
     val img = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
         scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-        VideoScenes.thumb(s.id)?.let { setImageResource(it) }
+        VideoScenes.setThumb(this, s.id)
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) { outline.setRoundRect(0, 0, view.width, view.height, ui.dp(12).toFloat()) }
@@ -282,7 +282,7 @@ internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h:
         contentDescription = "${s.name}: ${s.desc}" + (if (fav) ", " + I18n.tr(this@sceneTile, "favorita") else "") +
             (if (!VideoStore.ready(this@sceneTile, s)) ", " + I18n.tr(this@sceneTile, "se descarga al elegirlo") else "")
         // Tocar: verla a pantalla completa (ahí se aplica)
-        setOnClickListener { openFullPreview(VideoScenes.ALL.indexOf(s)) }
+        setOnClickListener { openFullPreview(VideoScenes.all().indexOf(s)) }
         // Mantener presionado: favorita sí o no
         setOnLongClickListener {
             val nowFav = Prefs.toggleFavScene(this@sceneTile, s.id)

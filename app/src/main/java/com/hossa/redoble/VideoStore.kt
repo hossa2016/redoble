@@ -47,6 +47,14 @@ object VideoStore {
         "vid_ventana" to "4cd678aecb6b4e64c75d71bce348bd5319b9cc14d756330b0a7e6fbb271efcd1",
     )
 
+    /** Video que no trae la app, anunciado por el catálogo: huella, tamaño y commit fijo. */
+    class Meta(val sha: String, val mb: Double, val pin: String)
+    @Volatile internal var extra: Map<String, Meta> = emptyMap()
+    /** Nombres de video que la app ya conoce (incluidos o con huella propia). */
+    fun knownNames(): Set<String> = BUNDLED.keys + SHA256.keys
+    private fun shaOf(name: String) = SHA256[name] ?: extra[name]?.sha
+    private fun mbOf(name: String) = SIZE_MB[name] ?: extra[name]?.mb
+
     private fun sha256(f: File): String {
         val md = java.security.MessageDigest.getInstance("SHA-256")
         f.inputStream().use { inp -> val buf = ByteArray(64 * 1024); while (true) { val n = inp.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
@@ -69,11 +77,11 @@ object VideoStore {
      * plano. Mientras tanto se usan; si la huella no coincide se borran y se vuelven a pedir.
      */
     private fun checked(ctx: Context, f: File, name: String): Boolean {
-        if (mark(f).exists() || SHA256[name] == null) return true
+        if (mark(f).exists() || shaOf(name) == null) return true
         val app = ctx.applicationContext
         if (synchronized(running) { running.add("verificar:$name") }) io.execute {
             try {
-                if (sha256(f) == SHA256[name]) mark(f).createNewFile()
+                if (sha256(f) == shaOf(name)) mark(f).createNewFile()
                 else { f.delete(); synchronized(listeners) { listeners.toList() }.forEach { try { it() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:77") } } }
             } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:78") }
             synchronized(running) { running.remove("verificar:$name") }
@@ -95,7 +103,7 @@ object VideoStore {
     }
 
     fun ready(ctx: Context, s: VideoScenes.Info) = s.id == "propio" || (has(ctx, s.base) && (s.over == null || has(ctx, s.over)))
-    fun sizeMb(s: VideoScenes.Info) = (SIZE_MB[s.base] ?: 0.0) + (s.over?.let { SIZE_MB[it] } ?: 0.0)
+    fun sizeMb(s: VideoScenes.Info) = (mbOf(s.base) ?: 0.0) + (s.over?.let { mbOf(it) } ?: 0.0)
     fun downloading(id: String) = synchronized(running) { id in running }
 
     /** Dirección para reproducir el video, o null si todavía no está en el teléfono. */
@@ -128,7 +136,12 @@ object VideoStore {
 
     private fun get(ctx: Context, name: String, progress: (Int) -> Unit): Boolean {
         val out = file(ctx, name); val tmp = File(out.path + ".part")
-        for (base in MIRRORS) {
+        // Un video del catálogo se pide fijado a su propio commit
+        val mirrors = extra[name]?.let { m -> listOf("https://raw.githubusercontent.com/hossa2016/redoble/${m.pin}/videos/",
+            "https://cdn.jsdelivr.net/gh/hossa2016/redoble@${m.pin}/videos/") } ?: MIRRORS
+        // Sin huella conocida no se baja nada (así ningún catálogo puede pedir un archivo sin comprobar)
+        if (shaOf(name) == null) return false
+        for (base in mirrors) {
             try {
                 val c = (URL("$base$name.mp4").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15_000; readTimeout = 30_000; instanceFollowRedirects = true
@@ -136,7 +149,7 @@ object VideoStore {
                 if (c.responseCode != 200) { c.disconnect(); continue }
                 val total = c.contentLengthLong
                 // Tope: lo esperado con margen (o unos 77 MB si no se conoce); nada llena el teléfono
-                val cap = ((SIZE_MB[name] ?: 50.0) * 1.5 * 1024 * 1024).toLong() + 2_000_000L
+                val cap = ((mbOf(name) ?: 50.0) * 1.5 * 1024 * 1024).toLong() + 2_000_000L
                 if (total > cap) { c.disconnect(); continue }
                 c.inputStream.use { inp -> tmp.outputStream().use { o ->
                     val buf = ByteArray(32 * 1024); var n: Int; var got = 0L; var last = -1
@@ -147,8 +160,8 @@ object VideoStore {
                     }
                 } }
                 c.disconnect()
-                val expected = SHA256[name]
-                if (tmp.length() > 10_000 && (expected == null || sha256(tmp) == expected) && tmp.renameTo(out)) {
+                val expected = shaOf(name)
+                if (tmp.length() > 10_000 && expected != null && sha256(tmp) == expected && tmp.renameTo(out)) {
                     try { mark(out).createNewFile() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:138") }
                     return true
                 }

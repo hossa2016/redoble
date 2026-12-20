@@ -28,7 +28,7 @@ class AutomationReceiver : BroadcastReceiver() {
         val template = i.getStringExtra("template")
         Draw.async(this, ctx, "automation") {
             when (action) {
-                ACTION_SCENE -> if (VideoScenes.ALL.any { it.id == scene }) { Prefs.setLiveScene(ctx, scene!!); Prefs.setWallStyle(ctx, "anim") }
+                ACTION_SCENE -> if (VideoScenes.all().any { it.id == scene }) { Prefs.setLiveScene(ctx, scene!!); Prefs.setWallStyle(ctx, "anim") }
                 ACTION_THEME -> {
                     val idx = theme?.toIntOrNull() ?: Themes.ALL.indexOfFirst { I18n.tr(ctx, it.name).equals(theme, true) || it.name.equals(theme, true) }
                     if (idx in Themes.ALL.indices) Prefs.setTheme(ctx, idx)

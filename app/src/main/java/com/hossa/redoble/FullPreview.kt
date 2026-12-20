@@ -35,7 +35,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
     val anim = animIndex != null || style == "anim"
     val photoMode = !anim && style == "photo"
     if (photoMode && photo == null) { toast("Primero elige una foto"); return }
-    val scenes = VideoScenes.ALL
+    val scenes = VideoScenes.all()
     var index = animIndex ?: scenes.indexOfFirst { it.id == Prefs.liveScene(this) }.coerceAtLeast(0)
     val (sw, sh) = screenSize()
 

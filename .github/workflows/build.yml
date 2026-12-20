@@ -72,7 +72,19 @@ jobs:
           # El .aab para Play se firma solo con la clave nueva (será la clave de subida)
           zip -q -d PrismaWidgets.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/nueva.jks" -storepass:env PASS PrismaWidgets.aab prisma > /dev/null
-          rm -f "$RUNNER_TEMP/nueva.jks"
+          # Catálogo de escenas (catalog/scenes.json): firmado con la clave nueva; la app solo acepta esa firma
+          keytool -importkeystore -noprompt -srckeystore "$RUNNER_TEMP/nueva.jks" -srcstorepass:env PASS -srcalias prisma -srckeypass:env PASS \
+            -destkeystore "$RUNNER_TEMP/k.p12" -deststoretype PKCS12 -deststorepass:env PASS -destkeypass:env PASS > /dev/null
+          openssl pkcs12 -in "$RUNNER_TEMP/k.p12" -nocerts -nodes -passin env:PASS -out "$RUNNER_TEMP/k.pem"
+          # La clave que firma tiene que ser la que lleva la app (Catalog.kt): si no, se frena aquí
+          PUB=$(openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout -outform DER | base64 -w0)
+          grep -q "$PUB" app/src/main/java/com/hossa/redoble/Catalog.kt || { echo "::error::La clave pública de Catalog.kt no es la de la firma"; exit 1; }
+          python3 -c "import json; json.load(open('catalog/scenes.json'))"
+          mkdir -p catalogo && cp catalog/scenes.json catalogo/scenes.json
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/k.pem" -out catalogo/scenes.json.sig catalogo/scenes.json
+          openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout -out "$RUNNER_TEMP/pub.pem"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/pub.pem" -signature catalogo/scenes.json.sig catalogo/scenes.json
+          rm -f "$RUNNER_TEMP/nueva.jks" "$RUNNER_TEMP/k.p12" "$RUNNER_TEMP/k.pem"
       # Capturas de los widgets dibujados por WidgetShotsTest, para revisarlas a ojo
       - name: Guardar capturas de widgets
         if: always()
@@ -115,6 +127,18 @@ jobs:
           name: Línea base de lint ${{ github.run_number }}
           prerelease: true
           files: app/lint-baseline.xml
+      # Catálogo de escenas firmado: la app lo pide de esta versión fija (Catalog.kt)
+      - name: Publicar catálogo de escenas
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: catalogo
+          name: Catálogo de escenas
+          prerelease: true
+          make_latest: false
+          files: |
+            catalogo/scenes.json
+            catalogo/scenes.json.sig
       # Ramas de prueba: APK de prueba con su versión en el nombre (no reemplaza la principal)
       - name: Publicar APK de prueba
         if: github.ref != 'refs/heads/main' && github.event_name != 'pull_request'

@@ -334,6 +334,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (rescue) return
+        // Catálogo de escenas de internet (cada 12 h como mucho); si trae escenas nuevas, se ven al momento en Estilo
+        Catalog.refresh(this) { runOnUiThread { if (alive() && Prefs.navTab(this) == 2) build() } }
         try { Guard.check(this, fromWorker = false) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:327") }
         // Tras actualizar la app: redibujar todos los widgets (HyperOS puede no avisar la actualización
         // y el launcher seguiría mostrando el dibujo de la versión anterior)
