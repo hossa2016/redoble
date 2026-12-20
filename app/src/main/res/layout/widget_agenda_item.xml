@@ -8,8 +8,10 @@
     android:gravity="center_vertical"
     android:paddingTop="6dp"
     android:paddingBottom="6dp">
-    <View
+    <!-- ImageView y no View: un View simple no está permitido dentro de un widget (RemoteViews) -->
+    <ImageView
         android:id="@+id/ag_bar"
+        android:importantForAccessibility="no"
         android:layout_width="3dp"
         android:layout_height="34dp"
         android:layout_marginEnd="10dp"

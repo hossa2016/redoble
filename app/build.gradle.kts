@@ -55,7 +55,13 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { buildConfig = true }
     // Lint frena la compilación ante errores nuevos; los que ya existían están en la línea base
-    lint { abortOnError = true; checkReleaseBuilds = true; warningsAsErrors = false; baseline = file("lint-baseline.xml") }
+    lint {
+        abortOnError = true; checkReleaseBuilds = true; warningsAsErrors = false; baseline = file("lint-baseline.xml")
+        // Solo estilo (p. ej. Color.parseColor → toColorInt): no cambia el comportamiento
+        disable += "UseKtx"
+        // Un View simple dentro de un widget no carga: que sea error y frene la compilación
+        error += "RemoteViewLayout"
+    }
 }
 
 dependencies {
