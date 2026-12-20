@@ -1,5 +1,9 @@
 package com.hossa.redoble
 
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
+
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -613,3 +617,31 @@ internal fun MainActivity.feedbackSheet() {
         } catch (e: Exception) { ErrorLog.quiet(e, "Nav:613") }
     }), dismissLabel = "Cancelar")
 }
+
+/**
+ * Redibuja solo las tarjetas que dependen de lo que cambió en [WidgetsModel]: la copia →
+ * aspecto y capas; la capa abierta → capas; el filtro → la lista. Se llama una vez en onCreate.
+ */
+internal fun MainActivity.observeWidgetsState() {
+    lifecycleScope.launch {
+        repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            var prev = widgets.state.value
+            widgets.state.collect { s ->
+                val keys = buildList {
+                    if (s.copy != prev.copy) { add("look"); add("layers") }
+                    else if (s.layer != prev.layer) add("layers")
+                    if (s.filter != prev.filter) add("list")
+                }
+                prev = s
+                for (k in keys) {
+                    val card = stateCards[k]?.get() ?: continue
+                    // Solo si sigue en pantalla (si no, la próxima construcción ya la arma al día)
+                    if (card.isAttachedToWindow && card.parent != null) refreshCard(card)
+                }
+            }
+        }
+    }
+}
+
+/** Anota la tarjeta [card] bajo [key] para que [observeWidgetsState] la rehaga sola. */
+internal fun MainActivity.stateCard(key: String, card: View): View { stateCards[key] = java.lang.ref.WeakReference(card); return card }

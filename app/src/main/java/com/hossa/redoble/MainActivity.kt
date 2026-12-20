@@ -1,5 +1,7 @@
 package com.hossa.redoble
 
+import androidx.activity.viewModels
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -67,9 +69,13 @@ class MainActivity : AppCompatActivity() {
     internal var fondoDepth = false
     internal var previewPick: String? = null
     /** Copia del widget cuyo aspecto se edita en la ficha (-1 = todas). */
-    internal var lookCopy = -1
+    /** Estado de la pantalla de Widgets (filtro, copia, capa): ver [WidgetsModel]. */
+    internal val widgets: WidgetsModel by viewModels()
+    internal var lookCopy: Int get() = widgets.state.value.copy; set(v) { if (v != lookCopy) widgets.copy(v) }
+    /** Tarjetas que dependen del estado de Widgets, por nombre (las rehace [observeWidgetsState]). */
+    internal val stateCards = HashMap<String, java.lang.ref.WeakReference<View>>()
     /** Capa elegida en el editor de «Mi widget». */
-    internal var layerSel: String? = null
+    internal var layerSel: String? get() = widgets.state.value.layer; set(v) = widgets.layer(v)
     /** «Mi widget»: qué hacer con la imagen que se elija (agregar la capa o cambiar la foto). */
     internal var onLayerImage: ((android.net.Uri) -> Unit)? = null
     internal val layerImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -81,7 +87,7 @@ class MainActivity : AppCompatActivity() {
     internal var styleTab = "estilo"
     /** Foto del estilo al entrar a Estilo, para «Deshacer cambios». */
     internal var styleSnap: String? = null
-    internal var widgetFilter = "todos"
+    internal var widgetFilter: String get() = widgets.state.value.filter; set(v) = widgets.filter(v)
     internal var stickyBox: android.widget.FrameLayout? = null
     internal var navBar: View? = null
     internal var rootView: LinearLayout? = null
@@ -241,6 +247,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()  // Android 15+ lo exige; los márgenes se ajustan en build()
         super.onCreate(savedInstanceState)
+        observeWidgetsState()   // las tarjetas de Widgets se rehacen solas cuando cambia su estado
         savedInstanceState?.let { b ->
             screen = b.getString("screen", "main"); styleTab = b.getString("styleTab", "estilo")
             b.getStringArrayList("navStack")?.forEach { e -> e.split("|").takeIf { it.size == 4 }?.let { p ->

@@ -109,7 +109,7 @@ internal fun MainActivity.lookPlate(kind: String): android.view.View {
         }
         opts.forEach { (id, label) ->
             chips.addView((if (id == lookCopy) ui.primary(label) else ui.secondary(label)).apply {
-                setOnClickListener { lookCopy = id; build() }
+                setOnClickListener { lookCopy = id }
             }, android.widget.LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
         }
         card.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) },

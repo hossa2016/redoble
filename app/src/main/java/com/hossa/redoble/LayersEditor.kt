@@ -24,7 +24,7 @@ internal fun MainActivity.layersPlate(): View {
         (listOf(-1 to I18n.tr(this, "Todas")) + copies.mapIndexed { i, id -> id to I18n.tr(this, "Copia {}").replace("{}", (i + 1).toString()) }).forEach { (id, label) ->
             chips.addView((if (id == lookCopy) ui.primary(label) else ui.secondary(label)).apply {
                 isSelected = id == lookCopy
-                setOnClickListener { lookCopy = id; layerSel = null; refreshCard(card) }
+                setOnClickListener { lookCopy = id }
             }, LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
         }
         card.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) },
@@ -62,13 +62,13 @@ internal fun MainActivity.layersPlate(): View {
             contentDescription = "$name, $sub"
             addView(ui.text(name, ui.condSemi, 16f, Ui.HEAD))
             addView(ui.text(sub, ui.cond, 13f, Ui.DIM))
-            setOnClickListener { layerSel = if (on) null else l.id; refreshCard(card) }
+            setOnClickListener { widgets.toggleLayer(l.id) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
         // Indicador de que se abre: «Ajustar ⌄» (o «Cerrar ⌃» si está abierta)
         row.addView(ui.text(I18n.tr(this, if (on) "Cerrar ⌃" else "Ajustar ⌄"), ui.condSemi, 14f, ui.accentText).apply {
             gravity = Gravity.CENTER; isClickable = true; minimumHeight = ui.dp(48); setPadding(ui.dp(8), 0, ui.dp(8), 0)
             contentDescription = I18n.tr(this@layersPlate, if (on) "Cerrar ajustes de {}" else "Abrir ajustes de {}").replace("{}", name)
-            setOnClickListener { layerSel = if (on) null else l.id; refreshCard(card) }
+            setOnClickListener { widgets.toggleLayer(l.id) }
         }, LinearLayout.LayoutParams(-2, ui.dp(48)))
         fun icon(glyph: String, desc: String, act: () -> Unit) = ui.text(glyph, ui.condSemi, 18f, Ui.HEAD).apply {
             gravity = Gravity.CENTER; isClickable = true; contentDescription = desc; background = ui.rowBg(false)

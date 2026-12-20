@@ -203,7 +203,7 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
     // Filtros y lista: una sola tarjeta que se rehace sola al filtrar (N-6)
-    col.addView(plate { widgetList() })
+    col.addView(plate { stateCard("list", widgetList()) })
 
     // Datos que comparten varios widgets (IA-4)
     col.addView(ui.label("TUS DATOS"), LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(22); topMargin = ui.dp(10); bottomMargin = ui.dp(8) })
@@ -221,14 +221,14 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
 private fun MainActivity.widgetList(): View {
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val filters = listOf("todos" to "Todos", "puestos" to "En pantalla", "hora" to "Hora", "musica" to "Música", "util" to "Utilidad")
-    box.addView(ui.segmented(filters, widgetFilter) { widgetFilter = it; refreshCard(box) },
+    box.addView(ui.segmented(filters, widgetFilter) { widgetFilter = it },
         LinearLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(16), 0, ui.dp(16), ui.dp(10)) })
     val shown = WidgetCatalog.ALL.filter { k ->
         when (widgetFilter) { "todos" -> true; "puestos" -> k.placed(this); else -> widgetFilter in k.cats }
     }
     if (shown.isEmpty()) box.addView(ui.plateCard().apply {
         addView(ui.text("Todavía no tienes widgets en tu pantalla.", ui.cond, 17f, Ui.HEAD))
-        addView(ui.secondary("Ver todos").apply { setOnClickListener { widgetFilter = "todos"; refreshCard(box) } },
+        addView(ui.secondary("Ver todos").apply { setOnClickListener { widgetFilter = "todos" } },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
     shown.chunked(2).forEach { pair ->
@@ -324,11 +324,11 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "apps" -> { if (on) col.addView(plate { appsWidgetsPlate() }); col.addView(plate { setlistPlate() }); col.addView(plate { iconStylePlate() }) }
         "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(plate { playerPlate() }) }
         "week" -> col.addView(plate { weekPlate() })
-        "custom" -> col.addView(plate { layersPlate() })
+        "custom" -> col.addView(plate { stateCard("layers", layersPlate()) })
         else -> {}
     }
     // Su aspecto (opacidad y esquinas) para los widgets que lo admiten
-    if (k.id in WidgetLook.KINDS) col.addView(plate { lookPlate(k.id) })
+    if (k.id in WidgetLook.KINDS) col.addView(plate { stateCard("look", lookPlate(k.id)) })
     when (k.id) {
         "mini", "smart", "agenda", "pixel", "golden" -> col.addView(ui.plateCard().apply {
             addView(ui.sectionTitle("Al tocarlo"))
