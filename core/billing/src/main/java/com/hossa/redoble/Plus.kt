@@ -64,7 +64,9 @@ object Plus {
 }
 
 /** Conexión con Google Play Billing. Solo se usa si la app vino de Play. */
-object Billing : PurchasesUpdatedListener {
+object Billing {
+    // El oyente de compras queda dentro del módulo: la app no ve tipos de la librería de Google
+    private val listener = PurchasesUpdatedListener { r, purchases -> onPurchasesUpdated(r, purchases) }
     @Volatile private var client: BillingClient? = null
     @Volatile private var app: Context? = null
 
@@ -73,7 +75,7 @@ object Billing : PurchasesUpdatedListener {
         if (!Plus.fromPlay(ctx)) return
         val c = client ?: synchronized(this) {
             client ?: BillingClient.newBuilder(ctx.applicationContext)
-                .setListener(this)
+                .setListener(listener)
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
                 .enableAutoServiceReconnection()
                 .build().also { client = it; app = ctx.applicationContext }
@@ -120,7 +122,7 @@ object Billing : PurchasesUpdatedListener {
         }
     }
 
-    override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
+    private fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
         if (r.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) handle(purchases)
     }
 
