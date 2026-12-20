@@ -70,6 +70,12 @@ class MainActivity : AppCompatActivity() {
     internal var lookCopy = -1
     /** Capa elegida en el editor de «Mi widget». */
     internal var layerSel: String? = null
+    /** «Mi widget»: qué hacer con la imagen que se elija (agregar la capa o cambiar la foto). */
+    internal var onLayerImage: ((android.net.Uri) -> Unit)? = null
+    internal val layerImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val f = onLayerImage; onLayerImage = null
+        if (uri != null) f?.invoke(uri)
+    }
     internal var cityField: android.widget.EditText? = null
     internal var citySave: (() -> Unit)? = null
     internal var styleTab = "estilo"

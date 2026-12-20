@@ -72,13 +72,30 @@ class CustomWidget : CanvasWidget() {
             val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6, lvl = lv)
                 else Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888).let { b -> Triple(b, Canvas(b), RectF(0f, 0f, sz.w.toFloat(), sz.h.toFloat())) }
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val imgL = doc.firstOrNull { it.kind == "image" && it.visible }
+            val photo = imgL?.let { LayerImages.load(ctx, it.text) }
+            // Imagen propia de fondo: recortada a la tarjeta, oscurecida para que se lean los textos
+            if (photo != null && imgL.shape == "back") {
+                val rr = if (glass != null) minOf(rect.width(), rect.height()) * 0.14f else 0f
+                val clip = Path().apply { addRoundRect(rect, rr, rr, Path.Direction.CW) }
+                c.save(); c.clipPath(clip)
+                val kk = maxOf(rect.width() / photo.width, rect.height() / photo.height); val dw = photo.width * kk; val dh = photo.height * kk
+                c.drawBitmap(photo, null, RectF(rect.centerX() - dw / 2, rect.centerY() - dh / 2, rect.centerX() + dw / 2, rect.centerY() + dh / 2),
+                    Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { alpha = if (glass != null) 225 else 255 })
+                p.color = Color.argb(listOf(60, 110, 160)[imgL.level.coerceIn(0, 2)], 4, 6, 18); c.drawRect(rect, p)
+                c.restore()
+                if (glass != null) { p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, rect.height() * 0.012f)
+                    p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255); c.drawPath(clip, p); p.style = Paint.Style.FILL }
+            }
             // Escala: los tamaños de las capas están pensados para un widget de 4×2 (alto de referencia 140,
             // así el título de 17 queda como el del Reproductor de cristal)
             // …y también el ancho: en un widget alto y angosto la letra no crece sin límite
             val k = minOf(rect.height() / 140f, rect.width() / 290f)
             val compact = rect.width() < rect.height() * 1.7f
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
-            val art = if (track != null) Player.nowArt(ctx)?.takeIf { !it.isRecycled } else null
+            // En lugar de la carátula: la foto propia ocupa su sitio siempre
+            val art = if (photo != null && imgL.shape == "cover") photo
+                else if (track != null) Player.nowArt(ctx)?.takeIf { !it.isRecycled } else null
             val acc = art?.let { Player.coverAccent(it, false) } ?: 0xFFB9D4EC.toInt()
             val buttons = doc.firstOrNull { it.kind == "buttons" && it.visible }
             val third = rect.width() / 3f

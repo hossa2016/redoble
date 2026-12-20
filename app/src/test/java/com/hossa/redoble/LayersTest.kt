@@ -51,4 +51,27 @@ class LayersTest {
         assertNotNull(Layers.load(ctx).firstOrNull { it.id == "x9" })
         Layers.reset(ctx)
     }
+
+    @Test fun imageLayerOnlyNamesOwnFiles() {
+        val s = """[{"id":"x1","kind":"image","text":"../../shared_prefs/x.xml","shape":"weird"},{"id":"x2","kind":"image","text":"img_abc.jpg"}]"""
+        val doc = Layers.fromJson(s)!!
+        assertEquals("Una sola imagen", 1, doc.size)
+        assertEquals("Ninguna ruta: el nombre se descarta", "", doc[0].text)
+        assertEquals("back", doc[0].shape)
+        val ok = Layers.fromJson("""[{"id":"x2","kind":"image","text":"img_abc.jpg","shape":"cover","level":2}]""")!![0]
+        assertEquals("img_abc.jpg", ok.text); assertEquals("cover", ok.shape); assertEquals(2, ok.level)
+    }
+
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun drawsWithOwnImage() {
+        val b = android.graphics.Bitmap.createBitmap(400, 300, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF2266AA.toInt()) }
+        val f = java.io.File(ctx.cacheDir, "p.jpg"); f.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+        val name = LayerImages.save(ctx, android.net.Uri.fromFile(f))
+        assertNotNull(name)
+        val doc = Layers.template().apply { add(1, Layer("x9", "image", text = name!!, shape = "back", level = 0)) }
+        val with = CustomWidget.draw(ctx, Kit.Size(300, 150, 600, 300), doc, null, false).getPixel(450, 150)
+        val without = CustomWidget.draw(ctx, Kit.Size(300, 150, 600, 300), Layers.template(), null, false).getPixel(450, 150)
+        assertTrue("Se ve la foto de fondo", android.graphics.Color.blue(with) > android.graphics.Color.blue(without) + 20)
+        Layers.save(ctx, doc, 7); Layers.forget(ctx, 7)
+    }
 }

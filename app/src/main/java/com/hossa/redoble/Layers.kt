@@ -10,19 +10,20 @@ import org.json.JSONObject
  * igual que el aspecto), así se puede copiar, compartir y volver a la plantilla.
  *
  * Tipos: glass (vidrio de fondo), cover (carátula), text (un dato o un texto propio),
- * progress (barra de la canción), buttons (anterior/pausa/siguiente) y drop (gota).
+ * progress (barra de la canción), buttons (anterior/pausa/siguiente), drop (gota) e image (una foto
+ * propia: de fondo o en lugar de la carátula; el archivo queda en el teléfono, ver [LayerImages]).
  */
 data class Layer(
     val id: String,
     val kind: String,
     var visible: Boolean = true,
     var data: String = "",          // text: song, artist, time, date, battery, weather, free
-    var text: String = "",          // text con data = free
+    var text: String = "",          // text con data = free · image: nombre del archivo
     var size: Int = 14,             // text: tamaño en un widget 4×2 (se escala); drop: diámetro
     var bold: Boolean = false,
     var color: String = "white",    // text: white, ice, cover · progress: cover, ice
-    var level: Int = 1,             // glass: 0 Sutil, 1 Marcado, 2 Extremo
-    var shape: String = "round",    // cover: round, circle
+    var level: Int = 1,             // glass: 0 Sutil, 1 Marcado, 2 Extremo · image: oscurecer 0 poco, 1 medio, 2 mucho
+    var shape: String = "round",    // cover: round, circle · image: back (fondo), cover (en lugar de la carátula)
     var style: String = "pills",    // buttons: pills, icons
 )
 
@@ -32,9 +33,10 @@ object Layers {
     val DATA_NAME = mapOf("song" to "Canción", "artist" to "Artista", "time" to "Hora", "date" to "Fecha",
         "battery" to "Batería", "weather" to "Clima", "free" to "Texto propio")
     val KIND_NAME = mapOf("glass" to "Vidrio", "cover" to "Carátula", "text" to "Texto", "progress" to "Barra de progreso",
-        "buttons" to "Botones", "drop" to "Gota")
+        "buttons" to "Botones", "drop" to "Gota", "image" to "Imagen propia")
     /** Los tipos que solo pueden estar una vez (los textos pueden repetirse). */
-    val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop")
+    val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop", "image")
+    private val IMG_NAME = Regex("^img_[a-z0-9]{1,14}\\.jpg$")
     const val MAX_LAYERS = 14
 
     /** La plantilla: el reproductor de vidrio, capa por capa. */
@@ -71,12 +73,16 @@ object Layers {
                 if (kind in SINGLE && out.any { it.kind == kind }) continue
                 val id = o.optString("id").take(24).ifBlank { "l$i" }
                 if (!seen.add(id)) continue
+                val img = kind == "image"
                 out += Layer(id, kind, o.optBoolean("visible", true),
                     o.optString("data").takeIf { it in DATA } ?: if (kind == "text") "free" else "",
-                    o.optString("text").take(40), o.optInt("size", 14).coerceIn(6, 40), o.optBoolean("bold"),
+                    // Una imagen solo puede nombrar un archivo propio de la carpeta (nada de rutas)
+                    o.optString("text").take(40).let { if (img) it.takeIf { n -> IMG_NAME.matches(n) } ?: "" else it },
+                    o.optInt("size", 14).coerceIn(6, 40), o.optBoolean("bold"),
                     o.optString("color", "white").takeIf { it in setOf("white", "ice", "cover") } ?: "white",
                     o.optInt("level", 1).coerceIn(0, 2),
-                    o.optString("shape", "round").takeIf { it in setOf("round", "circle") } ?: "round",
+                    if (img) o.optString("shape").takeIf { it in setOf("back", "cover") } ?: "back"
+                    else o.optString("shape", "round").takeIf { it in setOf("round", "circle") } ?: "round",
                     o.optString("style", "pills").takeIf { it in setOf("pills", "icons") } ?: "pills")
             }
             out
@@ -97,7 +103,15 @@ object Layers {
         sp(ctx).edit().putString(if (copy != null && copy >= 0) "doc@$copy" else "doc", toJson(list)).apply()
     fun custom(ctx: Context, copy: Int? = null) = sp(ctx).contains(if (copy != null && copy >= 0) "doc@$copy" else "doc")
     fun reset(ctx: Context, copy: Int? = null) = sp(ctx).edit().remove(if (copy != null && copy >= 0) "doc@$copy" else "doc").apply()
-    fun forget(ctx: Context, id: Int) = sp(ctx).edit().remove("doc@$id").apply()
+    fun forget(ctx: Context, id: Int) {
+        // Su imagen propia se borra si ninguna otra lista la usa
+        val mine = fromJson(sp(ctx).getString("doc@$id", null))?.filter { it.kind == "image" }?.map { it.text }.orEmpty()
+        sp(ctx).edit().remove("doc@$id").apply()
+        mine.forEach { if (it.isNotBlank() && !inUse(ctx, it)) LayerImages.delete(ctx, it) }
+    }
+    /** ¿Alguna lista guardada usa este archivo de imagen? */
+    fun inUse(ctx: Context, name: String): Boolean = sp(ctx).all.values.any { v ->
+        v is String && fromJson(v)?.any { it.kind == "image" && it.text == name } == true }
 
     /** ¿Alguna copia muestra este dato? (para redibujar solo cuando hace falta) */
     fun shows(ctx: Context, data: String, ids: IntArray): Boolean =
@@ -114,5 +128,46 @@ object Layers {
         "weather" -> if (Prefs.weatherAt(ctx) > 0L) "${Prefs.weatherTemp(ctx)}°" + Prefs.weatherDesc(ctx).takeIf { it.isNotBlank() }?.let { " · ${I18n.tr(ctx, it)}" }.orEmpty()
             else I18n.tr(ctx, "Sin clima")
         else -> l.text.ifBlank { I18n.tr(ctx, "Buen día") }
+    }
+}
+
+/**
+ * Imágenes propias de «Mi widget»: una copia reducida (lado mayor 720 px, JPEG) en la carpeta privada
+ * de la app. No viajan en el código para compartir (pesarían demasiado); si falta el archivo, la capa
+ * simplemente no se dibuja.
+ */
+object LayerImages {
+    private const val MAX = 720
+    private val cache = android.util.LruCache<String, android.graphics.Bitmap>(3)
+    private fun dir(ctx: Context) = java.io.File(ctx.filesDir, "layers").apply { mkdirs() }
+
+    fun load(ctx: Context, name: String): android.graphics.Bitmap? {
+        if (name.isBlank()) return null
+        cache.get(name)?.takeIf { !it.isRecycled }?.let { return it }
+        val f = java.io.File(dir(ctx), name); if (!f.isFile) return null
+        return try { android.graphics.BitmapFactory.decodeFile(f.path)?.also { cache.put(name, it) } }
+        catch (e: Exception) { ErrorLog.quiet(e, "LayerImages.load"); null }
+    }
+
+    /** Copia la imagen elegida; devuelve el nombre del archivo nuevo, o null si no se pudo leer. */
+    fun save(ctx: Context, uri: android.net.Uri): String? = try {
+        val cr = ctx.contentResolver
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        cr.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX) sample *= 2
+        val raw = cr.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }) }
+        if (raw == null) null else {
+            val k = minOf(1f, MAX.toFloat() / maxOf(raw.width, raw.height))
+            val b = if (k < 1f) android.graphics.Bitmap.createScaledBitmap(raw, (raw.width * k).toInt().coerceAtLeast(1), (raw.height * k).toInt().coerceAtLeast(1), true) else raw
+            val name = "img_" + System.currentTimeMillis().toString(36)
+            java.io.File(dir(ctx), "$name.jpg").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+            "$name.jpg"
+        }
+    } catch (e: Exception) { ErrorLog.quiet(e, "LayerImages.save"); null }
+
+    fun delete(ctx: Context, name: String) {
+        if (name.isBlank() || name.contains('/')) return
+        cache.remove(name); java.io.File(dir(ctx), name).delete()
     }
 }

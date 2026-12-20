@@ -47,6 +47,7 @@ internal fun MainActivity.layersPlate(): View {
             "cover" -> I18n.tr(this, if (l.shape == "circle") "Círculo" else "Redondeada")
             "progress" -> I18n.tr(this, if (l.color == "ice") "Plateado hielo" else "Color de la carátula")
             "buttons" -> I18n.tr(this, if (l.style == "icons") "Solo íconos" else "Píldoras")
+            "image" -> I18n.tr(this, if (LayerImages.load(this, l.text) == null) "Sin imagen" else if (l.shape == "cover") "En lugar de la carátula" else "Fondo")
             else -> I18n.tr(this, "Adorno")
         }
         val on = l.id == layerSel
@@ -82,7 +83,7 @@ internal fun MainActivity.layersPlate(): View {
     if (doc.size < Layers.MAX_LAYERS) card.addView(ui.secondary("+ Agregar capa").apply {
         setOnClickListener {
             val opts = listOf("time", "date", "battery", "weather", "song", "artist", "free")
-            val missing = listOf("cover", "progress", "buttons", "drop", "glass").filter { k -> doc.none { it.kind == k } }
+            val missing = listOf("image", "cover", "progress", "buttons", "drop", "glass").filter { k -> doc.none { it.kind == k } }
             val labels = opts.map { I18n.tr(this@layersPlate, Layers.DATA_NAME.getValue(it)) } + missing.map { I18n.tr(this@layersPlate, Layers.KIND_NAME.getValue(it)) }
             ui.sheet("Agregar capa", items = labels, onItem = { idx ->
                 val n = doc.toMutableList()
@@ -90,6 +91,10 @@ internal fun MainActivity.layersPlate(): View {
                 if (idx < opts.size) {
                     val d = opts[idx]
                     n += Layer(id, "text", data = d, size = if (d == "time") 24 else 13, bold = d == "time", text = if (d == "free") I18n.tr(this@layersPlate, "Buen día") else "")
+                } else if (missing[idx - opts.size] == "image") {
+                    // Primero se elige la foto; la capa se agrega debajo del vidrio (se dibuja de fondo)
+                    pickLayerImage { name -> n.add(minOf(1, n.size), Layer(id, "image", text = name, shape = "back", level = 1)); layerSel = id; save(n) }
+                    return@sheet
                 } else n += Layers.template().first { it.kind == missing[idx - opts.size] }
                 layerSel = n.last().id; save(n)
             })
@@ -143,10 +148,22 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
         "progress" -> group("COLOR", listOf("Color de la carátula" to (l.color != "ice"), "Plateado hielo" to (l.color == "ice"))) { l.color = if (it == 1) "ice" else "cover" }
         "buttons" -> group("ESTILO", listOf("Píldoras" to (l.style != "icons"), "Solo íconos" to (l.style == "icons"))) { l.style = if (it == 1) "icons" else "pills" }
         "drop" -> sizeRow(box, l.size, 8, 26) { l.size = it; save(doc) }
+        "image" -> {
+            box.addView(ui.secondary(I18n.tr(this, "Cambiar imagen")).apply {
+                setOnClickListener { pickLayerImage { name -> val old = l.text; l.text = name; save(doc); if (old.isNotBlank() && !Layers.inUse(this@layerSettings, old)) LayerImages.delete(this@layerSettings, old) } }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+            group("USO", listOf("Fondo" to (l.shape != "cover"), "En lugar de la carátula" to (l.shape == "cover"))) { l.shape = if (it == 1) "cover" else "back" }
+            if (l.shape != "cover") group("OSCURECER", listOf("Poco", "Medio", "Mucho").mapIndexed { i, n -> n to (l.level == i) }) { l.level = it }
+            box.addView(ui.note("La imagen se queda en este teléfono: no viaja en el código para compartir."),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        }
     }
     // Los textos agregados se pueden quitar; las capas base solo se ocultan
     if (l.kind == "text" || l.id.startsWith("x")) box.addView(ui.secondary("Quitar esta capa").apply {
-        setOnClickListener { doc.remove(l); layerSel = null; save(doc) }
+        setOnClickListener {
+            doc.remove(l); layerSel = null; save(doc)
+            if (l.kind == "image" && !Layers.inUse(this@layerSettings, l.text)) LayerImages.delete(this@layerSettings, l.text)
+        }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return box
 }
@@ -161,4 +178,13 @@ private fun MainActivity.sizeRow(box: LinearLayout, value: Int, min: Int, max: I
         addView(ui.secondary("+").apply { contentDescription = I18n.tr(this@sizeRow, "Más grande"); setOnClickListener { set((value + 1).coerceAtMost(max)) } },
             LinearLayout.LayoutParams(ui.dp(56), ui.dp(48)))
     })
+}
+
+/** Abre el selector de fotos del sistema (sin pedir permisos) y guarda una copia reducida. */
+private fun MainActivity.pickLayerImage(done: (String) -> Unit) {
+    onLayerImage = { uri ->
+        val name = LayerImages.save(this, uri)
+        if (name != null) done(name) else toast("No se pudo leer esa imagen")
+    }
+    layerImage.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
 }
