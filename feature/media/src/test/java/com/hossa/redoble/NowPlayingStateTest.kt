@@ -48,4 +48,11 @@ class NowPlayingStateTest {
         NowPlaying.refresh(ctx)
         assertTrue(NowPlaying.state.value.empty)
     }
+
+    @Test fun currentReadsWithoutPermissionAsNothingPlaying() {
+        assertEquals(null, NowPlaying.currentTrack(ctx))
+        assertTrue(!NowPlaying.currentPlaying(ctx))
+        assertEquals(null, NowPlaying.currentArt(ctx))
+        assertEquals(-1f, NowPlaying.currentProgress(ctx))
+    }
 }

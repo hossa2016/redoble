@@ -344,8 +344,8 @@ class GlassPlayerWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
         val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
-        val track = Player.nowTrack(ctx)
-        val playing = Player.playingNow(ctx)
+        val track = NowPlaying.currentTrack(ctx)
+        val playing = NowPlaying.currentPlaying(ctx)
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, track, playing))
         Kit.hot(v, Kit.musicApp(ctx, 750), listOf(
             Kit.action(ctx, 751, Player.ACTION_PREV), Kit.action(ctx, 752, Player.ACTION_PLAY_PAUSE), Kit.action(ctx, 753, Player.ACTION_NEXT)))
@@ -378,7 +378,7 @@ class GlassPlayerWidget : CanvasWidget() {
             val coverPath = Path().apply { addRoundRect(cover, cr, cr, Path.Direction.CW) }
             // Carátula (recortada al centro) o un degradado si no hay
             c.save(); c.clipPath(coverPath)
-            val art = if (track != null) Player.nowArt(ctx) else null
+            val art = if (track != null) NowPlaying.currentArt(ctx) else null
             if (art != null && !art.isRecycled) {
                 val k = maxOf(cs / art.width, cs / art.height)
                 val dw = art.width * k; val dh = art.height * k
@@ -431,7 +431,7 @@ class GlassPlayerWidget : CanvasWidget() {
             val tube = if (compact) RectF(rect.left + pad, artistY + fs * 0.55f, rect.right - pad, artistY + fs * 0.55f + th)
                 else RectF(tx, cover.bottom - th * 1.4f, rect.right - pad, cover.bottom - th * 0.4f)
             p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
-            val prog = Player.nowProgress(ctx)
+            val prog = NowPlaying.currentProgress(ctx)
             if (prog > 0f) {
                 // (antes el líquido salía casi invisible: el alfa del pincel apagaba el degradado)
                 p.color = Color.WHITE

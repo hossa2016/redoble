@@ -205,9 +205,10 @@ object NowPlaying {
     }
 
     /** Avance de la canción (0..1) o -1 si no se sabe. Lo usan las pieles Vinilo y Casete. */
-    fun progressOf(c: MediaController?): Float {
-        val st = c?.playbackState ?: return -1f
-        val dur = c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+    fun progressOf(c: MediaController?): Float = progressOf(c?.playbackState, c?.metadata)
+    private fun progressOf(st: PlaybackState?, md: MediaMetadata?): Float {
+        st ?: return -1f
+        val dur = md?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         if (dur <= 0) return -1f
         var pos = st.position
         if (st.state == PlaybackState.STATE_PLAYING && st.lastPositionUpdateTime > 0)
@@ -224,7 +225,9 @@ object NowPlaying {
 
     fun track(ctx: Context): Pair<String, String>? {
         val c = try { controller(ctx) } catch (e: Exception) { null } ?: return null
-        val md = c.metadata ?: return null
+        return trackOf(c.metadata ?: return null)
+    }
+    private fun trackOf(md: MediaMetadata): Pair<String, String>? {
         val title = clean(md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: md.description?.title?.toString() ?: "")
         val artist = clean(md.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
             ?: md.description?.subtitle?.toString() ?: "")
@@ -273,6 +276,30 @@ object NowPlaying {
 
     /** Vuelve a leer la sesión y actualiza [state] (no emite si nada visible cambió). */
     fun refresh(ctx: Context) {
-        _state.value = try { snapshotOf(controller(ctx)) } catch (e: Exception) { ErrorLog.quiet(e, "NowPlaying.refresh"); Snapshot(artVersion = artVersion) }
+        val c = try { controller(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "NowPlaying.refresh"); null }
+        meta = c?.metadata; playback = c?.playbackState
+        refreshedAt = android.os.SystemClock.elapsedRealtime()
+        _state.value = snapshotOf(c)
     }
+
+    // Lo último leído de la sesión, para dibujar sin volver a preguntarle al sistema
+    @Volatile private var meta: MediaMetadata? = null
+    @Volatile private var playback: PlaybackState? = null
+    @Volatile private var refreshedAt = 0L
+    /** Red de seguridad: si nadie avisó en 30 s (o nunca), se vuelve a leer. */
+    private const val STALE_MS = 30_000L
+
+    /** Lo que suena según el estado compartido (lo lee de nuevo solo si está viejo). */
+    fun current(ctx: Context): Snapshot {
+        if (refreshedAt == 0L || android.os.SystemClock.elapsedRealtime() - refreshedAt > STALE_MS) refresh(ctx)
+        return _state.value
+    }
+    /** Título y artista limpios, del estado compartido. */
+    fun currentTrack(ctx: Context): Pair<String, String>? { current(ctx); return meta?.let { trackOf(it) } }
+    /** ¿Suena?, del estado compartido. */
+    fun currentPlaying(ctx: Context): Boolean = current(ctx).playing
+    /** Carátula (sin descargar), del estado compartido. */
+    fun currentArt(ctx: Context): Bitmap? { current(ctx); return meta?.let { artFor(ctx, it, download = false) } }
+    /** Avance 0..1 (o -1), calculado con la hora: no hace falta preguntarle al sistema. */
+    fun currentProgress(ctx: Context): Float { current(ctx); return progressOf(playback, meta) }
 }

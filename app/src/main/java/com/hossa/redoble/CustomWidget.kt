@@ -23,8 +23,8 @@ class CustomWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
         val doc = Layers.load(ctx, id)
-        val track = Player.nowTrack(ctx)
-        val playing = Player.playingNow(ctx)
+        val track = NowPlaying.currentTrack(ctx)
+        val playing = NowPlaying.currentPlaying(ctx)
         val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing))
         val withButtons = doc.any { it.kind == "buttons" && it.visible }
@@ -69,7 +69,7 @@ class CustomWidget : CanvasWidget() {
         /** La barra de progreso dentro de [tube] (vacía, con el avance y el borde). */
         private fun tubeAt(c: Canvas, p: Paint, tube: RectF, th: Float, l: Layer, acc: Int, ctx: Context) {
             p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
-            val prog = Player.nowProgress(ctx)
+            val prog = NowPlaying.currentProgress(ctx)
             if (prog > 0f) {
                 val fc = if (l.color == "ice") 0xFFB9D4EC.toInt() else acc
                 p.color = Color.WHITE
@@ -110,7 +110,7 @@ class CustomWidget : CanvasWidget() {
             val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
             // En lugar de la carátula: la foto propia ocupa su sitio siempre
             val art = if (photo != null && imgL.shape == "cover") photo
-                else if (track != null) Player.nowArt(ctx)?.takeIf { !it.isRecycled } else null
+                else if (track != null) NowPlaying.currentArt(ctx)?.takeIf { !it.isRecycled } else null
             val acc = art?.let { Player.coverAccent(it, false) } ?: 0xFFB9D4EC.toInt()
             val buttons = doc.firstOrNull { it.kind == "buttons" && it.visible }
             val third = rect.width() / 3f

@@ -69,7 +69,7 @@ internal fun MainActivity.playerPlate(): View {
     // Qué música mostrar (con su etiqueta, igual que Posición)
     card.addView(ui.text("Qué música muestra", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf(true to "Solo tu app", false to "Cualquier app"), Prefs.onlyMusicApp(this)) { m ->
-        Prefs.setOnlyMusicApp(this, m); Player.updateAll(this); refreshCard(card)
+        Prefs.setOnlyMusicApp(this, m); NowPlaying.refresh(this); Player.updateAll(this); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
 
     // Color: el del tema o el de la carátula de cada canción
@@ -111,7 +111,7 @@ internal fun MainActivity.pickMusicApp() {
         val apps = all.sortedWith(compareBy({ it.pkg != Player.DEFAULT_MUSIC_APP }, { it.pkg !in music }, { it.label.lowercase() }))
         onUi {
             ui.sheet("Tu app de música", items = apps.map { (if (it.pkg in music || it.pkg == Player.DEFAULT_MUSIC_APP) "♪  " else "") + it.label }, onItem = { i ->
-                Prefs.setMusicApp(this, apps[i].pkg)
+                Prefs.setMusicApp(this, apps[i].pkg); NowPlaying.refresh(this)
                 Player.updateAll(this)
                 build()
             })
