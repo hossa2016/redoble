@@ -37,7 +37,19 @@ class LayersUiTest {
         val row = all(a.window.decorView).firstOrNull { it.contentDescription?.toString()?.startsWith("Song") == true || it.contentDescription?.toString()?.startsWith("Canción") == true }
         log.append("fila: ${row?.contentDescription}\n")
         assertNotNull("Existe la fila de la canción", row)
-        row!!.performClick(); ShadowLooper.idleMainLooper()
+        // Un toque de verdad en la pantalla, en el centro de la fila (no performClick)
+        val loc = IntArray(2); row!!.getLocationInWindow(loc)
+        val cx = loc[0] + row.width / 2f; val cy = loc[1] + row.height / 2f
+        log.append("toque en $cx,$cy (fila ${row.width}x${row.height}, visible=${row.isShown})\n")
+        val sc = all(a.window.decorView).firstOrNull { it is android.widget.ScrollView }
+        if (sc != null && (cy < 0 || cy > a.window.decorView.height - 300)) { sc.scrollTo(0, (sc.scrollY + cy - 800).toInt()); ShadowLooper.idleMainLooper() }
+        row.getLocationInWindow(loc)
+        val tx = loc[0] + row.width / 2f; val ty = loc[1] + row.height / 2f
+        log.append("toque final en $tx,$ty\n")
+        val t0 = android.os.SystemClock.uptimeMillis()
+        a.window.decorView.dispatchTouchEvent(MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, tx, ty, 0))
+        a.window.decorView.dispatchTouchEvent(MotionEvent.obtain(t0, t0 + 60, MotionEvent.ACTION_UP, tx, ty, 0))
+        ShadowLooper.idleMainLooper()
         val t1 = texts(a); log.append("tras tocar: ${t1.filter { it.isNotBlank() }.joinToString(" | ")}\n")
         File("build/outputs/widget-shots").mkdirs(); File("build/outputs/widget-shots/layers-ui.txt").writeText(log.toString())
         assertTrue("Aparece POSICIÓN al tocar la capa", t1.any { it.equals("POSICIÓN", true) || it.equals("POSITION", true) })
