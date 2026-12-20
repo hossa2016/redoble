@@ -2,8 +2,8 @@
 <!-- Vista en la lista de widgets del teléfono -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_liquid_card" android:orientation="vertical" android:gravity="center" android:padding="12dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="24°"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_bubble_1"
         android:fontFamily="@font/intertight_extralight" android:textSize="44sp" android:textColor="#FFFFFFFF" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Clima burbuja"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_bubble_2"
         android:fontFamily="@font/inter_medium" android:textSize="12sp" android:textColor="#CCFFFFFF" android:singleLine="true" />
 </LinearLayout>

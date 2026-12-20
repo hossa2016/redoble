@@ -17,7 +17,7 @@
             <ImageView
         android:importantForAccessibility="no" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/pv_cloud" android:tint="#FFB5AA9F" android:scaleType="fitCenter" android:layout_marginStart="12dp"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
-                android:text="21°" android:fontFamily="@font/barlow_condensed_medium" android:textSize="16sp" android:textColor="#FFB5AA9F" />
+                android:text="@string/pv_full_1" android:fontFamily="@font/barlow_condensed_medium" android:textSize="16sp" android:textColor="#FFB5AA9F" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
@@ -27,9 +27,9 @@
         android:importantForAccessibility="no" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/pv_music" android:tint="#CCFFFFFF" android:scaleType="fitCenter" android:layout_gravity="center"/>
         </FrameLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tu canción"
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_full_2"
                 android:fontFamily="@font/barlow_condensed_semibold" android:textSize="15sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tu artista"
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_full_3"
                 android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFB5AA9F" android:singleLine="true" />
         </LinearLayout>
         <FrameLayout android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/pv_play_bg">
@@ -42,18 +42,18 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:background="@drawable/bg_pad" android:gravity="center" android:orientation="vertical">
   <FrameLayout android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icon_holder"><ImageView
         android:importantForAccessibility="no" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/pv_phone" android:tint="#FFEDE6DC" android:scaleType="fitCenter" android:layout_gravity="center"/></FrameLayout>
-  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Teléfono" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/pv_apps_1" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
 </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:layout_marginStart="8dp" android:background="@drawable/bg_pad" android:gravity="center" android:orientation="vertical">
   <FrameLayout android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icon_holder"><ImageView
         android:importantForAccessibility="no" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/pv_chat" android:tint="#FFEDE6DC" android:scaleType="fitCenter" android:layout_gravity="center"/></FrameLayout>
-  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Mensajes" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/pv_apps_2" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
 </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:layout_marginStart="8dp" android:background="@drawable/bg_pad" android:gravity="center" android:orientation="vertical">
   <FrameLayout android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icon_holder"><ImageView
         android:importantForAccessibility="no" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/pv_camera" android:tint="#FFEDE6DC" android:scaleType="fitCenter" android:layout_gravity="center"/></FrameLayout>
-  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Cámara" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/pv_apps_3" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
 </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="64dp" android:layout_weight="1" android:layout_marginStart="8dp" android:background="@drawable/bg_pad" android:gravity="center" android:orientation="vertical">
   <FrameLayout android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/bg_icon_holder"><ImageView
         android:importantForAccessibility="no" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/pv_music" android:tint="#FFEDE6DC" android:scaleType="fitCenter" android:layout_gravity="center"/></FrameLayout>
-  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Música" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/pv_apps_4" android:fontFamily="@font/barlow_condensed_regular" android:textSize="12sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
 </LinearLayout></LinearLayout>
 </LinearLayout>

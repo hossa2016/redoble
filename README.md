@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.15.3: Vistas previas del selector de widgets y descripciones de TalkBack de los widgets traducidas (antes solo en español). Textos de relleno de los widgets como texto de diseño (tools:text).
 - 19.15.2: Agenda: las filas usan ImageView (un View simple no carga en widgets). Limpieza de lint: comprobaciones de versión obsoletas con minSdk 28, números con dígitos latinos, imágenes decorativas fuera de TalkBack, recursos sin uso; lint frena si vuelve a haber vistas no permitidas en un widget.
 - 19.15.1: Mi widget: cada capa muestra «Ajustar ⌄» para que se note que se abre.
 - 19.15.0: Mi widget: posición libre para textos, carátula, barra y gota (arrastrando un punto sobre la vista previa, con flechas para ajuste fino y TalkBack).

@@ -52,4 +52,70 @@
     <string name="w_custom_desc">Your own widget, built layer by layer: cover, song, time, battery, weather and more.</string>
     <string name="w_drops">Prisma · Drop shortcuts</string>
     <string name="w_drops_desc">Four apps, each inside a glass drop.</string>
+    <!-- Vistas previas del selector de widgets -->
+    <string name="pv_agenda_1">TODAY</string>
+    <string name="pv_agenda_2">7:00 PM  Rehearsal</string>
+    <string name="pv_agenda_3">TOMORROW  ·  9:00 AM  Meeting</string>
+    <string name="pv_apps_1">Phone</string>
+    <string name="pv_apps_2">Messages</string>
+    <string name="pv_apps_3">Camera</string>
+    <string name="pv_apps_4">Music</string>
+    <string name="pv_apps_5">Maps</string>
+    <string name="pv_apps_6">Mail</string>
+    <string name="pv_apps_7">Web</string>
+    <string name="pv_apps_8">Settings</string>
+    <string name="pv_band_1">BAND OF THE DAY</string>
+    <string name="pv_band_2" translatable="false">ROYAL BLOOD</string>
+    <string name="pv_band_3">Garage rock · If you like Queens of the Stone Age</string>
+    <string name="pv_bubble_1" translatable="false">24°</string>
+    <string name="pv_bubble_2">Weather bubble</string>
+    <string name="pv_clock_1">Cloudy, 21°</string>
+    <string name="pv_custom_1">My widget</string>
+    <string name="pv_custom_2">Layers your way</string>
+    <string name="pv_drops_1" translatable="false">●  ●  ●  ●</string>
+    <string name="pv_full_1" translatable="false">21°</string>
+    <string name="pv_full_2">Your song</string>
+    <string name="pv_full_3">Your artist</string>
+    <string name="pv_glassplayer_1">Glass player</string>
+    <string name="pv_glassplayer_2" translatable="false">⏮   ⏯   ⏭</string>
+    <string name="pv_golden_1">SUNSET</string>
+    <string name="pv_golden_2">1 H 24 MIN</string>
+    <string name="pv_golden_3">of light · golden hour in 24 min</string>
+    <string name="pv_headline_1">Tuesday · Dec 2</string>
+    <string name="pv_headline_2">Cool night in your city: 17°. No rain until tomorrow.</string>
+    <string name="pv_lens_1" translatable="false">10:24</string>
+    <string name="pv_lens_2">Tuesday, December 16</string>
+    <string name="pv_mini_1">WED</string>
+    <string name="pv_mini_2" translatable="false">3</string>
+    <string name="pv_mini_3">DEC · 62 %</string>
+    <string name="pv_pedal_1">PEDALBOARD</string>
+    <string name="pv_pedal_2" translatable="false">DIST · DELAY · REVERB · BOOST</string>
+    <string name="pv_pedal_3">Shuffle, repeat, sleep and like</string>
+    <string name="pv_pixel_1">TUE DEC 2</string>
+    <string name="pv_pixel_2" translatable="false">●●●●●●○○○○ 62%</string>
+    <string name="pv_player_1">MUSIC · PLAYING</string>
+    <string name="pv_poster_1">SAT</string>
+    <string name="pv_poster_2" translatable="false">12</string>
+    <string name="pv_poster_3">DEC</string>
+    <string name="pv_poster_4">NEXT SHOW</string>
+    <string name="pv_poster_5">YOUR BAND</string>
+    <string name="pv_poster_6">10 DAYS TO GO</string>
+    <string name="pv_sleep_1" translatable="false">30</string>
+    <string name="pv_sleep_2">min to sleep</string>
+    <string name="pv_sleep_3" translatable="false">15′   30′   45′</string>
+    <string name="pv_smart_1">NOW</string>
+    <string name="pv_smart_2">♪ Now playing</string>
+    <string name="pv_smart_3">Music · event · show · sleep · time</string>
+    <string name="pv_vial_1" translatable="false">72 %</string>
+    <string name="pv_vial_2">Battery vial</string>
+    <string name="pv_week_1">MY WEEK</string>
+    <string name="pv_week_2">158 MIN</string>
+    <string name="pv_week_3">Artist of the week: your favorite</string>
+    <!-- Descripciones de TalkBack de los widgets -->
+    <string name="a11y_anterior">Previous</string>
+    <string name="a11y_caratula">Cover</string>
+    <string name="a11y_cargando">Loading</string>
+    <string name="a11y_cerrar_reproductor">Close player</string>
+    <string name="a11y_reproducir">Play</string>
+    <string name="a11y_siguiente">Next</string>
 </resources>

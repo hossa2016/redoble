@@ -2,10 +2,10 @@
 <!-- Vista en la lista de widgets del teléfono y en el Centro de widgets -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_player" android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HOY"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_agenda_1"
         android:fontFamily="@font/anton_regular" android:textSize="12sp" android:textColor="#FFD2483F" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7:00 p. m.  Ensayo"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_agenda_2"
         android:fontFamily="@font/barlow_condensed_semibold" android:textSize="20sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MAÑANA  ·  9:00 a. m.  Reunión"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_agenda_3"
         android:fontFamily="@font/barlow_condensed_regular" android:textSize="15sp" android:textColor="#FFB5AA9F" android:singleLine="true" />
 </LinearLayout>

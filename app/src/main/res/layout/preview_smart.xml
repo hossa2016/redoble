@@ -2,10 +2,10 @@
 <!-- Vista en la lista de widgets del teléfono y en el Centro de widgets -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_player" android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AHORA"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_smart_1"
         android:fontFamily="@font/anton_regular" android:textSize="12sp" android:textColor="#FFD2483F" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="♪ Lo que suena"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_smart_2"
         android:fontFamily="@font/anton_regular" android:textSize="26sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Música · evento · show · dormir · hora"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_smart_3"
         android:fontFamily="@font/barlow_condensed_regular" android:textSize="14sp" android:textColor="#FFB5AA9F" android:singleLine="true" />
 </LinearLayout>

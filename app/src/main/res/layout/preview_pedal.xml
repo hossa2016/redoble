@@ -2,10 +2,10 @@
 <!-- Vista en la lista de widgets del teléfono -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_player" android:orientation="vertical" android:gravity="center" android:padding="14dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PEDALERA"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_pedal_1"
         android:fontFamily="@font/anton_regular" android:textSize="12sp" android:textColor="#FFD2483F" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DIST · DELAY · REVERB · BOOST"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_pedal_2"
         android:fontFamily="@font/anton_regular" android:textSize="18sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Aleatorio, repetir, dormir y me gusta"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_pedal_3"
         android:fontFamily="@font/barlow_condensed_regular" android:textSize="14sp" android:textColor="#FFB5AA9F" android:singleLine="true" />
 </LinearLayout>

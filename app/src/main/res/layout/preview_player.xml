@@ -10,11 +10,11 @@
     </FrameLayout>
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="12dp" android:orientation="vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MÚSICA · SONANDO"
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_player_1"
             android:fontFamily="@font/anton_regular" android:textSize="10sp" android:letterSpacing="0.12" android:textColor="#FFD2483F" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tu canción"
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_full_2"
             android:fontFamily="@font/barlow_condensed_semibold" android:textSize="17sp" android:textColor="#FFEDE6DC" android:singleLine="true" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tu artista"
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_full_3"
             android:fontFamily="@font/barlow_condensed_regular" android:textSize="14sp" android:textColor="#FFB5AA9F" android:singleLine="true" />
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
             android:gravity="center_vertical" android:orientation="horizontal">

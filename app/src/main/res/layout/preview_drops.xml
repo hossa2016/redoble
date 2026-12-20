@@ -2,6 +2,6 @@
 <!-- Vista en la lista de widgets del teléfono -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_liquid_card" android:orientation="vertical" android:gravity="center" android:padding="12dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●  ●  ●  ●"
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_drops_1"
         android:fontFamily="@font/inter_medium" android:textSize="22sp" android:textColor="#E6FFFFFF" android:singleLine="true" />
 </LinearLayout>
