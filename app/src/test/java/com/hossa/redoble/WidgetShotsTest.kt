@@ -30,6 +30,13 @@ import java.io.File
 class WidgetShotsTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val out = File("build/outputs/widget-shots").apply { mkdirs() }
+    /**
+     * Referencias aprobadas (src/test/golden). Cada captura se compara con la suya: si cambia más del
+     * [TOLERANCE] de los píxeles, la prueba falla y deja la diferencia en widget-shots/diff-*.png.
+     * Para aprobar un cambio de diseño a propósito: reemplazar la referencia por la captura nueva del CI.
+     */
+    private val golden = File("src/test/golden")
+    private val TOLERANCE = 0.005
 
     /** Tamaños en dp: ancho × alto, como los da el launcher en vertical. */
     private val sizes = listOf(110 to 50, 110 to 110, 110 to 180, 250 to 110, 250 to 250, 320 to 110, 350 to 320)
@@ -41,7 +48,7 @@ class WidgetShotsTest {
         val problems = ArrayList<String>()
         val jobs = Kit.NEW.map { cls -> Triple(cls.simpleName, cls as Class<*>, { w: Int, h: Int -> Kit.renderAt(ctx, cls, w, h) }) to true } +
             classic.map { id -> Triple("classic-$id", WidgetCatalog.byId(id)!!.cls, { w: Int, h: Int -> Kit.previewAt(ctx, id, w, h) }) to false }
-        var drawn = 0
+        var drawn = 0; var changed = 0
         for ((job, canvas) in jobs) {
             val (label, cls, render) = job
             // Solo los tamaños a los que Android deja llevar ese widget (su mínimo, en el XML del widget)
@@ -57,14 +64,38 @@ class WidgetShotsTest {
                 if (shot != null) {
                     File(out, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     if (!hasInk(shot)) problems += "$name salió vacío"
+                    compare(name, shot)?.let { problems += it; changed++ }
                 }
             } catch (e: Throwable) {
                 problems += "$name falló: ${e.javaClass.simpleName}: ${e.message}"
             }
             }
         }
+        File(out, "golden.txt").writeText("Capturas: $drawn · distintas de su referencia: $changed · sin referencia: $missing\n" + problems.joinToString("\n"))
         assertTrue("Se dibujaron muy pocas capturas ($drawn): ¿se leyó mal el tamaño mínimo?", drawn >= 40)
         assertTrue("Widgets con problemas:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    private var missing = 0
+
+    /** Compara con la referencia; devuelve el problema o null. Sin referencia, solo lo cuenta. */
+    private fun compare(name: String, shot: Bitmap): String? {
+        val ref = File(golden, "$name.png")
+        if (!ref.isFile) { missing++; return null }
+        val g = android.graphics.BitmapFactory.decodeFile(ref.path) ?: return "$name: no se pudo leer su referencia"
+        if (g.width != shot.width || g.height != shot.height) return "$name: cambió de tamaño (${g.width}×${g.height} → ${shot.width}×${shot.height})"
+        val diff = Bitmap.createBitmap(shot.width, shot.height, Bitmap.Config.ARGB_8888)
+        var n = 0
+        for (y in 0 until shot.height) for (x in 0 until shot.width) {
+            val a = shot.getPixel(x, y); val b = g.getPixel(x, y)
+            val d = maxOf(kotlin.math.abs(Color.red(a) - Color.red(b)), kotlin.math.abs(Color.green(a) - Color.green(b)),
+                kotlin.math.abs(Color.blue(a) - Color.blue(b)), kotlin.math.abs(Color.alpha(a) - Color.alpha(b)))
+            if (d > 24) { n++; diff.setPixel(x, y, Color.MAGENTA) } else diff.setPixel(x, y, Color.argb(255, Color.red(a) / 3, Color.green(a) / 3, Color.blue(a) / 3))
+        }
+        val frac = n.toDouble() / (shot.width * shot.height)
+        if (frac <= TOLERANCE) return null
+        File(out, "diff-$name.png").outputStream().use { diff.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return "$name: cambió el ${"%.1f".format(java.util.Locale.ROOT, frac * 100)} % de los píxeles (ver diff-$name.png)"
     }
 
     /** Tamaño mínimo en dp (minResize, o el mínimo si no tiene) leído del XML del widget en el Manifest. */
