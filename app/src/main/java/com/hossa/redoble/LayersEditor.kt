@@ -16,7 +16,7 @@ internal fun MainActivity.layersPlate(): View {
     val c: Int? = lookCopy.takeIf { it >= 0 }
     val doc = Layers.load(this, c)
     card.addView(ui.sectionTitle("Capas", if (Layers.custom(this, c)) "A tu gusto" else "Plantilla"))
-    card.addView(ui.note("Toca una capa para cambiarla. Arrástrala desde ≡ para cambiar el orden (los textos se dibujan como en esta lista). El ojo la oculta."))
+    card.addView(ui.note("Toca el nombre de una capa para abrir sus ajustes: posición, tamaño, color y más. Arrástrala desde ≡ para cambiar el orden. El ojo la oculta."))
 
     // Varias copias: a cuál aplicar
     if (copies.size > 1) {
@@ -64,6 +64,12 @@ internal fun MainActivity.layersPlate(): View {
             addView(ui.text(sub, ui.cond, 13f, Ui.DIM))
             setOnClickListener { layerSel = if (on) null else l.id; refreshCard(card) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
+        // Indicador de que se abre: «Ajustar ⌄» (o «Cerrar ⌃» si está abierta)
+        row.addView(ui.text(I18n.tr(this, if (on) "Cerrar ⌃" else "Ajustar ⌄"), ui.condSemi, 14f, ui.accentText).apply {
+            gravity = Gravity.CENTER; isClickable = true; minimumHeight = ui.dp(48); setPadding(ui.dp(8), 0, ui.dp(8), 0)
+            contentDescription = I18n.tr(this@layersPlate, if (on) "Cerrar ajustes de {}" else "Abrir ajustes de {}").replace("{}", name)
+            setOnClickListener { layerSel = if (on) null else l.id; refreshCard(card) }
+        }, LinearLayout.LayoutParams(-2, ui.dp(48)))
         fun icon(glyph: String, desc: String, act: () -> Unit) = ui.text(glyph, ui.condSemi, 18f, Ui.HEAD).apply {
             gravity = Gravity.CENTER; isClickable = true; contentDescription = desc; background = ui.rowBg(false)
             setOnClickListener { act() }
