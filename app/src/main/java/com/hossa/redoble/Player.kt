@@ -33,7 +33,7 @@ import androidx.core.graphics.ColorUtils
  */
 object Player {
     /** App de música preferida por defecto (si está instalada). */
-    const val DEFAULT_MUSIC_APP = "com.rockplayia.rockplay"
+    const val DEFAULT_MUSIC_APP = NowPlaying.DEFAULT_MUSIC_APP
 
     const val ACTION_PLAY_PAUSE = "com.hossa.redoble.PLAYER_PLAY_PAUSE"
     const val ACTION_NEXT = "com.hossa.redoble.PLAYER_NEXT"

@@ -22,6 +22,14 @@ import androidx.core.graphics.ColorUtils
 object NowPlaying {
     /** El servicio de acceso a notificaciones de la app (para pedir las sesiones activas). */
     @Volatile var listener: Class<*>? = null
+    /** App de música preferida por defecto (si está instalada). */
+    const val DEFAULT_MUSIC_APP = "com.rockplayia.rockplay"
+
+    /** Tu app de música preferida (paquete). Por defecto, la de rock si está instalada. */
+    fun musicApp(ctx: Context): String = Prefs.p(ctx).getString("musicApp", null) ?: run {
+        if (ctx.packageManager.getLaunchIntentForPackage(DEFAULT_MUSIC_APP) != null) DEFAULT_MUSIC_APP else ""
+    }
+
     /** Se llama cuando termina de bajar una carátula. */
     @Volatile var onArtLoaded: ((Context) -> Unit)? = null
 
@@ -50,7 +58,7 @@ object NowPlaying {
         } catch (e: SecurityException) {
             return null
         }
-        val fav = Prefs.musicApp(ctx)
+        val fav = musicApp(ctx)
         var pool = all.filter { isActive(it) }
         if (Prefs.onlyMusicApp(ctx) && fav.isNotBlank()) pool = pool.filter { it.packageName == fav }
         return pool.firstOrNull { it.packageName == fav && isPlaying(it) }

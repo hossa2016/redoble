@@ -14,10 +14,7 @@ fun Prefs.accent(ctx: Context): Int =
     else ACCENTS[accentIndex(ctx).coerceIn(0, ACCENTS.size - 1)]
 
 /** Tu app de música preferida (paquete). Por defecto, la de rock si está instalada. */
-fun Prefs.musicApp(ctx: Context): String = p(ctx).getString("musicApp", null) ?: run {
-    val d = Player.DEFAULT_MUSIC_APP
-    if (ctx.packageManager.getLaunchIntentForPackage(d) != null) d else ""
-}
+fun Prefs.musicApp(ctx: Context): String = NowPlaying.musicApp(ctx)
 
 fun Prefs.setTheme(ctx: Context, v: Int) {
     // Los últimos estilos usados (el botón «Estilo» del panel recorre esos, no los 8)
