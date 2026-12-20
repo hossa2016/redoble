@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.18.1: Pruebas en emulador en el CI (DeviceTest: inflado real de todos los widgets y accesibilidad de la pantalla principal) y arranque en frío medido con el APK firmado.
 - 19.18.0: AGP 9.1.1 (Kotlin integrado), Gradle 9.3.1, compileSdk 37 y androidx.core 1.20. Tokens de diseño (Tokens.kt en :core:designsystem: escala de espacios, duraciones y letra) vigilados por DesignTokensTest.
 - 19.17.0: Catálogo de escenas desde internet (catalog/scenes.json): firmado con la clave de la app en el CI, validado y con miniaturas y videos comprobados por SHA-256. Primeras 3 escenas: Noche de nieve, Lluvia dorada y Mar de invierno.
 - 19.16.1: Capturas de widgets comparadas con referencias aprobadas (src/test/golden): un cambio de más del 0,5 % de los píxeles frena el CI. La guía de inicio termina con accesos a Mi widget y Profundidad.
