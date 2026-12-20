@@ -30,7 +30,7 @@ object Plus {
     enum class Feature { ALL_SCENES, MUSIC_WALLPAPER, SONG_COLORS_ANY_SCENE, DEPTH, YEAR_POSTER, DREAM_FACES, ICON_STYLES }
 
     /** Muro de pago encendido o no (se puede cambiar en las pruebas). */
-    @Volatile var paywallOn = BuildConfig.PLUS_PAYWALL
+    @Volatile var paywallOn = false   // la app lo fija al arrancar con BuildConfig.PLUS_PAYWALL
 
     /** ¿Puede usar esta función? Con el muro apagado, siempre sí. */
     @Suppress("UNUSED_PARAMETER")

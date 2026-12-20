@@ -69,14 +69,14 @@ class CatalogTest {
     }
 
     @Test fun repoCatalogIsValid() {
-        val text = File("../catalog/scenes.json").readText()
+        val text = File("../../catalog/scenes.json").readText()
         val p = Catalog.parse(text, "es", 10_000, builtin, known)!!
         assertEquals("Todas las escenas del catálogo pasan la validación", Regex("\"id\"").findAll(text).count(), p.scenes.size)
         assertTrue(p.scenes.all { it.thumbFile != null })
     }
 
     @Test fun remoteScenesJoinTheList() {
-        val p = Catalog.parse(File("../catalog/scenes.json").readText(), "es", 10_000, builtin, known)!!
+        val p = Catalog.parse(File("../../catalog/scenes.json").readText(), "es", 10_000, builtin, known)!!
         VideoScenes.remote = p.scenes
         try {
             val first = p.scenes.first()
