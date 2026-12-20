@@ -62,26 +62,26 @@ object Player {
 
     /** ¿Suena algo y de qué color es su carátula? (para Escenario Vivo y el color en todo el widget) */
     fun nowState(ctx: Context): Pair<Boolean, Int?> {
-        val c = controller(ctx) ?: return false to null
+        val c = NowPlaying.currentController(ctx) ?: return false to null
         val playing = isPlaying(c)
         val md = c.metadata ?: return playing to null
         val art = artFor(ctx, md, download = false)
         return playing to art?.let { coverAccent(it, false) }
     }
 
-    fun isPlayingNow(ctx: Context): Boolean = NowPlaying.isPlayingNow(ctx)
-    fun playingNow(ctx: Context): Boolean = NowPlaying.playingNow(ctx)
+    fun isPlayingNow(ctx: Context): Boolean = NowPlaying.currentPlaying(ctx)
+    fun playingNow(ctx: Context): Boolean = NowPlaying.currentPlaying(ctx)
     /** Título y artista de lo que suena ahora (o lo último que sonó). */
-    fun nowTrack(ctx: Context): Pair<String, String>? = NowPlaying.track(ctx)
+    fun nowTrack(ctx: Context): Pair<String, String>? = NowPlaying.currentTrack(ctx)
     /** Carátula de lo que suena (sin descargar). */
-    fun nowArt(ctx: Context): Bitmap? = NowPlaying.art(ctx)
+    fun nowArt(ctx: Context): Bitmap? = NowPlaying.currentArt(ctx)
 
     /**
      * Lo que se ve en el reproductor (canción, estado, carátula, tema). Si no cambió desde el
      * último dibujo, no hace falta redibujar. Null si no se puede saber (se redibuja).
      */
     fun signature(ctx: Context): String? = try {
-        val c = controller(ctx)
+        val c = NowPlaying.currentController(ctx)
         val md = c?.metadata
         listOf(c?.packageName, md?.getString(MediaMetadata.METADATA_KEY_TITLE), md?.getString(MediaMetadata.METADATA_KEY_ARTIST),
             c?.let { isPlaying(it) }, c?.playbackState?.state, c?.playbackState?.position?.div(5_000L), md?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.generationId, md?.getString(MediaMetadata.METADATA_KEY_ART_URI),
@@ -137,7 +137,8 @@ object Player {
         // En el Completo, sin tarjeta de música su hueco desaparece (las apps suben bajo la hora)
         if (mode == 0) { v.setViewVisibility(R.id.middle, View.GONE); lastShown = false }
         if (mode < 0 || (mode == 0 && !Prefs.el(ctx, "player"))) return false
-        val c = try { controller(ctx) } catch (e: Exception) { null }
+        // Para dibujar: la sesión del estado compartido (sin buscarla de nuevo entre todas)
+        val c = try { NowPlaying.currentController(ctx) } catch (e: Exception) { null }
         prog = progressOf(c)
         val md = c?.metadata
         val title0 = clean(md?.getString(MediaMetadata.METADATA_KEY_TITLE)
@@ -247,7 +248,8 @@ object Player {
         v.setViewVisibility(R.id.wm, if (variant == 1) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.wl, if (variant == 2) View.VISIBLE else View.GONE)
 
-        val c = try { controller(ctx) } catch (e: Exception) { null }
+        // Para dibujar: la sesión del estado compartido (sin buscarla de nuevo entre todas)
+        val c = try { NowPlaying.currentController(ctx) } catch (e: Exception) { null }
         prog = progressOf(c)
         val md = c?.metadata
         var title = clean(md?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: md?.description?.title?.toString() ?: "")
@@ -450,7 +452,7 @@ object Player {
     }
 
     /** Avance de lo que suena (0..1) o -1. */
-    fun nowProgress(ctx: Context): Float = NowPlaying.progress(ctx)
+    fun nowProgress(ctx: Context): Float = NowPlaying.currentProgress(ctx)
 
     /** Pieles del reproductor: la carátula como vinilo o casete, con el avance de la canción. */
     private fun skinBitmap(ctx: Context, src: Bitmap, th: Theme, sizeDp: Int, skin: String): Bitmap {

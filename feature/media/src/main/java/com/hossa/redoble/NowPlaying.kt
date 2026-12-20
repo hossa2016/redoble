@@ -277,13 +277,14 @@ object NowPlaying {
     /** Vuelve a leer la sesión y actualiza [state] (no emite si nada visible cambió). */
     fun refresh(ctx: Context) {
         val c = try { controller(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "NowPlaying.refresh"); null }
-        meta = c?.metadata; playback = c?.playbackState
+        meta = c?.metadata; playback = c?.playbackState; ctrl = c
         refreshedAt = android.os.SystemClock.elapsedRealtime()
         _state.value = snapshotOf(c)
     }
 
     // Lo último leído de la sesión, para dibujar sin volver a preguntarle al sistema
     @Volatile private var meta: MediaMetadata? = null
+    @Volatile private var ctrl: MediaController? = null
     @Volatile private var playback: PlaybackState? = null
     @Volatile private var refreshedAt = 0L
     /** Red de seguridad: si nadie avisó en 30 s (o nunca), se vuelve a leer. */
@@ -294,6 +295,11 @@ object NowPlaying {
         if (refreshedAt == 0L || android.os.SystemClock.elapsedRealtime() - refreshedAt > STALE_MS) refresh(ctx)
         return _state.value
     }
+    /**
+     * La sesión que se está mostrando, sin volver a buscarla entre todas (la búsqueda es lo caro).
+     * Para dibujar; los botones usan [controller], siempre en vivo.
+     */
+    fun currentController(ctx: Context): MediaController? { current(ctx); return ctrl }
     /** Título y artista limpios, del estado compartido. */
     fun currentTrack(ctx: Context): Pair<String, String>? { current(ctx); return meta?.let { trackOf(it) } }
     /** ¿Suena?, del estado compartido. */
