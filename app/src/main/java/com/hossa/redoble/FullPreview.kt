@@ -6,7 +6,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.os.Build
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
@@ -304,7 +303,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
         w.statusBarColor = Color.TRANSPARENT
         @Suppress("DEPRECATION")
         w.navigationBarColor = Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= 28) w.attributes = w.attributes.apply {
+        w.attributes = w.attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars = false

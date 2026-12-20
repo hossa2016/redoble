@@ -93,7 +93,7 @@ internal fun MainActivity.readyView(col: LinearLayout) {
         if (items.isEmpty()) continue
         col.addView(ui.text(head, ui.condSemi, 15f, Ui.DIM).apply {
             setPadding(ui.dp(20), ui.dp(4), ui.dp(20), ui.dp(6))
-            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+            isAccessibilityHeading = true
         })
         col.addView(readyCard(items))
     }
@@ -101,7 +101,7 @@ internal fun MainActivity.readyView(col: LinearLayout) {
     val spend = batterySpenders()
     col.addView(ui.text("Batería", ui.condSemi, 15f, Ui.DIM).apply {
         setPadding(ui.dp(20), ui.dp(4), ui.dp(20), ui.dp(6))
-        if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        isAccessibilityHeading = true
     })
     col.addView(ui.plateCard().apply {
         addView(ui.actionRow("Lo que gasta batería", R.drawable.ic_bolt,
@@ -136,7 +136,7 @@ private fun MainActivity.readyCard(list: List<Ready.Check>): View {
             addView(ui.text(when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }, ui.condSemi, 14f,
                 when (c.state) { "ok" -> Ui.OK; "falta" -> ui.accentText; else -> Ui.DIM }).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
             // Un solo elemento para TalkBack (N10); el botón de arreglo sigue aparte
-            if (android.os.Build.VERSION.SDK_INT >= 28) isScreenReaderFocusable = true
+            isScreenReaderFocusable = true
             contentDescription = I18n.tr(this@readyCard, c.title) + ": " + I18n.tr(this@readyCard, when (c.state) { "ok" -> "Listo"; "falta" -> "Falta"; else -> "Opcional" }) +
                 ". " + I18n.tr(this@readyCard, c.why).trimEnd('.') + ". " + I18n.tr(this@readyCard, "Lo usa: {}").replace("{}", I18n.tr(this@readyCard, c.usedBy))
         })

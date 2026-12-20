@@ -31,7 +31,7 @@ internal fun MainActivity.onboardingView(): View {
     val stepText = I18n.tr(this, "Paso {} de {}").replaceFirst("{}", (step + 1).toString()).replaceFirst("{}", (LAST + 1).toString())
     col.addView(ui.text(stepText, ui.cond, 15f, Ui.MUTED).apply {
         // TalkBack anuncia el paso al cambiar (N9): título de panel y foco en el paso
-        if (android.os.Build.VERSION.SDK_INT >= 28) col.accessibilityPaneTitle = stepText
+        col.accessibilityPaneTitle = stepText
         val me = this
         col.postDelayed({ me.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }, 300)
     })
@@ -44,7 +44,7 @@ internal fun MainActivity.onboardingView(): View {
     }
     col.addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply {
         setPadding(0, ui.dp(6), 0, ui.dp(10))
-        if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        isAccessibilityHeading = true
     })
     col.addView(ui.bodyText(body, Ui.MUTED, 16f))
 

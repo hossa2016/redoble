@@ -16,7 +16,8 @@
         android:fontFamily="@font/barlow_condensed_regular" android:textSize="16sp" android:textColor="#FFEDE6DC" />
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
         android:gravity="center_vertical" android:orientation="horizontal">
-        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/pv_cloud" android:tint="#FFB5AA9F" android:scaleType="fitCenter" />
+        <ImageView
+        android:importantForAccessibility="no" android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/pv_cloud" android:tint="#FFB5AA9F" android:scaleType="fitCenter" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
             android:text="Nublado, 21°" android:fontFamily="@font/barlow_condensed_medium"
             android:textSize="15sp" android:textColor="#FFB5AA9F" />

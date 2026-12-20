@@ -13,7 +13,6 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.net.Uri
-import android.os.Build
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import java.io.File
@@ -66,26 +65,13 @@ object DepthStore {
     }
 
     private fun decode(ctx: Context, uri: Uri, max: Int): Bitmap? {
-        if (Build.VERSION.SDK_INT >= 28) {
-            val src = android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)
-            return android.graphics.ImageDecoder.decodeBitmap(src) { dec, info, _ ->
-                val s = info.size; val k = minOf(1f, max.toFloat() / maxOf(s.width, s.height))
-                dec.setTargetSize((s.width * k).toInt().coerceAtLeast(1), (s.height * k).toInt().coerceAtLeast(1))
-                dec.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
-            }
+        // minSdk 28: ImageDecoder siempre (ya gira la foto según su EXIF)
+        val src = android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)
+        return android.graphics.ImageDecoder.decodeBitmap(src) { dec, info, _ ->
+            val s = info.size; val k = minOf(1f, max.toFloat() / maxOf(s.width, s.height))
+            dec.setTargetSize((s.width * k).toInt().coerceAtLeast(1), (s.height * k).toInt().coerceAtLeast(1))
+            dec.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
         }
-        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
-        var sample = 1; while (maxOf(o.outWidth, o.outHeight) / (sample * 2) >= max) sample *= 2
-        val b = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) } ?: return null
-        val rot = try {
-            ctx.contentResolver.openInputStream(uri)?.use {
-                when (android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
-                    6 -> 90f; 3 -> 180f; 8 -> 270f; else -> 0f
-                }
-            } ?: 0f
-        } catch (e: Exception) { 0f }
-        return if (rot == 0f) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postRotate(rot) }, true)
     }
 
     /**

@@ -20,6 +20,7 @@
         android:paddingEnd="16dp"
         android:paddingBottom="10dp">
         <ImageView
+        android:importantForAccessibility="no"
             android:id="@+id/head_pill"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -41,6 +42,7 @@
                 android:textColor="#FFF2B66B"
                 android:textSize="64dp" />
             <ImageView
+        android:contentDescription="@null"
                 android:id="@+id/head_time_bmp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -48,12 +50,14 @@
                 android:visibility="gone" />
         </FrameLayout>
         <ImageView
+        android:contentDescription="@null"
             android:id="@+id/head_phrase"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:scaleType="fitStart" />
         <ImageView
+        android:importantForAccessibility="no"
             android:id="@+id/head_batt"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

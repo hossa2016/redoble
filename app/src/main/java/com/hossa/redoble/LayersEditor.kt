@@ -279,6 +279,8 @@ private fun MainActivity.posPad(l: Layer, doc: MutableList<Layer>, save: (Mutabl
 private class PosPad(ctx: android.content.Context, val bg: android.graphics.Bitmap?, var fx: Float, var fy: Float, name: String,
                      val done: (Float, Float) -> Unit) : View(ctx) {
     private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val bp = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+    private val r = android.graphics.RectF()
     private val aspect = bg?.let { it.height / it.width.toFloat() } ?: 0.48f
     init {
         contentDescription = I18n.tr(ctx, "Posición de {}").replace("{}", name)
@@ -288,8 +290,8 @@ private class PosPad(ctx: android.content.Context, val bg: android.graphics.Bitm
         val W = MeasureSpec.getSize(w); setMeasuredDimension(W, (W * aspect).toInt())
     }
     override fun onDraw(c: android.graphics.Canvas) {
-        val r = android.graphics.RectF(0f, 0f, width.toFloat(), height.toFloat())
-        if (bg != null) c.drawBitmap(bg, null, r, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        r.set(0f, 0f, width.toFloat(), height.toFloat())
+        if (bg != null) c.drawBitmap(bg, null, r, bp)
         else { p.color = 0x33FFFFFF; c.drawRoundRect(r, r.height() * 0.14f, r.height() * 0.14f, p) }
         // Guías al centro, para alinear
         p.color = 0x40FFFFFF; p.strokeWidth = 2f

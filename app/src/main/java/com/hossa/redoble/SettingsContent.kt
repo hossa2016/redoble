@@ -128,9 +128,7 @@ internal fun MainActivity.setStatus(dotColor: Int, city: String?, rest: String) 
     if (city != null) {
         sb.append("$city.")
         sb.setSpan(ForegroundColorSpan(Ui.HEAD), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        if (Build.VERSION.SDK_INT >= 28) {
-            sb.setSpan(TypefaceSpan(ui.condMedium), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
+        sb.setSpan(TypefaceSpan(ui.condMedium), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
     sb.append(rest)
     cityStatus?.text = sb

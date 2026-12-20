@@ -81,7 +81,7 @@ class AppPicker(
             })
 
         // Título
-        val num = String.format("%02d", slot + 1)
+        val num = String.format(java.util.Locale.ROOT, "%02d", slot + 1)
         val title = SpannableString("APP $num").apply {
             setSpan(ForegroundColorSpan(ui.accentText), 4, 4 + num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }

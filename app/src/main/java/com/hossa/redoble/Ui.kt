@@ -442,7 +442,7 @@ class Ui(val ctx: Context, val accent: Int) {
     }
 
     private fun View.accessibilityHeading() {
-        if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        isAccessibilityHeading = true
     }
 
     // ---------------- Secciones ----------------

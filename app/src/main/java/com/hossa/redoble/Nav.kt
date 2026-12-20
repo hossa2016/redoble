@@ -86,7 +86,7 @@ internal fun MainActivity.tabHeader(title: String, sub: String? = null): View = 
     setPadding(ui.dp(20), ui.dp(14), ui.dp(8), ui.dp(12))
     addView(LinearLayout(this@tabHeader).apply {
         orientation = LinearLayout.VERTICAL
-        addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply { if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true })
+        addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply { isAccessibilityHeading = true })
         if (sub != null) addView(ui.text(sub, ui.cond, 15f, Ui.MUTED))
     }, LinearLayout.LayoutParams(0, -2, 1f))
 }
@@ -118,7 +118,7 @@ internal fun MainActivity.backHeader(title: String, backLabel: String): View = L
         setOnClickListener { goBack() }
     }, LinearLayout.LayoutParams(-2, -2))
     addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply {
-        setPadding(ui.dp(12), ui.dp(4), 0, ui.dp(4)); if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        setPadding(ui.dp(12), ui.dp(4), 0, ui.dp(4)); isAccessibilityHeading = true
     })
 }
 

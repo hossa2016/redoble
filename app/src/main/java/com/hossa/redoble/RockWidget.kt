@@ -689,7 +689,7 @@ class RockWidget : PrismaProvider() {
                     continue
                 }
                 v.setViewVisibility(PADS[i], View.VISIBLE)
-                v.setTextViewText(NUMS[i], String.format("%02d", i + 1))
+                v.setTextViewText(NUMS[i], String.format(java.util.Locale.ROOT, "%02d", i + 1))
                 v.setTextColor(NUMS[i], numColor)
                 v.setViewVisibility(NUMS[i], vis(showNums))
                 val name = Prefs.displayName(ctx, slot)

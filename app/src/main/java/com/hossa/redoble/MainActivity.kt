@@ -338,7 +338,7 @@ class MainActivity : AppCompatActivity() {
         // Tras actualizar la app: redibujar todos los widgets (HyperOS puede no avisar la actualización
         // y el launcher seguiría mostrando el dibujo de la versión anterior)
         try {
-            val vc = packageManager.getPackageInfo(packageName, 0).let { if (android.os.Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
+            val vc = packageManager.getPackageInfo(packageName, 0).longVersionCode
             if (Prefs.drawnVersion(this) != vc) { Prefs.setDrawnVersion(this, vc); RockWidget.updateAll(this) }
         } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:333") }
         if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }

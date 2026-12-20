@@ -301,7 +301,7 @@ class PrismaWallpaper : WallpaperService() {
             gl.post {
                 if (wanted() != sceneId && surfaceHolder.surface.isValid) {
                     build(surfaceHolder)
-                    if (android.os.Build.VERSION.SDK_INT >= 27) notifyColorsChanged()
+                    notifyColorsChanged()
                 } else applyTint()
                 songColors()
                 if (visible) try { renderer?.draw(tilt.tx, tilt.ty, 0f, force = true) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:297") }
@@ -360,7 +360,6 @@ class PrismaWallpaper : WallpaperService() {
             notifyColorsChanged()
         }
 
-        @androidx.annotation.RequiresApi(27)
         override fun onComputeColors(): android.app.WallpaperColors? {
             sentAccent?.let { a ->
                 // La canción manda: color principal de la carátula y uno más oscuro de apoyo
@@ -385,7 +384,7 @@ class PrismaWallpaper : WallpaperService() {
                     // Si se eligió otra escena en los ajustes, cambiarla al volver
                     if (wanted() != sceneId && surfaceHolder.surface.isValid) {
                         build(surfaceHolder)
-                        if (android.os.Build.VERSION.SDK_INT >= 27) notifyColorsChanged()
+                        notifyColorsChanged()
                     }
                     if (still) {
                         // Un instante de video para tener un cuadro, y se congela

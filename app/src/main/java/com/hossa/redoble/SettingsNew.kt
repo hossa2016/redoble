@@ -87,7 +87,7 @@ internal fun MainActivity.newExtrasPlate(): View {
     card.addView(ui.sectionTitle("Audífonos y canciones guardadas"))
     card.addView(switchRow("Batería de tus audífonos", Prefs.btBattery(this) && BtBattery.hasPermission(this)) { on ->
         Prefs.setBtBattery(this, on)
-        if (on && !BtBattery.hasPermission(this) && Build.VERSION.SDK_INT >= 31) btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+        if (on && !BtBattery.hasPermission(this)) btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
         else { HeadlineWidget.updateAll(this); refreshCard(card) }
     })
     val devs = if (Prefs.btBattery(this)) BtBattery.all(this) else emptyList()

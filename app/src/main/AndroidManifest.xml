@@ -23,6 +23,7 @@
     </queries>
 
     <application
+        android:supportsRtl="true"
         android:name=".PrismaApp"
         android:localeConfig="@xml/locales_config"
         android:allowBackup="true"
