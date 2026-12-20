@@ -2,7 +2,6 @@
 // HyperOS ignora las fuentes propias en los widgets) y TextFit (medir, achicar y partir texto).
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {

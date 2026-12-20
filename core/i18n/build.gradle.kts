@@ -1,7 +1,6 @@
 // :core:i18n — traducciones (es · en · pt): I18n.kt y el diccionario assets/i18n.tsv.
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
