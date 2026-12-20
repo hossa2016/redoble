@@ -19,8 +19,8 @@ nueva con el secreto `PRISMA_KEY_PASSPHRASE`, crea la prueba de rotación con `a
 y vuelve a firmar el APK con las dos claves (`--rotation-min-sdk-version 28`). El `.aab` para
 Play queda firmado solo con la clave nueva (será la clave de subida).
 
-Sin el secreto, el APK sale firmado solo con la clave vieja (con un aviso en el CI) y la
-compilación para Play falla a propósito.
+Sin el secreto, el CI se detiene con un error («Falta el secreto PRISMA_KEY_PASSPHRASE») y no
+publica nada: ni APK ni `.aab`.
 
 ## Lo que tiene que hacer el dueño (una sola vez)
 
