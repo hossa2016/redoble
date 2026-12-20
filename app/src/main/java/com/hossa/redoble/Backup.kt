@@ -1,5 +1,9 @@
 package com.hossa.redoble
 
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -18,7 +22,15 @@ class PrismaApp : Application() {
         I18n.langPref = { Prefs.lang(it) }                  // las traducciones viven en :core:i18n
         // Lo que suena vive en :feature:media; la app le dice cuál es su servicio y qué redibujar
         NowPlaying.listener = MediaListener::class.java
-        NowPlaying.onArtLoaded = { RockWidget.requestUpdate(it, 100, playerOnly = true) }
+        NowPlaying.onArtLoaded = { NowPlaying.refresh(it) }
+        // Un solo lugar reacciona a la música: los widgets (agrupados y sin redibujar con la
+        // pantalla apagada), el Escenario Vivo y el registro de canciones
+        val app = this
+        NowPlaying.state.drop(1).onEach {
+            RockWidget.requestUpdate(app, 600, playerOnly = true)
+            Stage.changed(app)
+            TourLog.changed(app)
+        }.launchIn(kotlinx.coroutines.MainScope())
         Plus.paywallOn = BuildConfig.PLUS_PAYWALL           // el cobro vive en :core:billing
         Catalog.loadCached(this)                            // escenas del catálogo de internet ya aceptadas
         val prev = Thread.getDefaultUncaughtExceptionHandler()

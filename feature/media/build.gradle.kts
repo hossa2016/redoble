@@ -20,6 +20,9 @@ dependencies {
     implementation(project(":core:common"))   // ErrorLog, Meta
     implementation(project(":core:data"))     // Prefs (app de música preferida)
     implementation("androidx.core:core-ktx:1.17.0")
+    // StateFlow de lo que suena (NowPlaying.state): la app lo observa
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core:1.7.0")

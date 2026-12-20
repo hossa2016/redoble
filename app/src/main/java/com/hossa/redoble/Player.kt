@@ -689,10 +689,9 @@ class MediaListener : NotificationListenerService() {
         attached.clear()
     }
 
-    /** Agrupa cambios seguidos y no redibuja con la pantalla apagada. */
-    private fun schedule() {
-        RockWidget.requestUpdate(this, 600, playerOnly = true)
-        Stage.changed(this)
-        TourLog.changed(this)
-    }
+    /**
+     * Cada aviso del sistema actualiza el estado compartido; solo si lo visible cambió se
+     * redibuja (eso lo hace quien observa [NowPlaying.state], en PrismaApp).
+     */
+    private fun schedule() = NowPlaying.refresh(this)
 }

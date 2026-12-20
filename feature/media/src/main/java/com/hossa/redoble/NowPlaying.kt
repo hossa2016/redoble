@@ -239,4 +239,40 @@ object NowPlaying {
 
     /** Avance de lo que suena (0..1) o -1. */
     fun progress(ctx: Context): Float = try { progressOf(controller(ctx)) } catch (e: Exception) { -1f }
+
+    // ------------------------------------------------------------------ Estado compartido
+
+    /**
+     * Foto de lo que se ve de la música: si dos fotos son iguales, ningún widget tiene por qué
+     * redibujarse. El avance va en tramos de 5 s (así un salto en la canción sí cuenta).
+     */
+    data class Snapshot(
+        val pkg: String? = null, val title: String? = null, val artist: String? = null,
+        val playing: Boolean = false, val state: Int = PlaybackState.STATE_NONE, val positionStep: Long = 0,
+        val artId: Int = 0, val artUri: String? = null, val artVersion: Int = 0,
+    ) {
+        val empty get() = pkg == null
+    }
+
+    /** La foto de una sesión (o vacía si no hay ninguna). */
+    fun snapshotOf(c: MediaController?, artVersion: Int = this.artVersion): Snapshot {
+        if (c == null) return Snapshot(artVersion = artVersion)
+        val md = c.metadata
+        return Snapshot(c.packageName, md?.getString(MediaMetadata.METADATA_KEY_TITLE), md?.getString(MediaMetadata.METADATA_KEY_ARTIST),
+            isPlaying(c), c.playbackState?.state ?: PlaybackState.STATE_NONE, (c.playbackState?.position ?: 0L) / 5_000L,
+            md?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.generationId ?: md?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)?.generationId ?: 0,
+            md?.getString(MediaMetadata.METADATA_KEY_ART_URI) ?: md?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI), artVersion)
+    }
+
+    private val _state = kotlinx.coroutines.flow.MutableStateFlow(Snapshot())
+    /**
+     * Lo que suena, como estado observable: emite solo cuando la foto cambia. La app lo escucha
+     * una vez (al arrancar) para redibujar los widgets, el Escenario y el registro de giras.
+     */
+    val state: kotlinx.coroutines.flow.StateFlow<Snapshot> = _state
+
+    /** Vuelve a leer la sesión y actualiza [state] (no emite si nada visible cambió). */
+    fun refresh(ctx: Context) {
+        _state.value = try { snapshotOf(controller(ctx)) } catch (e: Exception) { ErrorLog.quiet(e, "NowPlaying.refresh"); Snapshot(artVersion = artVersion) }
+    }
 }
