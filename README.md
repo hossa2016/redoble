@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.22.3: Paso 4c: fondo, tarjetas, colores y batería del Completo pasan a FullStyle.
 - 19.22.2: Paso 4b: la sección de accesos a apps del Completo pasa a FullApps.
 - 19.22.1: Reproductor, paso 4a: cuándo se redibujan los widgets (agrupar, pantalla apagada, todos juntos) pasa de RockWidget a WidgetUpdates.
 - 19.22.0: Reproductor, paso 3: los widgets de vidrio y Mi widget leen la música del estado compartido (NowPlaying.current*), sin preguntarle al sistema en cada dibujo; el avance se calcula con la hora.

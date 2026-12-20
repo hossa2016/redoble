@@ -74,7 +74,7 @@ object BatteryMonitor {
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, RockWidget::class.java)) + Widgets.ids(ctx, Widgets.CLOCK)
         if (ids.isEmpty()) return
         val v = RemoteViews(ctx.packageName, Themes.widget(ctx).layout)
-        RockWidget.applyBattery(ctx, v)
+        FullStyle.applyBattery(ctx, v)
         for (id in ids) mgr.partiallyUpdateAppWidget(id, v)
     }
 

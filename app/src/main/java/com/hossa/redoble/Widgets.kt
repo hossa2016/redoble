@@ -129,10 +129,10 @@ object Widgets {
     fun playerViews(ctx: Context, wDp: Int, hDp: Int): RemoteViews {
         val th = Themes.widget(ctx)
         val v = RemoteViews(ctx.packageName, playerLayout(th.family))
-        val pad = RockWidget.rootPadDp(ctx, minOf(wDp, hDp))
-        RockWidget.rootBackground(ctx, v, th, minOf(wDp, hDp))
+        val pad = FullStyle.rootPadDp(ctx, minOf(wDp, hDp))
+        FullStyle.rootBackground(ctx, v, th, minOf(wDp, hDp))
         val wPx = (wDp * ctx.resources.displayMetrics.density).toInt()
-        RockWidget.tintCards(ctx, v, th, intArrayOf(R.id.ws, R.id.wm, R.id.wl))
+        FullStyle.tintCards(ctx, v, th, intArrayOf(R.id.ws, R.id.wm, R.id.wl))
         val fonts = Prefs.themeFonts(ctx)
         when {
             hDp < 120 -> Player.applyStandalone(ctx, v, 0, wPx, 44, fonts, showText = wDp >= 200)
@@ -206,8 +206,8 @@ object Widgets {
     fun appsViews(ctx: Context, id: Int, wDp: Int, hDp: Int, cfg: AwCfg = awCfg(ctx, id)): RemoteViews {
         val th = Themes.widget(ctx)
         val v = RemoteViews(ctx.packageName, appsLayout(th.family))
-        val pad = RockWidget.rootPadDp(ctx, minOf(wDp, hDp))
-        RockWidget.rootBackground(ctx, v, th, minOf(wDp, hDp))
+        val pad = FullStyle.rootPadDp(ctx, minOf(wDp, hDp))
+        FullStyle.rootBackground(ctx, v, th, minOf(wDp, hDp))
         val fonts = Prefs.themeFonts(ctx)
         val iw = wDp - 2 * pad; val ih = hDp - 2 * pad
         // Las columnas se cuentan con el ancho del widget (si no, un 2×4 quedaba en 1 columna);
@@ -284,7 +284,7 @@ object Widgets {
             v.setOnClickPendingIntent(PADS[i], PendingIntent.getActivity(ctx, id * 32 + i,
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }
-        RockWidget.tintCards(ctx, v, th, PADS + intArrayOf(R.id.aempty), HOLDERS)
+        FullStyle.tintCards(ctx, v, th, PADS + intArrayOf(R.id.aempty), HOLDERS)
         // Sin apps en el grupo: invitación a elegirlas
         v.setViewVisibility(R.id.aempty, if (apps.isEmpty()) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.aempty_txt, I18n.tr(ctx, "Toca para elegir tus apps"))   // el XML trae el texto en español
