@@ -57,6 +57,42 @@ object Layers {
         Layer("drop", "drop", size = 14),
     )
 
+    /**
+     * Plantillas: los diseños de los widgets de siempre, armados con capas, para partir de uno
+     * y cambiarlo a gusto. La primera es la plantilla base.
+     */
+    val PRESETS: List<Pair<String, () -> MutableList<Layer>>> = listOf(
+        "Reproductor de cristal" to { template() },
+        "Reproductor mínimo" to { mutableListOf(
+            Layer("glass", "glass", level = 0), Layer("cover", "cover"),
+            Layer("title", "text", data = "song", size = 16, bold = true),
+            Layer("artist", "text", data = "artist", size = 12, color = "ice"),
+            Layer("buttons", "buttons", style = "icons")) },
+        "Reloj" to { mutableListOf(
+            Layer("glass", "glass", level = 1),
+            Layer("time", "text", data = "time", size = 40, bold = true, align = "center"),
+            Layer("date", "text", data = "date", size = 14, color = "ice", align = "center"),
+            Layer("drop", "drop", size = 14)) },
+        "Reloj y música" to { mutableListOf(
+            Layer("glass", "glass", level = 1), Layer("cover", "cover", shape = "circle"),
+            Layer("time", "text", data = "time", size = 26, bold = true),
+            Layer("title", "text", data = "song", size = 14, bold = true),
+            Layer("artist", "text", data = "artist", size = 12, color = "ice"),
+            Layer("buttons", "buttons", style = "icons")) },
+        "Estado del día" to { mutableListOf(
+            Layer("glass", "glass", level = 1),
+            Layer("time", "text", data = "time", size = 28, bold = true),
+            Layer("date", "text", data = "date", size = 13, color = "ice"),
+            Layer("weather", "text", data = "weather", size = 13),
+            Layer("battery", "text", data = "battery", size = 13, color = "ice"),
+            Layer("drop", "drop", size = 12)) },
+        "Saludo" to { mutableListOf(
+            Layer("glass", "glass", level = 2),
+            Layer("hello", "text", data = "free", text = "", size = 24, bold = true, align = "center"),
+            Layer("date", "text", data = "date", size = 13, color = "ice", align = "center"),
+            Layer("weather", "text", data = "weather", size = 13, color = "cover", align = "center")) },
+    )
+
     fun name(ctx: Context, l: Layer): String = I18n.tr(ctx, if (l.kind == "text") DATA_NAME[l.data] ?: "Texto" else KIND_NAME[l.kind] ?: l.kind)
 
     // ------------------------------------------------------------------ JSON

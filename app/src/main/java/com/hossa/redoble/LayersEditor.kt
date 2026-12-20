@@ -133,6 +133,18 @@ internal fun MainActivity.layersPlate(): View {
             })
         }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+    // Partir de un diseño hecho
+    card.addView(ui.secondary("Elegir una plantilla").apply {
+        setOnClickListener {
+            ui.sheet("Plantillas", message = I18n.tr(this@layersPlate, "Reemplaza las capas por las de la plantilla; después puedes cambiar cada una."),
+                items = Layers.PRESETS.map { I18n.tr(this@layersPlate, it.first) }, onItem = { idx ->
+                    val n = Layers.PRESETS[idx].second()
+                    // La foto propia, si había, se conserva
+                    doc.firstOrNull { it.kind == "image" }?.let { n.add(minOf(1, n.size), it) }
+                    layerSel = null; save(n)
+                })
+        }
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     if (Layers.custom(this, c)) card.addView(ui.secondary(if (c != null) "Igual que las demás" else "Volver a la plantilla").apply {
         setOnClickListener { Layers.reset(this@layersPlate, c); layerSel = null; previewCache.remove("custom"); try { CustomWidget.updateAll(this@layersPlate) } catch (e: Exception) { ErrorLog.quiet(e, "LayersEditor.reset") }; build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })

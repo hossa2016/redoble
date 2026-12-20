@@ -84,4 +84,19 @@ class LayersTest {
         assertEquals("right", back.align)
         assertEquals("auto", Layers.fromJson("""[{"id":"t","kind":"text","align":"diagonal"}]""")!![0].align)
     }
+
+    /** Cada plantilla es válida, sobrevive al JSON y se dibuja en 4×2 y 2×2 (capturas en widget-shots). */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun presetsAreValidAndDraw() {
+        val out = java.io.File("build/outputs/widget-shots").apply { mkdirs() }
+        Layers.PRESETS.forEachIndexed { n, (name, make) ->
+            val doc = make()
+            assertEquals(name, doc, Layers.fromJson(Layers.toJson(doc)))
+            assertEquals("$name: ids únicos", doc.size, doc.map { it.id }.toSet().size)
+            for ((tag, sz) in listOf("4x2" to Kit.Size(290, 140, 870, 420), "2x2" to Kit.Size(140, 140, 420, 420))) {
+                val bmp = CustomWidget.draw(ctx, sz, doc, "Indians" to "Anthrax", true)
+                java.io.File(out, "preset-$n-$tag.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+    }
 }
