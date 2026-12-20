@@ -16,6 +16,9 @@ class PrismaApp : Application() {
         ErrorLog.app = applicationContext
         LiquidGlass.levelIndex = { Prefs.glassLevel(it) }   // el motor de vidrio vive en :core:common
         I18n.langPref = { Prefs.lang(it) }                  // las traducciones viven en :core:i18n
+        // Lo que suena vive en :feature:media; la app le dice cuál es su servicio y qué redibujar
+        NowPlaying.listener = MediaListener::class.java
+        NowPlaying.onArtLoaded = { RockWidget.requestUpdate(it, 100, playerOnly = true) }
         Plus.paywallOn = BuildConfig.PLUS_PAYWALL           // el cobro vive en :core:billing
         Catalog.loadCached(this)                            // escenas del catálogo de internet ya aceptadas
         val prev = Thread.getDefaultUncaughtExceptionHandler()
