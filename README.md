@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.26.0: Interfaz, paso 3: Inicio (pulso musical), Música (tu app de música) y Contenido (cambiar, renombrar o quitar un acceso) rehacen solo su tarjeta.
 - 19.25.0: Interfaz, paso 2: Estilo tiene su propio estado (StyleModel); cambiar de pestaña rehace solo su contenido y las pestañas, sin tocar la vista previa fija.
 - 19.24.0: Interfaz, paso 1: la pantalla de Widgets tiene su propio estado (WidgetsModel, ViewModel con StateFlow); cambiar el filtro, la copia o la capa rehace solo las tarjetas que dependen de eso. Corrige que elegir copia en Capas no actualizaba Aspecto.
 - 19.23.0: Reproductor, paso 5: la tarjeta del reproductor, la cabecera del Completo y los 15 archivos que preguntaban qué suena leen el estado compartido (NowPlaying.current*, currentController); los botones siguen en vivo.

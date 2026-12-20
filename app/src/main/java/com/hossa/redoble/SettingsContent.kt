@@ -214,7 +214,8 @@ internal fun MainActivity.setlistPlate(): View {
     return card
 }
 
-internal fun MainActivity.renameSlot(slot: Int, group: Int = 0) {
+/** Renombrar un acceso; [anchor] = una vista de su tarjeta (se rehace solo ella; sin ella, la pantalla). */
+internal fun MainActivity.renameSlot(slot: Int, group: Int = 0, anchor: View? = null) {
     val pkg = Prefs.app(this, slot, group)
     val original = Apps.label(this, pkg)
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -232,10 +233,10 @@ internal fun MainActivity.renameSlot(slot: Int, group: Int = 0) {
         "Guardar" to {
             val t = field.text.toString().trim()
             Prefs.setLabel(this, slot, if (t == original) null else t, group)
-            WidgetUpdates.updateAll(this); build()
+            WidgetUpdates.updateAll(this); if (anchor != null) refreshCard(anchor) else build()
         },
         "Usar el original" to {
-            Prefs.setLabel(this, slot, null, group); WidgetUpdates.updateAll(this); build()
+            Prefs.setLabel(this, slot, null, group); WidgetUpdates.updateAll(this); if (anchor != null) refreshCard(anchor) else build()
         }))
     field.requestFocus()
 }
@@ -244,6 +245,7 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
     val pkg = Prefs.app(this, i, group)
     val empty = pkg.isBlank()
     return LinearLayout(this).apply {
+        val row: View = this   // para rehacer solo su tarjeta al cambiar la app o el nombre
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         background = ui.rowBg()
@@ -263,7 +265,7 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
         val pick = {
             AppPicker(this@slotRow, ui, i, group) {
                 WidgetUpdates.updateAll(this@slotRow)
-                build()
+                refreshCard(row)
             }.show()
         }
         setOnClickListener {
@@ -271,7 +273,7 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
             ui.sheet(name, items = listOf("Cambiar app", "Renombrar", "Quitar del widget"), onItem = { which ->
                 when (which) {
                     0 -> pick()
-                    1 -> renameSlot(i, group)
+                    1 -> renameSlot(i, group, row)
                     else -> ui.sheet("¿Quitar $name?", "Las apps que siguen suben un lugar para no dejar huecos.",
                         actions = listOf("Quitar" to {
                             // Se corre todo un lugar hacia arriba (con sus nombres propios)
@@ -286,7 +288,7 @@ internal fun MainActivity.slotRow(i: Int, group: Int = 0, free: Int = 0): View {
                             }
                             Prefs.setApp(this@slotRow, last, "", group)
                             WidgetUpdates.updateAll(this@slotRow)  // también redibuja los widgets de Apps
-                            build()
+                            refreshCard(row)
                             toast("$name quitada del widget")
                         }))
                 }

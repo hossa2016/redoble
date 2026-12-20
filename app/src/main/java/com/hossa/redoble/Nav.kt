@@ -197,7 +197,8 @@ private fun MainActivity.musicPulse(): View? {
     if (!TourLog.enabled(this)) {
         // Sin historial no hay pulso: se invita una vez a activarlo (se puede descartar)
         if (Prefs.pulseDismissed(this)) return null
-        return ui.plateCard().apply {
+        val pulseCard = ui.plateCard()
+        return pulseCard.apply {
             addView(ui.text("Tu semana en música", ui.condSemi, 19f, Ui.HEAD))
             addView(ui.text("Activa «Recordar lo que escucho» y el domingo tendrás tu afiche.", ui.cond, 15f, Ui.DIM)
                 .apply { setPadding(0, ui.dp(4), 0, ui.dp(10)) })
@@ -210,9 +211,9 @@ private fun MainActivity.musicPulse(): View? {
                     // El «Listo» solo cuando de verdad se guarda (con la música conectada)
                     if (music) toast("Listo: desde hoy se guarda lo que escuchas. Tu primer afiche, el domingo.")
                     else { toast("Da acceso a la música y empezamos a guardar lo que escuchas."); askNotificationAccess(ui) }
-                    build()
+                    swapPulse(pulseCard)
                 } })
-                addView(ui.textButton("Ahora no").apply { setOnClickListener { Prefs.setPulseDismissed(this@musicPulse, true); build() } },
+                addView(ui.textButton("Ahora no").apply { setOnClickListener { Prefs.setPulseDismissed(this@musicPulse, true); swapPulse(pulseCard) } },
                     LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(8) })
             })
         }
@@ -686,3 +687,11 @@ internal fun MainActivity.observeWidgetsState() {
 
 /** Anota la tarjeta [card] bajo [key] para que [observeWidgetsState] la rehaga sola. */
 internal fun MainActivity.stateCard(key: String, card: View): View { stateCards[key] = java.lang.ref.WeakReference(card); return card }
+
+/** Cambia la tarjeta del pulso musical en Inicio por la que toca ahora (o la quita), sin rehacer Inicio. */
+private fun MainActivity.swapPulse(old: View) {
+    val parent = old.parent as? android.view.ViewGroup ?: run { build(); return }
+    val i = parent.indexOfChild(old)
+    parent.removeViewAt(i)
+    musicPulse()?.let { fresh -> I18n.translateTree(this, fresh); parent.addView(fresh, i) }
+}

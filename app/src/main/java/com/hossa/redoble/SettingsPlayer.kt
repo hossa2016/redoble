@@ -60,7 +60,7 @@ internal fun MainActivity.playerPlate(): View {
         addView(ui.text("Cambiar", ui.cond, 15f, ui.accentText))
         addView(ui.text("›", ui.condLight, 22f, Ui.MUTED).apply { setPadding(ui.dp(8), 0, 0, ui.dp(2)) })
         contentDescription = "Tu app de música: $favName. Cambiar"
-        setOnClickListener { pickMusicApp() }
+        setOnClickListener { v -> pickMusicApp(v) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
 
     // Dónde va en el widget
@@ -100,7 +100,8 @@ internal fun MainActivity.playerPlate(): View {
 }
 
 /** Lista de apps instaladas para elegir tu app de música. */
-internal fun MainActivity.pickMusicApp() {
+/** [anchor] = una vista de la tarjeta que muestra la app (se rehace solo ella). */
+internal fun MainActivity.pickMusicApp(anchor: View? = null) {
     io.execute {
         val all = Apps.launchable(this)
         // Las que reproducen música primero (RockPlay arriba si está), después las demás
@@ -113,7 +114,7 @@ internal fun MainActivity.pickMusicApp() {
             ui.sheet("Tu app de música", items = apps.map { (if (it.pkg in music || it.pkg == Player.DEFAULT_MUSIC_APP) "♪  " else "") + it.label }, onItem = { i ->
                 Prefs.setMusicApp(this, apps[i].pkg); NowPlaying.refresh(this)
                 Player.updateAll(this)
-                build()
+                if (anchor != null) refreshCard(anchor) else build()
             })
         }
     }
