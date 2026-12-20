@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.13.1: Mi widget: las capas se reordenan arrastrando desde ≡ (con TalkBack: Subir/Bajar) y cada texto tiene alineación (automática, izquierda, centro, derecha).
 - 19.13.0: Mi widget: capa «Imagen propia» (una foto tuya de fondo, con tres niveles de oscurecido, o en lugar de la carátula). Se elige con el selector de fotos del sistema, sin permisos.
 - 19.12.1: Mi widget: en tamaños altos el texto ya no crece sin límite (se ajusta también al ancho) y la gota tiene tope.
 - 19.12.0: «Mi widget», el primer widget por capas. En su ficha eliges qué lleva (vidrio, carátula, canción, artista, hora, fecha, batería, clima, un texto tuyo, barra, botones y gota), en qué orden y cómo se ve cada capa (dato, peso, color, tamaño, intensidad, forma). Cada copia puede tener sus capas, y viajan en el código para compartir y en la copia de seguridad. Los otros 20 widgets no cambian.

@@ -139,11 +139,18 @@ class CustomWidget : CanvasWidget() {
                         if (y + fs > limit + fs * 0.2f) continue   // no cabe: no se monta sobre los botones
                         val col = when (l.color) { "ice" -> 0xFFB9D4EC.toInt(); "cover" -> ColorUtils.blendARGB(acc, Color.WHITE, 0.25f); else -> Color.WHITE }
                         val tp = font(ctx, l.bold, fs, col)
-                        if (compact) tp.textAlign = Paint.Align.CENTER
+                        // Alineación: «auto» centra en los tamaños altos y alinea a la izquierda en los anchos
+                        val colLeft = if (compact) rect.left + pad else tx
+                        val (al, ax) = when (if (l.align == "auto") (if (compact) "center" else "left") else l.align) {
+                            "center" -> Paint.Align.CENTER to colLeft + tw / 2
+                            "right" -> Paint.Align.RIGHT to colLeft + tw
+                            else -> Paint.Align.LEFT to colLeft
+                        }
+                        tp.textAlign = al
                         val s = Layers.value(ctx, l, track)
                         Kit.fit(tp, s, fs, tw, fs * 0.75f)
                         y += tp.textSize * 1.12f
-                        c.drawText(Kit.ellipsize(tp, s, tw), tx, y - tp.textSize * 0.2f, tp)
+                        c.drawText(Kit.ellipsize(tp, s, tw), ax, y - tp.textSize * 0.2f, tp)
                         y += tp.textSize * 0.12f
                     }
                     "progress" -> {

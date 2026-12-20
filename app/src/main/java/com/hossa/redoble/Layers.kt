@@ -25,6 +25,7 @@ data class Layer(
     var level: Int = 1,             // glass: 0 Sutil, 1 Marcado, 2 Extremo · image: oscurecer 0 poco, 1 medio, 2 mucho
     var shape: String = "round",    // cover: round, circle · image: back (fondo), cover (en lugar de la carátula)
     var style: String = "pills",    // buttons: pills, icons
+    var align: String = "auto",     // text: auto (según el tamaño), left, center, right
 )
 
 object Layers {
@@ -38,6 +39,12 @@ object Layers {
     val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop", "image")
     private val IMG_NAME = Regex("^img_[a-z0-9]{1,14}\\.jpg$")
     const val MAX_LAYERS = 14
+    val ALIGNS = listOf("auto", "left", "center", "right")
+
+    /** Mueve la capa de [from] a [to] (para arrastrar en la lista). */
+    fun move(list: List<Layer>, from: Int, to: Int): MutableList<Layer> = list.toMutableList().apply {
+        if (from in indices) add(to.coerceIn(0, size - 1), removeAt(from))
+    }
 
     /** La plantilla: el reproductor de vidrio, capa por capa. */
     fun template(): MutableList<Layer> = mutableListOf(
@@ -57,7 +64,7 @@ object Layers {
     fun toJson(list: List<Layer>): String = JSONArray().apply {
         list.forEach { l ->
             put(JSONObject().put("id", l.id).put("kind", l.kind).put("visible", l.visible).put("data", l.data).put("text", l.text)
-                .put("size", l.size).put("bold", l.bold).put("color", l.color).put("level", l.level).put("shape", l.shape).put("style", l.style))
+                .put("size", l.size).put("bold", l.bold).put("color", l.color).put("level", l.level).put("shape", l.shape).put("style", l.style).put("align", l.align))
         }
     }.toString()
 
@@ -83,7 +90,8 @@ object Layers {
                     o.optInt("level", 1).coerceIn(0, 2),
                     if (img) o.optString("shape").takeIf { it in setOf("back", "cover") } ?: "back"
                     else o.optString("shape", "round").takeIf { it in setOf("round", "circle") } ?: "round",
-                    o.optString("style", "pills").takeIf { it in setOf("pills", "icons") } ?: "pills")
+                    o.optString("style", "pills").takeIf { it in setOf("pills", "icons") } ?: "pills",
+                    o.optString("align", "auto").takeIf { it in ALIGNS } ?: "auto")
             }
             out
         } catch (e: Exception) { null }

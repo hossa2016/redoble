@@ -74,4 +74,14 @@ class LayersTest {
         assertTrue("Se ve la foto de fondo", android.graphics.Color.blue(with) > android.graphics.Color.blue(without) + 20)
         Layers.save(ctx, doc, 7); Layers.forget(ctx, 7)
     }
+
+    @Test fun moveAndAlign() {
+        val doc = Layers.template()
+        val moved = Layers.move(doc, 3, 1)   // el artista sube hasta debajo del vidrio
+        assertEquals("artist", moved[1].id); assertEquals(doc.size, moved.size)
+        assertEquals("Fuera de rango no rompe", doc.size, Layers.move(doc, 0, 99).size)
+        val back = Layers.fromJson(Layers.toJson(listOf(Layer("t", "text", data = "time", align = "right"))))!![0]
+        assertEquals("right", back.align)
+        assertEquals("auto", Layers.fromJson("""[{"id":"t","kind":"text","align":"diagonal"}]""")!![0].align)
+    }
 }

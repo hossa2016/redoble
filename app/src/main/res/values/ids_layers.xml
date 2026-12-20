@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- «Mi widget»: acciones de TalkBack para reordenar capas -->
+    <item name="a11y_up" type="id" />
+    <item name="a11y_down" type="id" />
+</resources>

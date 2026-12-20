@@ -16,7 +16,7 @@ internal fun MainActivity.layersPlate(): View {
     val c: Int? = lookCopy.takeIf { it >= 0 }
     val doc = Layers.load(this, c)
     card.addView(ui.sectionTitle("Capas", if (Layers.custom(this, c)) "A tu gusto" else "Plantilla"))
-    card.addView(ui.note("Toca una capa para cambiarla. El ojo la oculta y la flecha la sube: los textos se ordenan como en esta lista."))
+    card.addView(ui.note("Toca una capa para cambiarla. Arrástrala desde ≡ para cambiar el orden (los textos se dibujan como en esta lista). El ojo la oculta."))
 
     // Varias copias: a cuál aplicar
     if (copies.size > 1) {
@@ -38,7 +38,8 @@ internal fun MainActivity.layersPlate(): View {
         build()   // la ficha entera: así también se redibuja la vista previa de arriba
     }
 
-    // La lista
+    // La lista (las filas se guardan para saber adónde cae una capa arrastrada)
+    val rows = ArrayList<View>()
     doc.forEachIndexed { i, l ->
         val name = Layers.name(this, l)
         val sub = if (!l.visible) I18n.tr(this, "Oculta") else when (l.kind) {
@@ -67,13 +68,45 @@ internal fun MainActivity.layersPlate(): View {
             gravity = Gravity.CENTER; isClickable = true; contentDescription = desc; background = ui.rowBg(false)
             setOnClickListener { act() }
         }
-        if (i > 0) row.addView(icon("↑", I18n.tr(this, "Subir {}").replace("{}", name)) {
-            val n = doc.toMutableList(); val t = n[i - 1]; n[i - 1] = n[i]; n[i] = t; save(n)
+        // Asa para arrastrar: mantén y mueve arriba o abajo. Con TalkBack: acciones «Subir» y «Bajar».
+        row.addView(icon("≡", I18n.tr(this, "Mover {}").replace("{}", name)) {}.apply {
+            var startY = 0f; var dragging = false
+            setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> { startY = e.rawY; dragging = true
+                        v.parent.requestDisallowInterceptTouchEvent(true)   // que la página no se desplace
+                        row.elevation = ui.dp(6).toFloat(); row.alpha = 0.9f; true }
+                    android.view.MotionEvent.ACTION_MOVE -> { if (dragging) row.translationY = e.rawY - startY; true }
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                        dragging = false
+                        val mid = row.top + row.translationY + row.height / 2f
+                        row.translationY = 0f; row.elevation = 0f
+                        // Cae en el lugar de la fila cuyo centro queda más cerca
+                        val to = rows.indices.minByOrNull { j -> kotlin.math.abs(rows[j].top + rows[j].height / 2f - mid) } ?: i
+                        if (e.actionMasked == android.view.MotionEvent.ACTION_UP && to != i) save(Layers.move(doc, i, to)) else row.alpha = if (l.visible) 1f else 0.6f
+                        if (e.actionMasked == android.view.MotionEvent.ACTION_UP && to == i) v.performClick()
+                        true
+                    }
+                    else -> false
+                }
+            }
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    if (i > 0) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.a11y_up, I18n.tr(this@layersPlate, "Subir")))
+                    if (i < doc.size - 1) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.a11y_down, I18n.tr(this@layersPlate, "Bajar")))
+                }
+                override fun performAccessibilityAction(host: View, action: Int, args: android.os.Bundle?): Boolean = when (action) {
+                    R.id.a11y_up -> { save(Layers.move(doc, i, i - 1)); true }
+                    R.id.a11y_down -> { save(Layers.move(doc, i, i + 1)); true }
+                    else -> super.performAccessibilityAction(host, action, args)
+                }
+            }
         }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
         row.addView(icon(if (l.visible) "◉" else "○", I18n.tr(this, if (l.visible) "Ocultar {}" else "Mostrar {}").replace("{}", name)) {
             l.visible = !l.visible; save(doc)
         }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
-        card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+        card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) }); rows += row
 
         // Ajustes de la capa elegida, justo debajo
         if (on) card.addView(layerSettings(l, doc) { save(it) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4); bottomMargin = ui.dp(6) })
@@ -140,6 +173,7 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
                 }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
             group("PESO", listOf("Normal" to !l.bold, "Negrita" to l.bold)) { l.bold = it == 1 }
+            group("ALINEACIÓN", listOf("Automática", "Izquierda", "Centro", "Derecha").mapIndexed { i, n -> n to (l.align == Layers.ALIGNS[i]) }) { l.align = Layers.ALIGNS[it] }
             group("COLOR", listOf("Blanco" to (l.color == "white"), "Hielo" to (l.color == "ice"), "Carátula" to (l.color == "cover"))) { l.color = listOf("white", "ice", "cover")[it] }
             sizeRow(box, l.size, 8, 34) { l.size = it; save(doc) }
         }
