@@ -24,7 +24,7 @@ object WidgetUpdates {
     fun updateAllSync(ctx: Context) = Draw.sync(ctx, "redibujar todo (worker)") { updateAllNow(ctx) }
 
     @Synchronized
-    private fun updateAllNow(ctx: Context) {
+    internal fun updateAllNow(ctx: Context) {
         RockWidget.forgetPlayerSig()
         val mgr = AppWidgetManager.getInstance(ctx)
         var ok = false; var any = false

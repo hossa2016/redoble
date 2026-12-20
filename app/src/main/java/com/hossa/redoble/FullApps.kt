@@ -2,6 +2,7 @@ package com.hossa.redoble
 
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.os.Build
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -18,11 +19,11 @@ internal object FullApps {
     // Con 3 por fila, los lugares 6 y 7 se ocultan y los demás se reparten el ancho.
     private val ORDER3 = intArrayOf(0, 1, 2, 3, 4, 5)
     private val ORDER4 = intArrayOf(0, 1, 2, 6, 3, 4, 5, 7)
-    private val PADS = intArrayOf(R.id.pad0, R.id.pad1, R.id.pad2, R.id.pad3, R.id.pad4, R.id.pad5, R.id.pad6, R.id.pad7)
+    val PADS = intArrayOf(R.id.pad0, R.id.pad1, R.id.pad2, R.id.pad3, R.id.pad4, R.id.pad5, R.id.pad6, R.id.pad7)
     private val NUMS = intArrayOf(R.id.num0, R.id.num1, R.id.num2, R.id.num3, R.id.num4, R.id.num5, R.id.num6, R.id.num7)
     private val ICONS = intArrayOf(R.id.icon0, R.id.icon1, R.id.icon2, R.id.icon3, R.id.icon4, R.id.icon5, R.id.icon6, R.id.icon7)
     private val LABEL_BMPS = intArrayOf(R.id.label0_bmp, R.id.label1_bmp, R.id.label2_bmp, R.id.label3_bmp, R.id.label4_bmp, R.id.label5_bmp, R.id.label6_bmp, R.id.label7_bmp)
-    private val LABELS = intArrayOf(R.id.label0, R.id.label1, R.id.label2, R.id.label3, R.id.label4, R.id.label5, R.id.label6, R.id.label7)
+    val LABELS = intArrayOf(R.id.label0, R.id.label1, R.id.label2, R.id.label3, R.id.label4, R.id.label5, R.id.label6, R.id.label7)
 
     /** Accesos a apps (una o dos filas según la distribución y la música). */
     fun section(ctx: Context, v: RemoteViews, th: Theme, W: Int, playing: Boolean, fonts: Boolean, hDp: Int = 0) {

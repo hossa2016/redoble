@@ -331,7 +331,7 @@ class RockWidget : PrismaProvider() {
                     val v = RemoteViews(ctx.packageName, th.layout)
                     val playing = Player.apply(ctx, v, Prefs.themeFonts(ctx), widthPx(ctx, mgr, id),
                         tall = Widgets.sizeDp(ctx, mgr, id).let { (w, h) -> tallFull(ctx, h, w) })
-                    if (playing != Prefs.lastPlaying(ctx)) { updateAllNow(ctx); lastPlayerSig = Player.signature(ctx); return }
+                    if (playing != Prefs.lastPlaying(ctx)) { WidgetUpdates.updateAllNow(ctx); lastPlayerSig = Player.signature(ctx); return }
                     mgr.partiallyUpdateAppWidget(id, v)
                 } catch (e: Exception) { failed = true; ErrorLog.soft(ctx, e, "reproductor") }
             }
@@ -571,7 +571,7 @@ class RockWidget : PrismaProvider() {
         private fun applyBackground(ctx: Context, v: RemoteViews, th: Theme) {
             rootBackground(ctx, v, th)
             textColors(ctx, v, th)
-            tintCards(ctx, v, th, PADS + intArrayOf(R.id.player, R.id.player_c, R.id.empty))
+            tintCards(ctx, v, th, FullApps.PADS + intArrayOf(R.id.player, R.id.player_c, R.id.empty))
         }
 
         /** Solo el fondo (lo usan también las piezas sueltas, como el widget de Apps). */
@@ -627,7 +627,7 @@ class RockWidget : PrismaProvider() {
             // Si el texto cambió (fondo claro/oscuro), también la letra del sistema
             if (th.head != Themes.current(ctx).head) {
                 for (id in intArrayOf(R.id.hh, R.id.mm, R.id.wx_now, R.id.batt_txt, R.id.pc_title, R.id.player_title,
-                        R.id.setlist_title, R.id.day_txt, R.id.empty_txt) + LABELS) v.setTextColor(id, th.head)
+                        R.id.setlist_title, R.id.day_txt, R.id.empty_txt) + FullApps.LABELS) v.setTextColor(id, th.head)
                 for (id in intArrayOf(R.id.date, R.id.wx_tomorrow, R.id.pc_artist, R.id.player_artist, R.id.count)) v.setTextColor(id, th.dim)
             }
         }
