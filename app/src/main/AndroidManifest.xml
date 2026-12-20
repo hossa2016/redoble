@@ -163,6 +163,17 @@
                 android:resource="@xml/widget_glassplayer_info" />
         </receiver>
         <receiver
+            android:name=".CustomWidget"
+            android:exported="true"
+            android:label="@string/w_custom">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_custom_info" />
+        </receiver>
+        <receiver
             android:name=".DropsDockWidget"
             android:exported="true"
             android:label="@string/w_drops">

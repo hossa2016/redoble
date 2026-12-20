@@ -48,7 +48,9 @@ object Kit {
         BandWidget::class.java, GoldenWidget::class.java, SleepWidget::class.java,
         // Vidrio líquido (19.11)
         LensClockWidget::class.java, VialBatteryWidget::class.java, BubbleWeatherWidget::class.java,
-        GlassPlayerWidget::class.java, DropsDockWidget::class.java)
+        GlassPlayerWidget::class.java, DropsDockWidget::class.java,
+        // Por capas (19.12)
+        CustomWidget::class.java)
 
     fun ids(ctx: Context, cls: Class<*>): IntArray = try {
         AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, cls))

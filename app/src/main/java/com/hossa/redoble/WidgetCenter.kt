@@ -71,6 +71,9 @@ object WidgetCatalog {
             BubbleWeatherWidget::class.java, R.layout.preview_bubble, listOf("ciudad")),
         Kind("glassplayer", "Reproductor de cristal", "La carátula bajo un cristal y botones de vidrio.", "4×2", setOf("musica"),
             GlassPlayerWidget::class.java, R.layout.preview_glassplayer, listOf("musica")),
+        Kind("custom", "Mi widget", "Tu propio widget, armado por capas.", "4×2", setOf("musica", "hora", "util"),
+            CustomWidget::class.java, R.layout.preview_custom, listOf("musica"),
+            "Elige qué capas lleva (carátula, canción, artista, hora, fecha, batería, clima o un texto tuyo), en qué orden y cómo se ven."),
         Kind("drops", "Accesos en gotas", "Tus apps, cada una en una gota de vidrio.", "4×1", setOf("util"),
             DropsDockWidget::class.java, R.layout.preview_drops, emptyList(),
             "Muestra las primeras apps de tu lista de Apps (Widgets › Apps). Estíralo para que quepan más: hasta 6 por fila y 4 filas (20 apps); angosto, van 2 por fila. Toca una gota con «+» para elegir su app."))
@@ -321,6 +324,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "apps" -> { if (on) col.addView(plate { appsWidgetsPlate() }); col.addView(plate { setlistPlate() }); col.addView(plate { iconStylePlate() }) }
         "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(plate { playerPlate() }) }
         "week" -> col.addView(plate { weekPlate() })
+        "custom" -> col.addView(plate { layersPlate() })
         else -> {}
     }
     // Su aspecto (opacidad y esquinas) para los widgets que lo admiten

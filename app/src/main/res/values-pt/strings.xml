@@ -48,6 +48,8 @@
     <string name="w_bubble_desc">O clima dentro de uma bolha de vidro iridescente.</string>
     <string name="w_glassplayer">Prisma · Player de cristal</string>
     <string name="w_glassplayer_desc">A música com a capa sob um cristal e botões de vidro.</string>
+    <string name="w_custom">Prisma · Meu widget</string>
+    <string name="w_custom_desc">Seu próprio widget, montado em camadas: capa, música, hora, bateria, clima e mais.</string>
     <string name="w_drops">Prisma · Atalhos em gotas</string>
     <string name="w_drops_desc">Quatro apps, cada um dentro de uma gota de vidro.</string>
 </resources>

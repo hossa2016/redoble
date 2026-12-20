@@ -49,6 +49,8 @@
     <string name="w_bubble_desc">The weather inside an iridescent glass bubble.</string>
     <string name="w_glassplayer">Prisma · Glass player</string>
     <string name="w_glassplayer_desc">The song with its cover under glass and glass buttons.</string>
+    <string name="w_custom">Prisma · My widget</string>
+    <string name="w_custom_desc">Your own widget, built layer by layer: cover, song, time, battery, weather and more.</string>
     <string name="w_drops">Prisma · Drop shortcuts</string>
     <string name="w_drops_desc">Four apps, each inside a glass drop.</string>
 </resources>

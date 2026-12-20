@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.hossa.redoble.LookConfig"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:minWidth="180dp"
+    android:minHeight="80dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:maxResizeWidth="640dp"
+    android:maxResizeHeight="560dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_canvas_hot"
+    android:previewLayout="@layout/preview_custom"
+    android:description="@string/w_custom_desc"
+    android:widgetCategory="home_screen" />

@@ -68,6 +68,8 @@ class MainActivity : AppCompatActivity() {
     internal var previewPick: String? = null
     /** Copia del widget cuyo aspecto se edita en la ficha (-1 = todas). */
     internal var lookCopy = -1
+    /** Capa elegida en el editor de «Mi widget». */
+    internal var layerSel: String? = null
     internal var cityField: android.widget.EditText? = null
     internal var citySave: (() -> Unit)? = null
     internal var styleTab = "estilo"

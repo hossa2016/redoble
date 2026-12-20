@@ -1,0 +1,181 @@
+package com.hossa.redoble
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
+import com.hossa.redoble.designsystem.R as DsR
+
+/** «Mi widget»: dibuja las capas de [Layers] (en el orden de la lista; ocultas no se dibujan). */
+class CustomWidget : CanvasWidget() {
+    /** Al quitar una copia: se borran su aspecto y sus capas propias. */
+    override fun onDeleted(ctx: Context, ids: IntArray) { super.onDeleted(ctx, ids); ids.forEach { Layers.forget(ctx, it) } }
+
+    override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        val sz = Kit.size(ctx, mgr, id, 280, 150)
+        val doc = Layers.load(ctx, id)
+        val track = Player.nowTrack(ctx)
+        val playing = Player.playingNow(ctx)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing))
+        val withButtons = doc.any { it.kind == "buttons" && it.visible }
+        Kit.hot(v, Kit.musicApp(ctx, 760), if (withButtons) listOf(
+            Kit.action(ctx, 761, Player.ACTION_PREV), Kit.action(ctx, 762, Player.ACTION_PLAY_PAUSE), Kit.action(ctx, 763, Player.ACTION_NEXT)) else emptyList())
+        // TalkBack: lo que dicen los textos visibles, y los botones
+        val said = doc.filter { it.visible && it.kind == "text" }.joinToString(", ") { Layers.value(ctx, it, track) }
+        v.setContentDescription(R.id.hot_top, said.ifBlank { I18n.tr(ctx, "Mi widget") })
+        if (withButtons) {
+            v.setContentDescription(R.id.hot0, I18n.tr(ctx, "Anterior"))
+            v.setContentDescription(R.id.hot1, I18n.tr(ctx, if (playing) "Pausa" else "Reproducir"))
+            v.setContentDescription(R.id.hot2, I18n.tr(ctx, "Siguiente"))
+        }
+        Kit.push(mgr, id, v)
+    }
+
+    companion object {
+        fun updateAll(ctx: Context) = Kit.update(ctx, CustomWidget::class.java)
+
+        /** Cada minuto: solo si alguna copia muestra la hora (o la fecha, al cambiar el día). */
+        fun minute(ctx: Context) {
+            val ids = Kit.ids(ctx, CustomWidget::class.java); if (ids.isEmpty()) return
+            val midnight = java.util.Calendar.getInstance().let { it.get(java.util.Calendar.HOUR_OF_DAY) == 0 && it.get(java.util.Calendar.MINUTE) == 0 }
+            if (Layers.shows(ctx, "time", ids) || (midnight && Layers.shows(ctx, "date", ids))) updateAll(ctx)
+        }
+
+        /** Al cambiar la batería, solo si alguna copia la muestra. */
+        @Volatile private var lastBattery = -1
+        fun battery(ctx: Context) {
+            val ids = Kit.ids(ctx, CustomWidget::class.java); if (ids.isEmpty()) return
+            val lv = BatteryMonitor.level(ctx); if (lv == lastBattery) return
+            lastBattery = lv
+            if (Layers.shows(ctx, "battery", ids)) updateAll(ctx)
+        }
+
+        private fun font(ctx: Context, bold: Boolean, size: Float, color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Kit.font(ctx, if (bold) DsR.font.inter_semibold else DsR.font.inter_medium)
+            textSize = size; this.color = color
+            setShadowLayer(size * 0.2f, 0f, size * 0.05f, Color.argb(200, 0, 0, 20))
+        }
+
+        fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean): Bitmap {
+            val glass = doc.firstOrNull { it.kind == "glass" && it.visible }
+            val lv = LiquidGlass.LEVELS[(glass?.level ?: 1).coerceIn(0, 2)]
+            val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6, lvl = lv)
+                else Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888).let { b -> Triple(b, Canvas(b), RectF(0f, 0f, sz.w.toFloat(), sz.h.toFloat())) }
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            // Escala: los tamaños de las capas están pensados para un widget de 4×2 (alto de referencia 168)
+            val k = rect.height() / 168f
+            val compact = rect.width() < rect.height() * 1.7f
+            val pad = if (compact) minOf(rect.width(), rect.height()) * 0.08f else rect.height() * 0.1f
+            val art = if (track != null) Player.nowArt(ctx)?.takeIf { !it.isRecycled } else null
+            val acc = art?.let { Player.coverAccent(it, false) } ?: 0xFFB9D4EC.toInt()
+            val buttons = doc.firstOrNull { it.kind == "buttons" && it.visible }
+            val third = rect.width() / 3f
+            val ph = if (compact) minOf(rect.height() * 0.19f, third * 0.78f) else minOf(rect.height() * 0.27f, third * 0.7f)
+            val buttonsTop = if (buttons != null) (if (compact) rect.bottom - pad - ph else rect.top + rect.height() * 0.77f - ph / 2) else rect.bottom - pad
+
+            // Carátula
+            val coverL = doc.firstOrNull { it.kind == "cover" && it.visible }
+            var cover: RectF? = null
+            if (coverL != null) {
+                val cs = if (compact) minOf(rect.height() * 0.36f, rect.width() - pad * 2) else rect.height() * 0.46f
+                val cl = if (compact) rect.centerX() - cs / 2 else rect.left + pad
+                val r = RectF(cl, rect.top + pad, cl + cs, rect.top + pad + cs); cover = r
+                val cr = if (coverL.shape == "circle") cs / 2 else cs * 0.28f
+                val path = Path().apply { addRoundRect(r, cr, cr, Path.Direction.CW) }
+                c.save(); c.clipPath(path)
+                if (art != null) {
+                    val kk = maxOf(cs / art.width, cs / art.height); val dw = art.width * kk; val dh = art.height * kk
+                    c.drawBitmap(art, null, RectF(r.centerX() - dw / 2, r.centerY() - dh / 2, r.centerX() + dw / 2, r.centerY() + dh / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+                } else {
+                    p.shader = RadialGradient(r.left + cs * 0.7f, r.top + cs * 0.3f, cs, intArrayOf(0xFFFFB86B.toInt(), 0xFFE0455F.toInt(), 0xFF4A1F6B.toInt()), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+                    c.drawRect(r, p); p.shader = null
+                }
+                p.shader = LinearGradient(0f, r.top, 0f, r.top + cs * 0.5f, Color.argb(95, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                c.drawOval(RectF(r.left - cs * 0.15f, r.top - cs * 0.35f, r.right + cs * 0.1f, r.top + cs * 0.42f), p); p.shader = null
+                c.restore()
+                p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, cs * 0.02f); p.color = Color.argb(minOf(255, lv.rim), 255, 255, 255)
+                c.drawPath(path, p); p.style = Paint.Style.FILL
+            }
+
+            // Columna de textos y barra, en el orden de la lista
+            val tx = if (compact || cover == null) (if (compact) rect.centerX() else rect.left + pad) else cover.right + pad * 0.9f
+            val tw = if (compact) rect.width() - pad * 2 else rect.right - pad - (if (cover == null) rect.left + pad else tx)
+            var y = if (compact && cover != null) cover.bottom + pad * 0.6f else rect.top + pad
+            val limit = buttonsTop - pad * 0.3f
+            for (l in doc) {
+                if (!l.visible) continue
+                when (l.kind) {
+                    "text" -> {
+                        val fs = l.size * k
+                        if (y + fs > limit + fs * 0.2f) continue   // no cabe: no se monta sobre los botones
+                        val col = when (l.color) { "ice" -> 0xFFB9D4EC.toInt(); "cover" -> ColorUtils.blendARGB(acc, Color.WHITE, 0.25f); else -> Color.WHITE }
+                        val tp = font(ctx, l.bold, fs, col)
+                        if (compact) tp.textAlign = Paint.Align.CENTER
+                        val s = Layers.value(ctx, l, track)
+                        Kit.fit(tp, s, fs, tw, fs * 0.75f)
+                        y += tp.textSize * 1.12f
+                        c.drawText(Kit.ellipsize(tp, s, tw), tx, y - tp.textSize * 0.2f, tp)
+                        y += tp.textSize * 0.12f
+                    }
+                    "progress" -> {
+                        val th = rect.height() * 0.054f
+                        if (y + th * 2 > limit + th) continue
+                        y += th * 0.6f
+                        val left = if (compact) rect.left + pad else tx
+                        val tube = RectF(left, y, left + tw, y + th)
+                        p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
+                        val prog = Player.nowProgress(ctx)
+                        if (prog > 0f) {
+                            val fc = if (l.color == "ice") 0xFFB9D4EC.toInt() else acc
+                            p.color = Color.WHITE
+                            p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(ColorUtils.blendARGB(fc, Color.WHITE, 0.55f), fc,
+                                ColorUtils.blendARGB(fc, Color.BLACK, 0.35f)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+                            c.drawRoundRect(RectF(tube.left, tube.top, tube.left + maxOf(th, tube.width() * prog), tube.bottom), th, th, p); p.shader = null
+                        }
+                        p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, th * 0.1f); p.color = Color.argb(150, 255, 255, 255)
+                        c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
+                        y += th * 1.6f
+                    }
+                }
+            }
+
+            // Botones: uno en el centro de cada tercio (las zonas táctiles son esos tercios)
+            if (buttons != null) {
+                val cyB = buttonsTop + ph / 2
+                for (i in 0..2) {
+                    val bx = rect.left + rect.width() * (i + 0.5f) / 3f
+                    val pw = minOf(if (i == 1) ph * 1.6f else ph * 1.2f, third * (if (i == 1) 0.9f else 0.82f))
+                    if (buttons.style == "pills") LiquidGlass.body(c, RectF(bx - pw / 2, cyB - ph / 2, bx + pw / 2, cyB + ph / 2), ph / 2, LiquidGlass.INK_BASE, lv)
+                    p.color = Color.WHITE
+                    val s = ph * (if (buttons.style == "pills") 0.22f else 0.3f)
+                    when (i) {
+                        0 -> { c.drawPath(Path().apply { moveTo(bx + s * 0.8f, cyB - s); lineTo(bx - s * 0.4f, cyB); lineTo(bx + s * 0.8f, cyB + s); close() }, p)
+                            c.drawRect(bx - s * 0.85f, cyB - s, bx - s * 0.55f, cyB + s, p) }
+                        1 -> if (playing) { c.drawRoundRect(RectF(bx - s * 0.8f, cyB - s, bx - s * 0.3f, cyB + s), s * 0.15f, s * 0.15f, p)
+                            c.drawRoundRect(RectF(bx + s * 0.3f, cyB - s, bx + s * 0.8f, cyB + s), s * 0.15f, s * 0.15f, p) }
+                            else c.drawPath(Path().apply { moveTo(bx - s * 0.6f, cyB - s * 1.05f); lineTo(bx + s * 1.0f, cyB); lineTo(bx - s * 0.6f, cyB + s * 1.05f); close() }, p)
+                        else -> { c.drawPath(Path().apply { moveTo(bx - s * 0.8f, cyB - s); lineTo(bx + s * 0.4f, cyB); lineTo(bx - s * 0.8f, cyB + s); close() }, p)
+                            c.drawRect(bx + s * 0.55f, cyB - s, bx + s * 0.85f, cyB + s, p) }
+                    }
+                }
+            }
+
+            // Gota
+            doc.firstOrNull { it.kind == "drop" && it.visible }?.let { d ->
+                val rad = d.size * k / 2f
+                LiquidGlass.drop(c, rect.right - pad * 0.6f - rad, rect.top + pad * 0.6f + rad, rad)
+            }
+            return out
+        }
+    }
+}
