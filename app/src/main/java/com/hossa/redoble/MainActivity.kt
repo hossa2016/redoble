@@ -562,7 +562,7 @@ class MainActivity : AppCompatActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.BOTTOM
                 addView(brand)
-                addView(ui.text("WIDGETS", ui.condSemi, 14f, Ui.MUTED, 0.2f).apply { setPadding(ui.dp(8), 0, 0, ui.dp(7)) })
+                addView(ui.text("WIDGETS", ui.condSemi, 14f, Ui.MUTED, 0.2f).apply { setPadding(ui.dp(8), 0, 0, ui.dp(8)) })
             })
             // Estado en un chip pequeño bajo el logo (secundario, no compite con la marca)
             val active = RockWidget.hasWidgets(this@MainActivity)
@@ -641,9 +641,9 @@ class MainActivity : AppCompatActivity() {
         val bottom = ViewCompat.getRootWindowInsets(host)?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
         host.addView(pill, android.widget.FrameLayout.LayoutParams(-2, -2,
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = bottom + ui.dp(24) + (navBar?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0); marginStart = ui.dp(24); marginEnd = ui.dp(24) })
-        pill.animate().alpha(1f).translationY(0f).setDuration(180).start()
+        pill.animate().alpha(1f).translationY(0f).setDuration(Tokens.Motion.FAST).start()
         pill.postDelayed({
-            pill.animate().alpha(0f).setDuration(250).withEndAction { host.removeView(pill) }.start()
+            pill.animate().alpha(0f).setDuration(Tokens.Motion.BASE).withEndAction { host.removeView(pill) }.start()
         }, 2500)
     }
     internal var fullPreviewOpen = false

@@ -370,7 +370,7 @@ class Ui(val ctx: Context, val accent: Int) {
             val i = idx % perRow
             if (i == 0) {
                 row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
-                well.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (idx > 0) topMargin = dp(3) })
+                well.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (idx > 0) topMargin = dp(4) })
             }
             val on = value == selected
             // Mismo tamaño de letra en todas y centrada; el ancho de cada opción se reparte
@@ -402,7 +402,7 @@ class Ui(val ctx: Context, val accent: Int) {
                 }
             }
             val weight = label.length + 3f
-            row.addView(b, LinearLayout.LayoutParams(0, dp(48), weight).apply { if (i > 0) marginStart = dp(3) })
+            row.addView(b, LinearLayout.LayoutParams(0, dp(48), weight).apply { if (i > 0) marginStart = dp(4) })
         }
         return well
     }

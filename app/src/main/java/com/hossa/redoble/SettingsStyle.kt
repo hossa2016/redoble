@@ -401,7 +401,7 @@ internal fun MainActivity.sliderRow(label: String, value: Int, max: Int, unit: S
     })
     box.addView(sb, LinearLayout.LayoutParams(-1, ui.dp(48)))
     if (showScale) box.addView(LinearLayout(this).apply {
-        setPadding(ui.dp(9), 0, ui.dp(9), 0)
+        setPadding(ui.dp(8), 0, ui.dp(8), 0)
         addView(ui.text("0", ui.cond, 12f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
         addView(ui.text("$max", ui.cond, 12f, Ui.DIM))
     })
@@ -439,7 +439,7 @@ internal fun MainActivity.fader(maxValue: Int = 85): SeekBar {
         this.thumb = thumb
         splitTrack = false
         thumbOffset = ui.dp(11)
-        setPadding(ui.dp(11), 0, ui.dp(11), 0)
+        setPadding(ui.dp(11), 0, ui.dp(11), 0)   // medida: la mitad del pulgar (22 dp), no un espacio
         if (Build.VERSION.SDK_INT >= 29) { minHeight = ui.dp(6); maxHeight = ui.dp(6) }
         background = null
     }
@@ -519,7 +519,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
             addView(View(this@knob).apply {
                 background = ui.oval(Color.argb(0x4D, 255, 255, 255)); alpha = 0.5f
             }, FrameLayout.LayoutParams(ui.dp(20), ui.dp(10), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-                topMargin = ui.dp(3)
+                topMargin = ui.dp(4)
             })
         }
         addView(gem, FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
@@ -538,7 +538,7 @@ internal fun MainActivity.knob(i: Int, selected: Boolean): View {
         isClickable = true
         contentDescription = "Color ${Prefs.NAMES[i]}"; isSelected = selected
         setOnClickListener {
-            animate().scaleX(0.96f).scaleY(0.96f).setDuration(80).withEndAction {
+            animate().scaleX(0.96f).scaleY(0.96f).setDuration(Tokens.Motion.PRESS).withEndAction {
                 scaleX = 1f; scaleY = 1f
                 Prefs.setAccentIndex(this@knob, i)
                 Themes.saved(this@knob).let { t -> if (!t.usesUserAccent) Prefs.setOwnAccent(this@knob, t.id, true) }

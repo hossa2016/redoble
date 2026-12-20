@@ -49,14 +49,14 @@ internal fun MainActivity.fold(card: View, key: String, summary: String? = null)
         // La rayita de acento solo marca la sección abierta
         title.getChildAt(0)?.animate()?.alpha(if (open) 1f else 0f)?.setDuration(if (animate) 180 else 0)?.start()
         val angle = if (open) -90f else 90f
-        if (animate) chev.animate().rotation(angle).setDuration(180).start() else chev.rotation = angle
+        if (animate) chev.animate().rotation(angle).setDuration(Tokens.Motion.FAST).start() else chev.rotation = angle
         val name = title.findViewWithTag<android.widget.TextView>("titleText")?.text ?: ""
         title.contentDescription = "$name, " + if (open) "abierto, toca para cerrar" else "cerrado, toca para abrir"
     }
 
     var open = key in openSections
     if (!open) show(false, false) else show(true, false)
-    c.layoutTransition = LayoutTransition().apply { setDuration(180) }
+    c.layoutTransition = LayoutTransition().apply { setDuration(Tokens.Motion.FAST) }
     folds[key] = { o -> if (o != open) { open = o; show(o, true) } }
     title.setOnClickListener {
         title.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)

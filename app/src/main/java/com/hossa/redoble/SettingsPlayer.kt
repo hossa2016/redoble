@@ -179,7 +179,7 @@ internal fun MainActivity.helpPlate(): View {
     link("Usar un diseño compartido", R.drawable.ic_key) { askSetupCode() }
     if (ErrorLog.has(this)) link("Enviar informe de errores", R.drawable.ic_info) {
         ui.sheet("Informe de errores", "Prisma guardó en tu teléfono el detalle de algunos cierres. No incluye datos personales. ¿Quieres compartirlo?",
-            actions = listOf("Compartir" to { ErrorLog.share(this) }, "Borrar el informe" to { ErrorLog.clear(this); build() }))
+            actions = listOf("Compartir" to { ErrorLog.share(this) }, "Borrar el informe" to { ErrorLog.clear(this); refreshCard(card) }))
     }
     link("Atajos para Tasker y Automate", R.drawable.ic_bolt) {
         val on = Prefs.automation(this)
@@ -470,7 +470,7 @@ internal fun MainActivity.batteryPlate(): View = LinearLayout(this).apply {
         else -> "Fondo animado, sin usar el sensor de inclinación. Lo normal."
     }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     if (mode != "ahorro") card.addView(switchRow("El fondo se mueve al inclinar el teléfono", Prefs.tilt(this@batteryPlate)) { on ->
-        Prefs.setTilt(this@batteryPlate, on); build()
+        Prefs.setTilt(this@batteryPlate, on); refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     // Lo que está encendido y gasta: la persona ve de dónde sale el consumo
     val spend = batterySpenders()

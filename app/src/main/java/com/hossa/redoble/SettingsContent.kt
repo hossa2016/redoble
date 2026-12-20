@@ -46,7 +46,7 @@ internal fun MainActivity.weatherPlate(): View {
     card.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.TOP
-        addView(dot, LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)).apply { topMargin = ui.dp(7); marginEnd = ui.dp(10) })
+        addView(dot, LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)).apply { topMargin = ui.dp(8); marginEnd = ui.dp(10) })
         addView(status, LinearLayout.LayoutParams(0, -2, 1f))
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     refreshCityStatus()

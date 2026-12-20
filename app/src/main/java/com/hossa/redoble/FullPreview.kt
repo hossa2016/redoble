@@ -230,7 +230,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
     var widgetShown = true
     eye.setOnClickListener {
         widgetShown = !widgetShown
-        holder.animate().alpha(if (widgetShown) 1f else 0f).setDuration(180).start()
+        holder.animate().alpha(if (widgetShown) 1f else 0f).setDuration(Tokens.Motion.FAST).start()
         eye.setImageResource(if (widgetShown) R.drawable.ic_eye else R.drawable.ic_eye_off)
         eye.contentDescription = if (widgetShown) "Ocultar widget" else "Mostrar widget"
     }
@@ -245,7 +245,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             // Un toque oculta o muestra los controles para ver el fondo limpio
             chrome = !chrome
-            listOf(top, panel).forEach { it.animate().alpha(if (chrome) 1f else 0f).setDuration(180).start(); it.isEnabled = chrome }
+            listOf(top, panel).forEach { it.animate().alpha(if (chrome) 1f else 0f).setDuration(Tokens.Motion.FAST).start(); it.isEnabled = chrome }
             panel.visibility = if (chrome) View.VISIBLE else View.INVISIBLE
             top.visibility = if (chrome) View.VISIBLE else View.INVISIBLE
             return true
@@ -312,7 +312,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
     // Entrada: crece desde un poco más pequeño, como si se abriera la miniatura
     root.alpha = 0f; root.scaleX = 0.92f; root.scaleY = 0.92f
     d.show()
-    root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start()
+    root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Tokens.Motion.BASE).start()
 }
 
 /** El fondo estático elegido (del tema, desvanecido, fijo o foto) al tamaño pedido. */

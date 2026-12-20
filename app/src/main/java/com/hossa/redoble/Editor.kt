@@ -56,8 +56,8 @@ internal fun MainActivity.openEditor() {
         shell.addView(pill, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             bottomMargin = root.paddingBottom + ui.dp(28); marginStart = ui.dp(24); marginEnd = ui.dp(24)
         })
-        pill.animate().alpha(1f).setDuration(160).start()
-        pill.postDelayed({ pill.animate().alpha(0f).setDuration(250).withEndAction { shell.removeView(pill) }.start() }, 2600)
+        pill.animate().alpha(1f).setDuration(Tokens.Motion.FAST).start()
+        pill.postDelayed({ pill.animate().alpha(0f).setDuration(Tokens.Motion.BASE).withEndAction { shell.removeView(pill) }.start() }, 2600)
         root.announceForAccessibility(msg)
     }
 

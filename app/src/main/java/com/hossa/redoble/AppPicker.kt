@@ -167,7 +167,7 @@ class AppPicker(
         }
         dialog.setOnShowListener {
             sheet.translationY = h.toFloat()
-            sheet.animate().translationY(0f).setDuration(220).setInterpolator(DecelerateInterpolator()).start()
+            sheet.animate().translationY(0f).setDuration(Tokens.Motion.BASE).setInterpolator(DecelerateInterpolator()).start()
         }
         dialog.show()
     }

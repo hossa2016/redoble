@@ -159,7 +159,7 @@ internal fun MainActivity.onboardingView(): View {
                 permCelebrated = true
                 if (Ui.motionOn(this)) {
                 give.scaleX = 0.92f; give.scaleY = 0.92f
-                give.animate().scaleX(1f).scaleY(1f).setDuration(320)
+                give.animate().scaleX(1f).scaleY(1f).setDuration(Tokens.Motion.EMPHASIS)
                     .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
                 }
                 give.tick()

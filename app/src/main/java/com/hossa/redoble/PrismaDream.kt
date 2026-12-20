@@ -130,6 +130,6 @@ class PrismaDream : DreamService() {
         val c = column ?: return
         val r = java.util.Random()
         c.animate().translationX((r.nextInt(41) - 20) * resources.displayMetrics.density)
-            .translationY((r.nextInt(81) - 40) * resources.displayMetrics.density).setDuration(1200).start()
+            .translationY((r.nextInt(81) - 40) * resources.displayMetrics.density).setDuration(Tokens.Motion.SLOW).start()
     }
 }
