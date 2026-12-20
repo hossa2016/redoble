@@ -204,6 +204,13 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         }
     }
+    // Posición: automática (en la columna) o libre (arrastrando un punto sobre la vista previa)
+    if (l.kind in Layers.MOVABLE) {
+        group("POSICIÓN", listOf("Automática" to !l.free, "Libre" to l.free)) {
+            if (it == 1 && !l.free) { l.x = 0.5f; l.y = 0.5f } else if (it == 0) { l.x = -1f; l.y = -1f }
+        }
+        if (l.free) box.addView(posPad(l, doc, save), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    }
     // Los textos agregados se pueden quitar; las capas base solo se ocultan
     if (l.kind == "text" || l.id.startsWith("x")) box.addView(ui.secondary("Quitar esta capa").apply {
         setOnClickListener {
@@ -233,4 +240,73 @@ private fun MainActivity.pickLayerImage(done: (String) -> Unit) {
         if (name != null) done(name) else toast("No se pudo leer esa imagen")
     }
     layerImage.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+}
+
+/**
+ * Panel de posición: la vista previa del widget con un punto que se arrastra; al soltar se guarda.
+ * Debajo, flechas para ajustes finos (y para TalkBack).
+ */
+private fun MainActivity.posPad(l: Layer, doc: MutableList<Layer>, save: (MutableList<Layer>) -> Unit): View {
+    val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val mgr = android.appwidget.AppWidgetManager.getInstance(this)
+    val ids = Kit.ids(this, CustomWidget::class.java)
+    val ref = (lookCopy.takeIf { it >= 0 } ?: ids.firstOrNull())?.let { Kit.size(this, mgr, it, 290, 140) }
+    val wDp = ref?.wDp ?: 290; val hDp = ref?.hDp ?: 140
+    val bw = ui.dp(300); val bh = (bw * hDp / wDp.toFloat()).toInt().coerceIn(ui.dp(90), ui.dp(340))
+    val bg = try { CustomWidget.draw(this, Kit.Size(wDp, hDp, bw, bh), doc, Player.nowTrack(this), Player.playingNow(this)) }
+        catch (e: Exception) { ErrorLog.quiet(e, "posPad"); null }
+    val pad = PosPad(this, bg, l.x, l.y, Layers.name(this, l)) { fx, fy -> l.x = fx; l.y = fy; save(doc) }
+    col.addView(pad, LinearLayout.LayoutParams(-1, -2))
+    col.addView(ui.note("Arrastra el punto adonde quieras la capa."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    val arrows = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+    listOf(Triple("←", "Mover a la izquierda", -0.03f to 0f), Triple("→", "Mover a la derecha", 0.03f to 0f),
+        Triple("↑", "Mover arriba", 0f to -0.05f), Triple("↓", "Mover abajo", 0f to 0.05f)).forEach { (g, d, delta) ->
+        arrows.addView(ui.secondary(g).apply {
+            contentDescription = I18n.tr(this@posPad, d)
+            setOnClickListener { l.x = (l.x + delta.first).coerceIn(0f, 1f); l.y = (l.y + delta.second).coerceIn(0f, 1f); save(doc) }
+        }, LinearLayout.LayoutParams(ui.dp(56), ui.dp(48)).apply { marginEnd = ui.dp(8) })
+    }
+    col.addView(arrows, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    return col
+}
+
+private class PosPad(ctx: android.content.Context, val bg: android.graphics.Bitmap?, var fx: Float, var fy: Float, name: String,
+                     val done: (Float, Float) -> Unit) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val aspect = bg?.let { it.height / it.width.toFloat() } ?: 0.48f
+    init {
+        contentDescription = I18n.tr(ctx, "Posición de {}").replace("{}", name)
+        isClickable = true
+    }
+    override fun onMeasure(w: Int, h: Int) {
+        val W = MeasureSpec.getSize(w); setMeasuredDimension(W, (W * aspect).toInt())
+    }
+    override fun onDraw(c: android.graphics.Canvas) {
+        val r = android.graphics.RectF(0f, 0f, width.toFloat(), height.toFloat())
+        if (bg != null) c.drawBitmap(bg, null, r, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        else { p.color = 0x33FFFFFF; c.drawRoundRect(r, r.height() * 0.14f, r.height() * 0.14f, p) }
+        // Guías al centro, para alinear
+        p.color = 0x40FFFFFF; p.strokeWidth = 2f
+        c.drawLine(r.centerX(), 0f, r.centerX(), r.bottom, p); c.drawLine(0f, r.centerY(), r.right, r.centerY(), p)
+        val x = fx * width; val y = fy * height; val rad = resources.displayMetrics.density * 11
+        p.color = 0x66000000; c.drawCircle(x, y, rad + 3, p)
+        p.color = 0xFFFFFFFF.toInt(); c.drawCircle(x, y, rad, p)
+        p.color = 0xFF3D7BD9.toInt(); c.drawCircle(x, y, rad * 0.5f, p)
+    }
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_MOVE -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+                fx = (e.x / width).coerceIn(0f, 1f); fy = (e.y / height).coerceIn(0f, 1f)
+                // Imán suave al centro
+                if (kotlin.math.abs(fx - 0.5f) < 0.025f) fx = 0.5f
+                if (kotlin.math.abs(fy - 0.5f) < 0.04f) fy = 0.5f
+                invalidate()
+            }
+            android.view.MotionEvent.ACTION_UP -> { performClick(); done(fx, fy) }
+            android.view.MotionEvent.ACTION_CANCEL -> {}
+        }
+        return true
+    }
+    override fun performClick(): Boolean { super.performClick(); return true }
 }

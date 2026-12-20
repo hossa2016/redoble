@@ -99,4 +99,18 @@ class LayersTest {
             }
         }
     }
+
+    /** Posición libre: se guarda, se limita a 0..1 y una capa libre se dibuja donde se puso. */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun freePosition() {
+        val back = Layers.fromJson("""[{"id":"t","kind":"text","x":0.25,"y":7},{"id":"u","kind":"text","x":-3}]""")!!
+        assertEquals(0.25f, back[0].x); assertEquals(1f, back[0].y); assertTrue(back[0].free); assertTrue(!back[1].free)
+        val base = mutableListOf(Layer("glass", "glass"), Layer("t", "text", data = "free", text = "MMMM", size = 30, bold = true))
+        val sz = Kit.Size(290, 140, 870, 420)
+        fun inkAt(doc: List<Layer>, x: Int, y: Int): Int { val b = CustomWidget.draw(ctx, sz, doc, null, false)
+            var n = 0; for (i in x - 40..x + 40) for (j in y - 20..y + 20) if (android.graphics.Color.red(b.getPixel(i, j)) > 200) n++; return n }
+        val free = base.map { it.copy() }.toMutableList().apply { this[1].x = 0.8f; this[1].y = 0.8f }
+        assertTrue("Libre: el texto está abajo a la derecha", inkAt(free, 696, 336) > 100)
+        assertTrue("Automático: ahí no hay texto", inkAt(base, 696, 336) < 30)
+    }
 }

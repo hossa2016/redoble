@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.15.0: Mi widget: posición libre para textos, carátula, barra y gota (arrastrando un punto sobre la vista previa, con flechas para ajuste fino y TalkBack).
 - 19.14.1: textos más grandes en 2×2 y centrados cuando no hay carátula.
 - 19.14.0: Mi widget: plantillas (Reproductor de cristal, Reproductor mínimo, Reloj, Reloj y música, Estado del día, Saludo) para partir de un diseño hecho.
 - 19.13.1: Mi widget: las capas se reordenan arrastrando desde ≡ (con TalkBack: Subir/Bajar) y cada texto tiene alineación (automática, izquierda, centro, derecha).

@@ -26,7 +26,11 @@ data class Layer(
     var shape: String = "round",    // cover: round, circle · image: back (fondo), cover (en lugar de la carátula)
     var style: String = "pills",    // buttons: pills, icons
     var align: String = "auto",     // text: auto (según el tamaño), left, center, right
-)
+    var x: Float = -1f,             // posición libre (centro, fracción del ancho 0..1); -1 = automática
+    var y: Float = -1f,             // ídem del alto
+) {
+    val free get() = x >= 0f && y >= 0f
+}
 
 object Layers {
     val DATA = listOf("song", "artist", "time", "date", "battery", "weather", "free")
@@ -40,6 +44,9 @@ object Layers {
     private val IMG_NAME = Regex("^img_[a-z0-9]{1,14}\\.jpg$")
     const val MAX_LAYERS = 14
     val ALIGNS = listOf("auto", "left", "center", "right")
+    /** Las capas que se pueden poner en una posición libre (botones y vidrio tienen su sitio fijo). */
+    val MOVABLE = setOf("text", "cover", "progress", "drop")
+    private fun pos(v: Double): Float = if (v.isNaN() || v < 0.0) -1f else v.coerceIn(0.0, 1.0).toFloat()
 
     /** Mueve la capa de [from] a [to] (para arrastrar en la lista). */
     fun move(list: List<Layer>, from: Int, to: Int): MutableList<Layer> = list.toMutableList().apply {
@@ -100,7 +107,7 @@ object Layers {
     fun toJson(list: List<Layer>): String = JSONArray().apply {
         list.forEach { l ->
             put(JSONObject().put("id", l.id).put("kind", l.kind).put("visible", l.visible).put("data", l.data).put("text", l.text)
-                .put("size", l.size).put("bold", l.bold).put("color", l.color).put("level", l.level).put("shape", l.shape).put("style", l.style).put("align", l.align))
+                .put("size", l.size).put("bold", l.bold).put("color", l.color).put("level", l.level).put("shape", l.shape).put("style", l.style).put("align", l.align).put("x", l.x.toDouble()).put("y", l.y.toDouble()))
         }
     }.toString()
 
@@ -127,7 +134,8 @@ object Layers {
                     if (img) o.optString("shape").takeIf { it in setOf("back", "cover") } ?: "back"
                     else o.optString("shape", "round").takeIf { it in setOf("round", "circle") } ?: "round",
                     o.optString("style", "pills").takeIf { it in setOf("pills", "icons") } ?: "pills",
-                    o.optString("align", "auto").takeIf { it in ALIGNS } ?: "auto")
+                    o.optString("align", "auto").takeIf { it in ALIGNS } ?: "auto",
+                    pos(o.optDouble("x", -1.0)), pos(o.optDouble("y", -1.0)))
             }
             out
         } catch (e: Exception) { null }

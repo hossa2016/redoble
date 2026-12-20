@@ -66,6 +66,21 @@ class CustomWidget : CanvasWidget() {
             setShadowLayer(size * 0.2f, 0f, size * 0.05f, Color.argb(200, 0, 0, 20))
         }
 
+        /** La barra de progreso dentro de [tube] (vacía, con el avance y el borde). */
+        private fun tubeAt(c: Canvas, p: Paint, tube: RectF, th: Float, l: Layer, acc: Int, ctx: Context) {
+            p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
+            val prog = Player.nowProgress(ctx)
+            if (prog > 0f) {
+                val fc = if (l.color == "ice") 0xFFB9D4EC.toInt() else acc
+                p.color = Color.WHITE
+                p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(ColorUtils.blendARGB(fc, Color.WHITE, 0.55f), fc,
+                    ColorUtils.blendARGB(fc, Color.BLACK, 0.35f)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+                c.drawRoundRect(RectF(tube.left, tube.top, tube.left + maxOf(th, tube.width() * prog), tube.bottom), th, th, p); p.shader = null
+            }
+            p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, th * 0.1f); p.color = Color.argb(150, 255, 255, 255)
+            c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
+        }
+
         fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean): Bitmap {
             val glass = doc.firstOrNull { it.kind == "glass" && it.visible }
             val lv = LiquidGlass.LEVELS[(glass?.level ?: 1).coerceIn(0, 2)]
@@ -107,8 +122,15 @@ class CustomWidget : CanvasWidget() {
             var cover: RectF? = null
             if (coverL != null) {
                 val cs = if (compact) minOf(rect.height() * 0.36f, rect.width() - pad * 2) else rect.height() * 0.46f
-                val cl = if (compact) rect.centerX() - cs / 2 else rect.left + pad
-                val r = RectF(cl, rect.top + pad, cl + cs, rect.top + pad + cs); cover = r
+                val r = if (coverL.free) {
+                    // Libre: centrada en su punto, sin salirse de la tarjeta
+                    val cx = (rect.left + coverL.x * rect.width()).coerceIn(rect.left + cs / 2, rect.right - cs / 2)
+                    val cy = (rect.top + coverL.y * rect.height()).coerceIn(rect.top + cs / 2, rect.bottom - cs / 2)
+                    RectF(cx - cs / 2, cy - cs / 2, cx + cs / 2, cy + cs / 2)
+                } else {
+                    val cl = if (compact) rect.centerX() - cs / 2 else rect.left + pad
+                    RectF(cl, rect.top + pad, cl + cs, rect.top + pad + cs).also { cover = it }
+                }
                 val cr = if (coverL.shape == "circle") cs / 2 else cs * 0.28f
                 val path = Path().apply { addRoundRect(r, cr, cr, Path.Direction.CW) }
                 c.save(); c.clipPath(path)
@@ -134,13 +156,13 @@ class CustomWidget : CanvasWidget() {
             // Sin carátula, el bloque de textos va centrado en el alto libre (no pegado arriba)
             if (cover == null) {
                 val need = doc.filter { it.visible }.sumOf { l -> when (l.kind) {
-                    "text" -> (l.size * k * 1.24f).toDouble()
-                    "progress" -> (rect.height() * 0.054f * 2.2f).toDouble()
+                    "text" -> if (l.free) 0.0 else (l.size * k * 1.24f).toDouble()
+                    "progress" -> if (l.free) 0.0 else (rect.height() * 0.054f * 2.2f).toDouble()
                     else -> 0.0 } }.toFloat()
                 if (need < limit - y) y += (limit - y - need) / 2f
             }
             for (l in doc) {
-                if (!l.visible) continue
+                if (!l.visible || l.free) continue
                 when (l.kind) {
                     "text" -> {
                         val fs = l.size * k
@@ -168,17 +190,34 @@ class CustomWidget : CanvasWidget() {
                         val left = if (compact) rect.left + pad else tx
                         val tube = RectF(left, y, left + tw, y + th)
                         p.color = Color.argb(40, 255, 255, 255); c.drawRoundRect(tube, th, th, p)
-                        val prog = Player.nowProgress(ctx)
-                        if (prog > 0f) {
-                            val fc = if (l.color == "ice") 0xFFB9D4EC.toInt() else acc
-                            p.color = Color.WHITE
-                            p.shader = LinearGradient(0f, tube.top, 0f, tube.bottom, intArrayOf(ColorUtils.blendARGB(fc, Color.WHITE, 0.55f), fc,
-                                ColorUtils.blendARGB(fc, Color.BLACK, 0.35f)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
-                            c.drawRoundRect(RectF(tube.left, tube.top, tube.left + maxOf(th, tube.width() * prog), tube.bottom), th, th, p); p.shader = null
-                        }
-                        p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1f, th * 0.1f); p.color = Color.argb(150, 255, 255, 255)
-                        c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
+                        tubeAt(c, p, tube, th, l, acc, ctx)
                         y += th * 1.6f
+                    }
+                }
+            }
+
+            // Capas en posición libre: encima de la columna, en el orden de la lista
+            for (l in doc) {
+                if (!l.visible || !l.free) continue
+                val px = rect.left + l.x * rect.width(); val py = rect.top + l.y * rect.height()
+                when (l.kind) {
+                    "text" -> {
+                        val col = when (l.color) { "ice" -> 0xFFB9D4EC.toInt(); "cover" -> ColorUtils.blendARGB(acc, Color.WHITE, 0.25f); else -> Color.WHITE }
+                        val fs = l.size * k
+                        val tp = font(ctx, l.bold, fs, col)
+                        val al = when (l.align) { "left" -> Paint.Align.LEFT; "right" -> Paint.Align.RIGHT; else -> Paint.Align.CENTER }
+                        tp.textAlign = al
+                        // Ancho disponible desde el punto hasta el borde (según la alineación)
+                        val room = when (al) { Paint.Align.LEFT -> rect.right - pad * 0.5f - px; Paint.Align.RIGHT -> px - rect.left - pad * 0.5f
+                            else -> 2f * minOf(px - rect.left, rect.right - px) - pad }.coerceAtLeast(fs * 2)
+                        val s = Layers.value(ctx, l, track)
+                        Kit.fit(tp, s, fs, room, fs * 0.75f)
+                        c.drawText(Kit.ellipsize(tp, s, room), px, py + tp.textSize * 0.35f, tp)
+                    }
+                    "progress" -> {
+                        val th = rect.height() * 0.054f; val w = rect.width() * 0.6f
+                        val cx = px.coerceIn(rect.left + pad + w / 2, rect.right - pad - w / 2)
+                        tubeAt(c, p, RectF(cx - w / 2, py - th / 2, cx + w / 2, py + th / 2), th, l, acc, ctx)
                     }
                 }
             }
@@ -208,7 +247,9 @@ class CustomWidget : CanvasWidget() {
             doc.firstOrNull { it.kind == "drop" && it.visible }?.let { d ->
                 // Con tope: en un widget grande la gota no crece hasta parecer un ojo
                 val rad = minOf(d.size * k / 2f, minOf(rect.width(), rect.height()) * 0.045f)
-                LiquidGlass.drop(c, rect.right - pad * 0.6f - rad, rect.top + pad * 0.6f + rad, rad)
+                if (d.free) LiquidGlass.drop(c, (rect.left + d.x * rect.width()).coerceIn(rect.left + rad, rect.right - rad),
+                    (rect.top + d.y * rect.height()).coerceIn(rect.top + rad, rect.bottom - rad), rad)
+                else LiquidGlass.drop(c, rect.right - pad * 0.6f - rad, rect.top + pad * 0.6f + rad, rad)
             }
             return out
         }
