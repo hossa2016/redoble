@@ -2,7 +2,6 @@
 // motor de vidrio líquido, lista de apps y limpieza de títulos de música.
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {

@@ -2,7 +2,6 @@
 // (res/font). Los layouts las usan igual (@font/…); el código, con DsR.font.…
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {

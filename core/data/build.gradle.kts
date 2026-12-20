@@ -2,7 +2,6 @@
 // además consultan otras piezas de la app están en app/…/PrefsApp.kt como extensiones.
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
