@@ -5,7 +5,7 @@ plugins {
 android {
     testOptions { unitTests.isIncludeAndroidResources = true }
     namespace = "com.hossa.redoble"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.hossa.redoble"
