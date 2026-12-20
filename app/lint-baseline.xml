@@ -1,0 +1,3003 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.10.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.10.1)" variant="all" version="8.10.1">
+
+    <issue
+        id="ApplySharedPref"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        errorLine1="        e.commit()"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Backup.kt"
+            line="166"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        message="The result of `intersect` is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened."
+        errorLine1="        boxes.values.forEach { it.intersect(0, 0, wPx, hPx) }"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Editor.kt"
+            line="169"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ImplicitSamInstance"
+        message="This argument is a new instance so `stopService` will not remove anything"
+        errorLine1="            try { ctx.stopService(Intent(ctx, LiveService::class.java)) } catch (e: Exception) { ErrorLog.quiet(e, &quot;LiveService:141&quot;) }"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/LiveService.kt"
+            line="141"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        errorLine1="            else startActivityAndCollapse(i)"
+        errorLine2="                                          ~">
+        <location
+            file="src/main/java/com/hossa/redoble/Tiles.kt"
+            line="100"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `localeConfig` is only used in API level 33 and higher (current min is 28)"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/rock_widget_info.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/rock_widget_info.xml"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_full&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/rock_widget_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_agenda_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_agenda_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;600dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_agenda_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;600dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_agenda_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_agenda&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_agenda_info.xml"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_apps_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_apps_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_apps_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;520dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_apps_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_apps&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_apps_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_band_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_band_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_band_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_band_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_band&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_band_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_bubble_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_bubble_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_bubble_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_bubble_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_bubble&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_bubble_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_clock_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_clock_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_clock_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;520dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_clock_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_clock&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_clock_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_custom_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_custom_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_custom_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_custom_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_custom&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_custom_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_drops_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;1&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_drops_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_drops_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_drops_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_drops&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_drops_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_glassplayer_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_glassplayer_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_glassplayer_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_glassplayer_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_glassplayer&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_glassplayer_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_golden_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_golden_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_golden_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_golden_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_golden&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_golden_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_headline_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_headline_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_headline_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_headline_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_headline&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_headline_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_lens_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_lens_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_lens_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_lens_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_lens&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_lens_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;1&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_mini_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;1&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_mini_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;200dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_mini_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;200dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_mini_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_mini&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_mini_info.xml"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pedal_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pedal_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pedal_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pedal_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_pedal&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pedal_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pixel_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pixel_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pixel_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pixel_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_pixel&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_pixel_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_player_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;1&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_player_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_player_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;420dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_player_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_player&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_player_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_poster_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_poster_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_poster_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_poster_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_poster&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_poster_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_sleep_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_sleep_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_sleep_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_sleep_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_sleep&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_sleep_info.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;4&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_smart_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_smart_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;600dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_smart_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;600dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_smart_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_smart&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_smart_info.xml"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_vial_info.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_vial_info.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;640dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_vial_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;560dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_vial_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_vial&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_vial_info.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellWidth=&quot;3&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_week_info.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:targetCellHeight=&quot;2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_week_info.xml"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeWidth` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeWidth=&quot;600dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_week_info.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `maxResizeHeight` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:maxResizeHeight=&quot;400dp&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_week_info.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 28)"
+        errorLine1="    android:previewLayout=&quot;@layout/preview_week&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/xml/widget_week_info.xml"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of Gradle than 8.11.1 is available: 8.14.9"
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/work/redoble/redoble/gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.20.0"
+        errorLine1="    implementation(&quot;androidx.core:core-ktx:1.17.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="73"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.palette:palette-ktx than 1.0.0 is available: 1.1.0"
+        errorLine1="    implementation(&quot;androidx.palette:palette-ktx:1.0.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="76"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.appcompat:appcompat than 1.7.1 is available: 1.8.0"
+        errorLine1="    implementation(&quot;androidx.appcompat:appcompat:1.7.1&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="78"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.activity:activity-ktx than 1.11.0 is available: 1.13.1"
+        errorLine1="    implementation(&quot;androidx.activity:activity-ktx:1.11.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="79"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.work:work-runtime-ktx than 2.10.5 is available: 2.12.0"
+        errorLine1="    implementation(&quot;androidx.work:work-runtime-ktx:2.10.5&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="80"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.media3:media3-exoplayer than 1.8.0 is available: 1.11.1"
+        errorLine1="    implementation(&quot;androidx.media3:media3-exoplayer:1.8.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="82"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.work:work-testing than 2.10.5 is available: 2.12.0"
+        errorLine1="    testImplementation(&quot;androidx.work:work-testing:2.10.5&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="92"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UnsafeOptInUsageError"
+        message="This declaration is opt-in and its usage should be marked with `@androidx.media3.common.util.UnstableApi` or `@OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)`"
+        errorLine1="            androidx.media3.exoplayer.ExoPlayer.Builder(ctx).setLooper(looper).build().apply {"
+        errorLine2="                                                             ~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/LiveWallpaper.kt"
+            line="183"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="SpUsage"
+        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
+        errorLine1="            android:textSize=&quot;80dp&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_clock.xml"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SpUsage"
+        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
+        errorLine1="            android:textSize=&quot;80dp&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_clock.xml"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SpUsage"
+        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
+        errorLine1="            android:textSize=&quot;80dp&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_clock.xml"
+            line="62"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SpUsage"
+        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
+        errorLine1="                android:textSize=&quot;64dp&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_headline.xml"
+            line="43"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="SpUsage"
+        message="Should use &quot;`sp`&quot; instead of &quot;`dp`&quot; for text sizes"
+        errorLine1="            android:textSize=&quot;60dp&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_pixel.xml"
+            line="35"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_phone&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="8"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_chat&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="12"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_camera&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="16"
+            column="139"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_music&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="20"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_map&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="25"
+            column="136"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_mail&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="29"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_globe&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="33"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_gear&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="37"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_cloud&quot; android:tint=&quot;#FFB5AA9F&quot; android:scaleType=&quot;fitCenter&quot; />"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_clock.xml"
+            line="20"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;16dp&quot; android:layout_height=&quot;16dp&quot; android:src=&quot;@drawable/pv_cloud&quot; android:tint=&quot;#FFB5AA9F&quot; android:scaleType=&quot;fitCenter&quot; android:layout_marginStart=&quot;12dp&quot;/>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="18"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;20dp&quot; android:layout_height=&quot;20dp&quot; android:src=&quot;@drawable/pv_music&quot; android:tint=&quot;#CCFFFFFF&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="27"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_play&quot; android:tint=&quot;#FFFFFFFF&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="37"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;22dp&quot; android:layout_height=&quot;22dp&quot; android:src=&quot;@drawable/pv_next&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_marginStart=&quot;12dp&quot;/>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="40"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_phone&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="44"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_chat&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="48"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_camera&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="52"
+            column="139"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:src=&quot;@drawable/pv_music&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>&lt;/FrameLayout>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="56"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;26dp&quot; android:layout_height=&quot;26dp&quot; android:src=&quot;@drawable/pv_music&quot; android:tint=&quot;#CCFFFFFF&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>"
+        errorLine2="                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_player.xml"
+            line="9"
+            column="138"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;22dp&quot; android:layout_height=&quot;22dp&quot; android:src=&quot;@drawable/pv_prev&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; />"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_player.xml"
+            line="22"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;20dp&quot; android:layout_height=&quot;20dp&quot; android:src=&quot;@drawable/pv_play&quot; android:tint=&quot;#FFFFFFFF&quot; android:scaleType=&quot;fitCenter&quot; android:layout_gravity=&quot;center&quot;/>"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_player.xml"
+            line="25"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="        android:importantForAccessibility=&quot;no&quot; android:layout_width=&quot;22dp&quot; android:layout_height=&quot;22dp&quot; android:src=&quot;@drawable/pv_next&quot; android:tint=&quot;#FFEDE6DC&quot; android:scaleType=&quot;fitCenter&quot; />"
+        errorLine2="                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_player.xml"
+            line="28"
+            column="137"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        message="&quot;garage&quot; is a common misspelling; did you mean &quot;garaje&quot;?"
+        errorLine1="    &lt;string name=&quot;pv_band_3&quot;>Rock garage · Si te gusta Queens of the Stone Age&lt;/string>"
+        errorLine2="                                  ^">
+        <location
+            file="src/main/res/values-es/strings.xml"
+            line="67"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ExportedReceiver"
+        message="Exported receiver does not require permission"
+        errorLine1="        &lt;receiver"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="328"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="StaticFieldLeak"
+        message="Do not place Android context classes in static fields (static reference to `Billing` which has field `app` pointing to `Context`); this is a memory leak"
+        errorLine1="/** Conexión con Google Play Billing. Solo se usa si la app vino de Play. */"
+        errorLine2="^">
+        <location
+            file="src/main/java/com/hossa/redoble/Plus.kt"
+            line="66"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="StaticFieldLeak"
+        message="Do not place Android context classes in static fields; this is a memory leak"
+        errorLine1="    @Volatile private var app: Context? = null"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Plus.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="StaticFieldLeak"
+        message="Do not place Android context classes in static fields; this is a memory leak"
+        errorLine1="        @Volatile private var appCtx: Context? = null"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/RockWidget.kt"
+            line="112"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        message="Very long vector path (904 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        errorLine1="        android:pathData=&quot;M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/drawable/ic_gear.xml"
+            line="9"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        message="Very long vector path (904 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        errorLine1="    &lt;path android:fillColor=&quot;#FFEDE6DC&quot; android:pathData=&quot;M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z&quot;/>"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/drawable/pv_gear.xml"
+            line="3"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;horizontal&quot;>&lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@drawable/bg_pad&quot; android:gravity=&quot;center&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="6"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@drawable/bg_pad&quot; android:gravity=&quot;center&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_apps.xml"
+            line="23"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="    &lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@drawable/bg_pad&quot; android:gravity=&quot;center&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="42"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_player.xml"
+            line="3"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="        &lt;LinearLayout android:id=&quot;@+id/hot_row&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;horizontal&quot;>"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_canvas_hot.xml"
+            line="18"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="        &lt;LinearLayout android:id=&quot;@+id/hot_row&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;horizontal&quot;>"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_canvas_hot2.xml"
+            line="18"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow0&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;  android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad0&quot; android:foreground=&quot;@drawable/ripple_box_light&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;72dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_apps.xml"
+            line="4"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad5&quot; android:foreground=&quot;@drawable/ripple_box_light&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;72dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_apps.xml"
+            line="45"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad10&quot; android:foreground=&quot;@drawable/ripple_box_light&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;72dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_apps.xml"
+            line="86"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow3&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad15&quot; android:foreground=&quot;@drawable/ripple_box_light&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;72dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_apps.xml"
+            line="127"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad0&quot; android:foreground=&quot;@drawable/ripple_box_light&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;72dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_setlist.xml"
+            line="8"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;10dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad3&quot; android:foreground=&quot;@drawable/ripple_box_light&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;72dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_setlist.xml"
+            line="41"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow0&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;  android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_apps.xml"
+            line="4"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad5&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_apps.xml"
+            line="45"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad10&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_apps.xml"
+            line="86"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow3&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad15&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_apps.xml"
+            line="127"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_setlist.xml"
+            line="8"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;10dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad3&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_setlist.xml"
+            line="41"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="        &lt;LinearLayout android:id=&quot;@+id/gr0&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;horizontal&quot;>"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="17"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="        &lt;LinearLayout android:id=&quot;@+id/gr1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;horizontal&quot;>"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="25"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="        &lt;LinearLayout android:id=&quot;@+id/gr2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;horizontal&quot;>"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="33"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="        &lt;LinearLayout android:id=&quot;@+id/gr3&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;horizontal&quot;>"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="41"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow0&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;  android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;74dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_apps.xml"
+            line="4"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad5&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;74dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_apps.xml"
+            line="45"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad10&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;74dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_apps.xml"
+            line="86"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow3&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad15&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;74dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_apps.xml"
+            line="127"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;74dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="8"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;10dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad3&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;74dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="41"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow0&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;  android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_apps.xml"
+            line="4"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad5&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_apps.xml"
+            line="45"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad10&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_apps.xml"
+            line="86"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow3&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad15&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_apps.xml"
+            line="127"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_setlist.xml"
+            line="8"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;10dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad3&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;88dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@android:color/transparent&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_setlist.xml"
+            line="41"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow0&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;  android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@drawable/bg_pad&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_apps.xml"
+            line="4"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad5&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@drawable/bg_pad&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_apps.xml"
+            line="45"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad10&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@drawable/bg_pad&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_apps.xml"
+            line="86"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1="&lt;LinearLayout android:id=&quot;@+id/arow3&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;8dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/apad15&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot;  android:background=&quot;@drawable/bg_pad&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_apps.xml"
+            line="127"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row1&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad0&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@drawable/bg_pad&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_setlist.xml"
+            line="8"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="DisableBaselineAlignment"
+        message="Set `android:baselineAligned=&quot;false&quot;` on this element for better performance"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/row2&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;10dp&quot; android:orientation=&quot;horizontal&quot;>&lt;FrameLayout android:id=&quot;@+id/pad3&quot; android:foreground=&quot;@drawable/ripple_box_dark&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;64dp&quot; android:layout_weight=&quot;1&quot; android:background=&quot;@drawable/bg_pad&quot;>"
+        errorLine2="  ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_setlist.xml"
+            line="41"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="            &lt;FrameLayout android:id=&quot;@+id/hot0&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1&quot; />"
+        errorLine2="                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_canvas_hot.xml"
+            line="19"
+            column="113"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="            &lt;FrameLayout android:id=&quot;@+id/hot0&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1&quot; />"
+        errorLine2="                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_canvas_hot2.xml"
+            line="19"
+            column="113"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_middle.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_middle_top.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:id=&quot;@+id/ws_texts&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;10dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_player.xml"
+            line="6"
+            column="142"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_middle.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_middle_top.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:id=&quot;@+id/ws_texts&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;10dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_player.xml"
+            line="6"
+            column="142"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="            &lt;FrameLayout android:id=&quot;@+id/g0&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1&quot; />"
+        errorLine2="                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="18"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="            &lt;FrameLayout android:id=&quot;@+id/g6&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1&quot; />"
+        errorLine2="                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="26"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="            &lt;FrameLayout android:id=&quot;@+id/g12&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1&quot; />"
+        errorLine2="                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="34"
+            column="112"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="            &lt;FrameLayout android:id=&quot;@+id/g18&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;match_parent&quot; android:layout_weight=&quot;1&quot; />"
+        errorLine2="                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_grid.xml"
+            line="42"
+            column="112"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle_top.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:id=&quot;@+id/ws_texts&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;10dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_player.xml"
+            line="6"
+            column="142"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_middle.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_middle_top.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:id=&quot;@+id/ws_texts&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;10dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_player.xml"
+            line="6"
+            column="142"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_middle.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;12dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_middle_top.xml"
+            line="27"
+            column="115"/>
+    </issue>
+
+    <issue
+        id="NestedWeights"
+        message="Nested weights are bad for performance"
+        errorLine1="  &lt;LinearLayout android:id=&quot;@+id/ws_texts&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginStart=&quot;10dp&quot; android:layout_weight=&quot;1&quot; android:orientation=&quot;vertical&quot;>"
+        errorLine2="                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_player.xml"
+            line="6"
+            column="142"/>
+    </issue>
+
+    <issue
+        id="Overdraw"
+        message="Possible overdraw: Root element paints background `#E6141110` with a theme that also paints a background (inferred theme is `@style/Theme.Redoble`)"
+        errorLine1="    android:background=&quot;#E6141110&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_agenda.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:id=&quot;@+id/date_row&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:gravity=&quot;center_vertical&quot; android:orientation=&quot;horizontal&quot;>&lt;TextClock android:id=&quot;@+id/day_txt&quot; android:layout_width=&quot;0dp&quot; android:layout_weight=&quot;1&quot; android:layout_height=&quot;wrap_content&quot; android:format12Hour=&quot;EEEE&quot; android:format24Hour=&quot;EEEE&quot; android:textAllCaps=&quot;true&quot; android:letterSpacing=&quot;0.2&quot; android:fontFamily=&quot;@font/inter_semibold&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FF1C1A17&quot; android:maxLines=&quot;1&quot; android:visibility=&quot;visible&quot; />&lt;ImageView android:id=&quot;@+id/day_txt_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />&lt;TextClock android:id=&quot;@+id/date&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;2dp&quot; android:fontFamily=&quot;@font/inter_regular&quot; android:format12Hour=&quot;d &apos;de&apos; MMMM&quot; android:format24Hour=&quot;d &apos;de&apos; MMMM&quot; android:singleLine=&quot;true&quot; android:ellipsize=&quot;end&quot; android:letterSpacing=&quot;0&quot; android:textColor=&quot;#FF1C1A17&quot; android:textSize=&quot;14sp&quot; />&lt;ImageView android:id=&quot;@+id/date_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:layout_marginTop=&quot;2dp&quot; android:layout_marginStart=&quot;12dp&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;/LinearLayout>"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_dia.xml"
+            line="2"
+            column="866"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/inter_regular&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FF4F4A43&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_middle.xml"
+            line="8"
+            column="531"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/inter_regular&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FF4F4A43&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_middle_top.xml"
+            line="8"
+            column="531"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/setlist_title&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/inter_semibold&quot; android:textSize=&quot;12sp&quot; android:textColor=&quot;#FF1C1A17&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;APPS&quot; android:layout_weight=&quot;1&quot; android:letterSpacing=&quot;0.2&quot; />&lt;ImageView android:id=&quot;@+id/setlist_title_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_setlist.xml"
+            line="5"
+            column="580"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/jakarta_regular&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#CCFFFFFF&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_middle.xml"
+            line="8"
+            column="533"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/jakarta_regular&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#CCFFFFFF&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_middle_top.xml"
+            line="8"
+            column="533"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/setlist_title&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/jakarta_bold&quot; android:textSize=&quot;12sp&quot; android:textColor=&quot;#FFFFFFFF&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;APPS&quot; android:layout_weight=&quot;1&quot; android:letterSpacing=&quot;0.04&quot; />&lt;ImageView android:id=&quot;@+id/setlist_title_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_setlist.xml"
+            line="5"
+            column="579"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFA8987A&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; android:textAllCaps=&quot;true&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitCenter&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle.xml"
+            line="8"
+            column="563"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFA8987A&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; android:textAllCaps=&quot;true&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitCenter&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle_top.xml"
+            line="8"
+            column="563"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/setlist_title&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;12sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;APPS&quot; android:layout_weight=&quot;1&quot; android:letterSpacing=&quot;0.3&quot; />&lt;ImageView android:id=&quot;@+id/setlist_title_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitCenter&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="5"
+            column="584"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/rajdhani_medium&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FF9AA9B3&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; android:textAllCaps=&quot;true&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_middle.xml"
+            line="8"
+            column="560"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/rajdhani_medium&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FF9AA9B3&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; android:textAllCaps=&quot;true&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_middle_top.xml"
+            line="8"
+            column="560"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/setlist_title&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/orbitron_bold&quot; android:textSize=&quot;12sp&quot; android:textColor=&quot;#FFEFFFFF&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;APPS&quot; android:layout_weight=&quot;1&quot; android:letterSpacing=&quot;0.25&quot; />&lt;ImageView android:id=&quot;@+id/setlist_title_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_setlist.xml"
+            line="5"
+            column="580"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/barlow_condensed_regular&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FFB5AA9F&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_middle.xml"
+            line="8"
+            column="542"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/barlow_condensed_regular&quot; android:textSize=&quot;13sp&quot; android:textColor=&quot;#FFB5AA9F&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_middle_top.xml"
+            line="8"
+            column="542"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/setlist_title&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/anton_regular&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;#FFEDE6DC&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;SETLIST&quot; android:layout_weight=&quot;1&quot; android:letterSpacing=&quot;0.06&quot; android:shadowColor=&quot;#CC000000&quot; android:shadowDy=&quot;2&quot; android:shadowRadius=&quot;6&quot; />&lt;ImageView android:id=&quot;@+id/setlist_title_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_setlist.xml"
+            line="5"
+            column="661"/>
+    </issue>
+
+    <issue
+        id="TooManyViews"
+        message="`widget_claro_apps.xml` has more than 80 views, bad for performance"
+        errorLine1="   &lt;ImageView android:id=&quot;@+id/aicon12&quot; android:layout_width=&quot;22dp&quot; android:layout_height=&quot;22dp&quot; android:layout_gravity=&quot;center&quot; android:contentDescription=&quot;@null&quot; />"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_apps.xml"
+            line="105"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="TooManyViews"
+        message="`widget_cristal_apps.xml` has more than 80 views, bad for performance"
+        errorLine1="   &lt;ImageView android:id=&quot;@+id/aicon12&quot; android:layout_width=&quot;24dp&quot; android:layout_height=&quot;24dp&quot; android:layout_gravity=&quot;center&quot; android:contentDescription=&quot;@null&quot; />"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_apps.xml"
+            line="105"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="TooManyViews"
+        message="`widget_lujo_apps.xml` has more than 80 views, bad for performance"
+        errorLine1="   &lt;ImageView android:id=&quot;@+id/aicon12&quot; android:layout_width=&quot;20dp&quot; android:layout_height=&quot;20dp&quot; android:layout_gravity=&quot;center&quot; android:contentDescription=&quot;@null&quot; />"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_apps.xml"
+            line="105"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="TooManyViews"
+        message="`widget_neon_apps.xml` has more than 80 views, bad for performance"
+        errorLine1="   &lt;ImageView android:id=&quot;@+id/aicon12&quot; android:layout_width=&quot;24dp&quot; android:layout_height=&quot;24dp&quot; android:layout_gravity=&quot;center&quot; android:contentDescription=&quot;@null&quot; />"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_apps.xml"
+            line="105"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="TooManyViews"
+        message="`widget_rock_apps.xml` has more than 80 views, bad for performance"
+        errorLine1="   &lt;ImageView android:id=&quot;@+id/aicon12&quot; android:layout_width=&quot;18dp&quot; android:layout_height=&quot;18dp&quot; android:layout_gravity=&quot;center&quot; android:contentDescription=&quot;@null&quot; />"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_apps.xml"
+            line="105"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details">
+        <location
+            file="src/main/res/drawable-xxxhdpi/ic_launcher_fg.png"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="            android:fontFamily=&quot;@font/anton_regular&quot; android:textSize=&quot;10sp&quot; android:letterSpacing=&quot;0.12&quot; android:textColor=&quot;#FFD2483F&quot; />"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_player.xml"
+            line="14"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_src&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;MÚSICA&quot; android:letterSpacing=&quot;0.3&quot; />&lt;ImageView android:id=&quot;@+id/player_src_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle.xml"
+            line="7"
+            column="160"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFA8987A&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; android:textAllCaps=&quot;true&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitCenter&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle.xml"
+            line="8"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_src&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;MÚSICA&quot; android:letterSpacing=&quot;0.3&quot; />&lt;ImageView android:id=&quot;@+id/player_src_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle_top.xml"
+            line="7"
+            column="160"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/player_state&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFA8987A&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:layout_weight=&quot;1&quot; android:textAllCaps=&quot;true&quot; />&lt;ImageView android:id=&quot;@+id/player_state_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitCenter&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />&lt;FrameLayout android:layout_width=&quot;0dp&quot; android:layout_height=&quot;1dp&quot; android:layout_weight=&quot;0.01&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_middle_top.xml"
+            line="8"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="  &lt;TextView android:id=&quot;@+id/count&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFA8987A&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:textAllCaps=&quot;true&quot; />"
+        errorLine2="                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="6"
+            column="155"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num0&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;01&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="9"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num1&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;02&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="17"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num2&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;03&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="25"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num6&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;07&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="33"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num3&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;04&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="42"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num4&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;05&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="50"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num5&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;06&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="58"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1=" &lt;TextView android:id=&quot;@+id/num7&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; tools:text=&quot;08&quot; android:layout_gravity=&quot;top|start&quot; android:layout_marginStart=&quot;8dp&quot; android:layout_marginTop=&quot;4dp&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_setlist.xml"
+            line="66"
+            column="153"/>
+    </issue>
+
+    <issue
+        id="SmallSp"
+        message="Avoid using sizes smaller than `11sp`: `10sp`"
+        errorLine1="   &lt;TextView android:id=&quot;@+id/wm_src&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:fontFamily=&quot;@font/montserrat_medium&quot; android:textSize=&quot;10sp&quot; android:textColor=&quot;#FFEBD9AE&quot; android:maxLines=&quot;1&quot; android:includeFontPadding=&quot;false&quot; android:ellipsize=&quot;end&quot; android:letterSpacing=&quot;0.3&quot; />&lt;ImageView android:id=&quot;@+id/wm_src_bmp&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:adjustViewBounds=&quot;true&quot; android:scaleType=&quot;fitStart&quot; android:contentDescription=&quot;@null&quot; android:visibility=&quot;gone&quot; />"
+        errorLine2="                                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_player.xml"
+            line="18"
+            column="157"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        message="Custom view `PosPad` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        errorLine1="private class PosPad(ctx: android.content.Context, val bg: android.graphics.Bitmap?, var fx: Float, var fy: Float, name: String,"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/LayersEditor.kt"
+            line="279"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1="                setOnTouchListener { v, e ->"
+        errorLine2="                                   ^">
+        <location
+            file="src/main/java/com/hossa/redoble/Editor.kt"
+            line="192"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1="    gestures.setOnTouchListener { _, e ->"
+        errorLine2="                                ^">
+        <location
+            file="src/main/java/com/hossa/redoble/FullPreview.kt"
+            line="283"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="Custom view `VideoPreview` overrides `onTouchEvent` but not `performClick`"
+        errorLine1="    override fun onTouchEvent(e: MotionEvent): Boolean {"
+        errorLine2="                 ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/LiveWallpaper.kt"
+            line="482"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="Custom view ``OrbClockView`` has `setOnTouchListener` called on it but does not override `performClick`"
+        errorLine1="        orb.setOnTouchListener { view, e ->"
+        errorLine2="        ^">
+        <location
+            file="src/main/java/com/hossa/redoble/OrbClock.kt"
+            line="201"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1="        v.setOnTouchListener { view, e ->"
+        errorLine2="                             ^">
+        <location
+            file="src/main/java/com/hossa/redoble/Ui.kt"
+            line="195"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        errorLine1="                    post { performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Editor.kt"
+            line="388"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        errorLine1="        col.postDelayed({ me.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }, 300)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Onboarding.kt"
+            line="36"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                        Prefs.setPartScale(this, p, n); pct.text = &quot;${(n * 100).toInt()} %&quot;; changed()"
+        errorLine2="                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Editor.kt"
+            line="417"
+            column="68"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                                pct.text = &quot;${70 + v * 5} %&quot;"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Editor.kt"
+            line="431"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                                pct.text = &quot;${70 + v * 5} %&quot;"
+        errorLine2="                                              ~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/Editor.kt"
+            line="431"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="            counter.text = &quot;${index + 1}/${scenes.size}&quot;"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/FullPreview.kt"
+            line="222"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="            counter.text = &quot;${index + 1}/${scenes.size}&quot;"
+        errorLine2="                              ~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/FullPreview.kt"
+            line="222"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="            valueTv.text = &quot;$v $unit&quot;"
+        errorLine2="                           ~~~~~~~~~~">
+        <location
+            file="src/main/java/com/hossa/redoble/SettingsStyle.kt"
+            line="394"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1="    &lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;vertical&quot; android:paddingStart=&quot;8dp&quot;>"
+        errorLine2="                                                                                                                          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_full.xml"
+            line="6"
+            column="123"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingEnd` you should probably also define `paddingStart` for right-to-left symmetry"
+        errorLine1="    &lt;LinearLayout android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:orientation=&quot;vertical&quot; android:gravity=&quot;center&quot; android:paddingEnd=&quot;16dp&quot;>"
+        errorLine2="                                                                                                                                                   ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/preview_poster.xml"
+            line="5"
+            column="148"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/col&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_weight=&quot;1&quot; android:gravity=&quot;start&quot; android:orientation=&quot;vertical&quot; android:paddingStart=&quot;4dp&quot;>"
+        errorLine2="                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_claro_p_header.xml"
+            line="4"
+            column="183"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/col&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_weight=&quot;1&quot; android:gravity=&quot;start&quot; android:orientation=&quot;vertical&quot; android:paddingStart=&quot;4dp&quot;>"
+        errorLine2="                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_cristal_p_header.xml"
+            line="4"
+            column="183"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1="        android:paddingStart=&quot;16dp&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_clock.xml"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1="            android:paddingStart=&quot;4dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_clock.xml"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1="            android:paddingStart=&quot;2dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_glass_clock.xml"
+            line="51"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/col&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_weight=&quot;1&quot; android:gravity=&quot;center_horizontal&quot; android:orientation=&quot;vertical&quot; android:paddingStart=&quot;4dp&quot;>"
+        errorLine2="                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_lujo_p_header.xml"
+            line="4"
+            column="195"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/col&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_weight=&quot;1&quot; android:gravity=&quot;start&quot; android:orientation=&quot;vertical&quot; android:paddingStart=&quot;4dp&quot;>"
+        errorLine2="                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_neon_p_header.xml"
+            line="4"
+            column="183"/>
+    </issue>
+
+    <issue
+        id="RtlSymmetry"
+        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
+        errorLine1=" &lt;LinearLayout android:id=&quot;@+id/col&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot; android:layout_weight=&quot;1&quot; android:gravity=&quot;start&quot; android:orientation=&quot;vertical&quot; android:paddingStart=&quot;8dp&quot;>"
+        errorLine2="                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/widget_rock_p_header.xml"
+            line="4"
+            column="183"/>
+    </issue>
+
+</issues>
