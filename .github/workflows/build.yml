@@ -78,7 +78,7 @@ jobs:
           openssl pkcs12 -in "$RUNNER_TEMP/k.p12" -nocerts -nodes -passin env:PASS -out "$RUNNER_TEMP/k.pem"
           # La clave que firma tiene que ser la que lleva la app (Catalog.kt): si no, se frena aquí
           PUB=$(openssl pkey -in "$RUNNER_TEMP/k.pem" -pubout -outform DER | base64 -w0)
-          grep -q "$PUB" app/src/main/java/com/hossa/redoble/Catalog.kt || { echo "::error::La clave pública de Catalog.kt no es la de la firma"; exit 1; }
+          grep -q "$PUB" feature/scenes/src/main/java/com/hossa/redoble/Catalog.kt || { echo "::error::La clave pública de Catalog.kt no es la de la firma"; exit 1; }
           python3 -c "import json; json.load(open('catalog/scenes.json'))"
           mkdir -p catalogo && cp catalog/scenes.json catalogo/scenes.json
           openssl dgst -sha256 -sign "$RUNNER_TEMP/k.pem" -out catalogo/scenes.json.sig catalogo/scenes.json
