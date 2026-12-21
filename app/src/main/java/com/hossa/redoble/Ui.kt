@@ -189,6 +189,7 @@ class Ui(val ctx: Context, val accent: Int) {
             if (counter > 0) { isCounterEnabled = true; counterMaxLength = counter }
             f.hint?.toString()?.let { h -> f.hint = I18n.tr(ctx, h) }   // la etiqueta, en el idioma de la app
             f.background = null
+            f.setPaddingRelative(dp(16), dp(16), dp(16), dp(16))   // medida: el relleno del contorno de Material 3
             f.setHintTextColor(DIM)
             if (f.typeface == null || f.typeface == Typeface.DEFAULT) f.typeface = cond
             addView(f, LinearLayout.LayoutParams(-1, -2))
