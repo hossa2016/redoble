@@ -141,7 +141,7 @@ internal fun MainActivity.refreshCityStatus() {
         city.isBlank() -> setStatus(Ui.DIM, null, "Escribe tu ciudad para ver el clima en el widget.")
         at == 0L -> setStatus(Ui.DIM, city, " Esperando el primer dato del clima.")
         else -> {
-            val min = ((System.currentTimeMillis() - at) / 60000).toInt()
+            val min = ((Now.ms() - at) / 60000).toInt()
             val ago = when {
                 min < 1 -> "hace un momento"
                 min < 60 -> "hace $min min"
@@ -334,11 +334,15 @@ internal fun MainActivity.switchRow(label: String, on: Boolean, onChange: (Boole
         minimumHeight = ui.dp(48)
     }
     row.addView(ui.text(label, ui.cond, 16f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
-    val sw = androidx.appcompat.widget.SwitchCompat(this).apply {
+    // Interruptor de Material 3 con los colores de la app: encendido, pista del acento y botón blanco;
+    // apagado, pista oscura con borde y botón gris (como pide Material 3)
+    val sw = com.google.android.material.materialswitch.MaterialSwitch(this).apply {
         isChecked = on
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        thumbTintList = android.content.res.ColorStateList(states, intArrayOf(Color.WHITE, if (Ui.light) Color.WHITE else Ui.MUTED))
-        trackTintList = android.content.res.ColorStateList(states, intArrayOf(ui.accent, if (Ui.light) Color.parseColor("#857B71") else Color.parseColor("#6E655C")))
+        val off = if (Ui.light) Color.parseColor("#857B71") else Color.parseColor("#8E847A")
+        thumbTintList = android.content.res.ColorStateList(states, intArrayOf(Color.WHITE, off))
+        trackTintList = android.content.res.ColorStateList(states, intArrayOf(ui.accent, if (Ui.light) Color.parseColor("#E9E2DA") else Ui.WELL))
+        trackDecorationTintList = android.content.res.ColorStateList(states, intArrayOf(Color.TRANSPARENT, off))
         setOnCheckedChangeListener { b, v -> b.tick(); onChange(v) }
     }
     row.addView(sw)

@@ -12,8 +12,8 @@ android {
         minSdk = 28   // Android 9+: la clave nueva (rotación v3) manda en todos los teléfonos admitidos
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 198
-        versionName = "19.26.0"
+        versionCode = 199
+        versionName = "19.27.0"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
         // Muro de pago de Prisma Plus: apagado hasta que la app tenga buenas reseñas en Play (Plus.kt)
         buildConfigField("boolean", "PLUS_PAYWALL", "false")
@@ -75,6 +75,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
     // Google Play Billing (versión Java)
     implementation("androidx.palette:palette-ktx:1.1.0")
+    // Material 3: tema base y controles (interruptor); el resto de la interfaz es propia
+    implementation("com.google.android.material:material:1.12.0")
     // Instala el perfil de arranque (src/main/baseline-prof.txt) también fuera de Play
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("com.google.zxing:core:3.5.3")

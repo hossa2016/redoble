@@ -1,8 +1,14 @@
 <resources>
-    <style name="Theme.Redoble" parent="Theme.AppCompat.NoActionBar">
+    <!-- Material 3: los controles del sistema (interruptores, campos, selección de texto) siguen
+         su diseño; los colores de marca los pone la app en tiempo de ejecución (Ui.accent) -->
+    <style name="Theme.Redoble" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#E24B4A</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorPrimaryDark">#0E0B09</item>
         <item name="colorAccent">#E24B4A</item>
+        <item name="colorSecondary">#E58272</item>
+        <item name="colorSurface">#1C1713</item>
+        <item name="colorOnSurface">#F2ECE4</item>
         <item name="android:windowBackground">#FF0E0B09</item>
         <item name="android:statusBarColor">#FF0E0B09</item>
         <item name="android:navigationBarColor">#FF0E0B09</item>
