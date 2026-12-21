@@ -9,6 +9,8 @@
         <item name="colorSecondary">#E58272</item>
         <item name="colorSurface">#1C1713</item>
         <item name="colorOnSurface">#F2ECE4</item>
+        <!-- Sin el velo rojizo de Material 3 sobre las hojas: el color es el de las tarjetas -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:windowBackground">#FF0E0B09</item>
         <item name="android:statusBarColor">#FF0E0B09</item>
         <item name="android:navigationBarColor">#FF0E0B09</item>
