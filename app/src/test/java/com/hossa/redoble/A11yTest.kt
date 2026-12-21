@@ -110,6 +110,19 @@ class A11yTest {
             File(out, "ui-clima.png").outputStream().use { sm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         } catch (e: Throwable) { report.append("(sin captura del clima: ${e.message})\n") }
 
+        // Hoja inferior (Material 3) con opciones y botones
+        try {
+            val d = a.ui.sheet("¿Cuál Medellín?", "Hay varias ciudades con ese nombre.", items = listOf("Medellín, Antioquia, Colombia", "Medellín, Córdoba, Argentina"),
+                actions = listOf("Guardar" to {}))
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            val v = d.window!!.decorView
+            val big = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+            big.eraseColor(0xFF120E0B.toInt()); v.draw(android.graphics.Canvas(big))
+            val sm = android.graphics.Bitmap.createScaledBitmap(big, v.width / 3, v.height / 3, true)
+            File(out, "ui-hoja.png").outputStream().use { sm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            d.dismiss()
+        } catch (e: Throwable) { report.append("(sin captura de la hoja: ${e.message})\n"); blockers += "La hoja inferior no abre: ${e.javaClass.simpleName}: ${e.message}" }
+
         File(out, "a11y.txt").writeText("Pantallas revisadas: $screens\n\n$report")
         assertTrue("Se revisaron muy pocas pantallas ($screens)", screens >= 20)
         if (ENFORCE) assertTrue("Elementos que TalkBack no puede nombrar:\n" + blockers.joinToString("\n"), blockers.isEmpty())
