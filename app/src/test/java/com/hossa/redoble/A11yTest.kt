@@ -59,6 +59,17 @@ class A11yTest {
                     root.draw(android.graphics.Canvas(full))
                     val small = android.graphics.Bitmap.createScaledBitmap(full, root.width / 3, root.height / 3, true)
                     File(out, "ui-" + name.lowercase().replace(Regex("[^a-z0-9]+"), "-") + ".png").outputStream().use { small.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    // La ficha entera (no solo lo que cabe en pantalla), para ver los deslizadores de abajo
+                    if (name == "Ficha custom") {
+                        fun scroll(v: View): android.widget.ScrollView? = v as? android.widget.ScrollView
+                            ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { scroll(g.getChildAt(it)) } }
+                        scroll(root)?.getChildAt(0)?.let { c ->
+                            val big = android.graphics.Bitmap.createBitmap(c.width, c.height, android.graphics.Bitmap.Config.ARGB_8888)
+                            big.eraseColor(0xFF120E0B.toInt()); c.draw(android.graphics.Canvas(big))
+                            val sm = android.graphics.Bitmap.createScaledBitmap(big, c.width / 3, c.height / 3, true)
+                            File(out, "ui-ficha-custom-entera.png").outputStream().use { sm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                        }
+                    }
                 } catch (e: Throwable) { report.append("(sin captura de $name: ${e.message})\n") }
             val h = AccessibilityHierarchyAndroid.newBuilder(root).build()
             val found = checks.flatMap { c ->
