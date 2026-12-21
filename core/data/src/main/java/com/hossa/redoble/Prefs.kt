@@ -241,6 +241,10 @@ object Prefs {
         p(ctx).edit().putString("city", name).putFloat("lat", lat.toFloat())
             .putFloat("lon", lon.toFloat()).remove("wxNow").remove("wxTomorrow").remove("wxAt").apply()
 
+    /** La ciudad sale de la ubicación del teléfono y la sigue al viajar. */
+    fun cityAuto(ctx: Context) = p(ctx).getBoolean("cityAuto", false)
+    fun setCityAuto(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("cityAuto", on).apply()
+
     fun weatherNow(ctx: Context) = p(ctx).getString("wxNow", "") ?: ""
     fun weatherTomorrow(ctx: Context) = p(ctx).getString("wxTomorrow", "") ?: ""
     fun weatherCode(ctx: Context) = p(ctx).getInt("wxCode", -1)

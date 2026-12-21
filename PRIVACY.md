@@ -21,7 +21,7 @@ Si lo activas, Android le permite a la app ver las **sesiones de música activas
 - Puedes quitar este permiso cuando quieras en *Ajustes → Acceso a notificaciones*.
 
 ### Ciudad para el clima
-Si escribes tu ciudad, la app consulta el servicio público **Open-Meteo** (open-meteo.com) para obtener sus coordenadas y el pronóstico. Solo se envían el nombre de la ciudad y luego sus coordenadas, sin ningún dato que te identifique. **La app no usa el GPS ni tu ubicación.**
+Si escribes tu ciudad, la app consulta el servicio público **Open-Meteo** (open-meteo.com) para obtener sus coordenadas y el pronóstico. Solo se envían el nombre de la ciudad y luego sus coordenadas, sin ningún dato que te identifique. Si en cambio tocas **«Usar mi ubicación»**, la app pide el permiso de **ubicación aproximada** (nunca la precisa ni en segundo plano). El teléfono convierte esas coordenadas en el nombre de la ciudad con su propio servicio de direcciones, y la app solo envía las coordenadas a Open-Meteo para el pronóstico. Mientras uses esa opción, en cada actualización del clima la app mira la última ubicación que el teléfono ya conoce (sin encender el GPS) y cambia la ciudad si te moviste más de 8 km. Al escribir una ciudad a mano se deja de usar la ubicación, y puedes quitar el permiso en los ajustes de Android.
 
 ### Apps del widget
 Para mostrar tus accesos directos, la app consulta la lista de apps instaladas en el teléfono. Esa lista no sale del teléfono.
@@ -69,6 +69,7 @@ Si la app se cierra de forma inesperada, guarda **en tu teléfono** un registro 
 - **Fondo de pantalla:** aplicar el fondo que elijas.
 - **Notificaciones y servicio en primer plano** (opcional, «Hora y batería en vivo»): mantener la batería y la hora del widget al día. Se puede apagar en los ajustes.
 - **Agenda** (opcional): mostrar el próximo evento si activas esa opción.
+- **Ubicación aproximada** (opcional): solo si tocas «Usar mi ubicación», para saber la ciudad del clima. Nunca en segundo plano.
 - **Iniciar al encender:** volver a programar las actualizaciones del widget después de reiniciar el teléfono.
 - **Dispositivos cercanos (Bluetooth, opcional):** leer la batería de los audífonos que ya están conectados. No busca otros dispositivos.
 - **Acceso a notificaciones** (opcional): solo para saber qué música suena y mostrarla en el widget.

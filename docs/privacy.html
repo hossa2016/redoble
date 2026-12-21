@@ -19,7 +19,7 @@
 - Si la canción viene de YouTube y la app de música no entrega carátula, Prisma Widgets descarga la miniatura pública del video desde los servidores de imágenes de YouTube (i.ytimg.com), usando solo el identificador de la canción. No se envía nada más.
 - Puedes quitar este permiso cuando quieras en <em>Ajustes → Acceso a notificaciones</em>.</p>
 <h3>Ciudad para el clima</h3>
-<p>Si escribes tu ciudad, la app consulta el servicio público <strong>Open-Meteo</strong> (open-meteo.com) para obtener sus coordenadas y el pronóstico. Solo se envían el nombre de la ciudad y luego sus coordenadas, sin ningún dato que te identifique. <strong>La app no usa el GPS ni tu ubicación.</strong></p>
+<p>Si escribes tu ciudad, la app consulta el servicio público <strong>Open-Meteo</strong> (open-meteo.com) para obtener sus coordenadas y el pronóstico. Solo se envían el nombre de la ciudad y luego sus coordenadas, sin ningún dato que te identifique. Si en cambio tocas <strong>«Usar mi ubicación»</strong>, la app pide el permiso de <strong>ubicación aproximada</strong> (nunca la precisa ni en segundo plano). El teléfono convierte esas coordenadas en el nombre de la ciudad con su propio servicio de direcciones, y la app solo envía las coordenadas a Open-Meteo para el pronóstico. Mientras uses esa opción, en cada actualización del clima la app mira la última ubicación que el teléfono ya conoce (sin encender el GPS) y cambia la ciudad si te moviste más de 8 km. Al escribir una ciudad a mano se deja de usar la ubicación, y puedes quitar el permiso en los ajustes de Android.</p>
 <h3>Apps del widget</h3>
 <p>Para mostrar tus accesos directos, la app consulta la lista de apps instaladas en el teléfono. Esa lista no sale del teléfono.</p>
 <h3>Fondo de pantalla y fotos</h3>
@@ -55,6 +55,7 @@
 <li><strong>Fondo de pantalla:</strong> aplicar el fondo que elijas.</li>
 <li><strong>Notificaciones y servicio en primer plano</strong> (opcional, "Actualización en vivo"): mantener la batería y la hora del widget al día. Se puede apagar en los ajustes.</li>
 <li><strong>Agenda</strong> (opcional): mostrar el próximo evento si activas esa opción.</li>
+<li><strong>Ubicación aproximada</strong> (opcional): solo si tocas «Usar mi ubicación», para saber la ciudad del clima. Nunca en segundo plano.</li>
 <li><strong>Iniciar al encender:</strong> volver a programar las actualizaciones del widget después de reiniciar el teléfono.</li>
 </ul>
 <h2>Niños</h2>

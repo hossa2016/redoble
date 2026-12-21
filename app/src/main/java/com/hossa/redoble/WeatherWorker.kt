@@ -24,6 +24,8 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
         // Modo confiable: si el widget lleva más de 30 min sin redibujarse, se arregla solo
         try { if (Now.ms() - Prefs.lastDraw(ctx) > 30 * 60_000L) WidgetUpdates.updateAllSync(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:25") }
         try { WeeklyPoster.maybeNotify(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:26") }
+        // Ciudad automática: sigue la última ubicación conocida si te moviste
+        try { Locate.follow(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WeatherWorker:follow") }
         val lat = Prefs.lat(ctx)
         val lon = Prefs.lon(ctx)
         if (lat.isNaN() || lon.isNaN()) return Result.success()

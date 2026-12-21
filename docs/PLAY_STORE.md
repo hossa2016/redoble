@@ -24,7 +24,7 @@ Texto sugerido para la declaración:
 ## 4. Seguridad de los datos (Data safety)
 | Dato | ¿Se recoge? | ¿Se comparte? | Nota |
 |---|---|---|---|
-| Ubicación aproximada (ciudad escrita) | **Sí**, procesada de forma efímera (se envía a Open-Meteo para el clima) | No | No se guarda fuera del teléfono |
+| Ubicación aproximada (ciudad escrita o «Usar mi ubicación», permiso ACCESS_COARSE_LOCATION solo en primer plano) | **Sí**, procesada de forma efímera (se envía a Open-Meteo para el clima) | No | No se guarda fuera del teléfono |
 | Calendario (opcional) | No (solo se lee en el teléfono) | No | Permiso opcional |
 | Música que suena (acceso a notificaciones, solo la sesión de música; desde la 19.6 no hay Panel) | No (solo se lee en el teléfono) | No | Para la carátula se pide la imagen a la dirección que da la app de música o a i.ytimg.com (YouTube) con el id público de la canción; ese servidor ve la IP |
 | Historial de escucha (opcional) | No (solo en el teléfono) | No | Bitácora de Gira |

@@ -40,6 +40,15 @@ internal fun MainActivity.weatherPlate(): View {
     // Campo a todo el ancho y Guardar debajo: con letra grande nada se corta
     card.addView(field, LinearLayout.LayoutParams(-1, ui.dp(52)))
     card.addView(save, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
+    // O sin escribir: la ciudad sale de la ubicación aproximada y la sigue al viajar
+    val here = ui.textButton(if (Prefs.cityAuto(this)) "✓ Usando mi ubicación" else "Usar mi ubicación").apply {
+        contentDescription = I18n.tr(this@weatherPlate, "Usar mi ubicación para el clima")
+        setOnClickListener {
+            if (Locate.allowed(this@weatherPlate)) useMyLocation()
+            else locationPerm.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
+    card.addView(here, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(4) })
     val dot = ui.dot(Ui.DIM)
     val status = ui.bodyText("")
     cityDot = dot; cityStatus = status
@@ -64,6 +73,7 @@ internal fun MainActivity.weatherPlate(): View {
                 onUi {
                     val use = { r: Triple<String, Double, Double> ->
                         Prefs.setCity(this, r.first, r.second, r.third)
+                        Prefs.setCityAuto(this, false)
                         field.setText(r.first)
                         setStatus(Ui.DIM, r.first, " Consultando el clima…")
                         WeatherWorker.runNow(this, force = true)
@@ -120,6 +130,30 @@ internal fun MainActivity.weatherPlate(): View {
         Prefs.setTempF(this, f); WeatherWorker.runNow(this, force = true); onUiDelayed(4000) { refreshCard(card) }; refreshCard(card)
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
     return card
+}
+
+/** Busca la ubicación aproximada, la convierte en ciudad y actualiza el clima. */
+internal fun MainActivity.useMyLocation() {
+    setStatus(Ui.DIM, null, "Buscando tu ubicación…")
+    Locate.current(this) { l ->
+        if (l == null) {
+            setStatus(Ui.ALERT, null, "No pudimos ubicarte. Activa la ubicación del teléfono o escribe tu ciudad.")
+            return@current
+        }
+        io.execute {
+            WeatherWorker.geoLang = I18n.lang(this)
+            val label = Locate.save(this, l)
+            onUi {
+                cityField?.setText(label)
+                setStatus(Ui.DIM, label, " Consultando el clima…")
+                WeatherWorker.runNow(this, force = true)
+                WeatherWorker.schedule(this)
+                WidgetUpdates.updateAll(this)
+                onUiDelayed(5000) { refreshCityStatus() }
+                build()
+            }
+        }
+    }
 }
 
 internal fun MainActivity.setStatus(dotColor: Int, city: String?, rest: String) {

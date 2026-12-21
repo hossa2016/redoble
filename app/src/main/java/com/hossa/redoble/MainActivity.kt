@@ -194,6 +194,11 @@ class MainActivity : AppCompatActivity() {
         Poster.forget(); WidgetUpdates.updateAll(this); PosterWidget.updateAll(this); build()
     }
 
+    /** Ubicación aproximada para la ciudad del clima (solo al tocar «Usar mi ubicación»). */
+    internal val locationPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) useMyLocation() else setStatus(Ui.ALERT, null, "Sin permiso de ubicación. Puedes escribir tu ciudad.")
+    }
+
     /** Android 13+: permiso para que se vea la notificación del widget en vivo. */
     internal val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { if (Prefs.onboarded(this)) build() }
     /** Foto o captura con el QR de un diseño compartido. */
