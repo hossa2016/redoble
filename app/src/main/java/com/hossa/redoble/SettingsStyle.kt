@@ -412,7 +412,7 @@ internal fun MainActivity.fader(maxValue: Int = 85, start: Int = 0, unit: String
     setLabelFormatter { v -> "${v.toInt()} $unit".trim() }   // también lo lee TalkBack
     val acc = ColorStateList.valueOf(ui.accent)
     trackActiveTintList = acc
-    trackInactiveTintList = ColorStateList.valueOf(Ui.WELL)
+    trackInactiveTintList = ColorStateList.valueOf(ui.accent and 0x00FFFFFF or 0x40000000)   // se ve la pista que falta
     thumbTintList = acc
     haloTintList = ColorStateList.valueOf(ui.accent and 0x00FFFFFF or 0x33000000)
     tickActiveTintList = ColorStateList.valueOf(Color.TRANSPARENT)
