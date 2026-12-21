@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.30.2: El estado del clima («Escribe tu ciudad…», «Consultando el clima…») ahora se traduce.
 - 19.30.1: Relleno interno de los campos de texto.
 - 19.30.0: Material 3, paso 3: los campos de texto (ciudad, nombres, «Mi widget», cartel, fechas, código y comentarios) usan el contorno de Material 3 con etiqueta que sube y contador de letras.
 - 19.29.1: La pista que falta del deslizador se ve en acento suave.

@@ -158,7 +158,7 @@ internal fun MainActivity.setStatus(dotColor: Int, city: String?, rest: String) 
         sb.setSpan(ForegroundColorSpan(Ui.HEAD), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(TypefaceSpan(ui.condMedium), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
-    sb.append(rest)
+    sb.append(I18n.tr(this, rest))   // el estado, en el idioma de la app
     cityStatus?.text = sb
 }
 
