@@ -15,11 +15,9 @@ import android.widget.SeekBar
 // Ajustes de lo nuevo en la 18: Cartel, extras de los widgets, Profundidad, íconos del
 // teléfono y botones del centro de control.
 
-private fun MainActivity.field(value: String, hint: String): EditText = EditText(this).apply {
+private fun MainActivity.field(value: String, hint: String): EditText = ui.edit().apply {
     setText(value); this.hint = I18n.tr(this@field, hint); setSingleLine()
     filters = arrayOf(android.text.InputFilter.LengthFilter(40))
-    setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
-    background = ui.field(); setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10)); textSize = 16f
 }
 
 /** Cartel · Próximo show: escribirlo a mano o tomarlo de la agenda. */
@@ -36,8 +34,8 @@ internal fun MainActivity.posterPlate(): View {
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(8) })
     val title = field(Prefs.posterTitle(this), "Banda, festival o plan")
     val place = field(Prefs.posterPlace(this), "Lugar (opcional)")
-    card.addView(title, LinearLayout.LayoutParams(-1, -2))
-    card.addView(place, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    card.addView(ui.boxed(title), LinearLayout.LayoutParams(-1, -2))
+    card.addView(ui.boxed(place), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     var at = Prefs.posterAt(this).takeIf { it > Now.ms() - 86_400_000L } ?: 0L
     val dateBtn = ui.secondary(if (at > 0) java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at)) else I18n.tr(this, "Elegir fecha y hora"))
     dateBtn.setOnClickListener {

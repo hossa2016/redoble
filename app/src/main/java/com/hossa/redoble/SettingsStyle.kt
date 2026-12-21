@@ -851,11 +851,11 @@ internal fun MainActivity.encoreSection(card: LinearLayout) {
         setOnClickListener {
             val c = Now.cal()
             pickDate(c) { _, m, d ->
-                val field = android.widget.EditText(this@encoreSection).apply {
+                val field = ui.edit().apply {
                     hint = "Por ejemplo: Mi primer concierto"; setSingleLine()
-                    setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
+                    filters = arrayOf(android.text.InputFilter.LengthFilter(30))
                 }
-                ui.sheet("¿Qué se celebra?", content = field, actions = listOf("Guardar" to {
+                ui.sheet("¿Qué se celebra?", content = ui.boxed(field, counter = 30), actions = listOf("Guardar" to {
                     val t = field.text.toString().trim()
                     if (t.isNotEmpty()) { Encore.add(this@encoreSection, String.format(java.util.Locale.US, "%02d-%02d", m + 1, d), t.take(30)); WidgetUpdates.updateAll(this@encoreSection); refreshCard(card) }
                 }))

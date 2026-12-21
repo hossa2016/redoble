@@ -644,12 +644,10 @@ internal fun tabRole(v: View) {
 
 /** Comentarios: se escriben aquí y se mandan por la app que elijas (N-15). */
 internal fun MainActivity.feedbackSheet() {
-    val field = android.widget.EditText(this).apply {
-        hint = I18n.tr(this@feedbackSheet, "Qué te gustó, qué falló o qué falta"); setHintTextColor(Ui.DIM); setTextColor(Ui.HEAD)
-        typeface = ui.cond; textSize = 17f; background = ui.field(); minLines = 4; gravity = Gravity.TOP
-        setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
+    val field = ui.edit().apply {
+        hint = I18n.tr(this@feedbackSheet, "Qué te gustó, qué falló o qué falta"); minLines = 4; gravity = Gravity.TOP
     }
-    ui.sheet("Contar cómo te fue", content = field, actions = listOf("Enviar" to {
+    ui.sheet("Contar cómo te fue", content = ui.boxed(field), actions = listOf("Enviar" to {
         val t = field.text.toString().trim()
         if (t.isNotEmpty()) try {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {

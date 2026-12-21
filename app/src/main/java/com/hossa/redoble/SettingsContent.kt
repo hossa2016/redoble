@@ -20,17 +20,11 @@ import java.io.IOException
 internal fun MainActivity.weatherPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Ubicación del clima"))
-    val field = EditText(this).apply {
+    val field = ui.edit().apply {
         setText(Prefs.city(this@weatherPlate))
         hint = "Ciudad, por ejemplo Medellín"
-        setHintTextColor(Ui.DIM)
-        setTextColor(Ui.HEAD)
-        typeface = ui.cond
-        textSize = 17f
-        background = ui.field()
         setSingleLine()
         imeOptions = EditorInfo.IME_ACTION_DONE
-        setPadding(ui.dp(14), 0, ui.dp(14), 0)
         if (Build.VERSION.SDK_INT >= 29) {
             textCursorDrawable = GradientDrawable().apply { setColor(ui.accent); setSize(ui.dp(1.5f), ui.dp(20)) }
         }
@@ -38,7 +32,7 @@ internal fun MainActivity.weatherPlate(): View {
     // Acción secundaria: el relleno del acento queda para la acción principal de cada pantalla
     val save = ui.secondary("Guardar")
     // Campo a todo el ancho y Guardar debajo: con letra grande nada se corta
-    card.addView(field, LinearLayout.LayoutParams(-1, ui.dp(52)))
+    card.addView(ui.boxed(field), LinearLayout.LayoutParams(-1, -2))
     card.addView(save, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(10) })
     // O sin escribir: la ciudad sale de la ubicación aproximada y la sigue al viajar
     val here = ui.textButton(if (Prefs.cityAuto(this)) "✓ Usando mi ubicación" else "Usar mi ubicación").apply {
@@ -208,11 +202,10 @@ internal fun MainActivity.setlistPlate(): View {
         card.addView(ui.textButton(I18n.tr(this, "Ponerle nombre a «{}»").replace("{}", Prefs.groupName(this, group))).apply {
             setTextColor(ui.accentText)
             setOnClickListener {
-                val field = android.widget.EditText(this@setlistPlate).apply {
+                val field = ui.edit().apply {
                     setText(Prefs.groupName(this@setlistPlate, group)); setSingleLine(); hint = "Por ejemplo: Trabajo"
-                    setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt()); setHintTextColor(Ui.DIM)
                 }
-                ui.sheet("Nombre del grupo", content = field, actions = listOf("Guardar" to {
+                ui.sheet("Nombre del grupo", content = ui.boxed(field), actions = listOf("Guardar" to {
                     Prefs.setGroupName(this@setlistPlate, group, field.text.toString()); Widgets.updateKind(this@setlistPlate, Widgets.APPS); refreshCard(card)
                 }))
             }
@@ -253,16 +246,15 @@ internal fun MainActivity.renameSlot(slot: Int, group: Int = 0, anchor: View? = 
     val pkg = Prefs.app(this, slot, group)
     val original = Apps.label(this, pkg)
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    val field = EditText(this).apply {
+    val field = ui.edit().apply {
         setText(Prefs.label(this@renameSlot, slot, group) ?: original)
+        hint = I18n.tr(this@renameSlot, "Nombre")
         setSelectAllOnFocus(true)
         setSingleLine()
         filters = arrayOf(android.text.InputFilter.LengthFilter(14))
-        // Legible en la ventana clara u oscura
-        setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt())
     }
     box.addView(ui.bodyText("Nombre original: $original", Ui.MUTED, 13f))
-    box.addView(field)
+    box.addView(ui.boxed(field, counter = 14), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     ui.sheet("Nombre en el widget", content = box, actions = listOf(
         "Guardar" to {
             val t = field.text.toString().trim()

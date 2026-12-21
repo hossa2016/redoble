@@ -174,15 +174,13 @@ internal fun MainActivity.dreamPlate(): View {
 
 /** Nombre propio para un widget de Apps (solo se ve en estos ajustes). */
 internal fun MainActivity.renameAppsWidget(id: Int, current: String) {
-    val field = android.widget.EditText(this).apply {
+    val field = ui.edit().apply {
         setText(Prefs.awName(this@renameAppsWidget, id) ?: "")
         hint = "Por ejemplo: Inicio, Trabajo, Música"
         setSingleLine()
         filters = arrayOf(android.text.InputFilter.LengthFilter(20))
-        setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt())
-        setHintTextColor(Ui.DIM)
     }
-    ui.sheet("Nombre de $current", content = field, actions = listOf(
+    ui.sheet("Nombre de $current", content = ui.boxed(field, counter = 20), actions = listOf(
         "Guardar" to { Prefs.setAwName(this, id, field.text.toString()); build() },
         "Quitar el nombre" to { Prefs.setAwName(this, id, null); build() }))
     field.requestFocus()

@@ -165,6 +165,35 @@ class Ui(val ctx: Context, val accent: Int) {
         }
     }
 
+    /** Campo de texto de Material 3 (se envuelve con [boxed]). */
+    fun edit(): com.google.android.material.textfield.TextInputEditText =
+        com.google.android.material.textfield.TextInputEditText(ctx).apply {
+            setTextColor(HEAD); typeface = cond; textSize = 17f
+        }
+
+    /**
+     * Envuelve un campo en el contorno de Material 3: borde en acento al escribir, esquinas de 12 dp
+     * y la pista («hint») del campo como etiqueta que sube. [counter] muestra «n/máx» si el campo tiene límite.
+     */
+    fun boxed(f: android.widget.EditText, counter: Int = 0): View =
+        com.google.android.material.textfield.TextInputLayout(ctx).apply {
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+            val r = dp(12).toFloat()
+            setBoxCornerRadii(r, r, r, r)
+            setBoxBackgroundColor(WELL)
+            setBoxStrokeColorStateList(android.content.res.ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(accent, veil(0x33))))
+            boxStrokeWidthFocused = dp(2)
+            hintTextColor = android.content.res.ColorStateList.valueOf(accent)
+            defaultHintTextColor = android.content.res.ColorStateList.valueOf(DIM)
+            if (counter > 0) { isCounterEnabled = true; counterMaxLength = counter }
+            f.hint?.toString()?.let { h -> f.hint = I18n.tr(ctx, h) }   // la etiqueta, en el idioma de la app
+            f.background = null
+            f.setHintTextColor(DIM)
+            if (f.typeface == null || f.typeface == Typeface.DEFAULT) f.typeface = cond
+            addView(f, LinearLayout.LayoutParams(-1, -2))
+        }
+
     fun iconHolder(): Drawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         gradientType = GradientDrawable.RADIAL_GRADIENT

@@ -210,17 +210,15 @@ internal fun MainActivity.helpPlate(): View {
 
 /** Pegar el código de un setup compartido (sin datos personales). */
 internal fun MainActivity.askSetupCode() {
-    val field = android.widget.EditText(this).apply {
-        hint = "PRISMA:…"
+    val field = ui.edit().apply {
+        hint = I18n.tr(this@askSetupCode, "Código PRISMA:…")
         maxLines = 4
-        setTextColor(if (Ui.light) 0xFF1C1A17.toInt() else 0xFFF2ECE4.toInt())
-        setHintTextColor(Ui.DIM)
         // Si hay un código copiado, se pega solo
         val clip = (getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
             ?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
         clip?.let { c -> Regex("PRISMA:[A-Za-z0-9_\\-=]+").find(c)?.value?.let { setText(it) } }
     }
-    ui.sheet("Usar un diseño compartido", "Cambia tema, fondo, colores y diseño. Tu ciudad y tus fotos no se tocan.", content = field,
+    ui.sheet("Usar un diseño compartido", "Cambia tema, fondo, colores y diseño. Tu ciudad y tus fotos no se tocan.", content = ui.boxed(field),
         actions = listOf("Aplicar" to {
             val n = try { Backup.applyCode(this, Regex("PRISMA:[A-Za-z0-9_\\-=]+").find(field.text.toString())?.value ?: field.text.toString()) }
                 catch (e: Exception) { -1 }

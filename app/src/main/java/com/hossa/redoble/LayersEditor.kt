@@ -182,12 +182,12 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
             group("DATO", Layers.DATA.map { Layers.DATA_NAME.getValue(it) to (l.data == it) }) { l.data = Layers.DATA[it] }
             if (l.data == "free") box.addView(ui.secondary(I18n.tr(this, "Escribir el texto")).apply {
                 setOnClickListener {
-                    val field = android.widget.EditText(this@layerSettings).apply {
-                        setText(l.text); setSelection(l.text.length); setTextColor(Ui.HEAD); typeface = ui.cond; textSize = 18f
-                        background = ui.field(); setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12)); isSingleLine = true
+                    val field = ui.edit().apply {
+                        setText(l.text); setSelection(l.text.length); textSize = 18f; isSingleLine = true
+                        hint = I18n.tr(this@layerSettings, "Texto")
                         filters = arrayOf(android.text.InputFilter.LengthFilter(40))
                     }
-                    ui.sheet("Tu texto", content = field, actions = listOf("Listo" to { l.text = field.text.toString().trim(); save(doc) }))
+                    ui.sheet("Tu texto", content = ui.boxed(field, counter = 40), actions = listOf("Listo" to { l.text = field.text.toString().trim(); save(doc) }))
                 }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
             group("PESO", listOf("Normal" to !l.bold, "Negrita" to l.bold)) { l.bold = it == 1 }
