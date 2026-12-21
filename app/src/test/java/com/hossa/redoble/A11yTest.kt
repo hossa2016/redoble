@@ -37,19 +37,7 @@ class A11yTest {
         val out = File("build/outputs/widget-shots").apply { mkdirs() }
         val a = try { Robolectric.buildActivity(MainActivity::class.java).setup().get() } catch (e: Throwable) {
             // Si la pantalla no arranca en el entorno de prueba, queda anotado (y solo falla si ya se exige)
-            // Tarjeta del clima suelta (vive en una hoja): campo de ciudad y «Usar mi ubicación»
-        try {
-            val v = a.weatherPlate()
-            val w = a.window.decorView.width
-            v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            v.layout(0, 0, v.measuredWidth, v.measuredHeight)
-            val big = android.graphics.Bitmap.createBitmap(v.measuredWidth, v.measuredHeight, android.graphics.Bitmap.Config.ARGB_8888)
-            big.eraseColor(0xFF120E0B.toInt()); v.draw(android.graphics.Canvas(big))
-            val sm = android.graphics.Bitmap.createScaledBitmap(big, v.measuredWidth / 3, v.measuredHeight / 3, true)
-            File(out, "ui-clima.png").outputStream().use { sm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        } catch (e: Throwable) { report.append("(sin captura del clima: ${e.message})\n") }
-
-        File(out, "a11y.txt").writeText("No se pudo abrir la app en la prueba:\n" + e.stackTraceToString().take(4000))
+            File(out, "a11y.txt").writeText("No se pudo abrir la app en la prueba:\n" + e.stackTraceToString().take(4000))
             if (ENFORCE) throw e else return
         }
         val checks = AccessibilityCheckPreset.getAccessibilityHierarchyChecksForPreset(AccessibilityCheckPreset.LATEST)
@@ -109,6 +97,18 @@ class A11yTest {
         a.styleTab = "estilo"
         WidgetCatalog.ALL.forEach { k -> audit("Ficha ${k.id}") { a.goTab(1); a.screen = "w:${k.id}"; a.build() } }
         PAGES.forEach { p -> audit("Página ${p.key}") { a.goTab(p.tab); a.openPage(p.key) } }
+
+        // Tarjeta del clima suelta (vive en una hoja): campo de ciudad y «Usar mi ubicación»
+        try {
+            val v = a.weatherPlate()
+            val w = a.window.decorView.width
+            v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+            val big = android.graphics.Bitmap.createBitmap(v.measuredWidth, v.measuredHeight, android.graphics.Bitmap.Config.ARGB_8888)
+            big.eraseColor(0xFF120E0B.toInt()); v.draw(android.graphics.Canvas(big))
+            val sm = android.graphics.Bitmap.createScaledBitmap(big, v.measuredWidth / 3, v.measuredHeight / 3, true)
+            File(out, "ui-clima.png").outputStream().use { sm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        } catch (e: Throwable) { report.append("(sin captura del clima: ${e.message})\n") }
 
         File(out, "a11y.txt").writeText("Pantallas revisadas: $screens\n\n$report")
         assertTrue("Se revisaron muy pocas pantallas ($screens)", screens >= 20)
