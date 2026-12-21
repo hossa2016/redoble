@@ -13,7 +13,7 @@ import android.widget.LinearLayout
 object Reliable {
     fun minutesAgo(ctx: Context): Long {
         val t = Prefs.lastDraw(ctx)
-        return if (t == 0L) -1 else (System.currentTimeMillis() - t) / 60_000L
+        return if (t == 0L) -1 else (Now.ms() - t) / 60_000L
     }
     fun stale(ctx: Context) = minutesAgo(ctx) > 30
     fun batteryFree(ctx: Context) = try {

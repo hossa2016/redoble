@@ -33,7 +33,7 @@ object Guard {
         if (android.os.Build.VERSION.SDK_INT < 30) return null
         return try {
             val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-            val since = System.currentTimeMillis() - 7 * 24 * 3600_000L
+            val since = Now.ms() - 7 * 24 * 3600_000L
             val sure = setOf(android.app.ApplicationExitInfo.REASON_LOW_MEMORY, android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE)
             val maybe = setOf(android.app.ApplicationExitInfo.REASON_SIGNALED, android.app.ApplicationExitInfo.REASON_OTHER)
             am.getHistoricalProcessExitReasons(ctx.packageName, 0, 100).count { e ->
@@ -59,7 +59,7 @@ object Guard {
      * Así no cuentan las pausas normales de Android con la pantalla apagada ni el teléfono apagado (E1).
      */
     fun check(ctx: Context, fromWorker: Boolean) {
-        val s = sp(ctx); val now = System.currentTimeMillis()
+        val s = sp(ctx); val now = Now.ms()
         if (fromWorker) s.edit().putLong("lastRun", now).apply()
         // Los avisos de la 19.4.3 contaban como bloqueo el reloj del sistema (que nunca se congela): se borran una vez
         if (!s.getBoolean("reset1944", false)) s.edit().remove("gaps").putBoolean("reset1944", true).apply()
@@ -88,7 +88,7 @@ object Guard {
 
     /** Bloqueos de los últimos 7 días: (cuántos, el más largo en minutos). */
     fun week(ctx: Context): Pair<Int, Long> {
-        val now = System.currentTimeMillis()
+        val now = Now.ms()
         val g = (sp(ctx).getString("gaps", "") ?: "").split(';').filter { it.isNotBlank() }
             .mapNotNull { e -> e.split(',').takeIf { it.size == 2 }?.let { (it[0].toLongOrNull() ?: 0L) to (it[1].toLongOrNull() ?: 0L) } }
             .filter { now - it.first < 7 * 86_400_000L }
@@ -98,28 +98,28 @@ object Guard {
     // ---------------------------------------------------------------- prueba de 15 minutos
 
     fun startTest(ctx: Context) {
-        sp(ctx).edit().putLong("testStart", System.currentTimeMillis()).remove("testResult").apply()
+        sp(ctx).edit().putLong("testStart", Now.ms()).remove("testResult").apply()
         WorkManager.getInstance(ctx).enqueueUniqueWork("guardian_test", ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<GuardTestWorker>().setInitialDelay(15, TimeUnit.MINUTES).build())
     }
 
     fun finishTest(ctx: Context) {
         val s = sp(ctx); val start = s.getLong("testStart", 0L); if (start == 0L) return
-        val late = (System.currentTimeMillis() - start) / 60_000L - 15
-        s.edit().putString("testResult", if (late <= 10) "ok" else "tarde:$late").putLong("testEnd", System.currentTimeMillis()).apply()
+        val late = (Now.ms() - start) / 60_000L - 15
+        s.edit().putString("testResult", if (late <= 10) "ok" else "tarde:$late").putLong("testEnd", Now.ms()).apply()
         notifyTest(ctx, late <= 10)
     }
 
     /** "corriendo", "ok", "tarde", "fallo" (no terminó a tiempo) o null (nunca se hizo). */
     fun testState(ctx: Context): String? {
         val s = sp(ctx); val start = s.getLong("testStart", 0L)
-        if (System.currentTimeMillis() - s.getLong("testEnd", System.currentTimeMillis()) > 7 * 86_400_000L) return null
+        if (Now.ms() - s.getLong("testEnd", Now.ms()) > 7 * 86_400_000L) return null
         s.getString("testResult", null)?.let { return it.substringBefore(':') }
         if (start == 0L) return null
-        val min = (System.currentTimeMillis() - start) / 60_000L
+        val min = (Now.ms() - start) / 60_000L
         return if (min < 40) "corriendo" else "fallo"
     }
-    fun testMinutesLeft(ctx: Context) = (15 - (System.currentTimeMillis() - sp(ctx).getLong("testStart", 0L)) / 60_000L).coerceAtLeast(0)
+    fun testMinutesLeft(ctx: Context) = (15 - (Now.ms() - sp(ctx).getLong("testStart", 0L)) / 60_000L).coerceAtLeast(0)
 
     /** Estado para «Todo listo»: ok si la prueba salió bien y no hubo bloqueos; falta si hubo. */
     fun state(ctx: Context): String {
@@ -144,7 +144,7 @@ object Guard {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun notifyFrozen(ctx: Context, gapMin: Long) {
-        val s = sp(ctx); val now = System.currentTimeMillis()
+        val s = sp(ctx); val now = Now.ms()
         if (!canNotify(ctx) || now - s.getLong("lastNotice", 0L) < 12 * 3_600_000L) return
         s.edit().putLong("lastNotice", now).apply()
         val time = if (gapMin >= 120) I18n.tr(ctx, "{} h").replace("{}", (gapMin / 60).toString()) else I18n.tr(ctx, "{} min").replace("{}", gapMin.toString())

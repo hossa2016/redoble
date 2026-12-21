@@ -44,6 +44,10 @@ class WidgetShotsTest {
     /** Widgets clásicos (vistas de Android en vez de lienzo), por su id de vista previa. */
     private val classic = listOf("full", "clock", "player", "apps", "mini", "week", "smart", "agenda")
 
+    /** Las capturas siempre dibujan el mismo instante (domingo 20 de diciembre de 2026, 05:00 UTC). */
+    @org.junit.Before fun fixTime() { Now.fixed = 1_766_206_800_000L }
+    @org.junit.After fun realTime() { Now.fixed = null }
+
     @Test fun everyWidgetRendersAtEverySize() {
         val problems = ArrayList<String>()
         val jobs = Kit.NEW.map { cls -> Triple(cls.simpleName, cls as Class<*>, { w: Int, h: Int -> Kit.renderAt(ctx, cls, w, h) }) to true } +

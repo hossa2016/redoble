@@ -36,7 +36,7 @@ object Rescue {
                     ApplicationExitInfo.REASON_CRASH_NATIVE -> "cierre nativo"
                     else -> null
                 } ?: continue
-                val recent = System.currentTimeMillis() - r.timestamp < 15 * 60_000L
+                val recent = Now.ms() - r.timestamp < 15 * 60_000L
                 if (recent) found = true
                 val trace = if (r.reason == ApplicationExitInfo.REASON_ANR) try {
                     r.traceInputStream?.bufferedReader()?.use { rd ->

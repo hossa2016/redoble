@@ -174,7 +174,7 @@ internal fun MainActivity.helpPlate(): View {
         setOnClickListener { feedbackSheet() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     link("Guardar copia de ajustes", R.drawable.ic_download) {
-        exportDoc.launch("prisma-ajustes-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".json")
+        exportDoc.launch("prisma-ajustes-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(Now.date()) + ".json")
     }
     link("Restaurar una copia", R.drawable.ic_upload) { importDoc.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
     link("Usar un diseño compartido", R.drawable.ic_key) { askSetupCode() }

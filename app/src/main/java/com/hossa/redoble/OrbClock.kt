@@ -40,7 +40,7 @@ class OrbClockView(ctx: Context) : View(ctx) {
     private val info = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = regular }
     private var dx = 0f
     private var dy = 0f
-    private val started = System.currentTimeMillis()
+    private val started = Now.ms()
     /** El teléfono está tapado (bolsillo, boca abajo): no se dibuja nada. */
     var covered = false
         set(v) { field = v; invalidate() }
@@ -55,7 +55,7 @@ class OrbClockView(ctx: Context) : View(ctx) {
             dx = (r.nextInt(25) - 12) * d
             dy = (r.nextInt(41) - 20) * d
             invalidate()
-            postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L + 200)
+            postDelayed(this, 60_000L - Now.ms() % 60_000L + 200)
         }
     }
 
@@ -73,14 +73,14 @@ class OrbClockView(ctx: Context) : View(ctx) {
 
     private fun timeText(): String {
         val pattern = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
-        return java.text.SimpleDateFormat(pattern, Locale.getDefault()).format(Date())
+        return java.text.SimpleDateFormat(pattern, Locale.getDefault()).format(Now.date())
     }
 
     private fun dateText(): String {
         // En el idioma de la app (no siempre el del teléfono)
         val loc = I18n.locale(context)
         val pattern = android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM")
-        return java.text.SimpleDateFormat(pattern, loc).format(Date())
+        return java.text.SimpleDateFormat(pattern, loc).format(Now.date())
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(loc) else it.toString() }
     }
 
@@ -145,7 +145,7 @@ class OrbClockView(ctx: Context) : View(ctx) {
         info.color = Color.argb(170, 255, 255, 255)
         if (line.isNotEmpty()) canvas.drawText(line, cx, cy + r + 64 * d, info)
         // La ayuda para salir se mueve con todo lo demás y desaparece a los 10 s (no marca la pantalla)
-        if (System.currentTimeMillis() - started < 10_000L) {
+        if (Now.ms() - started < 10_000L) {
             info.color = Color.argb(120, 255, 255, 255)
             canvas.drawText(I18n.tr(context, if (talkBack()) "Toca para salir" else "Toca dos veces para salir"), cx, h - 48 * d + dy, info)
             postInvalidateDelayed(10_500L)

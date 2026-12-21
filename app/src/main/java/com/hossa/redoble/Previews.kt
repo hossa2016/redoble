@@ -19,7 +19,7 @@ object Previews {
     fun publish(ctx: Context) {
         if (Build.VERSION.SDK_INT < 35) return
         val p = ctx.getSharedPreferences("previews", Context.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
+        val now = Now.ms()
         if (now - p.getLong("at", 0L) < 60 * 60_000L) return
         val sig = Backup.shareCode(ctx).hashCode()
         val mgr = AppWidgetManager.getInstance(ctx)

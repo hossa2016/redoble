@@ -99,8 +99,8 @@ class AgendaService : RemoteViewsService() {
 
         private fun load(): List<Ev> {
             if (!Extras.hasCalendar(ctx)) return emptyList()
-            val now = System.currentTimeMillis()
-            val cal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, 2)
+            val now = Now.ms()
+            val cal = Now.cal().apply { add(java.util.Calendar.DAY_OF_YEAR, 2)
                 set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0) }
             val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let {
                 ContentUris.appendId(it, now); ContentUris.appendId(it, cal.timeInMillis); it.build() }
@@ -122,7 +122,7 @@ class AgendaService : RemoteViewsService() {
             val f = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
             if (e.allDay) f.timeZone = java.util.TimeZone.getTimeZone("UTC")
             val d = f.format(java.util.Date(e.begin))
-            val today = java.util.Calendar.getInstance()
+            val today = Now.cal()
             val loc = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
             if (d <= loc.format(today.time)) return 0
             today.add(java.util.Calendar.DAY_OF_YEAR, 1)

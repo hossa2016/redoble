@@ -393,7 +393,7 @@ internal fun MainActivity.sliderRow(label: String, value: Int, max: Int, unit: S
         override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) {
             valueTv.text = "$v $unit"
             state(v)
-            val now = System.currentTimeMillis()
+            val now = Now.ms()
             if (fromUser && now - last > 60) { last = now; onChange(v, false) }
         }
         override fun onStartTrackingTouch(s: SeekBar) {}
@@ -589,7 +589,7 @@ internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
     val sampleId = TextArt.WORKSHOP_FONTS.firstOrNull { it.first == curFont }?.second?.takeIf { it != 0 }
         ?: if (curFont == "tema") TextArt.spec(Themes.saved(this).family).time else 0
     card.addView(ui.text(java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "H:mm" else "h:mm", java.util.Locale.US)
-        .format(java.util.Date()) + "  " + java.text.SimpleDateFormat("EEE d", I18n.locale(this)).format(java.util.Date()),
+        .format(Now.date()) + "  " + java.text.SimpleDateFormat("EEE d", I18n.locale(this)).format(Now.date()),
         if (sampleId != 0) ui.font(sampleId) else android.graphics.Typeface.DEFAULT, 40f, Ui.HEAD).apply {
         gravity = Gravity.CENTER; background = ui.rect(Ui.WELL, 12f); setPadding(0, ui.dp(10), 0, ui.dp(10))
         contentDescription = I18n.tr(this@fontSection, "Muestra de la letra")
@@ -863,7 +863,7 @@ internal fun MainActivity.encoreSection(card: LinearLayout) {
     }
     card.addView(ui.actionRow("Agregar una fecha", R.drawable.ic_calendar).apply {
         setOnClickListener {
-            val c = java.util.Calendar.getInstance()
+            val c = Now.cal()
             pickDate(c) { _, m, d ->
                 val field = android.widget.EditText(this@encoreSection).apply {
                     hint = "Por ejemplo: Mi primer concierto"; setSingleLine()

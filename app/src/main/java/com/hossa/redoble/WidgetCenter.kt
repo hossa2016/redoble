@@ -111,7 +111,7 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     val (wDp, hWDp) = previewSize(k, this)
     val app = applicationContext
     io.execute {
-        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (System.currentTimeMillis() / (if (k.id in setOf("mini", "pixel", "headline", "golden", "clock")) 60_000 else 300_000))
+        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (Now.ms() / (if (k.id in setOf("mini", "pixel", "headline", "golden", "clock")) 60_000 else 300_000))
         val rv = previewCache[k.id]?.takeIf { it.first == key }?.second
             ?: Kit.previewViews(app, k.id, wDp, hWDp)?.also { previewCache[k.id] = key to it }
         // Solo se guarda lo del estilo de ahora: lo viejo se suelta

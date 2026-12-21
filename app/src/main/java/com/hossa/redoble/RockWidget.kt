@@ -105,7 +105,7 @@ class RockWidget : PrismaProvider() {
             val ink = (if (full) Prefs.partColor(ctx, "hora") else 0).takeIf { it != 0 } ?: th.head
             val is24 = android.text.format.DateFormat.is24HourFormat(ctx)
             val hp = if (th.family == "neon") (if (is24) "HH" else "hh") else (if (is24) "H" else "h")
-            val now = java.util.Date()
+            val now = Now.date()
             val hh = java.text.SimpleDateFormat(hp, ES).format(now)
             val mm = java.text.SimpleDateFormat("mm", ES).format(now)
             val colon = when (th.family) { "claro" -> th.head; "neon" -> th.accent2; else -> th.accent(ctx) }
@@ -148,7 +148,7 @@ class RockWidget : PrismaProvider() {
             armClockCheck(ctx)
             // La Pila inteligente con la hora de la letra del tema también va al minuto
             try { if (WidgetUpdates.screenOn(ctx) && SmartWidget.placed(ctx) && SmartWidget.mode(ctx) == "clock") SmartWidget.updateAll(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:225") }
-            try { if (WidgetUpdates.screenOn(ctx)) { HeadlineWidget.tick(ctx); if (java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:226") }
+            try { if (WidgetUpdates.screenOn(ctx)) { HeadlineWidget.tick(ctx); if (Now.cal().get(java.util.Calendar.MINUTE) % 5 == 0) Kit.update(ctx, GoldenWidget::class.java) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:226") }
             if (!(Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK)) || !WidgetUpdates.screenOn(ctx)) return
             Prefs.setLastDraw(ctx)
             val mgr = AppWidgetManager.getInstance(ctx)
@@ -184,7 +184,7 @@ class RockWidget : PrismaProvider() {
                 val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
                 val pi = PendingIntent.getBroadcast(ctx, 9, internal(ctx, ACTION_CLOCK_CHECK),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 150_000L, 60_000L, pi)
+                am.setWindow(AlarmManager.RTC, Now.ms() + 150_000L, 60_000L, pi)
             } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:263") }
         }
 
@@ -250,7 +250,7 @@ class RockWidget : PrismaProvider() {
 
             // Si hay ciudad pero el clima es viejo o falta el tipo de clima, pedirlo ya
             if (!preview && Prefs.city(ctx).isNotBlank() && (Prefs.weatherCode(ctx) < 0 ||
-                System.currentTimeMillis() - Prefs.weatherAt(ctx) > 45 * 60_000L)) {
+                Now.ms() - Prefs.weatherAt(ctx) > 45 * 60_000L)) {
                 WeatherWorker.runNow(ctx)
             }
             return v
@@ -390,7 +390,7 @@ class RockWidget : PrismaProvider() {
             val hora = if (solo) true else Prefs.el(ctx, "hora")
             // Clima viejo (más de 6 horas sin actualizar): mejor no mostrarlo que mostrar algo falso
             val wxAt = Prefs.weatherAt(ctx)
-            val stale = wxAt > 0 && System.currentTimeMillis() - wxAt > 6 * 3_600_000L
+            val stale = wxAt > 0 && Now.ms() - wxAt > 6 * 3_600_000L
             var clima = (if (solo) Prefs.cw(ctx, "clima") else Prefs.el(ctx, "clima")) && !stale
             // Próxima alarma y evento de la agenda van en la línea de «Mañana»
             val extra = listOf(Encore.today(ctx)?.let { I18n.tr(ctx, "Hoy") + ": " + it } ?: "",
@@ -428,7 +428,7 @@ class RockWidget : PrismaProvider() {
             val narrow = solo && wDp < 260
 
             // Día
-            val day = I18n.tr(ctx, DAYS[Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1])
+            val day = I18n.tr(ctx, DAYS[Now.cal().get(Calendar.DAY_OF_WEEK) - 1])
             if (bigDay && dia) {
                 // En el widget Hora y clima, el día de Rock no pasa del alto del widget
                 val h = ((if (solo) (hDp - 28).coerceIn(80, 176) else if (playing) 150 else 176) * sc("dia")).toInt().coerceIn(60, 240)
@@ -439,12 +439,12 @@ class RockWidget : PrismaProvider() {
             val dayColor = colr("dia", when (th.family) { "claro", "cristal" -> th.head; "neon" -> th.accent2; else -> accent })
             if (!bigDay) v.setTextColor(R.id.day_txt, dayColor)
             if (sc("dia") != 1f) v.setTextViewTextSize(R.id.day_txt, TypedValue.COMPLEX_UNIT_SP, 13f * sc("dia"))
-            val now = java.util.Date()
+            val now = Now.date()
             val longDay = when (th.family) {
                 "cristal" -> "EEEE, d 'de' MMMM"; "neon" -> "EEEE '//' dd.MM"; "lujo" -> "EEEE · d 'de' MMMM"; else -> "EEEE"
             }
             val dayFits = TextArt.commonSize(ctx, listOf(java.text.SimpleDateFormat(I18n.dateFormat(ctx, longDay), I18n.locale(ctx))
-                .format(java.util.Date()).replace(".", "").uppercase()), S.title, 13f * sc("dia"), S.tls, true, S.shadow,
+                .format(Now.date()).replace(".", "").uppercase()), S.title, 13f * sc("dia"), S.tls, true, S.shadow,
                 maxWidthPx = ((colW - 8 * dens) / fs).toInt()) >= 13f * sc("dia") * 0.97f
             val dayFmt = if (narrow || !dayFits) when (th.family) {
                 "cristal" -> "EEE d MMM"; "neon" -> "EEE '//' dd.MM"; "lujo" -> "EEE · d MMM"; else -> "EEEE"
@@ -569,7 +569,7 @@ class RockWidget : PrismaProvider() {
 
         fun scheduleMidnight(ctx: Context) {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val cal = Calendar.getInstance().apply {
+            val cal = Now.cal().apply {
                 add(Calendar.DAY_OF_YEAR, 1)
                 set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 5); set(Calendar.MILLISECOND, 0)
@@ -583,9 +583,9 @@ class RockWidget : PrismaProvider() {
             if (!Prefs.ruleNight(ctx)) for (code in 1..2) am.cancel(PendingIntent.getBroadcast(ctx, 600 + code,
                 internal(ctx, ACTION_REFRESH), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             if (Prefs.ruleNight(ctx)) for ((code, hour) in listOf(1 to 20, 2 to 5)) {
-                val t = Calendar.getInstance().apply {
+                val t = Now.cal().apply {
                     set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 5); set(Calendar.MILLISECOND, 0)
-                    if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+                    if (timeInMillis <= Now.ms()) add(Calendar.DAY_OF_YEAR, 1)
                 }
                 am.setWindow(AlarmManager.RTC, t.timeInMillis, 120_000L, PendingIntent.getBroadcast(ctx, 600 + code,
                     internal(ctx, ACTION_REFRESH), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

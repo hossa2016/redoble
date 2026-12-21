@@ -32,13 +32,13 @@ object TourLog {
     private fun p(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
     fun enabled(ctx: Context) = Prefs.tourLog(ctx)
 
-    private fun weekKey(c: Calendar = Calendar.getInstance()) = "w" + c.weekYear + "_" + c.get(Calendar.WEEK_OF_YEAR)
-    private fun yearKey(c: Calendar = Calendar.getInstance()) = "y" + c.get(Calendar.YEAR)
+    private fun weekKey(c: Calendar = Now.cal()) = "w" + c.weekYear + "_" + c.get(Calendar.WEEK_OF_YEAR)
+    private fun yearKey(c: Calendar = Now.cal()) = "y" + c.get(Calendar.YEAR)
 
     /** Lo llama el lector de música: cierra el tramo anterior y abre uno nuevo si suena algo. */
     @Synchronized fun changed(ctx: Context) {
         if (!enabled(ctx)) return
-        val now = System.currentTimeMillis()
+        val now = Now.ms()
         val track = try { Player.nowTrack(ctx) } catch (e: Exception) { null }
         val playing = try { Player.isPlayingNow(ctx) } catch (e: Exception) { false }
         val key = if (playing && track != null) track.first + "|" + track.second else ""
@@ -99,8 +99,8 @@ object TourLog {
         return cleanArtists(o).entries.sortedByDescending { it.value }.take(n).map { it.key }
     }
     fun year(ctx: Context) = summary(ctx, yearKey())
-    fun weekNumber() = Calendar.getInstance().get(Calendar.WEEK_OF_YEAR)
-    fun yearNumber() = Calendar.getInstance().get(Calendar.YEAR)
+    fun weekNumber() = Now.cal().get(Calendar.WEEK_OF_YEAR)
+    fun yearNumber() = Now.cal().get(Calendar.YEAR)
     fun clear(ctx: Context) { p(ctx).edit().clear().apply() }
 }
 
@@ -149,7 +149,7 @@ object ShareArt {
         p.color = Color.rgb(190, 180, 170); p.strokeWidth = 5f; p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(18f, 14f), 0f)
         c.drawLine(card.left + 70f, 1240f, card.right - 70f, 1240f, p); p.pathEffect = null
         val es = I18n.locale(ctx)
-        val date = java.text.SimpleDateFormat("EEE d MMM yyyy", es).format(java.util.Date()).replace(".", "").uppercase(es)
+        val date = java.text.SimpleDateFormat("EEE d MMM yyyy", es).format(Now.date()).replace(".", "").uppercase(es)
         val city = Prefs.city(ctx).substringBefore(",").trim().uppercase(es).ifBlank { I18n.tr(ctx, "EN VIVO") }
         text.typeface = font(ctx, DsR.font.barlow_condensed_semibold); text.color = Color.rgb(60, 52, 48)
         text.textSize = 46f
@@ -219,7 +219,7 @@ object SleepTimer {
 
     fun start(ctx: Context, minutes: Int) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val at = System.currentTimeMillis() + minutes * 60_000L
+        val at = Now.ms() + minutes * 60_000L
         // Alarma no exacta (no pide permisos especiales); puede variar un par de minutos
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx))
         Prefs.setSleepAt(ctx, at)
@@ -234,7 +234,7 @@ object SleepTimer {
     /** Minutos que faltan (0 si no hay temporizador). */
     fun left(ctx: Context): Int {
         val at = Prefs.sleepAt(ctx); if (at <= 0) return 0
-        val m = ((at - System.currentTimeMillis()) / 60_000L).toInt() + 1
+        val m = ((at - Now.ms()) / 60_000L).toInt() + 1
         return if (m > 0) m else 0
     }
 }

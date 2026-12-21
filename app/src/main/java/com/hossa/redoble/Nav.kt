@@ -511,7 +511,7 @@ private fun MainActivity.pageList(col: LinearLayout, tab: Int) {
 }
 
 private fun MainActivity.labVisible(): Boolean = Prefs.labOn(this) || try {
-    System.currentTimeMillis() - packageManager.getPackageInfo(packageName, 0).firstInstallTime > 7 * 24 * 3600_000L
+    Now.ms() - packageManager.getPackageInfo(packageName, 0).firstInstallTime > 7 * 24 * 3600_000L
 } catch (e: Exception) { true }
 
 internal fun MainActivity.musicView(col: LinearLayout) {

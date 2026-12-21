@@ -49,7 +49,7 @@ object DepthStore {
                         subject(app).outputStream().use { subj.compress(Bitmap.CompressFormat.PNG, 100, it) }
                         prefs(app).edit().putInt("autoY", bestY(subj)).apply()
                     } catch (e: Exception) { subject(app).delete() }
-                    prefs(app).edit().putLong("ver", System.currentTimeMillis()).apply()
+                    prefs(app).edit().putLong("ver", Now.ms()).apply()
                     main.post { done(true, subj != null) }
                 }.start()
             }
@@ -134,7 +134,7 @@ object DepthArt {
         val base = top + r.height()
         if (Prefs.depthDate(ctx)) {
             val loc = I18n.locale(ctx)
-            val d = java.text.SimpleDateFormat("EEEE d MMMM", loc).format(java.util.Date()).uppercase(loc)
+            val d = java.text.SimpleDateFormat("EEEE d MMMM", loc).format(Now.date()).uppercase(loc)
             val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = Kit.font(ctx, DsR.font.jakarta_semibold); color = col; textAlign = Paint.Align.CENTER
                 textSize = w * 0.038f; letterSpacing = 0.22f

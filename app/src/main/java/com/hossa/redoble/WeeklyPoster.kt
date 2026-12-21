@@ -16,7 +16,7 @@ object WeeklyPoster {
 
     fun maybeNotify(ctx: Context) {
         if (!Prefs.tourLog(ctx) || !Prefs.weeklyPoster(ctx)) return
-        val c = Calendar.getInstance()
+        val c = Now.cal()
         if (c.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY || c.get(Calendar.HOUR_OF_DAY) < 18) return
         val key = "${c.get(Calendar.YEAR)}-${TourLog.weekNumber()}"
         if (Prefs.posterSent(ctx) == key) return

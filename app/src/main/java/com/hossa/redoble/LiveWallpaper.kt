@@ -286,7 +286,7 @@ class PrismaWallpaper : WallpaperService() {
             val c = this@PrismaWallpaper
             val want = if (Prefs.systemFollowsSong(c) && Prefs.liveStage(c) && Stage.playing) Stage.accent else null
             if (want == sentAccent) return
-            val now = System.currentTimeMillis()
+            val now = Now.ms()
             if (now - sentAt < 20_000L && want != null) {
                 // Dentro de los 20 s: se deja para después (si no, el sistema quedaría con la canción anterior)
                 gl.removeCallbacks(colorsLater); gl.postDelayed(colorsLater, 20_000L - (now - sentAt) + 200L); return

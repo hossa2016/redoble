@@ -52,7 +52,7 @@ object MtzExport {
         val dir = File(ctx.cacheDir, "temas").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }  // solo se guarda el último
         val name = "Prisma_" + IconStyles.name(mode).replace(" ", "_") + "_" +
-            java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(java.util.Date()) + "_" + (System.currentTimeMillis() % 100000) + ".mtz"
+            java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(Now.date()) + "_" + (Now.ms() % 100000) + ".mtz"
         val out = File(dir, name)
         FileOutputStream(out).use { fos ->
             ZipOutputStream(fos).use { zos ->

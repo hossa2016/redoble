@@ -174,7 +174,7 @@ object Layers {
         "song" -> track?.first ?: I18n.tr(ctx, "Nada sonando")
         "artist" -> track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
         "time" -> Kit.hm(ctx)
-        "date" -> java.text.SimpleDateFormat("EEEE d", java.util.Locale.forLanguageTag(I18n.lang(ctx))).format(java.util.Date())
+        "date" -> java.text.SimpleDateFormat("EEEE d", java.util.Locale.forLanguageTag(I18n.lang(ctx))).format(Now.date())
             .replaceFirstChar { it.uppercase() }
         "battery" -> BatteryMonitor.level(ctx).let { if (it < 0) "— %" else "$it %" }
         "weather" -> if (Prefs.weatherAt(ctx) > 0L) "${Prefs.weatherTemp(ctx)}°" + Prefs.weatherDesc(ctx).takeIf { it.isNotBlank() }?.let { " · ${I18n.tr(ctx, it)}" }.orEmpty()
@@ -212,7 +212,7 @@ object LayerImages {
         if (raw == null) null else {
             val k = minOf(1f, MAX.toFloat() / maxOf(raw.width, raw.height))
             val b = if (k < 1f) android.graphics.Bitmap.createScaledBitmap(raw, (raw.width * k).toInt().coerceAtLeast(1), (raw.height * k).toInt().coerceAtLeast(1), true) else raw
-            val name = "img_" + System.currentTimeMillis().toString(36)
+            val name = "img_" + Now.ms().toString(36)
             java.io.File(dir(ctx), "$name.jpg").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
             "$name.jpg"
         }

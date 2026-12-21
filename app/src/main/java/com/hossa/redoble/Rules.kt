@@ -14,7 +14,7 @@ import java.util.Calendar
  *  · Fechas especiales (Encore) → escena Concierto y el aviso del día
  */
 object Rules {
-    fun isNight(): Boolean { val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h >= 20 || h < 5 }
+    fun isNight(): Boolean { val h = Now.cal().get(Calendar.HOUR_OF_DAY); return h >= 20 || h < 5 }
 
     fun isRain(ctx: Context): Boolean {
         val c = Prefs.weatherCode(ctx)
@@ -66,13 +66,13 @@ object Rules {
         else -> null
     }
 
-    fun isWeekend(): Boolean { val d = Calendar.getInstance().get(Calendar.DAY_OF_WEEK); return d == Calendar.SATURDAY || d == Calendar.SUNDAY }
+    fun isWeekend(): Boolean { val d = Now.cal().get(Calendar.DAY_OF_WEEK); return d == Calendar.SATURDAY || d == Calendar.SUNDAY }
 
     /** ¿Hay un concierto o festival en tu agenda hoy? (necesita el permiso del calendario) */
     @Volatile private var gigAt = 0L
     @Volatile private var gigVal = false
     fun gigToday(ctx: Context): Boolean {
-        val now = System.currentTimeMillis()
+        val now = Now.ms()
         if (now - gigAt < 15 * 60_000L) return gigVal
         gigAt = now
         gigVal = try { Extras.hasCalendar(ctx) && Extras.todayTitles(ctx).any { t ->
@@ -140,7 +140,7 @@ object Encore {
     fun remove(ctx: Context, i: Int) =
         Prefs.setEncore(ctx, all(ctx).filterIndexed { k, _ -> k != i }.joinToString("|") { "${it.first};${it.second}" })
     fun today(ctx: Context): String? {
-        val md = java.text.SimpleDateFormat("MM-dd", java.util.Locale.US).format(java.util.Date())
+        val md = java.text.SimpleDateFormat("MM-dd", java.util.Locale.US).format(Now.date())
         return all(ctx).firstOrNull { it.first == md }?.second
     }
 }

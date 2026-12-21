@@ -38,10 +38,10 @@ internal fun MainActivity.posterPlate(): View {
     val place = field(Prefs.posterPlace(this), "Lugar (opcional)")
     card.addView(title, LinearLayout.LayoutParams(-1, -2))
     card.addView(place, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    var at = Prefs.posterAt(this).takeIf { it > System.currentTimeMillis() - 86_400_000L } ?: 0L
+    var at = Prefs.posterAt(this).takeIf { it > Now.ms() - 86_400_000L } ?: 0L
     val dateBtn = ui.secondary(if (at > 0) java.text.SimpleDateFormat("EEE d MMM · h:mm a", I18n.locale(this)).format(java.util.Date(at)) else I18n.tr(this, "Elegir fecha y hora"))
     dateBtn.setOnClickListener {
-        val cal = java.util.Calendar.getInstance().apply { if (at > 0) timeInMillis = at }
+        val cal = Now.cal().apply { if (at > 0) timeInMillis = at }
         pickDate(cal, minNow = true) { y, m, d ->
             pickTime(cal.get(java.util.Calendar.HOUR_OF_DAY).takeIf { at > 0 } ?: 20, cal.get(java.util.Calendar.MINUTE).takeIf { at > 0 } ?: 0) { hh, mm ->
                 cal.set(y, m, d, hh, mm, 0); at = cal.timeInMillis

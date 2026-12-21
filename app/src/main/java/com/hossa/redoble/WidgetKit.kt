@@ -137,7 +137,7 @@ object Kit {
     fun pill(c: Canvas, r: RectF, text: String, tf: Typeface?, color: Int, textColor: Int, filled: Boolean, size: Float) =
         TextFit.pill(c, r, text, tf, color, textColor, filled, size)
     fun onAccent(accent: Int) = TextFit.onAccent(accent)
-    fun hm(ctx: Context, t: Long = System.currentTimeMillis()): String = TextFit.hm(ctx, t)
+    fun hm(ctx: Context, t: Long = Now.ms()): String = TextFit.hm(ctx, t)
     fun dur(ctx: Context, minutes: Int): String = TextFit.dur(ctx, minutes)
 
     /** Tamaño en píxeles (y en dp) de una copia del widget. */

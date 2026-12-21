@@ -77,7 +77,7 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
     if (!ok) { showManualSteps(cls, unsupported = true); return false }
     pendingPin = null
     addingCls = cls
-    val started = System.currentTimeMillis()
+    val started = Now.ms()
     addStartedAt = started; addBefore = before
     val pausedBefore = pausedAt
     // Espera visible, con «Cancelar» (N-4)
@@ -86,12 +86,12 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
         onUiDelayed(1000) {
             if (addingCls != cls) return@onUiDelayed
             val now = AddFlow.count(this, cls)
-            if (now > before || pausedAt <= pausedBefore && System.currentTimeMillis() - started > 4000 || n >= 30) addingCls = null
+            if (now > before || pausedAt <= pausedBefore && Now.ms() - started > 4000 || n >= 30) addingCls = null
             when {
                 now > before -> { hideActionBar(); toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
                 // Salió la ventana del launcher (Prisma pasó a segundo plano): se espera sin molestar
                 pausedAt > pausedBefore -> if (n < 30) check(n + 1) else addingCls = null
-                System.currentTimeMillis() - started > 4000 -> { hideActionBar(); showManualSteps(cls, unsupported = false) }
+                Now.ms() - started > 4000 -> { hideActionBar(); showManualSteps(cls, unsupported = false) }
                 else -> check(n + 1)
             }
         }

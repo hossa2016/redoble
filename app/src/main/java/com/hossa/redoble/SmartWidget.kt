@@ -79,7 +79,7 @@ class SmartWidget : PrismaProvider() {
             v.setContentDescription(R.id.week_img, I18n.tr(ctx, "Próximo evento") + ": " + txt)
             val open = PendingIntent.getActivity(ctx, 320, Intent(Intent.ACTION_VIEW,
                 android.provider.CalendarContract.CONTENT_URI.buildUpon().appendPath("time")
-                    .appendPath(System.currentTimeMillis().toString()).build()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    .appendPath(Now.ms().toString()).build()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.week_root, open)
             return v

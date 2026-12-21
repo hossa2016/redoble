@@ -47,7 +47,7 @@ class CustomWidget : CanvasWidget() {
         /** Cada minuto: solo si alguna copia muestra la hora (o la fecha, al cambiar el día). */
         fun minute(ctx: Context) {
             val ids = Kit.ids(ctx, CustomWidget::class.java); if (ids.isEmpty()) return
-            val midnight = java.util.Calendar.getInstance().let { it.get(java.util.Calendar.HOUR_OF_DAY) == 0 && it.get(java.util.Calendar.MINUTE) == 0 }
+            val midnight = Now.cal().let { it.get(java.util.Calendar.HOUR_OF_DAY) == 0 && it.get(java.util.Calendar.MINUTE) == 0 }
             if (Layers.shows(ctx, "time", ids) || (midnight && Layers.shows(ctx, "date", ids))) updateAll(ctx)
         }
 

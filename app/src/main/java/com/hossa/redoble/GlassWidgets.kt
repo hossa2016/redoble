@@ -88,7 +88,7 @@ class LensClockWidget : CanvasWidget() {
         private fun dateLine(ctx: Context): String {
             val loc = I18n.locale(ctx)
             val pat = android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM")
-            val date = java.text.SimpleDateFormat(pat, loc).format(java.util.Date()).replaceFirstChar { it.titlecase(loc) }
+            val date = java.text.SimpleDateFormat(pat, loc).format(Now.date()).replaceFirstChar { it.titlecase(loc) }
             return if (Prefs.weatherAt(ctx) > 0L) "$date · ${Prefs.weatherTemp(ctx)}°" else date
         }
 

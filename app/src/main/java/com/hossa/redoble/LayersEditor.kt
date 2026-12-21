@@ -126,7 +126,7 @@ internal fun MainActivity.layersPlate(): View {
             val labels = opts.map { I18n.tr(this@layersPlate, Layers.DATA_NAME.getValue(it)) } + missing.map { I18n.tr(this@layersPlate, Layers.KIND_NAME.getValue(it)) }
             ui.sheet("Agregar capa", items = labels, onItem = { idx ->
                 val n = doc.toMutableList()
-                val id = "x" + System.currentTimeMillis().toString(36).takeLast(6)
+                val id = "x" + Now.ms().toString(36).takeLast(6)
                 if (idx < opts.size) {
                     val d = opts[idx]
                     n += Layer(id, "text", data = d, size = if (d == "time") 24 else 13, bold = d == "time", text = if (d == "free") I18n.tr(this@layersPlate, "Buen día") else "")

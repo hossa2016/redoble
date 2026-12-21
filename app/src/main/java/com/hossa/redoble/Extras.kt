@@ -17,7 +17,7 @@ object Extras {
     fun nextAlarm(ctx: Context): String {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return ""
         val t = am.nextAlarmClock?.triggerTime ?: return ""
-        val now = System.currentTimeMillis()
+        val now = Now.ms()
         if (t - now > 24 * 3_600_000L || t < now) return ""
         return I18n.tr(ctx, "Alarma") + " " + time(ctx, t)
     }
@@ -30,7 +30,7 @@ object Extras {
     fun minutesToNextEvent(ctx: Context): Int {
         if (!hasCalendar(ctx)) return -1
         return try {
-            val now = System.currentTimeMillis()
+            val now = Now.ms()
             val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let {
                 android.content.ContentUris.appendId(it, now); android.content.ContentUris.appendId(it, now + 36 * 3_600_000L); it.build() }
             ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY),
@@ -45,7 +45,7 @@ object Extras {
     fun nextTimedEvent(ctx: Context): String {
         if (!hasCalendar(ctx)) return ""
         return try {
-            val now = System.currentTimeMillis()
+            val now = Now.ms()
             val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let {
                 android.content.ContentUris.appendId(it, now); android.content.ContentUris.appendId(it, now + 36 * 3_600_000L); it.build() }
             ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY),
@@ -64,7 +64,7 @@ object Extras {
     /** Títulos de los eventos de hoy (para la regla «Concierto hoy»). */
     fun todayTitles(ctx: Context): List<String> {
         if (!hasCalendar(ctx)) return emptyList()
-        val cal = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0) }
+        val cal = Now.cal().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0) }
         val from = cal.timeInMillis; val to = from + 24 * 3_600_000L
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let {
             android.content.ContentUris.appendId(it, from); android.content.ContentUris.appendId(it, to); it.build()
@@ -79,7 +79,7 @@ object Extras {
     fun nextEvent(ctx: Context): String {
         if (!hasCalendar(ctx)) return ""
         return try {
-            val now = System.currentTimeMillis()
+            val now = Now.ms()
             val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let {
                 android.content.ContentUris.appendId(it, now); android.content.ContentUris.appendId(it, now + 36 * 3_600_000L); it.build()
             }
@@ -116,7 +116,7 @@ object Extras {
     /** Línea de fecha estilo «Cartel de Gira»: "MAR 24 NOV · ENVIGADO". */
     fun posterLine(ctx: Context): String {
         val loc = I18n.locale(ctx)
-        val d = SimpleDateFormat("EEE d MMM", loc).format(java.util.Date()).replace(".", "").uppercase(loc)
+        val d = SimpleDateFormat("EEE d MMM", loc).format(Now.date()).replace(".", "").uppercase(loc)
         val city = Prefs.city(ctx).substringBefore(",").trim().uppercase(loc)
         return if (city.isBlank()) d else "$d · $city"
     }

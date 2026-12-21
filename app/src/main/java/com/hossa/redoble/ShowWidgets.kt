@@ -41,12 +41,12 @@ object Poster {
     fun forget() { cached = null }
 
     fun next(ctx: Context): Show? {
-        cached?.let { (t, s) -> if (System.currentTimeMillis() - t < 5 * 60_000L) return s }
-        return compute(ctx).also { cached = System.currentTimeMillis() to it }
+        cached?.let { (t, s) -> if (Now.ms() - t < 5 * 60_000L) return s }
+        return compute(ctx).also { cached = Now.ms() to it }
     }
 
     private fun compute(ctx: Context): Show? {
-        val today0 = startOfDay(System.currentTimeMillis())
+        val today0 = startOfDay(Now.ms())
         val manual = Prefs.posterAt(ctx).takeIf { it > 0 && startOfDay(it) >= today0 && Prefs.posterTitle(ctx).isNotBlank() }
             ?.let { Show(Prefs.posterTitle(ctx), Prefs.posterPlace(ctx), it, false) }
         val cal = if (Prefs.posterCalendar(ctx)) fromCalendar(ctx) else null
@@ -56,7 +56,7 @@ object Poster {
     private fun fromCalendar(ctx: Context): Show? {
         if (!Extras.hasCalendar(ctx)) return null
         return try {
-            val now = System.currentTimeMillis()
+            val now = Now.ms()
             val from = startOfDay(now)
             val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().let {
                 android.content.ContentUris.appendId(it, from); android.content.ContentUris.appendId(it, now + 366L * 86_400_000L); it.build() }
@@ -69,7 +69,7 @@ object Poster {
                     val all = c.getInt(2) == 1
                     var b = c.getLong(1)
                     // Los de todo el día vienen en UTC: se pasan al día local
-                    if (all) b = Calendar.getInstance().apply {
+                    if (all) b = Now.cal().apply {
                         val u = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = c.getLong(1) }
                         set(u.get(Calendar.YEAR), u.get(Calendar.MONTH), u.get(Calendar.DAY_OF_MONTH), 0, 0, 0)
                     }.timeInMillis
@@ -81,11 +81,11 @@ object Poster {
         } catch (e: Exception) { null }
     }
 
-    fun startOfDay(t: Long): Long = Calendar.getInstance().apply {
+    fun startOfDay(t: Long): Long = Now.cal().apply {
         timeInMillis = t; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    fun daysTo(t: Long): Int = Math.round((startOfDay(t) - startOfDay(System.currentTimeMillis())) / 86_400_000.0).toInt()
+    fun daysTo(t: Long): Int = Math.round((startOfDay(t) - startOfDay(Now.ms())) / 86_400_000.0).toInt()
 
     fun countdown(ctx: Context, d: Int): String = when (d) {
         0 -> I18n.tr(ctx, "¡ES HOY!")
@@ -534,7 +534,7 @@ fun SleepTimer.armTick(ctx: Context) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = PendingIntent.getBroadcast(ctx, 78, RockWidget.internal(ctx, NewActions.SLEEP_TICK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 60_000L, 10_000L, pi)
+        am.setWindow(AlarmManager.RTC, Now.ms() + 60_000L, 10_000L, pi)
     } catch (e: Exception) { ErrorLog.quiet(e, "ShowWidgets:535") }
 }
 
@@ -583,7 +583,7 @@ class GoldenWidget : CanvasWidget() {
             val arc = RectF(ax0, H * 0.28f, ax1, base + (base - H * 0.28f))
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = maxOf(2f, H * 0.022f); strokeCap = Paint.Cap.ROUND }
             val riseM = minutesOf(rise); val setM = minutesOf(set)
-            val nowM = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+            val nowM = Now.cal().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
             val f = ((nowM - riseM).toFloat() / (setM - riseM).coerceAtLeast(1)).coerceIn(0f, 1f)
             p.shader = LinearGradient(ax0, 0f, ax1, 0f, intArrayOf(cool, ColorUtils.blendARGB(cool, warm, 0.5f), warm), null, Shader.TileMode.CLAMP)
             p.alpha = 60; c.drawArc(arc, 180f, 180f, false, p)
@@ -642,7 +642,7 @@ object Bands {
     /** La de hoy: primero las afines a lo que más escuchas; «Otra» avanza en la lista. */
     fun today(ctx: Context): Band? {
         val list = all(ctx); if (list.isEmpty()) return null
-        val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+        val day = Now.cal().get(Calendar.DAY_OF_YEAR)
         val skip = Prefs.bandSkip(ctx)
         val tops = try { (TourLog.topArtists(ctx, false) + TourLog.topArtists(ctx, true)).map { it.lowercase() }.toSet() } catch (e: Exception) { emptySet() }
         val near = list.filter { b -> tops.any { tp -> b.like.lowercase().split(",").any { it.trim() == tp } } }

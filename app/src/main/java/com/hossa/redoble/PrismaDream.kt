@@ -27,7 +27,7 @@ class PrismaDream : DreamService() {
         override fun run() {
             drawClock(); nudge()
             // Al empezar el minuto siguiente
-            main.postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L + 200)
+            main.postDelayed(this, 60_000L - Now.ms() % 60_000L + 200)
         }
     }
     private val refreshPlayer = object : Runnable {

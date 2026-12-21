@@ -274,7 +274,7 @@ class MainActivity : AppCompatActivity() {
                 if (Prefs.onboarded(this) && Prefs.wallStyle(this) == "photo") build()
             }
         }
-        if (Prefs.city(this).isNotBlank() && (System.currentTimeMillis() - Prefs.weatherAt(this) > 30 * 60_000L ||
+        if (Prefs.city(this).isNotBlank() && (Now.ms() - Prefs.weatherAt(this) > 30 * 60_000L ||
                 Prefs.weatherTomorrow(this).contains(" a "))) {
             WeatherWorker.runNow(this)
             WeatherWorker.schedule(this)
@@ -305,7 +305,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        pausedAt = System.currentTimeMillis()
+        pausedAt = Now.ms()
         // Vista previa del selector de widgets con tu estilo (Android 15+), fuera del hilo principal
         val app = applicationContext
         Draw.post(app, "vistas previas") { Previews.publish(app) }
@@ -621,7 +621,7 @@ class MainActivity : AppCompatActivity() {
     internal fun pickDate(initial: java.util.Calendar, minNow: Boolean = false, onPick: (Int, Int, Int) -> Unit) {
         val dp = android.widget.DatePicker(pickerContext()).apply {
             init(initial.get(java.util.Calendar.YEAR), initial.get(java.util.Calendar.MONTH), initial.get(java.util.Calendar.DAY_OF_MONTH), null)
-            if (minNow) minDate = System.currentTimeMillis() - 1000
+            if (minNow) minDate = Now.ms() - 1000
         }
         ui.sheet("Elige la fecha", content = dp, actions = listOf("Listo" to { onPick(dp.year, dp.month, dp.dayOfMonth) }), dismissLabel = "Cancelar")
     }

@@ -29,7 +29,7 @@ object WeatherPhrase {
         val code = Prefs.weatherCode(ctx)
         val t = Prefs.weatherTemp(ctx)
         val c = if (Prefs.tempF(ctx)) ((t - 32) * 5f / 9f).toInt() else t
-        val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val h = Now.cal().get(java.util.Calendar.HOUR_OF_DAY)
         val adj = when { c <= 12 -> "fría"; c <= 19 -> "fresca"; c <= 26 -> "agradable"; else -> "calurosa" }
         val city = Prefs.city(ctx).substringBefore(",").trim()
         val head = I18n.tr(ctx, "${moment(h)} $adj")
@@ -71,7 +71,7 @@ object WeatherPhrase {
     fun minutesTo(hhmm: String): Int {
         val p = hhmm.split(":"); if (p.size < 2) return -9999
         val hh = p[0].toIntOrNull() ?: return -9999; val mm = p[1].take(2).toIntOrNull() ?: return -9999
-        val cal = java.util.Calendar.getInstance()
+        val cal = Now.cal()
         val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
         return hh * 60 + mm - now
     }
@@ -98,7 +98,7 @@ class PixelWidget : CanvasWidget() {
         } else {
             v.setViewVisibility(R.id.pixel_top, View.VISIBLE); v.setViewVisibility(R.id.pixel_info, View.VISIBLE)
             val loc = I18n.locale(ctx)
-            val date = java.text.SimpleDateFormat("EEE d MMM", loc).format(java.util.Date()).replace(".", "").uppercase(loc)
+            val date = java.text.SimpleDateFormat("EEE d MMM", loc).format(Now.date()).replace(".", "").uppercase(loc)
             v.setImageViewBitmap(R.id.pixel_top, dotText(ctx, date, (13 * dens), th.dim, (sz.w * 0.86f)))
             v.setImageViewBitmap(R.id.pixel_info, info(ctx, th, ink, (sz.w * 0.86f).toInt(), dens))
         }
@@ -265,7 +265,7 @@ class HeadlineWidget : CanvasWidget() {
 
         /** Píldora «Martes | 2 dic», mitad clara y mitad con borde (como la referencia). */
         private fun pill(ctx: Context, th: Theme, dens: Float): Bitmap {
-            val loc = I18n.locale(ctx); val now = java.util.Date()
+            val loc = I18n.locale(ctx); val now = Now.date()
             val day = java.text.SimpleDateFormat("EEEE", loc).format(now).replaceFirstChar { it.titlecase(loc) }
             val date = java.text.SimpleDateFormat("d MMM", loc).format(now).replace(".", "")
             val spec = TextArt.spec(th.family)

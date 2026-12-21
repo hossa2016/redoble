@@ -47,7 +47,7 @@ class MiniWidget : PrismaProvider() {
             val side = (minOf(wDp, hDp) * dens).toInt().coerceAtLeast(80)
             v.setImageViewBitmap(R.id.mini_img, draw(ctx, side))
             val loc = I18n.locale(ctx)
-            v.setContentDescription(R.id.mini_img, java.text.SimpleDateFormat("EEEE d", loc).format(java.util.Date()) +
+            v.setContentDescription(R.id.mini_img, java.text.SimpleDateFormat("EEEE d", loc).format(Now.date()) +
                 ", " + I18n.tr(ctx, "Batería") + " " + BatteryMonitor.level(ctx).coerceAtLeast(0) + " %")
             val open = PendingIntent.getActivity(ctx, 300, Intent(ctx, MainActivity::class.java).putExtra("ficha", "mini").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -68,7 +68,7 @@ class MiniWidget : PrismaProvider() {
             if (th.id == Themes.LIQUIDO) Kit.glass(ctx, c, RectF(0f, 0f, s.toFloat(), s.toFloat()), rr, Themes.widgetColor(ctx, th))
             else c.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), rr, rr, p)
             val loc = I18n.locale(ctx)
-            val now = java.util.Date()
+            val now = Now.date()
             fun font(id: Int) = try { ResourcesCompat.getFont(ctx, id) } catch (e: Exception) { null }
             val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
             t.typeface = font(spec.title); t.color = accent; t.textSize = s * 0.16f; t.letterSpacing = 0.12f
