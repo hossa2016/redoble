@@ -52,6 +52,14 @@ class A11yTest {
             }
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             val root: View = a.window.decorView
+            // Capturas de la interfaz (para comparar cambios de diseño, como Material 3): un tercio del tamaño
+            if (name.startsWith("Destino") || name == "Ficha custom" || name == "Estilo › Íconos" || name == "Página rendimiento" || name == "Página reproductor" || name == "Página apariencia")
+                try {
+                    val full = android.graphics.Bitmap.createBitmap(root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888)
+                    root.draw(android.graphics.Canvas(full))
+                    val small = android.graphics.Bitmap.createScaledBitmap(full, root.width / 3, root.height / 3, true)
+                    File(out, "ui-" + name.lowercase().replace(Regex("[^a-z0-9]+"), "-") + ".png").outputStream().use { small.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                } catch (e: Throwable) { report.append("(sin captura de $name: ${e.message})\n") }
             val h = AccessibilityHierarchyAndroid.newBuilder(root).build()
             val found = checks.flatMap { c ->
                 try { c.runCheckOnHierarchy(h) } catch (e: Throwable) { emptyList() }
