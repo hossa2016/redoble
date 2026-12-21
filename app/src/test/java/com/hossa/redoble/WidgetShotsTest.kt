@@ -45,7 +45,7 @@ class WidgetShotsTest {
     private val classic = listOf("full", "clock", "player", "apps", "mini", "week", "smart", "agenda")
 
     /** Las capturas siempre dibujan el mismo instante (domingo 20 de diciembre de 2026, 05:00 UTC). */
-    @org.junit.Before fun fixTime() { Now.fixed = 1_766_206_800_000L }
+    @org.junit.Before fun fixTime() { Now.fixed = 1_797_742_800_000L }
     @org.junit.After fun realTime() { Now.fixed = null }
 
     @Test fun everyWidgetRendersAtEverySize() {
