@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.27.1: La pestaña «Fondo de pantalla» de Estilo pasa a «Fondo» (no cabía y se cortaba).
 - 19.27.0: Material 3, paso 1: tema base Material 3 (DayNight) e interruptores MaterialSwitch con los colores de la app. Capturas de la interfaz en el CI; capturas de widgets con hora fija (Now) y referencias regeneradas.
 - 19.26.0: Interfaz, paso 3: Inicio (pulso musical), Música (tu app de música) y Contenido (cambiar, renombrar o quitar un acceso) rehacen solo su tarjeta.
 - 19.25.0: Interfaz, paso 2: Estilo tiene su propio estado (StyleModel); cambiar de pestaña rehace solo su contenido y las pestañas, sin tocar la vista previa fija.

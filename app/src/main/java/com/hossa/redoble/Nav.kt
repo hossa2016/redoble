@@ -256,7 +256,7 @@ private fun MainActivity.hyperOsCard(): View? {
 
 // ------------------------------------------------------------------ Estilo (editor unificado)
 
-internal val STYLE_TABS = listOf("estilo" to "Tema", "acento" to "Acento", "fondo" to "Fondo de pantalla", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
+internal val STYLE_TABS = listOf("estilo" to "Tema", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
 
 /** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas.
  *  La vista previa se deja puesta entre un toque y otro (sacarla reinicia el video). */
