@@ -1,5 +1,8 @@
 package com.hossa.redoble
 
+import android.content.res.ColorStateList
+import com.google.android.material.slider.LabelFormatter
+import com.google.android.material.slider.Slider
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
@@ -20,7 +23,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.SeekBar
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 
@@ -381,24 +383,15 @@ internal fun MainActivity.sliderRow(label: String, value: Int, max: Int, unit: S
         addView(ui.text(label, ui.cond, 16f, Ui.HEAD), LinearLayout.LayoutParams(0, -2, 1f))
         addView(valueTv)
     })
-    val sb = fader(max)
-    sb.progress = value
-    // TalkBack: el deslizador dice qué ajusta y cuánto vale
-    val said = I18n.tr(this, label)
-    sb.contentDescription = said
-    fun state(v: Int) { if (android.os.Build.VERSION.SDK_INT >= 30) sb.stateDescription = "$v $unit".trim() }
-    state(value)
+    val sb = fader(max, value, unit)
+    // TalkBack: el deslizador dice qué ajusta y cuánto vale (el valor lo pone el formato de la etiqueta)
+    sb.contentDescription = I18n.tr(this, label)
     var last = 0L
-    sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-        override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) {
-            valueTv.text = "$v $unit"
-            state(v)
-            val now = Now.ms()
-            if (fromUser && now - last > 60) { last = now; onChange(v, false) }
-        }
-        override fun onStartTrackingTouch(s: SeekBar) {}
-        override fun onStopTrackingTouch(s: SeekBar) = onChange(s.progress, true)
-    })
+    sb.onSlide({ v, fromUser ->
+        valueTv.text = "$v $unit"
+        val now = Now.ms()
+        if (fromUser && now - last > 60) { last = now; onChange(v, false) }
+    }, { v -> onChange(v, true) })
     box.addView(sb, LinearLayout.LayoutParams(-1, ui.dp(48)))
     if (showScale) box.addView(LinearLayout(this).apply {
         setPadding(ui.dp(8), 0, ui.dp(8), 0)
@@ -408,41 +401,39 @@ internal fun MainActivity.sliderRow(label: String, value: Int, max: Int, unit: S
     return box
 }
 
-internal fun MainActivity.fader(maxValue: Int = 85): SeekBar {
-    val track = ui.rect(Ui.WELL, 3f, Ui.veil(0x0F), 1f)
-    val fill = ClipDrawable(ui.rect(ui.accent, 3f), Gravity.START, ClipDrawable.HORIZONTAL)
-    val progress = LayerDrawable(arrayOf(track, fill)).apply {
-        setId(0, android.R.id.background)
-        setId(1, android.R.id.progress)
-    }
+/**
+ * Deslizador de Material 3 con el acento de la app: pista activa en acento, inactiva en Ui.WELL,
+ * sin burbuja de valor (la fila ya lo muestra) y pasos enteros de 0 a [maxValue].
+ */
+internal fun MainActivity.fader(maxValue: Int = 85, start: Int = 0, unit: String = ""): Slider = Slider(this).apply {
+    valueFrom = 0f; valueTo = maxValue.toFloat(); stepSize = 1f
+    value = start.coerceIn(0, maxValue).toFloat()
+    labelBehavior = LabelFormatter.LABEL_GONE
+    setLabelFormatter { v -> "${v.toInt()} $unit".trim() }   // también lo lee TalkBack
+    val acc = ColorStateList.valueOf(ui.accent)
+    trackActiveTintList = acc
+    trackInactiveTintList = ColorStateList.valueOf(Ui.WELL)
+    thumbTintList = acc
+    haloTintList = ColorStateList.valueOf(ui.accent and 0x00FFFFFF or 0x33000000)
+    tickActiveTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+    tickInactiveTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+    trackHeight = ui.dp(6)
+}
 
-    val w = ui.dp(22); val h = ui.dp(34)
-    val shadow = GradientDrawable().apply {
-        setColor(Color.parseColor("#CC000000")); cornerRadius = ui.dp(5).toFloat(); setSize(w, h)
+/**
+ * Escucha de un deslizador: [change] en cada cambio; [done] al soltar, o en cada paso cuando no hay
+ * arrastre (TalkBack o teclado no tienen «soltar»).
+ */
+internal fun Slider.onSlide(change: (Int, Boolean) -> Unit, done: (Int) -> Unit = {}) {
+    var dragging = false
+    addOnChangeListener { _, v, fromUser ->
+        change(v.toInt(), fromUser)
+        if (fromUser && !dragging) done(v.toInt())
     }
-    val cap = GradientDrawable(
-        GradientDrawable.Orientation.LEFT_RIGHT,
-        intArrayOf(Color.parseColor("#3A352F"), Color.parseColor("#F3EFE7"), Color.parseColor("#3A352F"))
-    ).apply {
-        cornerRadius = ui.dp(5).toFloat(); setStroke(ui.dp(1), Color.parseColor("#80000000")); setSize(w, h)
-    }
-    val line = GradientDrawable().apply { setColor(ui.accent); setSize(ui.dp(2), ui.dp(14)) }
-    val thumb = LayerDrawable(arrayOf(shadow, cap, line)).apply {
-        setLayerInset(0, ui.dp(1), ui.dp(3), ui.dp(1), 0)
-        setLayerInset(1, 0, 0, 0, ui.dp(3))
-        setLayerInset(2, (w - ui.dp(2)) / 2, (h - ui.dp(14)) / 2, (w - ui.dp(2)) / 2, (h - ui.dp(14)) / 2 + ui.dp(3))
-    }
-
-    return SeekBar(this).apply {
-        max = maxValue
-        progressDrawable = progress
-        this.thumb = thumb
-        splitTrack = false
-        thumbOffset = ui.dp(11)
-        setPadding(ui.dp(11), 0, ui.dp(11), 0)   // medida: la mitad del pulgar (22 dp), no un espacio
-        if (Build.VERSION.SDK_INT >= 29) { minHeight = ui.dp(6); maxHeight = ui.dp(6) }
-        background = null
-    }
+    addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+        override fun onStartTrackingTouch(s: Slider) { dragging = true }
+        override fun onStopTrackingTouch(s: Slider) { dragging = false; done(s.value.toInt()) }
+    })
 }
 
 internal fun MainActivity.accentPlate(): View {
@@ -734,15 +725,10 @@ internal fun MainActivity.customColor(start: Int, onPick: (Int) -> Unit) {
     box.addView(preview, LinearLayout.LayoutParams(-1, ui.dp(64)))
     fun bar(label: String, max: Int, value: Int, set: (Int) -> Unit) {
         box.addView(ui.text(label, ui.cond, 14f, Ui.DIM), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14) })
-        box.addView(android.widget.SeekBar(this).apply {
-            this.max = max; progress = value
+        box.addView(fader(max, value).apply {
             contentDescription = I18n.tr(this@customColor, label)
-            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: android.widget.SeekBar, p: Int, u: Boolean) { set(p); refresh() }
-                override fun onStartTrackingTouch(s: android.widget.SeekBar) {}
-                override fun onStopTrackingTouch(s: android.widget.SeekBar) {}
-            })
-        })
+            onSlide({ p, _ -> set(p); refresh() })
+        }, LinearLayout.LayoutParams(-1, ui.dp(48)))
     }
     // Brillo: de oscuro (0) a claro (100) jugando con valor y saturación
     val light0 = if (hsv[2] < 0.95f) (hsv[2] * 50).toInt() else (50 + (1 - hsv[1]) * 50).toInt()

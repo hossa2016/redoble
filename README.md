@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.29.0: Material 3, paso 2: los deslizadores (opacidad, brillo, tamaño de partes, color libre) pasan a Slider de Material 3 con el acento; TalkBack lee el valor con su unidad.
 - 19.28.0: Clima con «Usar mi ubicación» (ubicación aproximada, solo al tocarlo); la ciudad se actualiza sola al viajar más de 8 km, con la última ubicación que ya conoce el teléfono.
 - 19.27.1: La pestaña «Fondo de pantalla» de Estilo pasa a «Fondo» (no cabía y se cortaba).
 - 19.27.0: Material 3, paso 1: tema base Material 3 (DayNight) e interruptores MaterialSwitch con los colores de la app. Capturas de la interfaz en el CI; capturas de widgets con hora fija (Now) y referencias regeneradas.

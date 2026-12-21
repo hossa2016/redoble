@@ -420,26 +420,11 @@ internal fun MainActivity.openEditor() {
                         ui.secondary("−").apply { contentDescription = I18n.tr(this@openEditor, "Más pequeño"); setOnClickListener { step(-0.1f) } },
                         pct,
                         ui.secondary("+").apply { contentDescription = I18n.tr(this@openEditor, "Más grande"); setOnClickListener { step(0.1f) } }), rowLp())
-                    panel.addView(android.widget.SeekBar(this).apply {
-                        max = 16; progress = Math.round((k - 0.7f) / 0.05f)
+                    panel.addView(fader(16, Math.round((k - 0.7f) / 0.05f), "").apply {
                         contentDescription = I18n.tr(this@openEditor, "Tamaño")
-                        progressTintList = android.content.res.ColorStateList.valueOf(ui.accent)
-                        thumbTintList = android.content.res.ColorStateList.valueOf(ui.accent)
-                        minimumHeight = ui.dp(48)
-                        setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-                            override fun onProgressChanged(sb: android.widget.SeekBar, v: Int, fromUser: Boolean) {
-                                pct.text = "${70 + v * 5} %"
-                                androidx.core.view.ViewCompat.setStateDescription(sb, "${70 + v * 5} %")
-                                // Con TalkBack o teclado no hay «soltar»: se guarda al momento
-                                if (fromUser && !dragSize) { Prefs.setPartScale(this@openEditor, p, 0.7f + v * 0.05f); changed() }
-                            }
-                            var dragSize = false
-                            override fun onStartTrackingTouch(sb: android.widget.SeekBar) { dragSize = true }
-                            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {
-                                dragSize = false
-                                Prefs.setPartScale(this@openEditor, p, 0.7f + sb.progress * 0.05f); changed()
-                            }
-                        })
+                        setLabelFormatter { v -> "${70 + v.toInt() * 5} %" }
+                        onSlide({ v, _ -> pct.text = "${70 + v * 5} %" },
+                            { v -> Prefs.setPartScale(this@openEditor, p, 0.7f + v * 0.05f); changed() })
                     }, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(4) })
                 }
             }
