@@ -1,20 +1,21 @@
 package com.hossa.redoble
 
 import android.app.Dialog
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.core.widget.NestedScrollView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /**
- * Hoja inferior propia de Prisma (en vez de las ventanas del sistema, que HyperOS pinta
- * a su manera). Sube desde abajo, con el estilo de las tarjetas de la app.
+ * Hoja inferior de Material 3 (BottomSheetDialog) con el estilo de las tarjetas de Prisma, en vez
+ * de las ventanas del sistema que HyperOS pinta a su manera. Se cierra arrastrándola hacia abajo,
+ * tocando fuera o con el gesto de atrás (con vista previa en Android 14+), y deja espacio para la
+ * barra de navegación y el teclado.
  *
  * - [items]: lista para elegir una opción (se cierra al tocar).
  * - [actions]: botones; el primero es el principal.
@@ -28,7 +29,8 @@ fun Ui.sheet(
     actions: List<Pair<String, () -> Unit>> = emptyList(),
     dismissLabel: String? = "Cancelar",
 ): Dialog {
-    val d = Dialog(ctx, android.R.style.Theme_DeviceDefault_NoActionBar)
+    // Con el tema de la app aunque la llame una pantalla con otro tema (configurar widget, rescate)
+    val d = BottomSheetDialog(android.view.ContextThemeWrapper(ctx, R.style.Theme_Redoble))
     val col = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(22), dp(10), dp(22), dp(18))
@@ -67,24 +69,18 @@ fun Ui.sheet(
         b.setOnClickListener { d.dismiss() }
         col.addView(b, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
     }
-    val box = ScrollView(ctx).apply {
-        isFillViewport = false
-        background = GradientDrawable().apply {
-            setColor(Ui.PLATE_TOP)
-            val r = dp(24).toFloat()
-            cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-        }
-        addView(col)
-    }
+    val box = NestedScrollView(ctx).apply { isFillViewport = false; addView(col) }
     d.setContentView(box)
     d.setCanceledOnTouchOutside(true)
+    // El fondo es el de la hoja (llega hasta abajo, detrás de la barra de navegación) con el color de las tarjetas
+    d.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.backgroundTintList =
+        android.content.res.ColorStateList.valueOf(Ui.PLATE_TOP)
+    d.behavior.apply {
+        skipCollapsed = true                       // abre entera; al arrastrar se cierra, sin quedar a medias
+        state = BottomSheetBehavior.STATE_EXPANDED
+    }
     d.window?.apply {
-        setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        setGravity(Gravity.BOTTOM)
-        setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
-        addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         setDimAmount(0.55f)
-        setWindowAnimations(android.R.style.Animation_InputMethod)
         setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
     I18n.translateTree(ctx, col)
