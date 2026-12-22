@@ -30,6 +30,7 @@ class WallpaperApplyTest {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         Prefs.setOnboarded(ctx, true)
         Prefs.setWallStyle(ctx, "fade")
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx)
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         a.openFullPreview()
         ShadowLooper.idleMainLooper()
