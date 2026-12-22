@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.31.2: Al aplicar un fondo animado que ya estaba puesto, pregunta si dejarlo donde está o volver a elegir inicio, bloqueo o ambas. Prueba de que «Aplicar» un fondo fijo pregunta dónde.
 - 19.31.1: Las hojas usan el color exacto de las tarjetas (sin el velo de elevación de Material 3).
 - 19.31.0: Material 3, paso 4: las hojas inferiores son de Material 3 (se cierran arrastrando hacia abajo, gesto atrás con vista previa, espacio para la barra y el teclado).
 - 19.30.2: El estado del clima («Escribe tu ciudad…», «Consultando el clima…») ahora se traduce.

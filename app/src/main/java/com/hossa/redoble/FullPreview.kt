@@ -159,6 +159,24 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
         if (ourLive) { if (VideoStore.ready(this, s)) toast("Fondo aplicado: ${s.name}") } else launchLiveWallpaper()
     }
 
+    // Si el fondo animado de Prisma ya está puesto, cambiar de escena no pasa por Android y no preguntaba
+    // dónde: se ofrece mantenerlo donde está o volver a elegir inicio, bloqueo o ambas en el selector del sistema.
+    fun chooseAnim() {
+        if (!ourLive) { applyAnim(); return }
+        ui.sheet("Aplicar en", "El fondo animado ya está puesto. Puedes cambiarlo ahí mismo o volver a elegir las pantallas.",
+            items = listOf("Donde ya está", "Elegir inicio, bloqueo o ambas"), onItem = { i ->
+                if (i == 0) applyAnim()
+                else {
+                    val s = scenes[index]
+                    Prefs.setLiveScene(this, s.id); Prefs.setWallStyle(this, "anim")
+                    WidgetUpdates.updateAll(this)
+                    close()
+                    if (!VideoStore.ready(this, s)) VideoStore.fetch(this, s)
+                    launchLiveWallpaper()
+                }
+            })
+    }
+
     fun applyStill() {
         val names = arrayOf("Pantalla de inicio", "Pantalla de bloqueo", "Ambas")
         val flags = intArrayOf(WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK,
@@ -211,7 +229,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
                     setOnClickListener { styleOpen = true; fill() }
                 }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(ui.primary("Aplicar").apply {
-                    setOnClickListener { if (anim) applyAnim() else applyStill() }
+                    setOnClickListener { if (anim) chooseAnim() else applyStill() }
                 }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(10) })
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
         }
