@@ -103,7 +103,9 @@ class MyWidgetsTest {
         assertTrue("No se comparten", !Backup.toJson(ctx, share = true).let { it.has("puestos") || it.has("imagenes") || it.has("appsTipo") })
         val copy = org.json.JSONObject(Backup.toJson(ctx).toString())
         Backup.apply(ctx, copy); assertTrue("Con todo puesto no hay nada que poner", PlacedWidgets.pending(ctx).isEmpty())
-        // En otro teléfono: los mismos widgets, sin nada propio, no son los que tenía
+        // En otro teléfono el número de cada copia es otro
+        copy.getJSONObject("prefs").let { p -> p.keys().asSequence().toList().filter { it.startsWith("aw_903_") }.forEach { k -> p.put(k.replace("903", "77"), p.remove(k)) } }
+        // Los mismos widgets, sin nada propio, no son los que tenía
         clean(); Backup.apply(ctx, copy); val l = PlacedWidgets.pending(ctx)
         assertEquals("El Completo ya está puesto igual", setOf("star", "custom", "apps", "pixel"), l.map { it.kind }.toSet())
         assertEquals(listOf(pk[4], pk[6]), AppSets.own(ctx, "drops")!!.apps); assertTrue("El número viejo no sirve", !Prefs.awExists(ctx, 77))
@@ -158,6 +160,20 @@ class MyWidgetsTest {
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
         File(out, "mio-$name.png").outputStream().use { Bitmap.createScaledBitmap(b, v.width / 3, v.height / 3, true).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    /** A color, solo las grandes o sin color: se nota en el dibujo y se guarda con el widget. */
+    @Test fun iconsWithOrWithoutColor() {
+        val sz = Kit.Size(320, 150, 960, 450)
+        fun colorful(b: Bitmap): Int { val h = FloatArray(3); var n = 0
+            for (y in 0 until b.height step 4) for (x in b.width / 2 until b.width step 4) { val p = b.getPixel(x, y); if (android.graphics.Color.alpha(p) > 200) { android.graphics.Color.colorToHSV(p, h); if (h[1] > 0.45f && h[2] > 0.4f) n++ } }; return n }
+        val star = AppSets.ICONS.keys.associateWith { StarAppsWidget.draw(ctx, sz, pk.take(5), "hero", icons = it).also { b -> save(b, "iconos-$it") } }
+        assertTrue("A color", colorful(star["color"]!!) > 200); assertTrue("Las pequeñas sin color", colorful(star["mix"]!!) < 40); assertTrue("Sin color", colorful(star["mono"]!!) < 40)
+        val dz = Kit.Size(320, 80, 960, 240)
+        assertTrue(colorful(DropsDockWidget.picture(ctx, dz, pk).also { save(it, "gotas-color") }) > 200); assertTrue(colorful(DropsDockWidget.picture(ctx, dz, pk, true).also { save(it, "gotas-mono") }) < 40)
+        assertEquals("mono", AppSets.fromJson(AppSets.toJson(AppSets.Set(pk.take(2), icons = "mono")))!!.icons); assertEquals("Lo guardado antes sale a color", "color", AppSets.fromJson("""{"apps":["a.b"]}""")!!.icons)
+    }
+    private fun save(b: Bitmap, name: String) { val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).apply { drawColor(0xFF39424F.toInt()); drawBitmap(b, 0f, 0f, null) }
+        File(out, "mio-$name.png").outputStream().use { o.compress(Bitmap.CompressFormat.PNG, 100, it) } }
 
     @Test fun starWidgetOpensEachApp() {
         for (l in AppSets.LAYOUTS.keys) for ((w, h) in listOf(320 to 150, 170 to 170)) {

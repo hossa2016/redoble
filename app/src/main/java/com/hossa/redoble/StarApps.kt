@@ -28,7 +28,7 @@ class StarAppsWidget : CanvasWidget() {
         val apps = AppSets.ordered(ctx, set).filter { AppSets.installed(ctx, it) }
         val spots = ArrayList<Pair<String?, RectF>>()
         val v = RemoteViews(ctx.packageName, R.layout.widget_star)
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, set.layout, spots))
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, set.layout, spots, set.icons))
         v.removeAllViews(R.id.app_layer)
         spots.forEachIndexed { i, (pkg, r) ->
             val code = i + (id % 50) * 20
@@ -78,7 +78,7 @@ class StarAppsWidget : CanvasWidget() {
             return out
         }
 
-        fun draw(ctx: Context, sz: Kit.Size, apps: List<String>, layout: String, spots: MutableList<Pair<String?, RectF>>? = null): Bitmap {
+        fun draw(ctx: Context, sz: Kit.Size, apps: List<String>, layout: String, spots: MutableList<Pair<String?, RectF>>? = null, icons: String = "color"): Bitmap {
             val dp = sz.w.toFloat() / sz.wDp
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dp)
             val pad = minOf(rect.width(), rect.height()) * 0.075f; val gap = 6 * dp
@@ -86,19 +86,19 @@ class StarAppsWidget : CanvasWidget() {
             val sizes = sizes(layout)
             places(layout, inner, gap).forEachIndexed { i, r ->
                 val pkg = apps.getOrNull(i)
-                tile(ctx, c, r, pkg, sizes[i], dp)
+                tile(ctx, c, r, pkg, sizes[i], dp, icons == "color" || icons == "mix" && sizes[i] != SMALL)
                 spots?.add(pkg to r)
             }
             return out
         }
 
-        private fun tile(ctx: Context, c: Canvas, r: RectF, pkg: String?, size: Int, dp: Float) {
+        private fun tile(ctx: Context, c: Canvas, r: RectF, pkg: String?, size: Int, dp: Float, color: Boolean) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG); val m = minOf(r.width(), r.height()); val rad = minOf(m * 0.3f, 20 * dp)
-            val col = if (pkg != null && size != SMALL) tint(ctx, pkg) else Color.WHITE
-            val (a, b) = when { pkg == null -> 16 to 10; size == BIG -> 190 to 90; size == MID -> 120 to 60; else -> 40 to 18 }
-            p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, ColorUtils.setAlphaComponent(col, a), ColorUtils.setAlphaComponent(ColorUtils.blendARGB(col, Color.BLACK, if (size == SMALL) 0f else 0.45f), b), Shader.TileMode.CLAMP)
+            val col = if (pkg != null && size != SMALL && color) tint(ctx, pkg) else Color.WHITE
+            val (a, b) = when { pkg == null -> 16 to 10; size != SMALL && !color -> 62 to 24; size == BIG -> 190 to 90; size == MID -> 120 to 60; else -> 40 to 18 }
+            p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, ColorUtils.setAlphaComponent(col, a), ColorUtils.setAlphaComponent(ColorUtils.blendARGB(col, Color.BLACK, if (size == SMALL || !color) 0f else 0.45f), b), Shader.TileMode.CLAMP)
             c.drawRoundRect(r, rad, rad, p)
-            if (size == BIG && pkg != null) {   // luz detrás del ícono
+            if (size == BIG && pkg != null && color) {   // luz detrás del ícono
                 p.shader = RadialGradient(r.centerX(), r.top + r.height() * 0.42f, m * 0.62f, Color.argb(95, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
                 c.drawRoundRect(r, rad, rad, p)
             }
@@ -112,10 +112,10 @@ class StarAppsWidget : CanvasWidget() {
             }
             val named = size == BIG && r.height() > 58 * dp
             val ts = (r.height() * 0.15f).coerceIn(11 * dp, 17 * dp)
-            val s = (minOf(r.width(), r.height() - if (named) ts * 1.5f else 0f) * when (size) { BIG -> 0.68f; MID -> 0.66f; else -> 0.52f })
+            val s = (minOf(r.width(), r.height() - if (named) ts * 1.5f else 0f) * when (size) { BIG -> 0.68f; MID -> if (color) 0.66f else 0.52f; else -> if (color) 0.7f else 0.52f } * if (size == BIG && !color) 0.8f else 1f)
             val cy = r.centerY() - if (named) ts * 0.72f else 0f
             val px = s.toInt().coerceIn(24, 220)
-            val icon = if (size == SMALL) Graphics.monoIcon(ctx, pkg, Color.WHITE, px) else Graphics.colorIcon(ctx, pkg, px)
+            val icon = if (!color) Graphics.monoIcon(ctx, pkg, Color.WHITE, px) else Graphics.colorIcon(ctx, pkg, px)
             icon?.let { c.drawBitmap(it, null, RectF(r.centerX() - s / 2, cy - s / 2, r.centerX() + s / 2, cy + s / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
             if (named) Paint(Paint.ANTI_ALIAS_FLAG).let { tp ->
                 tp.typeface = Kit.font(ctx, DsR.font.inter_semibold); tp.textSize = ts; tp.color = Color.WHITE; tp.textAlign = Paint.Align.CENTER

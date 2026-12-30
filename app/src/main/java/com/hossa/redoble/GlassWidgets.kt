@@ -495,7 +495,7 @@ class DropsDockWidget : CanvasWidget() {
         // Con apps propias, esas; si no, las de «Mis apps» en su lugar de siempre
         val own = AppSets.own(ctx, "drops", id)?.apps
         val apps = (0 until cols * rows).map { s -> (if (own != null) own.getOrNull(s).orEmpty() else Prefs.app(ctx, s, 0)).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, cols, rows))
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, cols, rows, AppSets.own(ctx, "drops", id)?.icons == "mono"))
         for (r in 0 until 4) v.setViewVisibility(ROWS[r], if (r < rows) View.VISIBLE else View.GONE)
         for (k in 0 until 24) {
             val r = k / 6; val c = k % 6
@@ -534,11 +534,11 @@ class DropsDockWidget : CanvasWidget() {
         }
 
         /** Cómo queda con esas apps, para las vistas previas. */
-        fun picture(ctx: Context, sz: Kit.Size, apps: List<String>): Bitmap {
-            val (cols, rows) = grid(sz); return draw(ctx, sz, List(cols * rows) { apps.getOrNull(it) }, cols, rows)
+        fun picture(ctx: Context, sz: Kit.Size, apps: List<String>, mono: Boolean = false): Bitmap {
+            val (cols, rows) = grid(sz); return draw(ctx, sz, List(cols * rows) { apps.getOrNull(it) }, cols, rows, mono)
         }
 
-        private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>, cols: Int, rows: Int): Bitmap {
+        private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>, cols: Int, rows: Int, mono: Boolean = false): Bitmap {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz))
             val lv = LiquidGlass.level(ctx)
             val cw = rect.width() / cols; val ch = rect.height() / rows
@@ -547,8 +547,11 @@ class DropsDockWidget : CanvasWidget() {
             apps.forEachIndexed { i, pkg ->
                 val cx = rect.left + cw * (i % cols + 0.5f); val cy = rect.top + ch * (i / cols + 0.5f)
                 val circle = Path().apply { addCircle(cx, cy, rad, Path.Direction.CW) }
-                val icon = pkg?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap((rad * 2).toInt(), (rad * 2).toInt()) } catch (e: Exception) { null } }
-                if (icon != null) {
+                val white = if (mono && pkg != null) Graphics.monoIcon(ctx, pkg, Color.WHITE, (rad * 1.1f).toInt().coerceIn(24, 220)) else null
+                val icon = white ?: pkg?.let { try { ctx.packageManager.getApplicationIcon(it).toBitmap((rad * 2).toInt(), (rad * 2).toInt()) } catch (e: Exception) { null } }
+                if (white != null) {
+                    val s = rad * 0.6f; c.drawBitmap(white, null, RectF(cx - s, cy - s, cx + s, cy + s), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+                } else if (icon != null) {
                     c.save(); c.clipPath(circle)
                     c.drawBitmap(icon, null, RectF(cx - rad, cy - rad, cx + rad, cy + rad), Paint(Paint.FILTER_BITMAP_FLAG))
                     c.restore()
@@ -557,7 +560,7 @@ class DropsDockWidget : CanvasWidget() {
                     c.drawLine(cx - rad * 0.32f, cy, cx + rad * 0.32f, cy, p); c.drawLine(cx, cy - rad * 0.32f, cx, cy + rad * 0.32f, p)
                     p.style = Paint.Style.FILL
                 }
-                LiquidGlass.lens(c, cx, cy, rad, lv, fill = if (icon != null) 8 else 34)
+                LiquidGlass.lens(c, cx, cy, rad, lv, fill = if (icon != null && white == null) 8 else 34)
             }
             return out
         }

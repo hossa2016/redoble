@@ -9,7 +9,9 @@ import org.json.JSONObject
  * El orden manda: en «Apps destacadas» las primeras ocupan los lugares grandes.
  */
 object AppSets {
-    data class Set(val apps: List<String>, val layout: String = "hero", val auto: Boolean = false)
+    data class Set(val apps: List<String>, val layout: String = "hero", val auto: Boolean = false, val icons: String = "color")
+    /** El color de los íconos: todos a color, solo los grandes, o todos blancos. */
+    val ICONS = linkedMapOf("color" to "A color", "mix" to "Solo grandes", "mono" to "Sin color")
     val LAYOUTS = linkedMapOf("hero" to "Una protagonista", "duo" to "Dos grandes", "mosaic" to "Mosaico")
     /** Cuántas apps caben en cada tipo de widget. */
     fun max(kind: String) = when (kind) { "drops" -> Prefs.GROUP_SLOTS; "star" -> 7; else -> 4 }
@@ -17,12 +19,13 @@ object AppSets {
     private fun sp(ctx: Context) = ctx.getSharedPreferences("appsets", Context.MODE_PRIVATE)
     private fun key(kind: String, id: Int?) = if (Layers.keyed(id)) "$kind@$id" else kind
 
-    fun toJson(s: Set): String = JSONObject().put("apps", JSONArray(s.apps)).put("layout", s.layout).put("auto", s.auto).toString()
+    fun toJson(s: Set): String = JSONObject().put("apps", JSONArray(s.apps)).put("layout", s.layout).put("auto", s.auto).put("icons", s.icons).toString()
     fun fromJson(t: String?): Set? = try {
         if (t.isNullOrBlank()) null else JSONObject(t).let { o ->
             val a = o.optJSONArray("apps") ?: JSONArray()
             Set((0 until a.length()).map { a.optString(it) }.filter { PKG.matches(it) }.distinct().take(Prefs.GROUP_SLOTS),
-                o.optString("layout").takeIf { it in LAYOUTS } ?: "hero", o.optBoolean("auto")) }
+                o.optString("layout").takeIf { it in LAYOUTS } ?: "hero", o.optBoolean("auto"),
+                o.optString("icons").takeIf { it in ICONS } ?: "color") }
     } catch (e: Exception) { null }
 
     /** Lo propio de la copia o diseño [id]; si no, lo de su diseño; si no, lo del tipo; null = «Mis apps». */

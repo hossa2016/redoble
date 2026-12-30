@@ -24,8 +24,8 @@ internal fun MainActivity.openDesign(id: Int) {
 private fun MainActivity.kindPicture(kind: String, sz: Kit.Size, doc: List<Layer>?, set: AppSets.Set?): Bitmap? = try {
     val apps = (set ?: AppSets.load(this, kind)).let { AppSets.ordered(this, it) }.filter { AppSets.installed(this, it) }
     when (kind) {
-        "star" -> StarAppsWidget.draw(this, sz, apps, set?.layout ?: "hero")
-        "drops" -> DropsDockWidget.picture(this, sz, apps)
+        "star" -> StarAppsWidget.draw(this, sz, apps, set?.layout ?: "hero", icons = (set ?: AppSets.load(this, kind)).icons)
+        "drops" -> DropsDockWidget.picture(this, sz, apps, (set ?: AppSets.load(this, kind)).icons == "mono")
         else -> CustomWidget.draw(this, sz, doc ?: Layers.load(this), Player.nowTrack(this), Player.playingNow(this), mine = apps.take(4).mapIndexed { i, p -> i to p })
     }
 } catch (e: Throwable) { ErrorLog.quiet(e, "kindPicture"); null }
@@ -185,6 +185,9 @@ internal fun MainActivity.appSetPlate(kind: String): View {
         card.addView(ui.note(if (s.auto) "Cuenta solo lo que abres desde este widget, sin permisos y sin salir de tu teléfono."
             else "Toca una app para ponerla grande o pequeña."))
     }
+    // El color de los íconos: en gotas no hay grandes ni pequeñas
+    card.addView(ui.label("ÍCONOS"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
+    card.addView(ui.segmented(AppSets.ICONS.filter { star || it.key != "mix" }.map { it.key to it.value }, if (star || s.icons != "mix") s.icons else "color") { saveAppSet(kind, s.copy(icons = it), id) })
     val sizes = if (star) StarAppsWidget.sizes(s.layout) else emptyList()
     val names = listOf("Pequeña", "Mediana", "Grande")
     val apps = AppSets.ordered(this, s).filter { AppSets.installed(this, it) }.take(if (star) sizes.size else AppSets.max(kind))
