@@ -68,6 +68,8 @@ object VideoStore {
         Triple("locomotora", "05c52cc6f44584ff2a77f47275151326653d390e701e73df281d494621191d78", 3.1),
         Triple("cafe", "395db6e2397b497cb9ae06a4273ea8af2c5ec25da887df6138b6d12817774dc2", 3.0),
     ).associate { (n, sha, mb) -> "vid_real_$n" to Meta(sha, mb, PIN_REAL) } }
+    /** Huella SHA-256 de cada video descargable: lo bajado se comprueba antes de usarlo. */
+    val SHA256: Map<String, String> get() = REAL.mapValues { it.value.sha }
     private fun meta(name: String) = REAL[name] ?: extra[name]
 
     /** Video que no trae la app, anunciado por el catálogo: huella, tamaño y commit fijo. */
