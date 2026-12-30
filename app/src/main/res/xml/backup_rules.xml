@@ -3,4 +3,8 @@
 <full-backup-content>
     <include domain="sharedpref" path="redoble.xml" />
     <include domain="file" path="fondo.jpg" />
+    <!-- «Mi widget» (capas y sus imágenes) y el aspecto propio de cada widget -->
+    <include domain="sharedpref" path="layers.xml" />
+    <include domain="sharedpref" path="look.xml" />
+    <include domain="file" path="layers/" />
 </full-backup-content>

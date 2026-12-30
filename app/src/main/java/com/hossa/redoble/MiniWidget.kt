@@ -17,6 +17,8 @@ import androidx.core.content.res.ResourcesCompat
 class MiniWidget : PrismaProvider() {
     /** Al quitar una copia, se borra su aspecto propio. */
     override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
+    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) =
+        WidgetLook.restored(ctx, WidgetLook.kindOf(javaClass), oldIds, newIds)
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { try { update(ctx, mgr, it) } catch (e: Exception) { ErrorLog.soft(ctx, e, "mini") } }
         try { RockWidget.scheduleMidnight(ctx); BatteryMonitor.check(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "MiniWidget:20") }

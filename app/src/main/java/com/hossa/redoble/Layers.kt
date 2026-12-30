@@ -155,6 +155,14 @@ object Layers {
         sp(ctx).edit().putString(if (copy != null && copy >= 0) "doc@$copy" else "doc", toJson(list)).apply()
     fun custom(ctx: Context, copy: Int? = null) = sp(ctx).contains(if (copy != null && copy >= 0) "doc@$copy" else "doc")
     fun reset(ctx: Context, copy: Int? = null) = sp(ctx).edit().remove(if (copy != null && copy >= 0) "doc@$copy" else "doc").apply()
+    /** Tras restaurar en otro teléfono, Android da números nuevos a las copias: se leen todas y luego se escriben. */
+    fun restored(ctx: Context, old: IntArray, new: IntArray) {
+        val p = sp(ctx); val e = p.edit()
+        val docs = old.indices.filter { it < new.size }.mapNotNull { i -> p.getString("doc@${old[i]}", null)?.let { new[i] to it } }
+        old.forEach { e.remove("doc@$it") }
+        docs.forEach { (id, d) -> e.putString("doc@$id", d) }
+        e.apply()
+    }
     fun forget(ctx: Context, id: Int) {
         // Su imagen propia se borra si ninguna otra lista la usa
         val mine = fromJson(sp(ctx).getString("doc@$id", null))?.filter { it.kind == "image" }?.map { it.text }.orEmpty()
@@ -177,7 +185,7 @@ object Layers {
         "date" -> java.text.SimpleDateFormat("EEEE d", java.util.Locale.forLanguageTag(I18n.lang(ctx))).format(Now.date())
             .replaceFirstChar { it.uppercase() }
         "battery" -> BatteryMonitor.level(ctx).let { if (it < 0) "— %" else "$it %" }
-        "weather" -> if (Prefs.weatherAt(ctx) > 0L) "${Prefs.weatherTemp(ctx)}°" + Prefs.weatherDesc(ctx).takeIf { it.isNotBlank() }?.let { " · ${I18n.tr(ctx, it)}" }.orEmpty()
+        "weather" -> if (Prefs.weatherFresh(ctx)) "${Prefs.weatherTemp(ctx)}°" + Prefs.weatherDesc(ctx).takeIf { it.isNotBlank() }?.let { " · ${I18n.tr(ctx, it)}" }.orEmpty()
             else I18n.tr(ctx, "Sin clima")
         else -> l.text.ifBlank { I18n.tr(ctx, "Buen día") }
     }

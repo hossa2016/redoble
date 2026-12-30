@@ -93,7 +93,7 @@ class LensClockWidget : CanvasWidget() {
             val loc = I18n.locale(ctx)
             val pat = android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM")
             val date = java.text.SimpleDateFormat(pat, loc).format(Now.date()).replaceFirstChar { it.titlecase(loc) }
-            return if (Prefs.weatherAt(ctx) > 0L) "$date · ${Prefs.weatherTemp(ctx)}°" else date
+            return if (Prefs.weatherFresh(ctx)) "$date · ${Prefs.weatherTemp(ctx)}°" else date
         }
 
         /** Vidrio y la línea de fecha y clima (la hora es el reloj del sistema, encima). */
@@ -267,7 +267,7 @@ class BubbleWeatherWidget : CanvasWidget() {
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz))
         Kit.hot(v, Kit.openApp(ctx, 740) { putExtra("ficha", "bubble") }, emptyList())
         v.setViewVisibility(R.id.hot_row, View.GONE)
-        v.setContentDescription(R.id.hot_top, if (Prefs.weatherAt(ctx) > 0L) WeatherPhrase.build(ctx) else I18n.tr(ctx, "Elige tu ciudad en Prisma para ver el clima"))
+        v.setContentDescription(R.id.hot_top, WeatherPhrase.build(ctx))
         Kit.push(mgr, id, v)
     }
 
@@ -277,7 +277,7 @@ class BubbleWeatherWidget : CanvasWidget() {
         private fun draw(ctx: Context, sz: Kit.Size): Bitmap {
             val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz))
             val lv = LiquidGlass.level(ctx)
-            val has = Prefs.weatherAt(ctx) > 0L
+            val has = Prefs.weatherFresh(ctx)
             val rad = minOf(rect.width(), rect.height()) * 0.31f
             val cx = rect.centerX(); val cy = rect.top + rect.height() * 0.42f
             LiquidGlass.lens(c, cx, cy, rad, lv, fill = 26)

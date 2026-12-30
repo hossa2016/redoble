@@ -154,9 +154,6 @@ internal fun MainActivity.layersPlate(): View {
     if (Layers.custom(this, c)) card.addView(ui.secondary(if (c != null) "Igual que las demás" else "Volver a la plantilla").apply {
         setOnClickListener { Layers.reset(this@layersPlate, c); layerSel = null; previewCache.remove("custom"); try { CustomWidget.updateAll(this@layersPlate) } catch (e: Exception) { ErrorLog.quiet(e, "LayersEditor.reset") }; build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    if (doc.any { it.visible && it.kind == "text" && it.data == "time" } && !LiveService.running)
-        card.addView(ui.note("Para que la hora avance sola, activa «Hora y batería en vivo» en Ajustes › Batería."),
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return card
 }
 

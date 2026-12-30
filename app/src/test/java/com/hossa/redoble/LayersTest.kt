@@ -43,6 +43,68 @@ class LayersTest {
         assertTrue(Layers.load(ctx, 5).first { it.kind == "drop" }.visible)
     }
 
+    /** Teléfono nuevo: cada copia conserva sus capas y su aspecto aunque los números se crucen. */
+    @Test fun restoredCopiesKeepTheirDesign() {
+        fun doc(t: String) = mutableListOf(Layer("glass", "glass"), Layer("t", "text", data = "free", text = t))
+        Layers.save(ctx, doc("uno"), 21); Layers.save(ctx, doc("dos"), 22)
+        Layers.restored(ctx, intArrayOf(21, 22), intArrayOf(22, 23))
+        assertEquals("uno", Layers.load(ctx, 22)[1].text); assertEquals("dos", Layers.load(ctx, 23)[1].text)
+        assertTrue(!Layers.custom(ctx, 21))
+        WidgetLook.setCorners(ctx, "band", 5, 21); WidgetLook.setCorners(ctx, "band", 9, 22)
+        WidgetLook.restored(ctx, "band", intArrayOf(21, 22), intArrayOf(22, 23))
+        assertEquals(0.05f, WidgetLook.withCopy(22) { WidgetLook.radiusFrac(ctx, "band") }, 0.001f)
+        assertEquals(0.09f, WidgetLook.withCopy(23) { WidgetLook.radiusFrac(ctx, "band") }, 0.001f)
+        listOf(22, 23).forEach { Layers.forget(ctx, it); WidgetLook.forget(ctx, it) }
+    }
+
+    /** La copia de Android incluye los archivos donde viven las capas y el aspecto. */
+    @Test fun systemBackupIncludesDesigns() {
+        for (res in intArrayOf(R.xml.backup_rules, R.xml.data_extraction_rules)) {
+            val x = ctx.resources.getXml(res); val paths = ArrayList<String>()
+            while (x.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT)
+                if (x.eventType == org.xmlpull.v1.XmlPullParser.START_TAG && x.name == "include") paths += x.getAttributeValue(null, "path")
+            for (p in listOf("redoble.xml", "layers.xml", "look.xml", "layers/")) assertTrue("Falta $p", p in paths)
+        }
+    }
+
+    /** Un clima de más de 6 horas no se muestra como actual. */
+    @Test fun oldWeatherIsNotShown() {
+        val sp = ctx.getSharedPreferences("redoble", Context.MODE_PRIVATE)
+        val l = Layer("w", "text", data = "weather")
+        sp.edit().putInt("wxTemp", 23).putLong("wxAt", Now.ms() - 5 * 3_600_000L).commit()
+        assertTrue(Layers.value(ctx, l, null).startsWith("23°"))
+        sp.edit().putLong("wxAt", Now.ms() - 7 * 3_600_000L).commit()
+        assertTrue(!Prefs.weatherFresh(ctx) && "23" !in Layers.value(ctx, l, null) && "23" !in WeatherPhrase.build(ctx))
+        sp.edit().remove("wxTemp").remove("wxAt").commit()
+    }
+
+    /** La hora de «Mi widget» es el reloj del sistema, en el mismo lugar donde iba dibujada. */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun timeIsTheSystemClock() {
+        val out = java.io.File("build/outputs/widget-shots").apply { mkdirs() }
+        val free = mutableListOf(Layer("glass", "glass"), Layer("t", "text", data = "time", size = 30, align = "right", x = 0.9f, y = 0.3f))
+        for ((n, doc) in listOf(Layers.PRESETS[2].second(), Layers.PRESETS[3].second(), Layers.PRESETS[4].second(), free).withIndex())
+            for ((w, h) in listOf(320 to 150, 150 to 150)) {
+                Layers.save(ctx, doc)
+                val host = android.widget.FrameLayout(ctx)
+                val v = Kit.renderAt(ctx, CustomWidget::class.java, w, h)!!.apply(ctx, host)
+                val clock = v.findViewById<android.widget.TextClock>(R.id.clock_text)
+                assertNotNull("Plantilla $n sin reloj", clock)
+                clock.format12Hour = null; clock.format24Hour = null; clock.text = "10:08"
+                val d = ctx.resources.displayMetrics.density; val pw = (w * d).toInt(); val ph = (h * d).toInt()
+                host.addView(v, android.widget.FrameLayout.LayoutParams(pw, ph))
+                host.measure(android.view.View.MeasureSpec.makeMeasureSpec(pw, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(ph, android.view.View.MeasureSpec.EXACTLY))
+                host.layout(0, 0, pw, ph)
+                val b = android.graphics.Bitmap.createBitmap(pw, ph, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(b).let { it.drawColor(android.graphics.Color.rgb(96, 104, 120)); host.draw(it) }
+                java.io.File(out, "reloj-$n-${w}x$h.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                // Entero dentro del widget y con sitio para la hora
+                val box = clock.parent as android.view.View
+                assertTrue("Plantilla $n ${w}x$h: el reloj se sale", clock.top >= 0 && clock.bottom <= box.height && clock.width > clock.paint.measureText("10:08"))
+            }
+        Layers.reset(ctx)
+    }
+
     @Test fun shareCodeCarriesLayers() {
         Layers.save(ctx, Layers.template().apply { add(Layer("x9", "text", data = "battery")) })
         val code = Backup.shareCode(ctx)

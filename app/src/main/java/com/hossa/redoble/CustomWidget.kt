@@ -11,6 +11,8 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
 import com.hossa.redoble.designsystem.R as DsR
@@ -20,18 +22,25 @@ class CustomWidget : CanvasWidget() {
     /** Al quitar una copia: se borran su aspecto y sus capas propias. */
     override fun onDeleted(ctx: Context, ids: IntArray) { super.onDeleted(ctx, ids); ids.forEach { Layers.forget(ctx, it) } }
 
+    /** Teléfono nuevo: las capas propias de cada copia pasan a su número nuevo. */
+    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) {
+        Layers.restored(ctx, oldIds, newIds); super.onRestored(ctx, oldIds, newIds)
+    }
+
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
         val doc = Layers.load(ctx, id)
         val track = NowPlaying.currentTrack(ctx)
         val playing = NowPlaying.currentPlaying(ctx)
-        val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing))
+        val v = RemoteViews(ctx.packageName, R.layout.widget_custom)
+        val clocks = ArrayList<ClockSpot>()
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing, clocks))
+        placeClocks(ctx, v, sz, clocks)
         val withButtons = doc.any { it.kind == "buttons" && it.visible }
         Kit.hot(v, Kit.musicApp(ctx, 760), if (withButtons) listOf(
             Kit.action(ctx, 761, Player.ACTION_PREV), Kit.action(ctx, 762, Player.ACTION_PLAY_PAUSE), Kit.action(ctx, 763, Player.ACTION_NEXT)) else emptyList())
         // TalkBack: lo que dicen los textos visibles, y los botones
-        val said = doc.filter { it.visible && it.kind == "text" }.joinToString(", ") { Layers.value(ctx, it, track) }
+        val said = doc.filter { it.visible && it.kind == "text" && it.data != "time" }.joinToString(", ") { Layers.value(ctx, it, track) }
         v.setContentDescription(R.id.hot_top, said.ifBlank { I18n.tr(ctx, "Mi widget") })
         if (withButtons) {
             v.setContentDescription(R.id.hot0, I18n.tr(ctx, "Anterior"))
@@ -43,12 +52,42 @@ class CustomWidget : CanvasWidget() {
 
     companion object {
         fun updateAll(ctx: Context) = Kit.update(ctx, CustomWidget::class.java)
+        /** La hora más ancha posible: el tamaño se calcula una vez y sirve todo el día. */
+        private const val WIDEST = "88:88"
 
-        /** Cada minuto: solo si alguna copia muestra la hora (o la fecha, al cambiar el día). */
+        /** Dónde va una hora: ancla en x y línea base (en píxeles del dibujo), tamaño, alineación, color y peso. */
+        class ClockSpot(val x: Float, val base: Float, val size: Float, val ascent: Float, val align: Paint.Align, val color: Int, val bold: Boolean)
+
+        /** La hora la lleva el reloj del sistema (TextClock): avanza sola aunque Prisma no redibuje. */
+        private fun placeClocks(ctx: Context, v: RemoteViews, sz: Kit.Size, clocks: List<ClockSpot>) {
+            v.removeAllViews(R.id.clock_layer)
+            // Del lienzo (que puede ir reducido por memoria) a píxeles de la pantalla
+            val k = ctx.resources.displayMetrics.density * sz.wDp / sz.w
+            val w = sz.w * k
+            for (s in clocks) {
+                val lay = when (s.align) {
+                    Paint.Align.LEFT -> if (s.bold) R.layout.custom_clock_bl else R.layout.custom_clock_ml
+                    Paint.Align.RIGHT -> if (s.bold) R.layout.custom_clock_br else R.layout.custom_clock_mr
+                    else -> if (s.bold) R.layout.custom_clock_bc else R.layout.custom_clock_mc
+                }
+                val c = RemoteViews(ctx.packageName, lay)
+                val x = s.x * k
+                // El ancla se logra con el margen: a la izquierda, a la derecha o centrando en su punto
+                val left = when (s.align) { Paint.Align.LEFT -> x; Paint.Align.RIGHT -> 0f; else -> (2 * x - w).coerceAtLeast(0f) }
+                val right = when (s.align) { Paint.Align.LEFT -> 0f; Paint.Align.RIGHT -> w - x; else -> (w - 2 * x).coerceAtLeast(0f) }
+                c.setViewPadding(R.id.clock_box, left.toInt(), ((s.base + s.ascent) * k).toInt().coerceAtLeast(0), right.toInt(), 0)
+                c.setTextViewTextSize(R.id.clock_text, TypedValue.COMPLEX_UNIT_PX, s.size * k)
+                c.setTextColor(R.id.clock_text, s.color)
+                v.addView(R.id.clock_layer, c)
+            }
+            v.setViewVisibility(R.id.clock_layer, if (clocks.isEmpty()) View.GONE else View.VISIBLE)
+        }
+
+        /** Al cambiar el día, si alguna copia muestra la fecha (la hora avanza sola). */
         fun minute(ctx: Context) {
             val ids = Kit.ids(ctx, CustomWidget::class.java); if (ids.isEmpty()) return
             val midnight = Now.cal().let { it.get(java.util.Calendar.HOUR_OF_DAY) == 0 && it.get(java.util.Calendar.MINUTE) == 0 }
-            if (Layers.shows(ctx, "time", ids) || (midnight && Layers.shows(ctx, "date", ids))) updateAll(ctx)
+            if (midnight && Layers.shows(ctx, "date", ids)) updateAll(ctx)
         }
 
         /** Al cambiar la batería, solo si alguna copia la muestra. */
@@ -81,7 +120,9 @@ class CustomWidget : CanvasWidget() {
             c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
         }
 
-        fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean): Bitmap {
+        /** [clocks]: si se da, la hora no se dibuja; se anota ahí su lugar para el reloj del sistema. */
+        fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean,
+                 clocks: MutableList<ClockSpot>? = null): Bitmap {
             val glass = doc.firstOrNull { it.kind == "glass" && it.visible }
             val lv = LiquidGlass.LEVELS[(glass?.level ?: 1).coerceIn(0, 2)]
             val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, sz.w.toFloat() / sz.wDp, minInk = 0xA6, lvl = lv)
@@ -177,10 +218,12 @@ class CustomWidget : CanvasWidget() {
                             else -> Paint.Align.LEFT to colLeft
                         }
                         tp.textAlign = al
-                        val s = Layers.value(ctx, l, track)
+                        val clock = clocks != null && l.data == "time"
+                        val s = if (clock) WIDEST else Layers.value(ctx, l, track)
                         Kit.fit(tp, s, fs, tw, fs * 0.75f)
                         y += tp.textSize * 1.12f
-                        c.drawText(Kit.ellipsize(tp, s, tw), ax, y - tp.textSize * 0.2f, tp)
+                        if (clock) clocks!! += ClockSpot(ax, y - tp.textSize * 0.2f, tp.textSize, tp.fontMetrics.ascent, al, col, l.bold)
+                        else c.drawText(Kit.ellipsize(tp, s, tw), ax, y - tp.textSize * 0.2f, tp)
                         y += tp.textSize * 0.12f
                     }
                     "progress" -> {
@@ -210,9 +253,11 @@ class CustomWidget : CanvasWidget() {
                         // Ancho disponible desde el punto hasta el borde (según la alineación)
                         val room = when (al) { Paint.Align.LEFT -> rect.right - pad * 0.5f - px; Paint.Align.RIGHT -> px - rect.left - pad * 0.5f
                             else -> 2f * minOf(px - rect.left, rect.right - px) - pad }.coerceAtLeast(fs * 2)
-                        val s = Layers.value(ctx, l, track)
+                        val clock = clocks != null && l.data == "time"
+                        val s = if (clock) WIDEST else Layers.value(ctx, l, track)
                         Kit.fit(tp, s, fs, room, fs * 0.75f)
-                        c.drawText(Kit.ellipsize(tp, s, room), px, py + tp.textSize * 0.35f, tp)
+                        if (clock) clocks!! += ClockSpot(px, py + tp.textSize * 0.35f, tp.textSize, tp.fontMetrics.ascent, al, col, l.bold)
+                        else c.drawText(Kit.ellipsize(tp, s, room), px, py + tp.textSize * 0.35f, tp)
                     }
                     "progress" -> {
                         val th = rect.height() * 0.054f; val w = rect.width() * 0.6f

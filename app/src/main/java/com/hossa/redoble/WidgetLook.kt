@@ -68,6 +68,19 @@ object WidgetLook {
     }
     private val TYPE_KEY = Regex("^[ar]_[a-z]+$")
 
+    /** Teléfono nuevo: el aspecto propio de cada copia de [kind] pasa a su número nuevo. */
+    fun restored(ctx: Context, kind: String?, old: IntArray, new: IntArray) {
+        if (kind == null) return
+        val p = sp(ctx); val e = p.edit(); val moved = ArrayList<Pair<String, Int>>()
+        for (i in old.indices) for (pre in listOf("a_", "r_")) {
+            val k = "$pre${kind}@${old[i]}"
+            if (i < new.size && p.contains(k)) moved += "$pre${kind}@${new[i]}" to p.getInt(k, 0)
+            e.remove(k)
+        }
+        moved.forEach { (k, v) -> e.putInt(k, v) }
+        e.apply()
+    }
+
     /** Al quitar una copia del inicio se borra su aspecto propio. */
     fun forget(ctx: Context, id: Int) {
         val e = sp(ctx).edit(); sp(ctx).all.keys.filter { it.endsWith("@$id") }.forEach { e.remove(it) }; e.apply()

@@ -92,6 +92,14 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
         private fun fails(ctx: Context) = local(ctx).getInt("weatherFails", 0)
         private fun fails(ctx: Context, n: Int) = local(ctx).edit().putInt("weatherFails", n).apply()
 
+        /** Cuando el clima se vence (sin red, este trabajo no corre), se redibuja una vez para dejar de mostrarlo. */
+        fun expire(ctx: Context) {
+            val at = Prefs.weatherAt(ctx)
+            if (at <= 0L || Prefs.weatherFresh(ctx) || local(ctx).getLong("weatherExpired", 0L) == at) return
+            local(ctx).edit().putLong("weatherExpired", at).apply()
+            WidgetUpdates.updateAllSync(ctx)
+        }
+
         fun schedule(ctx: Context) {
             val req = PeriodicWorkRequestBuilder<WeatherWorker>(1, TimeUnit.HOURS)
                 .setConstraints(NET_SAVER).build()

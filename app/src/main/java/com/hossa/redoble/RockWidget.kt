@@ -389,8 +389,7 @@ class RockWidget : PrismaProvider() {
             var dia = if (solo) Prefs.cw(ctx, "dia") else Prefs.el(ctx, "dia")
             val hora = if (solo) true else Prefs.el(ctx, "hora")
             // Clima viejo (más de 6 horas sin actualizar): mejor no mostrarlo que mostrar algo falso
-            val wxAt = Prefs.weatherAt(ctx)
-            val stale = wxAt > 0 && Now.ms() - wxAt > 6 * 3_600_000L
+            val stale = Prefs.weatherAt(ctx) > 0 && !Prefs.weatherFresh(ctx)
             var clima = (if (solo) Prefs.cw(ctx, "clima") else Prefs.el(ctx, "clima")) && !stale
             // Próxima alarma y evento de la agenda van en la línea de «Mañana»
             val extra = listOf(Encore.today(ctx)?.let { I18n.tr(ctx, "Hoy") + ": " + it } ?: "",

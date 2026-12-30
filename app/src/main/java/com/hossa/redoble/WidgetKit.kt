@@ -29,6 +29,8 @@ abstract class CanvasWidget : PrismaProvider() {
 
     /** Al quitar una copia, se borra su aspecto propio. */
     override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
+    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) =
+        WidgetLook.restored(ctx, WidgetLook.kindOf(javaClass), oldIds, newIds)
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         val kind = WidgetLook.kindOf(javaClass)

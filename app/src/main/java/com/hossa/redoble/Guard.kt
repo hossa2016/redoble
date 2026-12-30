@@ -169,6 +169,7 @@ class GuardWorker(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
         try { Guard.check(ctx, fromWorker = true) } catch (e: Exception) { ErrorLog.soft(ctx, e, "guardián") }
         // El mismo despertar pone la batería al día (antes era otro trabajo cada 15 min)
         try { Draw.sync(ctx, "batería") { BatteryMonitor.refresh(ctx) } } catch (e: Exception) { ErrorLog.soft(ctx, e, "batería") }
+        try { WeatherWorker.expire(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "Guard:clima") }
         if (Prefs.liveUpdates(ctx) && (android.os.Build.VERSION.SDK_INT < 31 || Reliable.batteryFree(ctx))) LiveService.start(ctx)
         return Result.success()
     }

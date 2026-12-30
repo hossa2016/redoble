@@ -26,6 +26,7 @@ object WeatherPhrase {
 
     fun build(ctx: Context): String {
         if (Prefs.weatherAt(ctx) == 0L) return I18n.tr(ctx, "Elige tu ciudad en Prisma para ver el clima")
+        if (!Prefs.weatherFresh(ctx)) return I18n.tr(ctx, "El clima lleva horas sin actualizarse")
         val code = Prefs.weatherCode(ctx)
         val t = Prefs.weatherTemp(ctx)
         val c = if (Prefs.tempF(ctx)) ((t - 32) * 5f / 9f).toInt() else t
@@ -151,7 +152,7 @@ class PixelWidget : CanvasWidget() {
             val dot = 4.2f * dens * fitK; val gap = 3.4f * dens * fitK
             val track = Player.nowTrack(ctx)
             val line = if (track != null) "♪ " + (track.first + if (track.second.isNotBlank()) " · " + track.second else "").uppercase(I18n.locale(ctx))
-                else Prefs.weatherNow(ctx).uppercase(I18n.locale(ctx))
+                else if (Prefs.weatherFresh(ctx)) Prefs.weatherNow(ctx).uppercase(I18n.locale(ctx)) else ""
             val lineBmp = if (line.isNotBlank()) dotText(ctx, line, 12f * dens, th.dim, w.toFloat()) else null
             val rowH = (dot * 2.2f).toInt()
             val h = rowH + (lineBmp?.height?.plus((4 * dens).toInt()) ?: 0)

@@ -45,3 +45,6 @@ fun Prefs.setPosterShow(ctx: Context, title: String, place: String, at: Long) {
 }
 
 fun Prefs.setPosterCalendar(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("pCal", v).apply(); Poster.forget() }
+
+/** ¿El clima guardado sirve todavía? Pasadas 6 horas sin actualizarse, ningún widget lo muestra como actual. */
+fun Prefs.weatherFresh(ctx: Context): Boolean = weatherAt(ctx).let { it > 0L && Now.ms() - it <= 6 * 3_600_000L }

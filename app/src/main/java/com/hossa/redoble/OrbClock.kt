@@ -50,7 +50,7 @@ class OrbClockView(ctx: Context) : View(ctx) {
     private var weather = ""
     private val tick = object : Runnable {
         override fun run() {
-            batt = battery(); weather = Prefs.weatherNow(context).trim()
+            batt = battery(); weather = if (Prefs.weatherFresh(context)) Prefs.weatherNow(context).trim() else ""
             val r = java.util.Random()
             dx = (r.nextInt(25) - 12) * d
             dy = (r.nextInt(41) - 20) * d
