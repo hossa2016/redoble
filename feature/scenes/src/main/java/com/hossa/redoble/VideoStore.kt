@@ -22,7 +22,7 @@ object VideoStore {
     )
     /** Tamaño aproximado (MB) de cada video que se descarga, para avisar antes. */
     private val SIZE_MB = mapOf("vid_agua" to 1.2, "vid_aurora" to 0.7, "vid_bateria" to 2.0, "vid_brasero" to 0.9,
-        "vid_ciudad" to 0.6, "vid_concierto" to 3.0, "vid_cristal" to 1.5, "vid_estallido" to 2.3, "vid_hojas" to 0.4,
+        "vid_ciudad" to 0.6, "vid_cristal" to 1.5, "vid_estallido" to 2.3, "vid_hojas" to 0.4,
         "vid_neon" to 2.1, "vid_nieve" to 1.0, "vid_ondas" to 1.5, "vid_oro" to 1.5, "vid_ventana" to 1.0)
     // Dos copias públicas del mismo archivo, fijadas a un commit (no a una rama que puede
     // cambiar): si una falla se prueba la otra
@@ -38,7 +38,6 @@ object VideoStore {
         "vid_bateria" to "eecf43f905b2bca0c1054a5712f50d60a857775d41e508f6f0403959d0f08cee",
         "vid_brasero" to "53d63e3d5ee7ef77e814ae17cb457d06fac4f1f70c590d14f772ae31848d8b2d",
         "vid_ciudad" to "6a792466de9adf6c8203e2457aecb26f4a4f1841b70c2b1c07129d1480db91a4",
-        "vid_concierto" to "8ef3faba6ece6468946d0686e0782a414dc5954dbb8ac651bb9466e53d1e80f5",
         "vid_cristal" to "1b2b83880cf4500d6f242b5d6dfff638a77388bb4a31350e7a0e815ab6507ce8",
         "vid_estallido" to "399ea0773e4eb3a5083cac3f629844cea0e52a7241e2208b87309831e4938b10",
         "vid_hojas" to "2e71331cc9fece5ca285fafe8e1e1df34d6ad1fc4f90579eeab778278e0a3696",
@@ -90,6 +89,13 @@ object VideoStore {
         }
         return true
     }
+    /** Borra del teléfono los videos retirados de la app (en el hilo de descargas). */
+    fun dropRetired(ctx: Context) {
+        val app = ctx.applicationContext
+        io.execute { try { for (n in RETIRED) for (ext in listOf(".mp4", ".mp4.ok", ".mp4.part")) File(dir(app), n + ext).delete() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:retirados") } }
+    }
+    /** «Concierto» se retiró en la 19.33.0: daba hasta 12 destellos por segundo (el límite seguro es 3). */
+    private val RETIRED = listOf("vid_concierto")
     /** MB que ocupan los videos bajados (los que vienen dentro de la app no cuentan). */
     fun downloadedMb(ctx: Context): Double = (dir(ctx).listFiles { f -> f.name.endsWith(".mp4") }?.sumOf { it.length() } ?: 0L) / 1_048_576.0
 

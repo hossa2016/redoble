@@ -188,7 +188,7 @@ internal fun MainActivity.helpPlate(): View {
             I18n.tr(this, if (on) "Los atajos están permitidos." else "Los atajos están apagados: otras apps no pueden cambiar tu widget.") + "\n\n" +
             I18n.tr(this, "Envía una intención de difusión (broadcast) con estas acciones:") + "\n\n" +
             I18n.tr(this, "Agrega siempre el extra «token» con tu clave:") + " " + Prefs.automationToken(this) + "\n\n" +
-            "· com.hossa.redoble.SCENE  ‹scene› = fogata, cafe, concierto…\n" +
+            "· com.hossa.redoble.SCENE  ‹scene› = fogata, cafe, escenario…\n" +
             "· com.hossa.redoble.THEME  ‹theme› = 0…" + (Themes.ALL.size - 1) + "\n" +
             "· com.hossa.redoble.TEMPLATE  ‹template› = completo, musica, minimal\n" +
             "· com.hossa.redoble.REFRESH\n\n" +
@@ -240,7 +240,7 @@ internal fun MainActivity.stagePlate(): View {
         refreshCard(card)
     })
     card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))
-    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "concierto" to "Concierto", "bateria" to "Tambores"),
+    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "bateria" to "Tambores"),
         Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     // Android 12+: los colores del sistema (Material You / HyperOS) toman el color de la carátula

@@ -32,6 +32,7 @@ class PrismaApp : Application() {
             TourLog.changed(app)
         }.launchIn(kotlinx.coroutines.MainScope())
         Plus.paywallOn = BuildConfig.PLUS_PAYWALL           // el cobro vive en :core:billing
+        VideoStore.dropRetired(this)
         Catalog.loadCached(this)                            // escenas del catálogo de internet ya aceptadas
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->

@@ -17,7 +17,6 @@ object VideoScenes {
         Info("cafe", "Lluvia y café", "Ventana con lluvia, neón y el vapor de un café", "vid_cafe"),
         Info("ventana", "Ventana gris", "Lluvia fuerte resbalando por el vidrio", "vid_ventana"),
         Info("bateria", "Tambores", "Tambores entre humo y luz de fuego, con chispas", "vid_bateria", "vid_chispas", true),
-        Info("concierto", "Concierto", "Luces rojas y lluvia de papelitos sobre el público", "vid_concierto"),
         Info("neon", "Neón y lluvia", "Gotas en el vidrio con reflejos de neón y luces flotando", "vid_neon", "vid_luces"),
         Info("cristal", "Iridiscente", "Vidrio iridiscente que fluye con reflejos de arcoíris", "vid_cristal"),
         Info("oro", "Polvo de oro", "Partículas doradas que suben sobre negro", "vid_oro"),
@@ -37,7 +36,7 @@ object VideoScenes {
     private val CAT_OF = mapOf(
         "fogata" to "fuego", "brasero" to "fuego", "chispas" to "fuego", "brasas" to "fuego",
         "ciudad" to "lluvia", "cafe" to "lluvia", "ventana" to "lluvia", "neon" to "lluvia",
-        "bateria" to "musica", "concierto" to "musica", "escenario" to "musica",
+        "bateria" to "musica", "escenario" to "musica",
         "cristal" to "luz", "oro" to "luz", "luces" to "luz", "estallido" to "luz", "ambar" to "luz", "ondas" to "luz",
         "aurora" to "naturaleza", "nieve" to "naturaleza", "hojas" to "naturaleza", "agua" to "naturaleza")
     fun category(id: String) = CAT_OF[id] ?: remote.firstOrNull { it.id == id }?.cat ?: ""
@@ -59,7 +58,6 @@ object VideoScenes {
         "cafe" to R.drawable.thumb_cafe,
         "ventana" to R.drawable.thumb_ventana,
         "bateria" to R.drawable.thumb_bateria,
-        "concierto" to R.drawable.thumb_concierto,
         "neon" to R.drawable.thumb_neon,
         "cristal" to R.drawable.thumb_cristal,
         "oro" to R.drawable.thumb_oro,

@@ -72,6 +72,17 @@ class IntegrityTest {
         assertTrue(!Prefs.toggleFavScene(ctx, id)); assertTrue(id !in Prefs.favScenes(ctx))
     }
 
+    /** «Concierto» (destellos fuertes) no se ofrece, y lo guardado por versiones viejas pasa a «Reflectores». */
+    @Test fun flashingSceneIsRetired() {
+        val sp = ctx.getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE)
+        assertTrue(VideoScenes.ALL.none { it.id == "concierto" } && !VideoStore.SHA256.containsKey("vid_concierto"))
+        sp.edit().putString("liveScene", "concierto").putString("stageScene", "concierto").putStringSet("favScenes", setOf("concierto")).commit()
+        assertEquals("escenario", Prefs.liveScene(ctx)); assertEquals("escenario", Prefs.stageScene(ctx))
+        assertEquals(setOf("escenario"), Prefs.favScenes(ctx))
+        assertEquals("escenario", VideoScenes.find(Prefs.liveScene(ctx)).id)
+        sp.edit().remove("liveScene").remove("stageScene").remove("favScenes").commit()
+    }
+
     /** Cada escenario apunta a un tema que existe y su id no se repite. */
     @Test fun galleryLooksValid() {
         val ids = HashSet<String>()

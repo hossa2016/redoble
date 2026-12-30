@@ -6,7 +6,7 @@ import android.content.Intent
 
 /**
  * Atajos para Tasker, Automate o MacroDroid (intención de difusión):
- *  · com.hossa.redoble.SCENE  extra "scene" = fogata, cafe, concierto…  (fondo animado)
+ *  · com.hossa.redoble.SCENE  extra "scene" = fogata, cafe, escenario…  (fondo animado)
  *  · com.hossa.redoble.THEME  extra "theme" = 0…n o el nombre del tema
  *  · com.hossa.redoble.TEMPLATE extra "template" = completo, musica, minimal
  *  · com.hossa.redoble.REFRESH  (redibuja todos los widgets)
@@ -23,7 +23,7 @@ class AutomationReceiver : BroadcastReceiver() {
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - last < 3_000L) return
         last = now
-        val scene = i.getStringExtra("scene")
+        val scene = i.getStringExtra("scene")?.let { Prefs.currentScene(it) }
         val theme = i.getStringExtra("theme") ?: i.getIntExtra("theme", -1).takeIf { it >= 0 }?.toString()
         val template = i.getStringExtra("template")
         Draw.async(this, ctx, "automation") {

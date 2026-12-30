@@ -112,7 +112,6 @@ Con colores claros, las letras del widget pasan a oscuras solas.	With light colo
 Con música, el fondo animado pasa a una escena de concierto teñida con el color de la carátula. Al pausar, vuelve a tu escena.	With music, the animated wallpaper switches to a concert scene tinted with the cover color. When you pause, it goes back to your scene.	Com música, o fundo animado passa para uma cena de show tingida com a cor da capa. Ao pausar, volta à sua cena.
 Con nombres	With names	Com nomes
 Con tu fondo	With your wallpaper	Com seu fundo
-Concierto	Concert	Show
 Contenido	Content	Conteúdo
 Copia guardada	Backup saved	Cópia salva
 Copos cayendo sobre un claro del bosque	Snowflakes falling over a forest clearing	Flocos caindo sobre uma clareira
@@ -218,7 +217,6 @@ Lluvia y café	Rain and coffee	Chuva e café
 Lluvia y ciudad	Rain and city	Chuva e cidade
 Lluvia: toca un acústico	Rain: play an acoustic	Chuva: toque um acústico
 Luces flotantes	Floating lights	Luzes flutuantes
-Luces rojas y lluvia de papelitos sobre el público	Red lights and confetti over the crowd	Luzes vermelhas e chuva de papel picado sobre o público
 Luego	Later	Depois
 Lujo	Luxury	Luxo
 Lun	Mon	Seg
@@ -441,7 +439,7 @@ app	app	app
 apps	apps	apps
 Setlist del Día	Setlist of the Day	Setlist do Dia
 FECHAS ESPECIALES	SPECIAL DATES	DATAS ESPECIAIS
-Ese día el widget lo celebra y el fondo pasa a «Concierto».	That day the widget celebrates and the wallpaper switches to “Concert”.	Nesse dia o widget comemora e o fundo passa para “Show”.
+Ese día el widget lo celebra y el fondo pasa a «Reflectores».	That day the widget celebrates and the wallpaper switches to “Spotlights”.	Nesse dia o widget comemora e o fundo passa para “Holofotes”.
 Agregar una fecha	Add a date	Adicionar uma data
 ¿Qué se celebra?	What are we celebrating?	O que se comemora?
 Por ejemplo: Mi primer concierto	For example: My first concert	Por exemplo: Meu primeiro show
@@ -607,7 +605,7 @@ Atajos para Tasker y Automate	Shortcuts for Tasker and Automate	Atalhos para Tas
 Fin de semana	Weekend	Fim de semana
 Sábado y domingo: fondo Escenario.	Saturday and Sunday: Stage background.	Sábado e domingo: fundo Palco.
 Concierto en tu agenda	Concert in your calendar	Show na sua agenda
-Si hoy hay un concierto o festival en tu calendario: fondo Concierto.	If there's a concert or festival in your calendar today: Concert background.	Se hoje houver um show ou festival na agenda: fundo Show.
+Si hoy hay un concierto o festival en tu calendario: fondo Reflectores.	If there's a concert or festival in your calendar today: Spotlights background.	Se hoje houver um show ou festival na agenda: fundo Holofotes.
 Necesita leer tu calendario: enciende «Próximo evento de la agenda» en Widget.	It needs to read your calendar: turn on “Next calendar event” in Widget.	Precisa ler sua agenda: ative “Próximo evento da agenda” em Widget.
 Calma	Calm	Calma
 Con batería baja o «No molestar», el fondo animado va más lento para ahorrar.	With low battery or “Do not disturb”, the animated background slows down to save power.	Com bateria baixa ou “Não perturbe”, o fundo animado fica mais lento para economizar.

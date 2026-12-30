@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.33.0: Se retira la escena «Concierto»: su video daba hasta 12 destellos por segundo (el límite seguro para personas fotosensibles es 3). Quien la tuviera, y las reglas que la ponían solas, pasan a «Reflectores». Una prueba impide que vuelva.
 - 19.32.0: Vidrio líquido con sus brillos a plena fuerza (salían apagados: el alfa del pincel los multiplicaba). Sutil, Marcado y Extremo recalibrados: ahora se distinguen entre sí y el texto blanco sigue legible.
 - 19.31.2: Al aplicar un fondo animado que ya estaba puesto, pregunta si dejarlo donde está o volver a elegir inicio, bloqueo o ambas. Prueba de que «Aplicar» un fondo fijo pregunta dónde.
 - 19.31.1: Las hojas usan el color exacto de las tarjetas (sin el velo de elevación de Material 3).
