@@ -256,13 +256,15 @@ private fun MainActivity.hyperOsCard(): View? {
 
 // ------------------------------------------------------------------ Estilo (editor unificado)
 
-internal val STYLE_TABS = listOf("estilo" to "Temas", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
+/** Pestañas de Estilo con su propia muestra grande. */
+private val BIG_STAGE = setOf("estilo", "fondo")
+internal val STYLE_TABS = listOf("estilo" to "Temas", "acento" to "Acento", "fondo" to "Fondos", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
 
 /** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas.
  *  La vista previa se deja puesta entre un toque y otro (sacarla reinicia el video). */
 internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
-    // «Temas» trae su propia vista previa grande: aquí solo van las pestañas
-    if (styleTab == "estilo") {
+    // «Temas» y «Fondos» traen su propia vista previa grande: aquí solo van las pestañas
+    if (styleTab in BIG_STAGE) {
         sb.removeAllViews()
         sb.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(0, ui.dp(6), 0, 0)
@@ -288,7 +290,7 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
     val topRow = top
     val boxRef = box
     scroll?.setOnScrollChangeListener { v, _, y, _, _ ->
-        if (screen != "main" || Prefs.navTab(this) != 2 || styleTab == "estilo") return@setOnScrollChangeListener
+        if (screen != "main" || Prefs.navTab(this) != 2 || styleTab in BIG_STAGE) return@setOnScrollChangeListener
         val sv = v as android.widget.ScrollView
         val h = topRow.height
         val spare = (sv.getChildAt(0)?.height ?: 0) - sv.height
@@ -370,7 +372,7 @@ internal fun MainActivity.fillStyleTab(col: LinearLayout) {
     col.tag = styleTab   // qué pestaña tiene dentro (para no rehacerla dos veces)
     when (styleTab) {
         "acento" -> col.addView(plate { accentPlate() })
-        "fondo" -> { col.addView(plate { wallpaperPlate() }); col.addView(plate { widgetBgPlate() }) }
+        "fondo" -> wallsView(col)
         "iconos" -> { col.addView(plate { iconStylePlate() }); if (Prefs.labOn(this)) col.addView(plate { phoneIconsPlate() }) }
         "letra" -> col.addView(plate { themePlate("letra") })
         "auto" -> col.addView(plate { rulesPlate() })

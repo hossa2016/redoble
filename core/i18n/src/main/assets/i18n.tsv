@@ -369,7 +369,6 @@ Toca Agregar widget. Si tu teléfono no lo permite desde aquí, agrégalo tú en
 Toca Widgets.	Tap Widgets.	Toque em Widgets.
 Toca un fondo para verlo en grande, desliza para ver los demás y toca Aplicar.	Tap a wallpaper to see it large, swipe to see the others and tap Apply.	Toque em um fundo para vê-lo grande, deslize para ver os outros e toque em Aplicar.
 Toca una app para cambiarla, renombrarla o quitarla.	Tap an app to change, rename or remove it.	Toque em um app para mudar, renomear ou remover.
-Toca uno para verlo en grande y aplicarlo.	Tap one to see it large and apply it.	Toque em um para vê-lo grande e aplicá-lo.
 Toca ▶ para abrir tu música	Tap ▶ to open your music	Toque ▶ para abrir sua música
 Todo	All	Tudo
 Todo junto: hora, clima, música y apps	All together: time, weather, music and apps	Tudo junto: hora, clima, música e apps
@@ -687,7 +686,6 @@ Fondos descargados	Backgrounds downloaded	Fundos baixados
 Algunos no se pudieron bajar: revisa tu internet	Some couldn't be downloaded: check your internet	Alguns não puderam ser baixados: verifique a internet
 se descarga al elegirlo	downloads when you choose it	baixa ao escolher
 Se está descargando «{}»: el fondo cambia solo al terminar	Downloading “{}”: the background changes when it's done	Baixando “{}”: o fundo muda ao terminar
-Al tocar uno lo ves a pantalla completa, donde puedes deslizar para ver los demás y aplicarlo. Mantén presionada una escena para marcarla como favorita (★). Los que tienen ↓ se descargan la primera vez (1 a 3 MB) y quedan guardados. Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería.	Tap one to see it full screen, where you can swipe through the others and apply it. Press and hold a scene to mark it as a favorite (★). Those with ↓ download the first time (1 to 3 MB) and stay saved. It only moves with the screen on and on the home screen; opening an app or locking the phone pauses it to save battery.	Toque um para vê-lo em tela cheia, onde você pode deslizar para ver os outros e aplicá-lo. Toque e segure uma cena para marcá-la como favorita (★). Os que têm ↓ baixam na primeira vez (1 a 3 MB) e ficam salvos. Só se move com a tela ligada e na tela inicial; ao abrir um app ou bloquear o celular ele pausa para economizar bateria.
 Conciertos cerca	Concerts nearby	Shows perto
 Tus artistas en tu ciudad	Your artists in your city	Seus artistas na sua cidade
 Activa el historial de escucha (arriba) o pon música: aquí salen tus artistas.	Turn on listening history (above) or play music: your artists show up here.	Ative o histórico de escuta (acima) ou toque música: seus artistas aparecem aqui.
@@ -1053,7 +1051,7 @@ Leer la política de privacidad	Read the privacy policy	Ler a política de priva
 Guarda solo en tu teléfono qué escuchas, para el widget Mi semana, la Banda del día y tus afiches.	Keeps what you listen to only on your phone, for My week, Band of the day and your posters.	Guarda só no seu celular o que você ouve, para Minha semana, a Banda do dia e seus cartazes.
 Pausa la música para dormir. También desde el widget Para dormir, el pedal REVERB o el botón «Dormir» del centro de control.	Pauses music to sleep. Also from the Sleep widget, the REVERB pedal or the “Sleep” button in the control center.	Pausa a música para dormir. Também pelo widget Para dormir, o pedal REVERB ou o botão «Dormir» da central de controle.
 Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve.	With music on, your animated wallpaper switches to a concert scene with the cover's color. When paused, it goes back.	Com música, seu fundo animado vira uma cena de show com a cor da capa. Ao pausar, volta.
-Funciona con el fondo «Animado» (Estilo › Fondo)	Works with the “Animated” wallpaper (Style › Background)	Funciona com o fundo «Animado» (Estilo › Fundo)
+Funciona con el fondo «Animado» (Estilo › Fondos)	Works with the “Animated” wallpaper (Style › Wallpapers)	Funciona com o fundo «Animado» (Estilo › Fundos)
 Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería.	It only moves with the screen on and on the home screen; opening an app or locking the phone pauses it to save battery.	Só se move com a tela ligada e na tela inicial; ao abrir um app ou bloquear o celular, pausa para não gastar bateria.
 Se ve en el Titular y en el panel cuando unos audífonos conectados informan su batería.	Shows in Headline and the panel when connected earbuds report their battery.	Aparece no Manchete e no painel quando fones conectados informam a bateria.
 Se ve la foto entera; los bordes se funden con el negro.	The whole photo shows; the edges fade into black.	A foto aparece inteira; as bordas se fundem com o preto.
@@ -1390,7 +1388,7 @@ Nítido	Sharp	Nítido
 Suave	Soft	Suave
 Fuerte	Strong	Forte
 Difumina el fondo de tu inicio para que los widgets se lean mejor. La pantalla de bloqueo sigue nítida.	Blurs your home wallpaper so widgets are easier to read. The lock screen stays sharp.	Desfoca o fundo da tela inicial para os widgets ficarem mais legíveis. A tela de bloqueio continua nítida.
-Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondo).	Set a Prisma live wallpaper on your home screen first (Style › Background).	Falta colocar um fundo animado do Prisma na tela inicial (Estilo › Fundo).
+Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondos).	Set a Prisma live wallpaper on your home screen first (Style › Wallpapers).	Falta colocar um fundo animado do Prisma na tela inicial (Estilo › Fundos).
 Color del vidrio	Glass color	Cor do vidro
 Del fondo	From wallpaper	Do fundo
 Neutro	Neutral	Neutro
@@ -1406,7 +1404,6 @@ Muestra las primeras apps de tu lista de Apps (Widgets › Apps): 4 en el tamañ
 Muestra las primeras apps de tu lista de Apps (Widgets › Apps). Estíralo para que quepan más: hasta 6 por fila y 4 filas (20 apps); angosto, van 2 por fila. Toca una gota con «+» para elegir su app.	Shows the first apps of your Apps list (Widgets › Apps). Stretch it to fit more: up to 6 per row and 4 rows (20 apps); narrow, 2 per row. Tap a drop with "+" to choose its app.	Mostra os primeiros apps da sua lista de Apps (Widgets › Apps). Estique para caber mais: até 6 por fileira e 4 fileiras (20 apps); estreito, 2 por fileira. Toque numa gota com "+" para escolher o app.
 Toca para elegir tus apps	Tap to pick your apps	Toque para escolher seus apps
 Todas	All	Todas
-★ Favoritas	★ Favorites	★ Favoritas
 Fuego	Fire	Fogo
 Luz	Light	Luz
 Naturaleza	Nature	Natureza
@@ -1417,9 +1414,6 @@ Liberar espacio	Free up space	Liberar espaço
 Se borran los videos descargados, salvo el que usas ahora. Si eliges otro, se vuelve a bajar.	Downloaded videos are deleted, except the one you're using. If you pick another, it downloads again.	Os vídeos baixados são apagados, exceto o que você está usando. Se escolher outro, ele é baixado de novo.
 Borrar videos	Delete videos	Apagar vídeos
 Videos borrados	Videos deleted	Vídeos apagados
-Agregada a favoritas	Added to favorites	Adicionada às favoritas
-Quitada de favoritas	Removed from favorites	Removida das favoritas
-Todavía no tienes favoritas. Mantén presionada una escena para marcarla con ★.	No favorites yet. Press and hold a scene to mark it with ★.	Você ainda não tem favoritas. Toque e segure uma cena para marcá-la com ★.
 Copia {}	Copy {}	Cópia {}
 Elige si el cambio es para todas las copias de este widget o solo para una.	Choose whether the change is for every copy of this widget or just one.	Escolha se a mudança vale para todas as cópias deste widget ou só para uma.
 Igual que las demás	Same as the others	Igual às outras
@@ -1561,7 +1555,7 @@ Sigue el modo de tu teléfono. Si eliges un aspecto arriba, deja de cambiar solo
 Elige los colores de Prisma. Puedes cambiarlos cuando quieras en Ajustes › Apariencia.	Choose Prisma's colors. You can change them anytime in Settings › Appearance.	Escolha as cores do Prisma. Você pode mudar quando quiser em Ajustes › Aparência.
 Un tema pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.	A theme sets style, animated wallpaper and layout in one tap. Or pick just one of the {} styles.	Um tema aplica estilo, fundo animado e layout num toque. Ou escolha só um dos {} estilos.
 Tema: {}	Theme: {}	Tema: {}
-Fondo animado sin poner (Estilo › Fondo)	Animated wallpaper not set (Style › Background)	Fundo animado não aplicado (Estilo › Fundo)
+Fondo animado sin poner (Estilo › Fondos)	Animated wallpaper not set (Style › Wallpapers)	Fundo animado não aplicado (Estilo › Fundos)
 Usar este tema	Use this theme	Usar este tema
 Tema aplicado	Theme applied	Tema aplicado
 Solo colores y letra	Colors and font only	Só cores e letra
@@ -1569,3 +1563,41 @@ Solo colores y letra	Colors and font only	Só cores e letra
 Tu canción	Your song	Sua música
 Tu artista	Your artist	Seu artista
 TEMAS	THEMES	TEMAS
+★ Favoritos	★ Favorites	★ Favoritos
+Todavía no tienes favoritos. Toca la estrella de un fondo para guardarlo aquí.	No favorites yet. Tap a wallpaper's star to keep it here.	Você ainda não tem favoritos. Toque na estrela de um fundo para guardá-lo aqui.
+Quitar de favoritos	Remove from favorites	Remover dos favoritos
+Guardar en favoritos	Save to favorites	Salvar nos favoritos
+Poner este fondo	Set this wallpaper	Usar este fundo
+Fijo: eliges inicio, bloqueo o ambas.	Still: you choose home, lock or both.	Fixo: você escolhe início, bloqueio ou ambas.
+Animado: se descarga al ponerlo ({} MB). Android te pide confirmarlo.	Animated: downloads when you set it ({} MB). Android asks you to confirm.	Animado: baixa ao aplicar ({} MB). O Android pede para confirmar.
+Animado: Android te pide confirmarlo.	Animated: Android asks you to confirm.	Animado: o Android pede para confirmar.
+Fondo {}	{} wallpaper	Fundo {}
+Tu foto o un color	Your photo or a color	Sua foto ou uma cor
+Elige una opción para cambiar el fondo que tienes.	Pick an option to change your current wallpaper.	Escolha uma opção para trocar o fundo atual.
+Videos	Videos	Vídeos
+Hielo acanalado	Fluted ice	Gelo canelado
+Luz azul detrás de un vidrio con estrías	Blue light behind fluted glass	Luz azul atrás de um vidro canelado
+Seda esmeralda	Emerald silk	Seda esmeralda
+Pliegues de vidrio verde con brillos finos	Folds of green glass with fine highlights	Dobras de vidro verde com brilhos finos
+Cristal de hielo	Ice crystal	Cristal de gelo
+Facetas talladas en azul y turquesa	Cut facets in blue and turquoise	Facetas lapidadas em azul e turquesa
+Cobre acanalado	Fluted copper	Cobre canelado
+Brasas de color detrás de un vidrio con estrías	Glowing embers behind fluted glass	Brasas de cor atrás de um vidro canelado
+Gotas verdes	Green drops	Gotas verdes
+Gotas de vidrio sobre verdes profundos	Glass drops over deep greens	Gotas de vidro sobre verdes profundos
+Seda de amanecer	Dawn silk	Seda do amanhecer
+Pliegues de coral, ámbar y azul	Folds of coral, amber and blue	Dobras de coral, âmbar e azul
+Cristal de amanecer	Dawn crystal	Cristal do amanhecer
+Facetas talladas con todos los colores del alba	Cut facets with every color of dawn	Facetas lapidadas com todas as cores da alvorada
+Eclipse	Eclipse	Eclipse
+Aros de luz sobre negro, suave con la batería	Rings of light on black, easy on the battery	Aros de luz sobre preto, leve com a bateria
+Vidrio acanalado	Fluted glass	Vidro canelado
+Luces de amanecer que se quiebran en un vidrio con estrías	Dawn lights breaking through fluted glass	Luzes do amanhecer que se quebram num vidro canelado
+Gotas de vidrio	Glass drops	Gotas de vidro
+Gotas transparentes que flotan, se juntan y se separan	Clear drops that float, merge and part	Gotas transparentes que flutuam, se juntam e se separam
+Pliegues de hielo	Ice folds	Dobras de gelo
+Vidrio azul que se dobla despacio, como seda	Blue glass folding slowly, like silk	Vidro azul que se dobra devagar, como seda
+Cristal tallado	Cut crystal	Cristal lapidado
+Facetas de cobre y una luz que les da la vuelta	Copper facets with a light circling them	Facetas de cobre e uma luz que dá a volta nelas
+Medianoche	Midnight	Meia-noite
+Aros de luz fina sobre negro, suave con la batería	Thin rings of light on black, easy on the battery	Aros de luz fina sobre preto, leve com a bateria

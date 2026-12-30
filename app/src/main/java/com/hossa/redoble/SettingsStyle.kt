@@ -114,10 +114,10 @@ internal fun MainActivity.suggestedRow(): View {
 internal fun MainActivity.wallpaperPlate(): View {
     val card = ui.plateCard()
     val th = Themes.saved(this)
-    card.addView(ui.sectionTitle("Fondo de pantalla"))
+    card.addView(ui.sectionTitle("Tu foto o un color"))
     val ws = Prefs.wallStyle(this)
     // Profundidad es un tipo más de fondo (PE-5)
-    card.addView(ui.segmented(listOf("orig" to "Del tema", "fade" to "Degradado", "solid" to "Color", "photo" to "Foto", "anim" to "Animado", "depth" to "Profundidad"),
+    card.addView(ui.segmented(listOf("orig" to "Del tema", "fade" to "Degradado", "solid" to "Color", "photo" to "Foto", "depth" to "Profundidad"),
         if (fondoDepth) "depth" else ws) {
         if (it == "depth") fondoDepth = true
         else { fondoDepth = false; Prefs.setWallStyle(this, it); WidgetUpdates.updateAll(this) }
@@ -132,8 +132,10 @@ internal fun MainActivity.wallpaperPlate(): View {
     if (ws == "fade" || ws == "solid") {
         card.addView(colorSwatches(Prefs.wallColor(this)) { Prefs.setWallColor(this, it); WidgetUpdates.updateAll(this); refreshCard(card) })
     }
-    if (ws == "anim") {
-        animSection(card)
+    if (ws == "anim" || ws == "cristal") {
+        // Ahora hay un fondo de la colección: nada que ajustar hasta elegir una opción
+        card.addView(ui.note("Elige una opción para cambiar el fondo que tienes."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+        return card
     } else if (ws != "photo") {
         // Mismo nombre de acción en todos los fondos: "Ver y aplicar" lleva a la pantalla completa, donde se aplica
         val apply = ui.primary("Ver y aplicar")
@@ -142,51 +144,16 @@ internal fun MainActivity.wallpaperPlate(): View {
     } else {
         photoSection(card)
     }
-    // Los fondos fijos preguntan dónde ponerlos; el animado lo confirma Android
-    if (ws != "anim") card.addView(ui.note("Al aplicar eliges inicio, bloqueo o ambas."),
+    card.addView(ui.note("Al aplicar eliges inicio, bloqueo o ambas."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return card
 }
 
-/** Fondo animado: grilla de miniaturas de cada escena y botón para ponerlo. */
-internal fun MainActivity.animSection(card: LinearLayout) {
+/** Videos: el tuyo como fondo, bajarlos todos de una vez o liberar espacio. */
+internal fun MainActivity.videosPlate(): View {
+    val card = ui.plateCard()
     val info = VideoScenes.find(Prefs.liveScene(this))
-    // Ancho real de la ventana (sirve también en pantalla dividida)
-    val sw = resources.displayMetrics.widthPixels
-    // Ancho útil de la tarjeta: pantalla menos márgenes (16) y relleno (18) a cada lado
-    val gap = ui.dp(8)
-    val tileW = (sw - ui.dp(16 + 18) * 2 - gap * 2) / 3
-    val tileH = (tileW * 1.45f).toInt()
-    // Catálogo: filtro por categoría o favoritas (se recuerda)
-    val filter = Prefs.sceneFilter(this)
-    val favs = Prefs.favScenes(this)
-    val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-    (listOf("" to "Todas", "fav" to "★ Favoritas") + VideoScenes.CATEGORIES).forEach { (k, name) ->
-        val label = I18n.tr(this, name)
-        chips.addView((if (k == filter) ui.primary(label) else ui.secondary(label)).apply {
-            contentDescription = label; isSelected = k == filter
-            setOnClickListener { Prefs.setSceneFilter(this@animSection, k); refreshCard(card) }
-        }, LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
-    }
-    card.addView(android.widget.HorizontalScrollView(this).apply {
-        isHorizontalScrollBarEnabled = false; clipToPadding = false
-        setPadding(ui.dp(18), 0, ui.dp(18), 0); addView(chips)
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10); marginStart = -ui.dp(18); marginEnd = -ui.dp(18) })
-    val shown = when (filter) {
-        "" -> VideoScenes.all()
-        "fav" -> VideoScenes.all().filter { it.id in favs }
-        else -> VideoScenes.all().filter { VideoScenes.category(it.id) == filter }
-    }
-    if (shown.isEmpty()) card.addView(ui.note("Todavía no tienes favoritas. Mantén presionada una escena para marcarla con ★."),
-        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-    val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    shown.chunked(3).forEach { trio ->
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
-        trio.forEachIndexed { i, s -> row.addView(sceneTile(s, s.id == info.id, tileW, tileH, s.id in favs) { refreshCard(card) },
-            LinearLayout.LayoutParams(tileW, -2).apply { if (i > 0) marginStart = gap }) }
-        grid.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    }
-    card.addView(grid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    card.addView(ui.sectionTitle("Videos"))
     // Descargar de una vez los fondos que no vienen dentro de la app (para tenerlos sin internet)
     val missing = VideoStore.missing(this)
     if (missing.isNotEmpty()) {
@@ -221,8 +188,8 @@ internal fun MainActivity.animSection(card: LinearLayout) {
             setOnClickListener {
                 ui.sheet("Liberar espacio", "Se borran los videos descargados, salvo el que usas ahora. Si eliges otro, se vuelve a bajar.",
                     actions = listOf("Borrar videos" to {
-                        val keep = listOf(VideoScenes.find(Prefs.liveScene(this@animSection)), VideoScenes.find(Prefs.stageScene(this@animSection)))
-                        VideoStore.clearDownloads(this@animSection, keep)
+                        val keep = listOf(VideoScenes.find(Prefs.liveScene(this@videosPlate)), VideoScenes.find(Prefs.stageScene(this@videosPlate)))
+                        VideoStore.clearDownloads(this@videosPlate, keep)
                         toast("Videos borrados"); refreshCard(card)
                     }))
             }
@@ -236,62 +203,7 @@ internal fun MainActivity.animSection(card: LinearLayout) {
         setOnClickListener { pickVideo.launch(androidx.activity.result.PickVisualMediaRequest(
             androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.VideoOnly)) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-    card.addView(ui.note("Toca uno para verlo en grande y aplicarlo.",
-        "Al tocar uno lo ves a pantalla completa, donde puedes deslizar para ver los demás y aplicarlo. " +
-        "Mantén presionada una escena para marcarla como favorita (★). " +
-        "Los que tienen ↓ se descargan la primera vez (1 a 3 MB) y quedan guardados. " +
-        "Se mueve solo con la pantalla encendida y en el inicio; al abrir una app o bloquear el teléfono se pausa para no gastar batería."),
-        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-}
-
-/** Miniatura de una escena: imagen, nombre debajo y borde del acento si es la elegida. */
-internal fun MainActivity.sceneTile(s: VideoScenes.Info, on: Boolean, w: Int, h: Int, fav: Boolean = false, changed: () -> Unit = {}): View {
-    val img = android.widget.ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
-        scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-        VideoScenes.setThumb(this, s.id)
-        clipToOutline = true
-        outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) { outline.setRoundRect(0, 0, view.width, view.height, ui.dp(12).toFloat()) }
-        }
-    }
-    val frame = FrameLayout(this).apply {
-        addView(img, FrameLayout.LayoutParams(-1, -1))
-        foreground = ui.rect(Color.TRANSPARENT, 12f, if (on) ui.accent else Ui.headA(0x24), if (on) 2.5f else 1f)
-        if (!on && !VideoStore.ready(this@sceneTile, s)) addView(ui.text("↓", ui.condSemi, 13f, Color.WHITE).apply {
-            gravity = Gravity.CENTER
-            background = ui.oval(Color.argb(0xB3, 0, 0, 0))
-        }, FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.TOP or Gravity.END).apply { topMargin = ui.dp(6); marginEnd = ui.dp(6) })
-        if (fav) addView(ui.text("★", ui.condSemi, 13f, Color.WHITE).apply {
-            gravity = Gravity.CENTER
-            background = ui.oval(Color.argb(0xB3, 0, 0, 0))
-        }, FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.TOP or Gravity.START).apply { topMargin = ui.dp(6); marginStart = ui.dp(6) })
-        if (on) addView(ui.text("✓", ui.condSemi, 13f, ui.onAccent).apply {
-            gravity = Gravity.CENTER
-            background = ui.oval(ui.accent)
-        }, FrameLayout.LayoutParams(ui.dp(22), ui.dp(22), Gravity.TOP or Gravity.END).apply { topMargin = ui.dp(6); marginEnd = ui.dp(6) })
-    }
-    return LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(frame, LinearLayout.LayoutParams(w, h))
-        addView(ui.text(s.name, if (on) ui.condSemi else ui.cond, 13f, if (on) Ui.HEAD else Ui.MUTED).apply {
-            gravity = Gravity.CENTER
-            ui.fitText(this, 13)
-            setPadding(0, ui.dp(4), 0, 0)
-        }, LinearLayout.LayoutParams(-1, ui.dp(26)))
-        isClickable = true
-        foreground = ui.rowBg()
-        isSelected = on
-        contentDescription = "${s.name}: ${s.desc}" + (if (fav) ", " + I18n.tr(this@sceneTile, "favorita") else "") +
-            (if (!VideoStore.ready(this@sceneTile, s)) ", " + I18n.tr(this@sceneTile, "se descarga al elegirlo") else "")
-        // Tocar: verla a pantalla completa (ahí se aplica)
-        setOnClickListener { openFullPreview(VideoScenes.all().indexOf(s)) }
-        // Mantener presionado: favorita sí o no
-        setOnLongClickListener {
-            val nowFav = Prefs.toggleFavScene(this@sceneTile, s.id)
-            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-            toast(if (nowFav) "Agregada a favoritas" else "Quitada de favoritas"); changed(); true
-        }
-    }
+    return card
 }
 
 /** Fotos sugeridas o del celular, con vista previa; posición, zoom y oscurecer plegados. */

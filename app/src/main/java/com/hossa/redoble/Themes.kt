@@ -137,6 +137,7 @@ object Themes {
     /** Fondo de pantalla según el estilo elegido (como está, desvanecido o fijo). */
     fun styledWallpaper(ctx: Context, t: Theme, w: Int, h: Int): Bitmap {
         val style = Prefs.wallStyle(ctx)
+        if (style == "cristal") return Stills.render(ctx, Stills.find(Prefs.stillWall(ctx)), w, h) ?: wallpaper(t, w, h)
         if (style != "fade" && style != "solid") return wallpaper(t, w, h)
         val col = wallColor(ctx, t)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)

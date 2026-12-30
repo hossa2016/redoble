@@ -30,8 +30,10 @@ import kotlin.math.abs
 //  - "Aplicar" es lo único que cambia el fondo.
 
 /** Abre el fondo actual o, con [animIndex], el fondo animado de esa posición. */
-internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
-    val style = Prefs.wallStyle(this)
+internal fun MainActivity.openFullPreview(animIndex: Int? = null, stillId: String? = null) {
+    // [stillId]: un fondo fijo de la colección que todavía no está elegido
+    val style = if (stillId != null) "cristal" else Prefs.wallStyle(this)
+    val crystal = if (style == "cristal") Stills.find(stillId ?: Prefs.stillWall(this)) else null
     val anim = animIndex != null || style == "anim"
     val photoMode = !anim && style == "photo"
     if (photoMode && photo == null) { toast("Primero elige una foto"); return }
@@ -55,7 +57,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
         rendering = true
         val w = (sw * scale).toInt().coerceAtLeast(1); val h = (sh * scale).toInt().coerceAtLeast(1)
         io.execute {
-            val bmp: Bitmap? = try { stillWallpaper(w, h) } catch (e: Throwable) { null }
+            val bmp: Bitmap? = try { crystal?.let { Stills.render(this, it, w, h) } ?: stillWallpaper(w, h) } catch (e: Throwable) { null }
             onUi {
                 bmp?.let { still.setImageBitmap(it) }
                 rendering = false
@@ -147,52 +149,6 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
 
     fun close() { d.dismiss() }
 
-    fun applyAnim() {
-        val s = scenes[index]
-        Prefs.setLiveScene(this, s.id); Prefs.setWallStyle(this, "anim")
-        WidgetUpdates.updateAll(this)
-        close()
-        if (!VideoStore.ready(this, s)) {
-            VideoStore.fetch(this, s)
-            toast(I18n.tr(this, "Se está descargando «{}»: el fondo cambia solo al terminar").replace("{}", I18n.tr(this, s.name)))
-        }
-        if (ourLive) { if (VideoStore.ready(this, s)) toast("Fondo aplicado: ${s.name}") } else launchLiveWallpaper()
-    }
-
-    // Si el fondo animado de Prisma ya está puesto, cambiar de escena no pasa por Android y no preguntaba
-    // dónde: se ofrece mantenerlo donde está o volver a elegir inicio, bloqueo o ambas en el selector del sistema.
-    fun chooseAnim() {
-        if (!ourLive) { applyAnim(); return }
-        ui.sheet("Aplicar en", "El fondo animado ya está puesto. Puedes cambiarlo ahí mismo o volver a elegir las pantallas.",
-            items = listOf("Donde ya está", "Elegir inicio, bloqueo o ambas"), onItem = { i ->
-                if (i == 0) applyAnim()
-                else {
-                    val s = scenes[index]
-                    Prefs.setLiveScene(this, s.id); Prefs.setWallStyle(this, "anim")
-                    WidgetUpdates.updateAll(this)
-                    close()
-                    if (!VideoStore.ready(this, s)) VideoStore.fetch(this, s)
-                    launchLiveWallpaper()
-                }
-            })
-    }
-
-    fun applyStill() {
-        val names = arrayOf("Pantalla de inicio", "Pantalla de bloqueo", "Ambas")
-        val flags = intArrayOf(WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK,
-            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
-        ui.sheet("Aplicar en", items = names.toList(), onItem = { i ->
-                toast("Aplicando…")
-                io.execute {
-                    val ok = try {
-                        val wall = stillWallpaper(sw, sh) ?: throw IllegalStateException()
-                        wm.setBitmap(wall, android.graphics.Rect(0, 0, sw, sh), true, flags[i]); true
-                    } catch (e: Throwable) { false }
-                    onUi { toast(if (ok) "Fondo aplicado" else "No se pudo aplicar"); if (ok) close() }
-                }
-            })
-    }
-
     // Contenido del panel: datos del fondo, o los ajustes del fondo del widget
     var styleOpen = false
     lateinit var fill: () -> Unit
@@ -210,7 +166,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
             panel.addView(ui.primary("Listo").apply { setOnClickListener { styleOpen = false; fill() } },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
         } else {
-            val (name, desc) = if (anim) scenes[index].name to scenes[index].desc else when (style) {
+            val (name, desc) = if (anim) scenes[index].name to scenes[index].desc else if (crystal != null) crystal.name to crystal.desc else when (style) {
                 "fade" -> "Desvanecido" to "Color que se funde hacia abajo."
                 "solid" -> "Fijo" to "Un solo color de fondo."
                 "photo" -> "Tu foto" to "Pellizca para acercar y arrastra para encuadrar."
@@ -229,7 +185,11 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null) {
                     setOnClickListener { styleOpen = true; fill() }
                 }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(ui.primary("Aplicar").apply {
-                    setOnClickListener { if (anim) chooseAnim() else applyStill() }
+                    setOnClickListener { if (anim) chooseScene(scenes[index]) { close() }
+                        else applyStillSheet({ w, h -> crystal?.let { c -> Stills.render(this@openFullPreview, c, w, h) } ?: stillWallpaper(w, h) }) {
+                            crystal?.let { Prefs.setStillWall(this@openFullPreview, it.id); Prefs.setWallStyle(this@openFullPreview, "cristal"); WidgetUpdates.updateAll(this@openFullPreview) }
+                            close()
+                        } }
                 }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(10) })
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
         }

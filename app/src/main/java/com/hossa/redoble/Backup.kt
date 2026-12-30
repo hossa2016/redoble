@@ -54,7 +54,7 @@ object Backup {
     /** Lo único que viaja en un setup compartido: aspecto y diseño (nada personal, ni apps, ni historial). */
     private val SHARE_TYPES: Map<String, String> = mapOf(
         "theme" to "i", "accent" to "i", "systemAccent" to "b", "iconMode" to "i", "dim" to "i", "wpMode" to "i",
-        "wpPos" to "i", "wpZoom" to "i", "perRow" to "i", "preset" to "s", "appsCount" to "i", "wallStyle" to "s",
+        "wpPos" to "i", "wpZoom" to "i", "perRow" to "i", "preset" to "s", "appsCount" to "i", "wallStyle" to "s", "stillWall" to "s",
         "wallColor" to "i", "widgetStyle" to "s", "widgetColor" to "i", "playerTop" to "b", "liveScene" to "s",
         "themeFonts" to "b", "themeClock" to "b", "coverColor" to "b", "playerLarge" to "b", "playerSkin" to "s",
         "workshopFont" to "s", "liveStage" to "b", "stageScene" to "s", "coverAll" to "b", "poster" to "b",

@@ -36,6 +36,6 @@ internal fun MainActivity.softenPlate(): android.view.View {
     })
     card.addView(ui.note("Difumina el fondo de tu inicio para que los widgets se lean mejor. La pantalla de bloqueo sigue nítida."), lp())
     if (Soften.level(this) != Soften.OFF && !Soften.wallpaperIsOurs(this))
-        card.addView(ui.note("Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondo)."), lp())
+        card.addView(ui.note("Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondos)."), lp())
     return card
 }

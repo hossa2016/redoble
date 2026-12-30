@@ -97,6 +97,10 @@ class MainActivity : AppCompatActivity() {
     private var backdropOf: AppLook? = null
     /** Tema a la vista en la pantalla Temas (id de [Gallery.Look]); null = el que está en uso. */
     internal var themeSel: String? = null
+    /** Fondo a la vista en la pantalla Fondos (clave de [Wall]); null = el que está en uso. */
+    internal var wallSel: String? = null
+    /** El video que se mueve en la muestra de Fondos (uno a la vez). */
+    internal var wallVideo: VideoPreview? = null
     internal var lastBottomInset = 0
     /** Trabajos largos en curso y errores, por tarjeta (Profundidad, .mtz, videos…). */
     internal val busy = HashMap<String, String>()
@@ -335,6 +339,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Al salir de la app se suelta el video de la vista previa (no gasta batería en segundo plano). */
     override fun onStop() {
+        wallVideo?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; wallVideo = null
         preview?.let { p -> p.video?.let { p.frame.removeView(it) }; p.video = null }
         super.onStop()
     }

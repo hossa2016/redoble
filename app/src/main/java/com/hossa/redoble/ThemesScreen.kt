@@ -89,7 +89,13 @@ internal fun MainActivity.themesView(col: LinearLayout) {
     }
     show(sel, false)
 
-    // Deslizar sobre la muestra: tema siguiente o anterior (sin robarle el gesto vertical a la pantalla)
+    swipeStage(stage) { step -> val n = Gallery.ALL.size; show(Gallery.ALL[(Gallery.ALL.indexOfFirst { it.id == sel.id } + step + n) % n], true) }
+
+    col.addView(plate { themePlate("tema") })
+}
+
+/** Deslizar sobre la muestra: siguiente (1) o anterior (-1), sin robarle el gesto vertical a la pantalla. Un toque corto llama a [tap]. */
+internal fun MainActivity.swipeStage(stage: View, tap: (() -> Unit)? = null, step: (Int) -> Unit) {
     var x0 = 0f; var y0 = 0f
     val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop
     stage.setOnTouchListener { v, e ->
@@ -98,19 +104,15 @@ internal fun MainActivity.themesView(col: LinearLayout) {
             MotionEvent.ACTION_MOVE -> if (kotlin.math.abs(e.x - x0) > slop && kotlin.math.abs(e.x - x0) > kotlin.math.abs(e.y - y0)) v.parent.requestDisallowInterceptTouchEvent(true)
             MotionEvent.ACTION_UP -> {
                 val dx = e.x - x0
-                if (kotlin.math.abs(dx) > ui.dp(48)) {
-                    val n = Gallery.ALL.size; val i = Gallery.ALL.indexOfFirst { it.id == sel.id }
-                    show(Gallery.ALL[(i + (if (dx < 0) 1 else n - 1)) % n], true)
-                }
+                if (kotlin.math.abs(dx) > ui.dp(48)) step(if (dx < 0) 1 else -1)
+                else if (kotlin.math.abs(dx) < slop && kotlin.math.abs(e.y - y0) < slop) tap?.invoke()
             }
         }
         true
     }
-
-    col.addView(plate { themePlate("tema") })
 }
 
-private fun View.rounded(dp: Int) {
+internal fun View.rounded(dp: Int) {
     clipToOutline = true
     outlineProvider = object : android.view.ViewOutlineProvider() {
         override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp * v.resources.displayMetrics.density) }
@@ -118,7 +120,17 @@ private fun View.rounded(dp: Int) {
 }
 
 /** Cuadro nítido de cada escena que ya está en el teléfono (la miniatura es muy pequeña para la muestra grande). */
-private val stageFrames = object : android.util.LruCache<String, Bitmap>(3) {}
+internal val stageFrames = object : android.util.LruCache<String, Bitmap>(24 * 1024) { override fun sizeOf(k: String, b: Bitmap) = b.byteCount / 1024 }
+
+/** La escena en [img]: su miniatura y, si el video ya está en el teléfono, un cuadro nítido en cuanto se lee. */
+internal fun MainActivity.sceneImage(img: ImageView, s: VideoScenes.Info) {
+    stageFrames.get(s.id)?.let { img.setImageBitmap(it); return }
+    VideoScenes.setThumb(img, s.id)
+    if (VideoStore.ready(this, s)) io.execute {
+        val b = try { sceneFrame(s.base) } catch (e: Throwable) { ErrorLog.quiet(e, "ThemesScreen:frame"); null }
+        if (b != null) onUi { stageFrames.put(s.id, b); img.setImageBitmap(b) }
+    }
+}
 
 /**
  * Muestra de un tema: su escena con hora, clima, batería y reproductor en los colores y la letra del tema.
@@ -134,15 +146,7 @@ private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).a
 
     val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     addView(img, FrameLayout.LayoutParams(-1, -1))
-    val sharp = stageFrames.get(l.scene)
-    if (sharp != null) img.setImageBitmap(sharp) else {
-        VideoScenes.thumb(l.scene)?.let { img.setImageResource(it) }
-        val s = VideoScenes.find(l.scene)
-        if (VideoStore.ready(a, s)) io.execute {
-            val b = try { sceneFrame(s.base) } catch (e: Throwable) { ErrorLog.quiet(e, "ThemesScreen:frame"); null }
-            if (b != null) onUi { stageFrames.put(l.scene, b); img.setImageBitmap(b) }
-        }
-    }
+    sceneImage(img, VideoScenes.find(l.scene))
     addView(View(a).apply {
         background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.argb(0x59, 5, 7, 12), Color.argb(0x1A, 5, 7, 12), Color.argb(0x73, 5, 7, 12)))
     }, FrameLayout.LayoutParams(-1, -1))

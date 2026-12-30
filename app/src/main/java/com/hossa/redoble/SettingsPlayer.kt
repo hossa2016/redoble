@@ -236,7 +236,7 @@ internal fun MainActivity.stagePlate(): View {
     card.addView(ui.sectionTitle("Escena con música"))
     card.addView(switchRow("El fondo sigue la música", Prefs.liveStage(this)) { on ->
         Prefs.setLiveStage(this, on); Stage.changed(this)
-        if (on && Prefs.wallStyle(this) != "anim") toast("Funciona con el fondo «Animado» (Estilo › Fondo)")
+        if (on && Prefs.wallStyle(this) != "anim") toast("Funciona con el fondo «Animado» (Estilo › Fondos)")
         refreshCard(card)
     })
     card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))

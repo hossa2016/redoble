@@ -30,12 +30,19 @@ object VideoScenes {
         Info("ondas", "Ondas de luz", "Ondas de luz turquesa con polvo brillante al frente", "vid_ondas", "vid_copos"),
         Info("agua", "Agua", "Superficie del mar moviéndose en calma", "vid_agua"),
         Info("brasas", "Brasas", "Chispas naranjas saltando en la oscuridad", "vid_brasas", null, true),
+        // Cristal: hechos para Prisma con herramientas/fondos/cristal.py (por fórmula, sin material de terceros)
+        Info("acanalado", "Vidrio acanalado", "Luces de amanecer que se quiebran en un vidrio con estrías", "vid_acanalado"),
+        Info("gotas", "Gotas de vidrio", "Gotas transparentes que flotan, se juntan y se separan", "vid_gotas"),
+        Info("pliegues", "Pliegues de hielo", "Vidrio azul que se dobla despacio, como seda", "vid_pliegues"),
+        Info("facetas", "Cristal tallado", "Facetas de cobre y una luz que les da la vuelta", "vid_facetas"),
+        Info("anillos", "Medianoche", "Aros de luz fina sobre negro, suave con la batería", "vid_anillos"),
     )
     /** Categorías del catálogo (clave, nombre visible). */
-    val CATEGORIES = listOf("fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "luz" to "Luz", "naturaleza" to "Naturaleza")
+    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "luz" to "Luz", "naturaleza" to "Naturaleza")
     private val CAT_OF = mapOf(
         "fogata" to "fuego", "brasero" to "fuego", "chispas" to "fuego", "brasas" to "fuego",
         "ciudad" to "lluvia", "cafe" to "lluvia", "ventana" to "lluvia", "neon" to "lluvia",
+        "acanalado" to "cristal", "gotas" to "cristal", "pliegues" to "cristal", "facetas" to "cristal", "anillos" to "cristal",
         "bateria" to "musica", "escenario" to "musica",
         "cristal" to "luz", "oro" to "luz", "luces" to "luz", "estallido" to "luz", "ambar" to "luz", "ondas" to "luz",
         "aurora" to "naturaleza", "nieve" to "naturaleza", "hojas" to "naturaleza", "agua" to "naturaleza")
@@ -70,7 +77,12 @@ object VideoScenes {
         "brasas" to R.drawable.thumb_brasas,
         "escenario" to R.drawable.thumb_escenario,
         "ondas" to R.drawable.thumb_ondas,
-        "agua" to R.drawable.thumb_agua
+        "agua" to R.drawable.thumb_agua,
+        "acanalado" to R.drawable.thumb_acanalado,
+        "gotas" to R.drawable.thumb_gotas,
+        "pliegues" to R.drawable.thumb_pliegues,
+        "facetas" to R.drawable.thumb_facetas,
+        "anillos" to R.drawable.thumb_anillos
     )
     fun thumb(id: String): Int? = THUMBS[id]
     /** Pone la miniatura de la escena (de la app o del catálogo); false si no hay ninguna todavía. */

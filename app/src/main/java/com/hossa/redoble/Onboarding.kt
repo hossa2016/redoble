@@ -173,7 +173,7 @@ internal fun MainActivity.onboardingView(): View {
             val look = Gallery.ALL.firstOrNull { it.id == onbLook }
             if (look != null) {
                 done(true, I18n.tr(this, "Tema: {}").replace("{}", I18n.tr(this, look.name)))
-                if (!ourWallpaper()) done(false, "Fondo animado sin poner (Estilo › Fondo)")
+                if (!ourWallpaper()) done(false, "Fondo animado sin poner (Estilo › Fondos)")
             } else done(true, I18n.tr(this, "Estilo: {}").replace("{}", I18n.tr(this, Themes.saved(this).name)))
             done(Prefs.city(this).isNotBlank(), if (Prefs.city(this).isNotBlank()) I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")) else "Sin ciudad (puedes ponerla en Widgets › Tus datos)")
             done(WidgetUpdates.hasWidgets(this), if (WidgetUpdates.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")

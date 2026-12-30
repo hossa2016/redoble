@@ -124,6 +124,9 @@ object Prefs {
     // ---- Colores de fondo ----
     /** Estilo: "orig" (como está), "fade" (desvanecido) o "solid" (fijo). */
     fun wallStyle(ctx: Context) = p(ctx).getString("wallStyle", "orig") ?: "orig"
+    /** Fondo fijo de cristal elegido (con wallStyle "cristal"). */
+    fun stillWall(ctx: Context) = p(ctx).getString("stillWall", "") ?: ""
+    fun setStillWall(ctx: Context, id: String) = p(ctx).edit().putString("stillWall", id).apply()
     fun setWallStyle(ctx: Context, s: String) = p(ctx).edit().putString("wallStyle", s).apply()
     fun wallColor(ctx: Context) = p(ctx).getInt("wallColor", 0)
     fun setWallColor(ctx: Context, c: Int) = p(ctx).edit().putInt("wallColor", c).apply()

@@ -102,4 +102,27 @@ class AppLookTest {
         a.goTab(4); a.openPage("apariencia"); shot(a, "letra-grande-apariencia")
         RuntimeEnvironment.setFontScale(1f)
     }
+
+    /** Pantalla Fondos: abre en Cristal con animados y fijos, cambia de grupo y pasa al siguiente. */
+    @Test fun wallsScreen() {
+        Prefs.setOnboarded(ctx, true); val a = open()
+        a.styleTab = "fondo"; a.goTab(2); shot(a, "fondos-cristal")
+        val crystal = a.wallsIn("cristal")
+        assertEquals(5 + Stills.ALL.size, crystal.size); assertEquals("acanalado", a.wallSel)
+        for (k in listOf("gotas", "f_facetas_hielo", "f_anillos_noche")) { a.wallSel = k; a.goTab(2); Thread.sleep(700); shot(a, "fondos-$k") }
+        Prefs.setSceneFilter(ctx, "fuego"); a.wallSel = null; a.goTab(2); shot(a, "fondos-fuego"); assertTrue(a.wallSel in a.wallsIn("fuego").map { it.key })
+        Prefs.setSceneFilter(ctx, "fav"); a.wallSel = null; a.goTab(2); shot(a, "fondos-vacio")
+        Prefs.toggleFavScene(ctx, "f_anillos_noche"); assertEquals(listOf("f_anillos_noche"), a.wallsIn("fav").map { it.key })
+        Prefs.setAppLook(ctx, "claro", true); Prefs.setSceneFilter(ctx, "cristal"); a.wallSel = "pliegues"; a.goTab(2); shot(a, "fondos-claro")
+        RuntimeEnvironment.setFontScale(1f)
+    }
+
+    /** Los fijos llenan la pantalla que se les pida y, elegidos, son el fondo de las vistas previas. */
+    @Test fun stillsRender() {
+        for (s in Stills.ALL) { val b = Stills.render(ctx, s, 610, 1356)!!; assertEquals(610, b.width); assertEquals(1356, b.height) }
+        Prefs.setWallStyle(ctx, "cristal"); Prefs.setStillWall(ctx, "facetas_hielo")
+        assertEquals(200, Themes.styledWallpaper(ctx, Themes.ALL[0], 200, 440).width)
+        Backup.applyCode(ctx, Backup.shareCode(ctx).also { Prefs.setStillWall(ctx, "") }); assertEquals("facetas_hielo", Prefs.stillWall(ctx))
+        Prefs.setWallStyle(ctx, "orig")
+    }
 }
