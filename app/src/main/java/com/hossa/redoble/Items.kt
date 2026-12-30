@@ -219,7 +219,7 @@ internal fun MainActivity.countPlate(): View {
     fun date(day: Long, done: (Long) -> Unit) { val d = LocalDate.ofEpochDay(day); val c = Now.cal().apply { set(d.year, d.monthValue - 1, d.dayOfMonth) }; pickDate(c) { y, m, dd -> done(LocalDate.of(y, m + 1, dd).toEpochDay()) } }
     list.forEach { c ->
         val (n, w) = Counts.words(this, c, today)
-        card.addView(ui.actionRow(c.name, R.drawable.ic_clock, "$n $w".trim() + "  ·  " + Counts.date(this, c, today)).apply { setOnClickListener {
+        card.addView(ui.actionRow(c.name, R.drawable.ic_edit, "$n $w".trim() + "  ·  " + Counts.date(this, c, today)).apply { setOnClickListener {
             val items = ArrayList<Pair<String, () -> Unit>>()
             items += "Agregar a mi pantalla" to { Picks.expect(a, "count", c.id); addWidget(cls); Unit }
             items += "Cambiar nombre" to { askName("Cambiar nombre", c.name, Counts.NAME_MAX) { t -> Counts.change(a, c.id) { it.copy(name = t) }; after(cls, "count") } }
