@@ -8,12 +8,14 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.hossa.glassbloom"
+        // Play usa el identificador nuevo. El APK de prueba conserva el anterior (-PidAnterior) para
+        // actualizarse encima de la app que ya está en el teléfono.
+        applicationId = if (project.hasProperty("idAnterior")) "com.hossa.redoble" else "com.hossa.glassbloom"
         minSdk = 28   // Android 9+: la clave nueva (rotación v3) manda en todos los teléfonos admitidos
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 222
-        versionName = "20.0.0"
+        versionCode = 223
+        versionName = "20.0.1"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
         // Muro de pago de Prisma Plus: apagado hasta que la app tenga buenas reseñas en Play (Plus.kt)
         buildConfigField("boolean", "PLUS_PAYWALL", "false")

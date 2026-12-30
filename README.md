@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 20.0.1: el APK de prueba conserva el identificador `com.hossa.redoble` para actualizarse encima; el `.aab` de Play lleva `com.hossa.glassbloom`.
 - 20.0.0: la app se llama Glassbloom (antes Prisma Widgets), con ícono nuevo e identificador `com.hossa.glassbloom`: se instala como otra app. Las copias y los códigos PRISMA: de antes siguen sirviendo, y la guía de inicio deja restaurar una copia.
 - 19.43.0: «¿Qué widget quieres crear?» con todos dibujados, widget «Apps destacadas» (unas grandes y otras pequeñas), apps propias en cada widget y «Mis widgets» con nombre.
 - 19.42.0: «Mis temas» (guardar, renombrar, compartir, borrar), «Crear» en Inicio (widget, tema o fondo propios) y «Mi widget» con reloj de agujas, anillo de batería, próximo evento, apps, formas de color y 6 plantillas más.

@@ -49,7 +49,7 @@ Texto sugerido para la declaración:
 - Descripción larga (es; traducir igual):
   > Glassbloom junta widgets, estilo y fondo animado en escenarios listos: tocas uno y tu pantalla queda como en la foto. Si no te convence, «Deshacer».
   >
-  > • 15 widgets: Completo, Hora y clima, Reproductor, Apps, Agenda, Mi semana, Píxel, Titular y más.
+  > • 22 widgets: Completo, Hora y clima, Reproductor, Apps, Agenda, Mi semana, Píxel, Titular y más.
   > • 8 estilos, entre ellos Líquido: vidrio sobre ondas de luz, también en teléfonos de gama media.
   > • Batería cuidada: eliges Ligero, Equilibrado o Máximo. De fábrica, el fondo no usa sensores; en Ligero se queda quieto. «Lo que gasta batería ahora» te muestra qué está encendido. (Confirmar en la prueba cerrada antes de prometer que no hace falta quitar la optimización de batería a todo el teléfono.)
   > • Música: la canción que suena en cualquier app, con sus botones; el fondo reacciona a lo que escuchas y, en Android 12+ con colores dinámicos, los colores de tu teléfono siguen la canción.

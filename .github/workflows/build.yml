@@ -44,8 +44,14 @@ jobs:
           set -o pipefail
           ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease --no-daemon --stacktrace 2>&1 | tee build.log
       - run: |
-          cp app/build/outputs/apk/release/app-release.apk Glassbloom.apk
           cp app/build/outputs/bundle/release/app-release.aab Glassbloom.aab
+          # El APK de prueba lleva el identificador anterior: se actualiza encima de lo instalado
+          ./gradlew assembleRelease -PidAnterior --no-daemon -q
+          cp app/build/outputs/apk/release/app-release.apk Glassbloom.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging Glassbloom.apk | grep -E "^package|^application-label:" | tee id.txt
+          grep -q "name='com.hossa.redoble'" id.txt || { echo "::error::El APK de prueba no lleva el identificador anterior"; exit 1; }
+          unzip -p Glassbloom.aab base/manifest/AndroidManifest.xml | grep -aq "com.hossa.glassbloom.files" || { echo "::error::El AAB no lleva el identificador nuevo"; exit 1; }
       # Rotación de clave (APK Signature Scheme v3): el APK queda firmado con la clave vieja
       # (para Android 8) y con la nueva más la prueba de rotación (Android 9+). Se actualiza
       # encima sin desinstalar y, desde entonces, un APK firmado solo con la clave vieja ya no
@@ -216,9 +222,14 @@ jobs:
           script: |
             ./gradlew connectedDebugAndroidTest --no-daemon -q
             adb uninstall com.hossa.glassbloom || true
+            adb uninstall com.hossa.redoble || true
+            curl -sfL -o anterior.apk https://github.com/hossa2016/redoble/releases/download/prueba-19.43.0-330/Prisma.apk
+            adb install anterior.apk
+            adb shell am start -W -n com.hossa.redoble/.MainActivity > /dev/null; sleep 5
             adb install -r Glassbloom.apk
-            adb shell am start -W -n com.hossa.glassbloom/com.hossa.redoble.MainActivity > /dev/null; sleep 5
-            for i in 1 2 3 4 5; do adb shell am force-stop com.hossa.glassbloom; sleep 2; adb shell am start -W -n com.hossa.glassbloom/com.hossa.redoble.MainActivity | grep -E "TotalTime|WaitTime" | tr '\n' ' ' >> arranque.txt; echo >> arranque.txt; done
+            adb shell dumpsys package com.hossa.redoble | grep -E "versionName|firstInstallTime|lastUpdateTime"
+            adb shell am start -W -n com.hossa.redoble/.MainActivity > /dev/null; sleep 5
+            for i in 1 2 3 4 5; do adb shell am force-stop com.hossa.redoble; sleep 2; adb shell am start -W -n com.hossa.redoble/.MainActivity | grep -E "TotalTime|WaitTime" | tr '\n' ' ' >> arranque.txt; echo >> arranque.txt; done
             cat arranque.txt
       - name: Resumen del arranque
         if: always()
