@@ -112,7 +112,7 @@ object Counts {
     fun words(ctx: Context, c: Count, today: Long): Pair<String, String> = c.left(today).let { n -> when {
         n == 0L -> I18n.tr(ctx, "¡Hoy!") to ""
         n == 1L -> "1" to I18n.tr(ctx, "día"); n > 0 -> "$n" to I18n.tr(ctx, "días")
-        n == -1L -> "1" to I18n.tr(ctx, "día desde entonces"); else -> "${-n}" to I18n.tr(ctx, "días desde entonces") } }
+        n == -1L -> "1" to I18n.tr(ctx, "día atrás"); else -> "${-n}" to I18n.tr(ctx, "días atrás") } }
     fun date(ctx: Context, c: Count, today: Long): String = LocalDate.ofEpochDay(c.next(today)).format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM yyyy", I18n.locale(ctx))).replace(".", "")
 }
 

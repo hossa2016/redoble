@@ -150,8 +150,8 @@ class CountWidget : CanvasWidget() {
             c.line(pen(ctx, fs), k.name, L, rect.top + pad + fs * 0.8f, fs, room)
             c.line(pen(ctx, ds, Color.argb(225, 255, 255, 255), false), Counts.date(ctx, k, today), L, rect.bottom - pad, ds, room)
             // El número, lo más grande que quepa entre el nombre y la fecha
-            val top = rect.top + pad + fs * 1.15f; val bot = rect.bottom - pad - ds * 1.35f; val big = minOf((bot - top) * 1.12f, w * 0.44f)
-            val wp = pen(ctx, minOf(big * 0.3f, fs * 1.25f), Color.WHITE, false); val lines = if (word.isBlank()) emptyList() else Kit.wrap(wp, word, maxOf(room * 0.4f, wp.measureText(word.split(" ").maxByOrNull { it.length })), 2)
+            val top = rect.top + pad + fs * 1.15f; val bot = rect.bottom - pad - ds * 1.35f; val big = minOf((bot - top) * (if (word.isBlank()) 0.85f else 1.12f), w * 0.44f)
+            val wp = pen(ctx, minOf(big * 0.3f, fs * 1.25f), Color.WHITE, false); val lines = if (word.isBlank()) emptyList() else Kit.wrap(wp, word, maxOf(minOf(room * 0.4f, wp.measureText(word) * 0.9f), word.split(" ").maxOf { wp.measureText(it) } + 1f), 2)
             val ww = lines.maxOfOrNull { wp.measureText(it) } ?: 0f; val np = pen(ctx, big, if (photo != null) Color.WHITE else ColorUtils.blendARGB(col, Color.WHITE, 0.72f))
             Kit.fit(np, n, big, room - ww - if (ww > 0) big * 0.14f else 0f, big * 0.35f); val y = (top + bot) / 2 + np.textSize * 0.36f
             c.drawText(n, L, y, np); val x = L + np.measureText(n) + np.textSize * 0.12f
@@ -181,15 +181,16 @@ class VinylWidget : CanvasWidget() {
         fun draw(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean, prog: Float, art0: Bitmap?, spots: MutableList<RectF> = ArrayList()): Bitmap {
             val dp = sz.w.toFloat() / sz.wDp; val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dp, minInk = 0xA6); val art = art0?.takeIf { !it.isRecycled }
             val w = rect.width(); val h = rect.height(); val wide = w > h * 1.5f; val pad = minOf(w, h) * 0.08f; val acc = art?.let { Player.coverAccent(it, false) } ?: 0xFFFF9A5A.toInt()
-            val rad = if (wide) h / 2 - pad else minOf(h * 0.27f, w * 0.33f); val cx = if (wide) rect.left + pad + rad else rect.centerX() - rad * 0.12f; val cy = if (wide) rect.centerY() else rect.top + pad + rad
+            val fs = if (wide) minOf(h * 0.145f, 21 * dp) else minOf(h * 0.075f, w * 0.1f, 24 * dp); val ph = if (wide) minOf(h * 0.27f, 46 * dp) else minOf(h * 0.17f, w * 0.22f, 58 * dp)
+            // Cuadrado o alto: el disco deja sitio al texto, a la onda (si cabe) y a los botones
+            val rad = if (wide) h / 2 - pad else minOf(w * 0.33f, h * 0.29f, (h - pad * 2.6f - fs * 3.9f - ph) / 2); val cx = if (wide) rect.left + pad + rad else rect.centerX() - rad * 0.12f; val cy = if (wide) rect.centerY() else rect.top + pad + rad
             disc(c, cx, cy, rad, art, acc); arm(c, cx, cy, rad, if (track != null) prog else -1f)
             // Textos
             val tl = if (wide) cx + rad * 1.42f else rect.left + pad; val tr = rect.right - pad * 1.2f; val tw = tr - tl; val al = if (wide) Paint.Align.LEFT else Paint.Align.CENTER; val tx = if (wide) tl else rect.centerX()
-            val fs = if (wide) minOf(h * 0.145f, 21 * dp) else minOf(h * 0.075f, w * 0.1f, 24 * dp)
             val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando"); val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
             val y1 = if (wide) rect.top + pad * 1.2f + fs * 0.85f else cy + rad + pad * 0.5f + fs; c.line(pen(ctx, fs, align = al), t1, tx, y1, fs, tw); c.line(pen(ctx, fs * 0.76f, Color.argb(228, 255, 255, 255), false, al), t2, tx, y1 + fs * 1.12f, fs * 0.76f, tw)
             // Botones, abajo
-            val ph = if (wide) minOf(h * 0.27f, 46 * dp) else minOf(h * 0.17f, w * 0.22f, 58 * dp); val by = rect.bottom - pad - ph / 2; val gap = minOf(tw / 3f, ph * 1.7f); val bx = tl + tw / 2
+            val by = rect.bottom - pad - ph / 2; val gap = minOf(tw / 3f, ph * 1.7f); val bx = tl + tw / 2
             // La onda, entre los textos y los botones
             val wt = y1 + fs * 1.12f + fs * 0.45f; val wb = by - ph / 2 - fs * 0.3f; val wh = minOf(wb - wt, fs * 1.5f)
             if (wh > 7 * dp) LayerForms.wave(c, RectF(tl, (wt + wb - wh) / 2, tr, (wt + wb + wh) / 2), prog, ColorUtils.blendARGB(acc, Color.WHITE, 0.25f), t1)

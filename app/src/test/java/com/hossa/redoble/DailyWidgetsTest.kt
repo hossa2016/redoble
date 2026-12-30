@@ -59,7 +59,7 @@ class DailyWidgetsTest {
         assertEquals("Navidad del año que viene", 360, Count(1, "a", day(2026, 12, 25), true, "lila", "").left(t)); assertEquals(0, Count(1, "a", day(1990, 12, 30), true, "lila", "").left(t))
         assertEquals("29 de febrero en año común", day(2027, 2, 28), Count(1, "a", day(2024, 2, 29), true, "lila", "").next(t))
         assertEquals("24" to "días", Counts.words(ctx, Count(1, "a", t + 24, false, "lila", ""), t)); assertEquals("1" to "día", Counts.words(ctx, Count(1, "a", t + 1, false, "lila", ""), t)); assertEquals("¡Hoy!" to "", Counts.words(ctx, Count(1, "a", t, false, "lila", ""), t))
-        assertEquals("3" to "días desde entonces", Counts.words(ctx, Count(1, "a", t - 3, false, "lila", ""), t))
+        assertEquals("3" to "días atrás", Counts.words(ctx, Count(1, "a", t - 3, false, "lila", ""), t))
     }
 
     @Test fun eachWidgetShowsItsOwn() {
