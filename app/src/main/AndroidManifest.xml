@@ -200,6 +200,39 @@
                 android:resource="@xml/widget_star_info" />
         </receiver>
         <receiver
+            android:name=".VinylWidget"
+            android:exported="true"
+            android:label="@string/w_vinyl">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_vinyl_info" />
+        </receiver>
+        <receiver
+            android:name=".HabitWidget"
+            android:exported="true"
+            android:label="@string/w_habit">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_habit_info" />
+        </receiver>
+        <receiver
+            android:name=".CountWidget"
+            android:exported="true"
+            android:label="@string/w_count">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_count_info" />
+        </receiver>
+        <receiver
             android:name=".PixelWidget"
             android:exported="true"
             android:label="@string/w_pixel">

@@ -106,4 +106,16 @@
     <string name="a11y_cerrar_reproductor">Cerrar reproductor</string>
     <string name="a11y_reproducir">Reproducir</string>
     <string name="a11y_siguiente">Siguiente</string>
+    <string name="w_vinyl">Vinilo</string>
+    <string name="w_vinyl_desc">Tu canción en un tocadiscos de cristal, con sus botones.</string>
+    <string name="pv_vinyl_1">Tu canción</string>
+    <string name="pv_vinyl_2">◄  ❚❚  ►</string>
+    <string name="w_habit">Hábitos</string>
+    <string name="w_habit_desc">Tu racha y el mapa de tus días. Marca hoy con un toque.</string>
+    <string name="pv_habit_1">12</string>
+    <string name="pv_habit_2">días seguidos</string>
+    <string name="w_count">Cuenta regresiva</string>
+    <string name="w_count_desc">Los días que faltan para una fecha, con tu foto de fondo.</string>
+    <string name="pv_count_1">24</string>
+    <string name="pv_count_2">días · Mi viaje</string>
 </resources>

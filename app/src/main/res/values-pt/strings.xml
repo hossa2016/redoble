@@ -106,4 +106,16 @@
     <string name="a11y_cerrar_reproductor">Fechar player</string>
     <string name="a11y_reproducir">Tocar</string>
     <string name="a11y_siguiente">Próximo</string>
+    <string name="w_vinyl">Vinil</string>
+    <string name="w_vinyl_desc">Sua música em um toca-discos de vidro, com os botões.</string>
+    <string name="pv_vinyl_1">Sua música</string>
+    <string name="pv_vinyl_2">◄  ❚❚  ►</string>
+    <string name="w_habit">Hábitos</string>
+    <string name="w_habit_desc">Sua sequência e o mapa dos seus dias. Marque hoje com um toque.</string>
+    <string name="pv_habit_1">12</string>
+    <string name="pv_habit_2">dias seguidos</string>
+    <string name="w_count">Contagem regressiva</string>
+    <string name="w_count_desc">Os dias que faltam para uma data, com sua foto de fundo.</string>
+    <string name="pv_count_1">24</string>
+    <string name="pv_count_2">dias · Minha viagem</string>
 </resources>

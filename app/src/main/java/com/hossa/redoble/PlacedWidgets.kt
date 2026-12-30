@@ -24,7 +24,7 @@ object PlacedWidgets {
         val set: AppSets.Set? get() = AppSets.fromJson(json.optString("set"))
         val cols: Int get() = json.optInt("cols", 4).coerceIn(1, 8)
         val rows: Int get() = json.optInt("rows", 2).coerceIn(1, 8)
-        val name: String get() = design.ifBlank { json.optJSONObject("grupo")?.optString("name").orEmpty() }
+        val name: String get() = design.ifBlank { json.optString("item") }.ifBlank { json.optJSONObject("grupo")?.optString("name").orEmpty() }
     }
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences("por_poner", Context.MODE_PRIVATE)
@@ -43,6 +43,8 @@ object PlacedWidgets {
             if (k.id == "custom") (if (Layers.custom(ctx, id)) id else d)?.let { o.put("doc", Layers.toJson(Layers.load(ctx, it))) }
             if (d != null || AppSets.hasOwn(ctx, k.id, id)) AppSets.own(ctx, k.id, id)?.let { o.put("set", AppSets.toJson(it)) }
         }
+        if (k.id == "habit") Habits.all(ctx).firstOrNull { it.id == Picks.of(ctx, "habit", id) }?.let { o.put("item", it.name) }
+        if (k.id == "count") Counts.all(ctx).firstOrNull { it.id == Picks.of(ctx, "count", id) }?.let { o.put("item", it.name) }
         if (k.id in WidgetLook.KINDS) WidgetLook.ownOf(ctx, k.id, id).forEach { (p, v) -> o.put(p, v) }
         if (k.id == "apps" && Prefs.awExists(ctx, id)) o.put("grupo", JSONObject().put("group", Prefs.awGroup(ctx, id)).put("names", Prefs.awNames(ctx, id))
             .put("auto", Prefs.awAuto(ctx, id)).put("cols", Prefs.awCols(ctx, id)).put("rows", Prefs.awRows(ctx, id)).put("name", Prefs.awName(ctx, id) ?: ""))
@@ -66,7 +68,7 @@ object PlacedWidgets {
     /** Las fotos usadas en «Mi widget» y en los diseños (hasta 8 MB). */
     fun images(ctx: Context): JSONObject {
         val o = JSONObject(); var left = 8_000_000L
-        (Layers.images(ctx) + pending(ctx).flatMap { imagesOf(it) }).toSet().forEach { n ->
+        (Layers.images(ctx) + Counts.photos(ctx) + pending(ctx).flatMap { imagesOf(it) }).toSet().forEach { n ->
             val f = File(File(ctx.filesDir, "layers"), n)
             if (IMG.matches(n) && f.isFile && f.length() in 1..left) { left -= f.length(); o.put(n, Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)) }
         }
@@ -114,6 +116,9 @@ object PlacedWidgets {
         if (d != null) MyWidgets.link(ctx, id, d.id)
         else { i.doc?.let { if (i.kind == "custom") Layers.save(ctx, it, id) }; i.set?.let { if (i.kind in MyWidgets.KINDS) AppSets.save(ctx, i.kind, it, id) } }
         if (i.kind in WidgetLook.KINDS) WidgetLook.setOwn(ctx, i.kind, id, o.optInt("a_", -1), o.optInt("r_", -1))
+        val item = o.optString("item")
+        if (i.kind == "habit") Habits.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "habit", id, it.id) }
+        if (i.kind == "count") Counts.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "count", id, it.id) }
         if (i.kind == "apps") o.optJSONObject("grupo")?.let { g ->
             Prefs.setAw(ctx, id, g.optInt("group"), g.optString("names", "auto"), g.optBoolean("auto", true), g.optInt("cols", 4), g.optInt("rows", 2)); Prefs.setAwName(ctx, id, g.optString("name")) }
         sp(ctx).edit().putString("done", (done(ctx) + i.n).joinToString(",")).remove("expect").commit()

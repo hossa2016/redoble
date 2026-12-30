@@ -1,0 +1,108 @@
+package com.hossa.redoble
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import android.view.ViewGroup
+import androidx.test.core.app.ApplicationProvider
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import java.time.LocalDate
+
+/** Vinilo, Hábitos y Cuenta regresiva. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DailyWidgetsTest {
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+    private val out = File("build/outputs/widget-shots").apply { mkdirs() }
+    private fun clean() { listOf("redoble", "habitos", "cuentas", "elegidos", "por_poner").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
+    @Before fun before() { clean(); Prefs.setLang(ctx, "es") }
+    @After fun after() = clean()
+    private fun all(v: View, o: MutableList<View> = ArrayList()): List<View> { o += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), o); return o }
+    private fun save(b: Bitmap, name: String) { val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).apply { drawColor(0xFF39424F.toInt()); drawBitmap(b, 0f, 0f, null) }
+        File(out, "dia-$name.png").outputStream().use { o.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    private fun shot(v: View, name: String) { ShadowLooper.idleMainLooper(); val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
+        File(out, "dia-$name.png").outputStream().use { Bitmap.createScaledBitmap(b, v.width / 3, v.height / 3, true).compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    private fun photo(): Bitmap = Bitmap.createBitmap(600, 400, Bitmap.Config.ARGB_8888).apply { val c = Canvas(this); val p = android.graphics.Paint()
+        p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 400f, intArrayOf(0xFFFFD27A.toInt(), 0xFFFF7A59.toInt(), 0xFF27406E.toInt()), null, android.graphics.Shader.TileMode.CLAMP); c.drawRect(0f, 0f, 600f, 400f, p); p.shader = null; p.color = 0xFFFFF3C4.toInt(); c.drawCircle(420f, 150f, 60f, p) }
+
+    @Test fun streaksAndMarks() {
+        val t = todayNum(); val h = Habits.create(ctx, "  Leer  ")!!; assertEquals("Leer", h.name); assertEquals(0, h.streak(t))
+        for (d in listOf(1L, 2L, 3L, 6L, 7L, 8L, 9L)) Habits.toggle(ctx, h.id, t - d)
+        var x = Habits.all(ctx)[0]; assertEquals("Hoy todavía no la rompe", 3, x.streak(t)); assertEquals(4, x.best())
+        Habits.toggle(ctx, h.id); x = Habits.all(ctx)[0]; assertEquals(4, x.streak(t)); Habits.toggle(ctx, h.id); assertEquals("Otro toque lo quita", 3, Habits.all(ctx)[0].streak(t)); assertEquals("Mañana sin marcar, se pierde", 0, x.streak(t + 5))
+        // El botón del widget marca sin abrir la app
+        ActionReceiver().onReceive(ctx, RockWidget.internal(ctx, Habits.ACTION).putExtra("habit", h.id)); for (i in 0 until 50) { Thread.sleep(40); ShadowLooper.idleMainLooper(); if (t in Habits.all(ctx)[0].days) break }
+        assertTrue(t in Habits.all(ctx)[0].days)
+        repeat(20) { Habits.create(ctx, "h$it") }; assertEquals(Habits.MAX, Habits.all(ctx).size); assertNull(Habits.create(ctx, "uno más"))
+    }
+
+    @Test fun datesCountAndRepeat() {
+        fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).toEpochDay(); val t = day(2026, 12, 30)
+        assertEquals(1, Count(1, "a", day(2026, 12, 31), false, "lila", "").left(t)); assertEquals(-5, Count(1, "a", day(2026, 12, 25), false, "lila", "").left(t))
+        assertEquals("Navidad del año que viene", 360, Count(1, "a", day(2026, 12, 25), true, "lila", "").left(t)); assertEquals(0, Count(1, "a", day(1990, 12, 30), true, "lila", "").left(t))
+        assertEquals("29 de febrero en año común", day(2027, 2, 28), Count(1, "a", day(2024, 2, 29), true, "lila", "").next(t))
+        assertEquals("24" to "días", Counts.words(ctx, Count(1, "a", t + 24, false, "lila", ""), t)); assertEquals("1" to "día", Counts.words(ctx, Count(1, "a", t + 1, false, "lila", ""), t)); assertEquals("¡Hoy!" to "", Counts.words(ctx, Count(1, "a", t, false, "lila", ""), t))
+        assertEquals("3" to "días desde entonces", Counts.words(ctx, Count(1, "a", t - 3, false, "lila", ""), t))
+    }
+
+    @Test fun eachWidgetShowsItsOwn() {
+        val a = Habits.create(ctx, "A")!!; val b = Habits.create(ctx, "B")!!; val ids = listOf(a.id, b.id); val placed = intArrayOf(5, 6, 7)
+        assertEquals(a.id, Picks.resolve(ctx, "habit", 5, ids, placed)); assertEquals("El segundo muestra otro", b.id, Picks.resolve(ctx, "habit", 6, ids, placed))
+        Picks.expect(ctx, "habit", b.id); assertEquals("El pedido", b.id, Picks.resolve(ctx, "habit", 7, ids, placed)); assertEquals(a.id, Picks.resolve(ctx, "habit", 5, ids, placed))
+        Picks.restored(ctx, "habit", intArrayOf(5, 6), intArrayOf(6, 9)); assertEquals(a.id, Picks.of(ctx, "habit", 6)); assertEquals(b.id, Picks.of(ctx, "habit", 9)); assertNull(Picks.resolve(ctx, "habit", 5, emptyList(), placed))
+        // Viajan en la copia, con su foto
+        val f = File(ctx.cacheDir, "p.jpg"); f.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; val img = LayerImages.save(ctx, android.net.Uri.fromFile(f))!!
+        Habits.toggle(ctx, a.id); val c = Counts.create(ctx, "Viaje", todayNum() + 9, false, photo = img)!!
+        val copy = org.json.JSONObject(Backup.toJson(ctx).toString()); assertTrue(!Backup.toJson(ctx, share = true).let { it.has("habitos") || it.has("fechas") })
+        Counts.delete(ctx, c.id); assertNull("Su foto se borra con ella", LayerImages.load(ctx, img)); clean(); Backup.apply(ctx, copy); Backup.apply(ctx, copy)
+        assertEquals(listOf("A", "B"), Habits.all(ctx).map { it.name }); assertTrue(todayNum() in Habits.all(ctx)[0].days); assertEquals(1, Counts.all(ctx).size); assertNotNull(LayerImages.load(ctx, Counts.all(ctx)[0].photo)); Counts.delete(ctx, Counts.all(ctx)[0].id)
+    }
+
+    @Test fun drawings() {
+        val t = todayNum(); val h = Habits.sample(ctx); val f = File(ctx.cacheDir, "p.jpg"); f.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; val img = LayerImages.save(ctx, android.net.Uri.fromFile(f))!!
+        for ((w, hh) in listOf(320 to 150, 170 to 170, 350 to 320, 110 to 110, 250 to 110)) { val z = Kit.Size(w, hh, w * 3, hh * 3); val n = "$w"
+            save(HabitWidget.draw(ctx, z, h.copy(name = "Practicar un instrumento", color = "lila"), t), "habito-$n"); save(HabitWidget.draw(ctx, z, h.copy(days = h.days - t), t), "habito-falta-$n")
+            save(CountWidget.draw(ctx, z, Counts.sample(ctx), t), "cuenta-$n"); save(CountWidget.draw(ctx, z, Count(1, "Concierto de Metallica en Bogotá", t + 124, false, "rojo", img), t), "cuenta-foto-$n"); save(CountWidget.draw(ctx, z, Count(1, "Nos conocimos", t - 1234, false, "rosa", ""), t), "cuenta-paso-$n")
+            if (w >= 180) { save(VinylWidget.draw(ctx, z, "Midnight Groove" to "The Funk Lords", true, 0.45f, photo()), "vinilo-$n"); save(VinylWidget.draw(ctx, z, null, false, 0f, null), "vinilo-nada-$n") } }
+        save(CountWidget.draw(ctx, Kit.Size(320, 150, 960, 450), Count(1, "Mi cumpleaños", t, true, "ambar", ""), t), "cuenta-hoy"); save(HabitWidget.draw(ctx, Kit.Size(320, 150, 960, 450), null, t), "habito-vacio"); LayerImages.delete(ctx, img)
+    }
+
+    @Test fun widgetsAreTappable() {
+        for (cls in listOf(VinylWidget::class.java, HabitWidget::class.java, CountWidget::class.java)) for ((w, h) in listOf(320 to 150, 250 to 110)) {
+            val host = android.widget.FrameLayout(ctx); val v = Kit.renderAt(ctx, cls, w, h)!!.apply(ctx, host); val d = ctx.resources.displayMetrics.density; host.addView(v, android.widget.FrameLayout.LayoutParams((w * d).toInt(), (h * d).toInt()))
+            host.measure(View.MeasureSpec.makeMeasureSpec((w * d).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((h * d).toInt(), View.MeasureSpec.EXACTLY)); host.layout(0, 0, (w * d).toInt(), (h * d).toInt())
+            assertTrue(v.hasOnClickListeners() && !v.contentDescription.isNullOrBlank()); val taps = all(v).filter { it.id == R.id.app_icon }; assertEquals(when (cls) { VinylWidget::class.java -> 3; HabitWidget::class.java -> 1; else -> 0 }, taps.size)
+            for (i in taps) assertTrue("${cls.simpleName} $w: ${i.width / d}×${i.height / d}", i.hasOnClickListeners() && !i.contentDescription.isNullOrBlank() && i.width / d >= 36 && i.height / d >= 36)
+        }
+    }
+
+    @Test fun screens() {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true)
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView
+        fun settle() { Thread.sleep(2500); ShadowLooper.idleMainLooper() }
+        fun tap(v: View, d: String) { all(v).first { it.isClickable && (it.contentDescription?.toString() == d || (it as? android.widget.TextView)?.text?.toString() == d) }.performClick(); ShadowLooper.idleMainLooper() }
+        fun sheet() = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        fun scroll(y: Int) = all(root).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, y)
+        a.openFicha("habit"); ShadowLooper.idleMainLooper(); tap(root, "Crear un hábito"); tap(sheet(), "Tomar agua"); assertEquals("Tomar agua", Habits.all(ctx)[0].name)
+        a.openFicha("habit"); val days = all(root).filter { it.isClickable && it.contentDescription?.toString()?.endsWith("Sin marcar") == true }; assertEquals(7, days.size); days[6].performClick(); ShadowLooper.idleMainLooper(); assertTrue(todayNum() in Habits.all(ctx)[0].days)
+        settle(); shot(root, "ficha-habito"); scroll(1500); shot(root, "ficha-habito-2")
+        a.openFicha("count"); ShadowLooper.idleMainLooper(); tap(root, "Crear una cuenta regresiva"); tap(sheet(), "Navidad"); Counts.all(ctx)[0].let { assertEquals("Navidad", it.name); assertTrue(it.yearly && it.left(todayNum()) in 0..366) }
+        Counts.create(ctx, "Mi viaje", todayNum() + 24, false); a.build(); settle(); scroll(1300); shot(root, "ficha-cuenta"); a.openFicha("vinyl"); settle(); shot(root, "ficha-vinilo"); a.goTab(1); settle(); shot(root, "widgets")
+    }
+}

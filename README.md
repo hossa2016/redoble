@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 20.3.0: tres widgets nuevos: «Vinilo» (la canción en un tocadiscos), «Hábitos» (racha, mapa de días y botón para marcar hoy) y «Cuenta regresiva» (con foto propia y repetición anual).
 - 20.2.0: en «Mi widget» cada dato tiene varias formas que se eligen viéndolas: batería (número, anillo, barra, pila, frasco, corazón o tu imagen), hora (números, puntos LED y tres relojes de agujas), clima, fecha y avance de la canción. La letra llega a 120.
 - 20.1.0: la copia de ajustes guarda los widgets puestos (tamaño, diseño, apps y aspecto), las apps de cada tipo y las fotos de los diseños; al restaurar, «Vuelve a poner tus widgets» los agrega uno por uno, ya armados. En «Apps destacadas» y «Accesos en gotas» se elige si los íconos van a color o sin color.
 - 20.0.1: el APK de prueba conserva el identificador `com.hossa.redoble` para actualizarse encima; el `.aab` de Play lleva `com.hossa.glassbloom`.

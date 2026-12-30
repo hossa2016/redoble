@@ -10,6 +10,10 @@
         <include domain="sharedpref" path="temas.xml" />
         <include domain="sharedpref" path="mis_widgets.xml" />
         <include domain="sharedpref" path="appsets.xml" />
+        <include domain="sharedpref" path="habitos.xml" />
+        <include domain="sharedpref" path="cuentas.xml" />
+        <include domain="sharedpref" path="elegidos.xml" />
+        <include domain="sharedpref" path="por_poner.xml" />
         <include domain="file" path="temas/" />
         <include domain="file" path="layers/" />
     </cloud-backup>
@@ -22,6 +26,10 @@
         <include domain="sharedpref" path="temas.xml" />
         <include domain="sharedpref" path="mis_widgets.xml" />
         <include domain="sharedpref" path="appsets.xml" />
+        <include domain="sharedpref" path="habitos.xml" />
+        <include domain="sharedpref" path="cuentas.xml" />
+        <include domain="sharedpref" path="elegidos.xml" />
+        <include domain="sharedpref" path="por_poner.xml" />
         <include domain="file" path="temas/" />
         <include domain="file" path="layers/" />
         <!-- Al pasar a un teléfono nuevo (cable o Wi-Fi directo) también viajan los fondos descargados -->

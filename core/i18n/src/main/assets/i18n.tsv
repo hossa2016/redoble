@@ -890,9 +890,9 @@ Agregar {}	Add {}	Adicionar {}
 Tu teléfono no deja agregarlo desde la app. Hazlo así:	Your phone doesn't allow adding it from the app. Do this:	Seu celular não deixa adicionar pelo app. Faça assim:
 No apareció. Puede faltar un permiso o hacerlo a mano:	It didn't appear. A permission may be missing, or add it by hand:	Não apareceu. Pode faltar uma permissão ou faça à mão:
 Agrega tu primer widget	Add your first widget	Adicione seu primeiro widget
-Hay 15 para elegir. El Completo junta hora, clima, música y apps.	There are 15 to choose from. Full brings time, weather, music and apps together.	São 15 para escolher. O Completo junta hora, clima, música e apps.
+Hay {} para elegir. El Completo junta hora, clima, música y apps.	There are {} to choose from. Full brings time, weather, music and apps together.	São {} para escolher. O Completo junta hora, clima, música e apps.
 Agregar el Completo	Add Full	Adicionar o Completo
-Ver los 15	See all 15	Ver os 15
+Ver los {}	See all {}	Ver os {}
 Ver los 15 widgets	See the 15 widgets	Ver os 15 widgets
 {} en tu pantalla · toca uno para ajustarlo	{} on your screen · tap one to adjust it	{} na sua tela · toque em um para ajustar
 Deshacer cambios	Undo changes	Desfazer mudanças
@@ -1839,3 +1839,67 @@ Anillo en la carátula	Ring around the cover	Anel na capa
 CÓMO SE VE	HOW IT LOOKS	COMO APARECE
 Según la carga	By charge level	Conforme a carga
 Tu imagen se ve apagada y se llena de color según la carga. Toca «Tu imagen» para cambiarla.	Your image looks dimmed and fills with color as the battery charges. Tap “Your image” to change it.	Sua imagem aparece apagada e se enche de cor conforme a carga. Toque em “Sua imagem” para trocá-la.
+Tu canción en un tocadiscos de cristal.	Your song on a glass turntable.	Sua música em um toca-discos de vidro.
+La carátula es la etiqueta del disco y el brazo avanza con la canción. El disco no gira, para no gastar batería.	The cover is the record label and the arm moves along with the song. The record does not spin, to save battery.	A capa é o rótulo do disco e o braço avança com a música. O disco não gira, para não gastar bateria.
+Hábitos	Habits	Hábitos
+Tu racha y el mapa de tus días.	Your streak and the map of your days.	Sua sequência e o mapa dos seus dias.
+Marca el día con un toque en el botón, sin abrir la app; otro toque lo quita. Puedes poner uno por cada hábito.	Mark the day with one tap on the button, without opening the app; another tap removes it. You can place one for each habit.	Marque o dia com um toque no botão, sem abrir o app; outro toque desmarca. Você pode colocar um para cada hábito.
+Cuenta regresiva	Countdown	Contagem regressiva
+Los días que faltan, con tu foto de fondo.	The days left, with your photo behind.	Os dias que faltam, com sua foto de fundo.
+Cumpleaños, viajes, conciertos… Las que se repiten cada año vuelven a empezar solas. Puedes poner una por cada fecha.	Birthdays, trips, concerts… Yearly ones start over by themselves. You can place one for each date.	Aniversários, viagens, shows… As que se repetem todo ano recomeçam sozinhas. Você pode colocar uma para cada data.
+Leer	Read	Ler
+Tomar agua	Drink water	Beber água
+Hacer ejercicio	Exercise	Fazer exercício
+Meditar	Meditate	Meditar
+Practicar un instrumento	Practice an instrument	Praticar um instrumento
+Dormir temprano	Go to bed early	Dormir cedo
+Estudiar	Study	Estudar
+Mi viaje	My trip	Minha viagem
+Mi cumpleaños	My birthday	Meu aniversário
+Un concierto	A concert	Um show
+Navidad	Christmas	Natal
+¡Hoy!	Today!	Hoje!
+día	day	dia
+días	days	dias
+día desde entonces	day since	dia desde então
+días desde entonces	days since	dias desde então
+día seguido	day in a row	dia seguido
+días seguidos	days in a row	dias seguidos
+Tus hábitos	Your habits	Seus hábitos
+Crea uno y márcalo cada día, aquí o en el widget. Se guarda solo en tu teléfono.	Create one and mark it every day, here or on the widget. It stays only on your phone.	Crie um e marque todo dia, aqui ou no widget. Fica só no seu telefone.
+Toca un día para marcarlo o quitarlo. Se guarda solo en tu teléfono.	Tap a day to mark or clear it. It stays only on your phone.	Toque em um dia para marcar ou desmarcar. Fica só no seu telefone.
+Racha: {}	Streak: {}	Sequência: {}
+Mejor: {}	Best: {}	Melhor: {}
+Opciones	Options	Opções
+Opciones de {}	Options for {}	Opções de {}
+Cambiar color	Change color	Mudar cor
+Se borran también los días que marcaste.	The days you marked are deleted too.	Os dias que você marcou também são apagados.
+Hecho	Done	Feito
+Sin marcar	Not marked	Não marcado
+Marcar hoy	Mark today	Marcar hoje
+Hecho hoy. Toca para quitarlo	Done today. Tap to undo	Feito hoje. Toque para desmarcar
+Ya tienes 12 hábitos. Borra alguno para crear otro.	You already have 12 habits. Delete one to create another.	Você já tem 12 hábitos. Apague um para criar outro.
+Crear un hábito	Create a habit	Criar um hábito
+Crear otro hábito	Create another habit	Criar outro hábito
+¿Qué hábito quieres seguir?	Which habit do you want to follow?	Que hábito você quer seguir?
+Escribir el mío	Write my own	Escrever o meu
+Tu hábito	Your habit	Seu hábito
+Crea tu primer hábito	Create your first habit	Crie seu primeiro hábito
+Toca para empezar	Tap to start	Toque para começar
+EN TU PANTALLA	ON YOUR SCREEN	NA SUA TELA
+Muestra	Shows	Mostra
+¿Qué muestra?	What does it show?	O que ele mostra?
+Tus fechas	Your dates	Suas datas
+Un cumpleaños, un viaje, un concierto… Puedes ponerle una foto tuya de fondo.	A birthday, a trip, a concert… You can set your own photo behind it.	Um aniversário, uma viagem, um show… Você pode colocar uma foto sua de fundo.
+Toca una fecha para cambiarla o ponerle una foto.	Tap a date to change it or give it a photo.	Toque em uma data para mudá-la ou colocar uma foto.
+Cambiar fecha	Change date	Mudar data
+Repetir cada año	Repeat every year	Repetir todo ano
+Dejar de repetir cada año	Stop repeating every year	Parar de repetir todo ano
+Poner una foto	Add a photo	Colocar uma foto
+Quitar la foto	Remove the photo	Remover a foto
+Ya tienes 20 fechas. Borra alguna para crear otra.	You already have 20 dates. Delete one to create another.	Você já tem 20 datas. Apague uma para criar outra.
+Crear una cuenta regresiva	Create a countdown	Criar uma contagem regressiva
+Crear otra	Create another	Criar outra
+¿Qué esperas?	What are you waiting for?	O que você espera?
+Escribir otra cosa	Write something else	Escrever outra coisa
+Elige una fecha	Pick a date	Escolha uma data

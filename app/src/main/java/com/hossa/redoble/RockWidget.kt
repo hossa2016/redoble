@@ -295,9 +295,9 @@ class RockWidget : PrismaProvider() {
             ticking = true
             Draw.handler.postDelayed(object : Runnable {
                 override fun run() {
-                    val go = try { Player.playingNow(app) && WidgetUpdates.screenOn(app) && (Kit.placed(app, GlassPlayerWidget::class.java) || Kit.placed(app, CustomWidget::class.java)) } catch (e: Exception) { false }
+                    val go = try { Player.playingNow(app) && WidgetUpdates.screenOn(app) && (Kit.placed(app, GlassPlayerWidget::class.java) || Kit.placed(app, VinylWidget::class.java) || Kit.placed(app, CustomWidget::class.java)) } catch (e: Exception) { false }
                     if (!go) { ticking = false; return }
-                    try { GlassPlayerWidget.updateAll(app); CustomWidget.updateAll(app) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:375") }
+                    try { GlassPlayerWidget.updateAll(app); VinylWidget.updateAll(app); CustomWidget.updateAll(app) } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:375") }
                     Draw.handler.postDelayed(this, 10_000L)
                 }
             }, 10_000L)
@@ -318,6 +318,7 @@ class RockWidget : PrismaProvider() {
             var failed = false
             Widgets.updateKind(ctx, Widgets.PLAYER)
             try { if (Kit.placed(ctx, GlassPlayerWidget::class.java)) { GlassPlayerWidget.updateAll(ctx); progressTick(ctx) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:393") }
+            try { if (Kit.placed(ctx, VinylWidget::class.java)) { VinylWidget.updateAll(ctx); progressTick(ctx) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:vinilo") }
             try { if (Kit.placed(ctx, CustomWidget::class.java)) { CustomWidget.updateAll(ctx); progressTick(ctx) } } catch (e: Exception) { ErrorLog.quiet(e, "RockWidget:custom") }
             SmartWidget.updateAll(ctx)
             // Widgets nuevos que muestran la canción
@@ -606,6 +607,7 @@ class ActionReceiver : android.content.BroadcastReceiver() {
                     WidgetUpdates.updateAll(ctx)
                     RockWidget.scheduleMidnight(ctx)
                 }
+                Habits.ACTION -> { Habits.toggle(ctx, intent.getIntExtra("habit", 0)); previewCache.remove("habit"); HabitWidget.updateAll(ctx) }
                 RockWidget.ACTION_CLOCK_CHECK -> RockWidget.onClockCheck(ctx)
                 else -> NewActions.handle(ctx, intent.action)
             }

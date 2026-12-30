@@ -53,6 +53,8 @@ object Kit {
         // Vidrio líquido (19.11)
         LensClockWidget::class.java, VialBatteryWidget::class.java, BubbleWeatherWidget::class.java,
         GlassPlayerWidget::class.java, DropsDockWidget::class.java, StarAppsWidget::class.java,
+        // Del día a día (20.3)
+        VinylWidget::class.java, HabitWidget::class.java, CountWidget::class.java,
         // Por capas (19.12)
         CustomWidget::class.java)
 

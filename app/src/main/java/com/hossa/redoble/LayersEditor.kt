@@ -330,7 +330,7 @@ private fun MainActivity.sizeRow(box: LinearLayout, value: Int, min: Int, max: I
 }
 
 /** Abre el selector de fotos del sistema (sin pedir permisos) y guarda una copia reducida. */
-private fun MainActivity.pickLayerImage(done: (String) -> Unit) {
+internal fun MainActivity.pickLayerImage(done: (String) -> Unit) {
     onLayerImage = { uri ->
         val name = LayerImages.save(this, uri)
         if (name != null) done(name) else toast("No se pudo leer esa imagen")

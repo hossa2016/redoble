@@ -251,7 +251,7 @@ object Layers {
     /** Todas las fotos que usan las listas guardadas. */
     fun images(ctx: Context): List<String> = sp(ctx).all.values.filterIsInstance<String>().flatMap { fromJson(it).orEmpty() }.map { it.photo }.filter { it.isNotBlank() }.distinct()
     /** ¿Alguna lista guardada usa este archivo de imagen? */
-    fun inUse(ctx: Context, name: String): Boolean = sp(ctx).all.values.any { v ->
+    fun inUse(ctx: Context, name: String): Boolean = name in Counts.photos(ctx) || sp(ctx).all.values.any { v ->
         v is String && fromJson(v)?.any { it.photo == name } == true }
 
     /** ¿Alguna copia muestra este dato? (para redibujar solo cuando hace falta) */

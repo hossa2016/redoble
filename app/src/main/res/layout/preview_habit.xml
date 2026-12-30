@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista en la lista de widgets del teléfono -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_liquid_card" android:orientation="vertical" android:gravity="center" android:padding="12dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_habit_1"
+        android:fontFamily="@font/inter_semibold" android:textSize="30sp" android:textColor="#FF6FE08A" android:singleLine="true" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pv_habit_2"
+        android:fontFamily="@font/inter_medium" android:textSize="13sp" android:textColor="#E6FFFFFF" android:singleLine="true" />
+</LinearLayout>

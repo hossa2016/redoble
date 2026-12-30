@@ -124,14 +124,14 @@ internal fun MainActivity.pickMusicApp(anchor: View? = null) {
 internal fun MainActivity.widgetPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Agrega tu primer widget"))
-    card.addView(ui.note("Hay 15 para elegir. El Completo junta hora, clima, música y apps."))
+    card.addView(ui.note(I18n.tr(this, "Hay {} para elegir. El Completo junta hora, clima, música y apps.").replace("{}", WidgetCatalog.ALL.size.toString())))
     if (AddFlow.xiaomiShortcutAllowed(this) == false) card.addView(ui.note(
         I18n.tr(this, "Para agregar desde aquí, {} pide un permiso: Glassbloom te lleva.").replace("{}", AddFlow.brand()), color = Ui.MUTED),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     row.addView(ui.primary("Agregar el Completo").apply { setOnClickListener { addWidget(RockWidget::class.java) } },
         LinearLayout.LayoutParams(0, -2, 1.3f))
-    row.addView(ui.secondary("Ver los 15").apply { setOnClickListener { goTab(1) } },
+    row.addView(ui.secondary(I18n.tr(this, "Ver los {}").replace("{}", WidgetCatalog.ALL.size.toString())).apply { setOnClickListener { goTab(1) } },
         LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(8) })
     card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
     return card

@@ -102,6 +102,7 @@ object Backup {
             MyWidgets.export(ctx)?.let { root.put("misWidgets", it) }
             // Las apps de cada tipo de widget, los que están puestos y las fotos de sus diseños
             root.put("appsTipo", AppSets.exportKinds(ctx)).put("puestos", PlacedWidgets.export(ctx)).put("imagenes", PlacedWidgets.images(ctx))
+                .put("habitos", Habits.export(ctx)).put("fechas", Counts.export(ctx))
         }
         return root
     }
@@ -162,6 +163,8 @@ object Backup {
         if (only == null) root.optJSONArray("misWidgets")?.let { MyWidgets.import(ctx, it) }
         if (only == null) root.optJSONObject("imagenes")?.let { PlacedWidgets.importImages(ctx, it) }
         if (only == null) root.optJSONObject("appsTipo")?.let { AppSets.importKinds(ctx, it) }
+        if (only == null) root.optJSONArray("habitos")?.let { Habits.import(ctx, it) }
+        if (only == null) root.optJSONArray("fechas")?.let { Counts.import(ctx, it) }
         if (only == null) root.optJSONArray("puestos")?.let { PlacedWidgets.import(ctx, it) }
         if (only == null) root.optJSONObject("misTemas")?.let { MyThemes.import(ctx, it) }
         return n

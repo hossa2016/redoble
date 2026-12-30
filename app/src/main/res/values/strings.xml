@@ -120,4 +120,16 @@
     <string name="a11y_cerrar_reproductor">Close player</string>
     <string name="a11y_reproducir">Play</string>
     <string name="a11y_siguiente">Next</string>
+    <string name="w_vinyl">Vinyl</string>
+    <string name="w_vinyl_desc">Your song on a glass turntable, with its buttons.</string>
+    <string name="pv_vinyl_1">Your song</string>
+    <string name="pv_vinyl_2">◄  ❚❚  ►</string>
+    <string name="w_habit">Habits</string>
+    <string name="w_habit_desc">Your streak and the map of your days. Mark today with one tap.</string>
+    <string name="pv_habit_1">12</string>
+    <string name="pv_habit_2">days in a row</string>
+    <string name="w_count">Countdown</string>
+    <string name="w_count_desc">The days left until a date, with your photo behind.</string>
+    <string name="pv_count_1">24</string>
+    <string name="pv_count_2">days · My trip</string>
 </resources>
