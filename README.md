@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 19.36.0 (en prueba, apagado de fábrica): Ajustes › Vidrio líquido › Desenfocar el fondo. El fondo animado dibuja un cristal esmerilado detrás de cada widget de vidrio; el lugar se aprende tocando cada widget una vez.
 - 19.35.0: «Mi widget» lleva la hora con el reloj del sistema (antes era un dibujo y podía atrasarse). La copia de Android incluye las capas, las imágenes y el aspecto de cada widget, y al pasar a otro teléfono cada copia conserva los suyos. Con más de 6 horas sin actualizarse, ningún widget muestra el clima como actual.
 - 19.34.0: Vidrio líquido: color Del fondo (de fábrica), Neutro o Azulado; esquinas, margen y canto iguales en todas las tarjetas de vidrio; y la gota del Reloj lente ya no parpadea (con un solo cuadro se fundía desde cero cada 1,6 s): quieta es una imagen fija.
 - 19.33.0: Se retira la escena «Concierto»: su video daba hasta 12 destellos por segundo (el límite seguro para personas fotosensibles es 3). Quien la tuviera, y las reglas que la ponían solas, pasan a «Reflectores». Una prueba impide que vuelva.

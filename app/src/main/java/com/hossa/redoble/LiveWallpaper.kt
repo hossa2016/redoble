@@ -151,12 +151,28 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
         val moved = kotlin.math.abs(tx - lastTx) > 0.002f || kotlin.math.abs(ty - lastTy) > 0.002f
         if (!force && !fresh && !moved && !scene.fire) return
         fresh = false; lastTx = tx; lastTy = ty
-        GLES20.glViewport(0, 0, w, h); GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        layers.forEach { l -> try { l.st.updateTexImage(); l.st.getTransformMatrix(l.m) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:214") } }
+        paint(w, h, tx, ty, t)
+        // Vidrio esmerilado detrás de los widgets (en prueba); sin zonas no cuesta nada
+        if (frostK > 0f && frostZones.isNotEmpty()) {
+            val f = frost ?: FrostGl().takeIf { it.init() }.also { if (it == null) frostZones = emptyList() else frost = it }
+            if (f != null && f.size(w, h)) f.draw(frostZones, frostK, 0f, ctx.resources.displayMetrics.density) { sw, sh -> paint(sw, sh, tx, ty, t) }
+        }
+        EGL14.eglSwapBuffers(dpy, eglSurf)
+    }
+
+    /** Cristales a la vista y cuánto se notan (0 a 1); los pone el fondo de pantalla. */
+    private var frost: FrostGl? = null
+    var frostZones: List<FrostZone> = emptyList()
+    var frostK = 0f
+
+    /** La escena completa en el destino activo, a [pw] × [ph] píxeles. */
+    private fun paint(pw: Int, ph: Int, tx: Float, ty: Float, t: Float) {
+        GLES20.glViewport(0, 0, pw, ph); GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glUseProgram(prog)
         val a = attrA; GLES20.glEnableVertexAttribArray(a)
         GLES20.glVertexAttribPointer(a, 2, GLES20.GL_FLOAT, false, 0, quad)
         layers.forEachIndexed { i, l ->
-            try { l.st.updateTexImage(); l.st.getTransformMatrix(l.m) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:214") }
             val vs = l.player.videoSize
             val vw = vs.width.coerceAtLeast(1); val vh = vs.height.coerceAtLeast(1)
             val va = vw.toFloat() / vh; val sa = w.toFloat() / h
@@ -181,7 +197,6 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
             else { GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_COLOR) } // modo "pantalla"
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         }
-        EGL14.eglSwapBuffers(dpy, eglSurf)
     }
 
     fun release() {
@@ -191,7 +206,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
             EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             EGL14.eglDestroySurface(dpy, eglSurf); EGL14.eglDestroyContext(dpy, eglCtx); EGL14.eglTerminate(dpy)
         }
-        dpy = EGL14.EGL_NO_DISPLAY; prog = 0; uni.clear()
+        dpy = EGL14.EGL_NO_DISPLAY; prog = 0; uni.clear(); frost = null   // sus recursos se van con el contexto
     }
 
     private fun link(v: String, f: String): Int {
@@ -218,6 +233,35 @@ class PrismaWallpaper : WallpaperService() {
             // Regla «Calma» (batería baja o No molestar): menos cuadros por segundo para ahorrar
             // Al ritmo del video (30): un ritmo distinto saltaría cuadros y daría tirones. «Calma» va a 4.
             if (visible) gl.postDelayed(this, if (Rules.calm(this@PrismaWallpaper)) 250L else 33L) } }
+
+        // ---- Vidrio esmerilado (Frost): solo en el inicio, nunca sobre la pantalla de bloqueo
+        private var frostK = 0f
+        private var frostDrawing = false
+        private val keyguard by lazy { getSystemService(android.app.KeyguardManager::class.java) }
+        private fun frostWanted() = visible && !isPreview && Frost.on(this@PrismaWallpaper) && keyguard?.isKeyguardLocked != true
+        private fun frostPush() { renderer?.let { it.frostZones = Frost.zonesAt(this@PrismaWallpaper, w); it.frostK = frostK } }
+        private fun frostRedraw() { frostPush(); try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f, force = true) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:frost") } }
+        /** Aparece o se va en unos cuadros; con el teléfono bloqueado, mira cada 250 ms si ya se desbloqueó. */
+        private val frostStep = object : Runnable { override fun run() {
+            frostDrawing = false
+            // Sin estar a la vista no cambia: al volver de una app, el cristal ya está ahí
+            if (!visible || (!Frost.on(this@PrismaWallpaper) && frostK == 0f)) return
+            val to = if (frostWanted()) 1f else 0f
+            if (frostK != to) {
+                frostK = if (to > frostK) (frostK + 0.2f).coerceAtMost(1f) else 0f
+                frostRedraw()
+            }
+            if (frostK != to) frostLater(33L) else if (to == 0f) frostLater(250L)
+        } }
+        private fun frostLater(ms: Long) { if (!frostDrawing) { frostDrawing = true; gl.postDelayed(frostStep, ms) } }
+        private val onFrost: () -> Unit = { gl.post { frostRedraw(); frostLater(0L) } }
+        private val frostMove = Runnable { if (frostK > 0f) frostRedraw() }
+        override fun onOffsetsChanged(x: Float, y: Float, xStep: Float, yStep: Float, xPx: Int, yPx: Int) {
+            super.onOffsetsChanged(x, y, xStep, yStep, xPx, yPx)
+            if (isPreview) return
+            Frost.offset = x; Frost.step = xStep
+            if (Frost.on(this@PrismaWallpaper)) { gl.removeCallbacks(frostMove); gl.post(frostMove) }
+        }
 
         /** Escena que toca ahora: la elegida o, con Escenario Vivo y música sonando, la de concierto. */
         private fun wanted(): String {
@@ -246,7 +290,7 @@ class PrismaWallpaper : WallpaperService() {
         }
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
-            super.onCreate(surfaceHolder); Stage.listen(onStage); VideoStore.listen(onStage)
+            super.onCreate(surfaceHolder); Stage.listen(onStage); VideoStore.listen(onStage); Frost.listen(onFrost)
             // (Sin setFixedSize: al rotar o plegar, un tamaño fijo deforma el fondo en tablets y plegables)
         }
 
@@ -254,12 +298,12 @@ class PrismaWallpaper : WallpaperService() {
             renderer?.release(); renderer = null
             sceneId = wanted()
             val r = VideoRenderer(this@PrismaWallpaper, VideoScenes.find(sceneId))
-            try { r.init(holder.surface); r.size(w, h); renderer = r; applyTint(); if (visible) r.play() } catch (e: Exception) { r.release() }
+            try { r.init(holder.surface); r.size(w, h); renderer = r; applyTint(); frostPush(); if (visible) r.play() } catch (e: Exception) { r.release() }
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder) { super.onSurfaceCreated(holder); gl.post { build(holder) } }
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-            super.onSurfaceChanged(holder, format, width, height); w = width; h = height; gl.post { renderer?.size(width, height) }
+            super.onSurfaceChanged(holder, format, width, height); w = width; h = height; gl.post { renderer?.size(width, height); frostPush() }
             // Android 11+: avisa que basta con 30 Hz; en pantallas de 90/120 Hz el sistema puede bajar el refresco
             if (android.os.Build.VERSION.SDK_INT >= 30) try {
                 holder.surface.setFrameRate(30f, android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
@@ -311,6 +355,8 @@ class PrismaWallpaper : WallpaperService() {
 
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
+            // Al apagar la pantalla se quita, para no aparecer un instante sobre el bloqueo
+            gl.post { if (!v) { if (keyguard?.isKeyguardLocked == true) { frostK = 0f; frostPush() } } else frostLater(0L) }
             if (v) {
                 val still = saving()
                 lastStill = still; lastTilt = tiltOn()
@@ -340,7 +386,7 @@ class PrismaWallpaper : WallpaperService() {
             try { latch.await(1, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:396") }
             super.onSurfaceDestroyed(holder)
         }
-        override fun onDestroy() { Stage.unlisten(onStage); VideoStore.unlisten(onStage); gl.post { renderer?.release(); renderer = null; thread.quitSafely() }; super.onDestroy() }
+        override fun onDestroy() { Stage.unlisten(onStage); VideoStore.unlisten(onStage); Frost.unlisten(onFrost); gl.post { renderer?.release(); renderer = null; thread.quitSafely() }; super.onDestroy() }
     }
 }
 

@@ -200,6 +200,10 @@ object LiquidGlass {
         p.clearShadowLayer()
     }
 
+    private fun margin(w: Float, h: Float, dp: Float) = minOf(MARGIN_DP * dp, minOf(w, h) * 0.06f)
+    /** Dónde queda la tarjeta dentro de un widget de [w] × [h] píxeles. */
+    fun cardRect(w: Float, h: Float, dp: Float): RectF = margin(w, h, dp).let { m -> RectF(m, m * 0.6f, w - m, h - m * 1.4f) }
+
     /** Lienzo con la tarjeta de vidrio ya dibujada (margen para la sombra exterior). [dp]: píxeles por dp de este lienzo. */
     fun card(ctx: Context, w: Int, h: Int, dp: Float, minInk: Int = 0, lvl: Level? = null): Triple<Bitmap, Canvas, RectF> {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -208,8 +212,8 @@ object LiquidGlass {
         val base = lvl ?: level(ctx)
         // minInk: más oscuridad detrás del texto donde importa leer (el reproductor sobre un fondo animado)
         val lv = if (minInk > base.legib) Level(base.fill, base.rim, base.chroma, base.cx, base.spec, base.drops, minInk) else base
-        val m = minOf(MARGIN_DP * dp, minOf(w, h) * 0.06f)
-        val rect = RectF(m, m * 0.6f, w - m, h - m * 1.4f)
+        val m = margin(w.toFloat(), h.toFloat(), dp)
+        val rect = cardRect(w.toFloat(), h.toFloat(), dp)
         val r = radius(rect.width(), rect.height(), dp)
         // Sombra suave debajo (el vidrio «flota» sobre el fondo)
         val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {

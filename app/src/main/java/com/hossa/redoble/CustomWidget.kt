@@ -29,6 +29,7 @@ class CustomWidget : CanvasWidget() {
 
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
+        if (Frost.ask(ctx, mgr, id, sz)) return
         val doc = Layers.load(ctx, id)
         val track = NowPlaying.currentTrack(ctx)
         val playing = NowPlaying.currentPlaying(ctx)

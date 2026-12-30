@@ -1395,6 +1395,20 @@ Vidrio a fondo: canto grueso, reflejo rosa y cian bien marcado, brillo fuerte y 
 Canto brillante, un toque suave de color en los bordes, brillo de luz y gotas.	Bright edge, a soft touch of color on the borders, light shine and drops.	Borda brilhante, um toque suave de cor nas bordas, brilho de luz e gotas.
 Se aplica a Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas, y a los widgets dibujados cuando el estilo es Líquido. Android no deja a un widget desenfocar lo que tiene detrás: el vidrio deja ver tu fondo nítido.	Applies to Lens clock, Battery vial, Weather bubble, Glass player and Drop shortcuts, and to drawn widgets when the style is Liquid. Android doesn't let a widget blur what's behind it: the glass shows your wallpaper sharp.	Vale para Relógio lente, Bateria no frasco, Clima bolha, Player de cristal e Atalhos em gotas, e para os widgets desenhados quando o estilo é Líquido. O Android não deixa um widget desfocar o que está atrás: o vidro mostra seu fundo nítido.
 El clima lleva horas sin actualizarse	The weather hasn't updated for hours	O clima não é atualizado há horas
+Desenfocar el fondo	Blur the wallpaper	Desfocar o fundo
+Fondo borroso detrás del vidrio	Blurred wallpaper behind the glass	Fundo desfocado atrás do vidro
+El fondo se ve suave a través de tus widgets de vidrio. Solo con los fondos animados de Prisma.	The wallpaper looks soft through your glass widgets. Only with Prisma's live wallpapers.	O fundo aparece suave através dos seus widgets de vidro. Só com os fundos animados do Prisma.
+Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondo).	Set a Prisma live wallpaper on your home screen first (Style › Background).	Falta colocar um fundo animado do Prisma na tela inicial (Estilo › Fundo).
+Pon primero un widget de vidrio en tu pantalla.	Add a glass widget to your screen first.	Coloque primeiro um widget de vidro na tela.
+Ve a tu inicio y toca una vez cada widget que diga «Tócame».	Go to your home screen and tap once each widget that says “Tap me”.	Vá à tela inicial e toque uma vez em cada widget que diga “Toque aqui”.
+Toca una vez cada widget que diga «Tócame».	Tap once each widget that says “Tap me”.	Toque uma vez em cada widget que diga “Toque aqui”.
+Tócame	Tap me	Toque aqui
+{} de {} widgets ubicados.	{} of {} widgets located.	{} de {} widgets localizados.
+Si mueves uno, enséñale el lugar otra vez.	If you move one, locate it again.	Se mover um, localize de novo.
+Ubicar mis widgets	Locate my widgets	Localizar meus widgets
+Listo: el fondo ya se desenfoca detrás de tus widgets.	Done: the wallpaper now blurs behind your widgets.	Pronto: o fundo já desfoca atrás dos seus widgets.
+Bien. Faltan {}.	Good. {} left.	Certo. Faltam {}.
+Tu pantalla de inicio no dice dónde está el widget: aquí no se puede desenfocar.	Your home screen doesn't tell where the widget is: blur isn't possible here.	Sua tela inicial não informa onde está o widget: aqui não dá para desfocar.
 Color del vidrio	Glass color	Cor do vidro
 Del fondo	From wallpaper	Do fundo
 Neutro	Neutral	Neutro

@@ -43,6 +43,7 @@ private fun textPaint(ctx: Context, font: Int, size: Float, color: Int = Color.W
 class LensClockWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
+        if (Frost.ask(ctx, mgr, id, sz)) return
         val lv = LiquidGlass.level(ctx)
         val d = dpx(sz)
         // La gota ocupa el espacio libre a la derecha; la hora se achica para dejárselo
@@ -158,6 +159,7 @@ class LensClockWidget : CanvasWidget() {
 class VialBatteryWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 150, 150)
+        if (Frost.ask(ctx, mgr, id, sz)) return
         val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
         val lvl = BatteryMonitor.level(ctx).coerceAtLeast(0)
         val chg = BatteryMonitor.isCharging(ctx)
@@ -263,6 +265,7 @@ class VialBatteryWidget : CanvasWidget() {
 class BubbleWeatherWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 150, 150)
+        if (Frost.ask(ctx, mgr, id, sz)) return
         val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz))
         Kit.hot(v, Kit.openApp(ctx, 740) { putExtra("ficha", "bubble") }, emptyList())
@@ -347,6 +350,7 @@ class BubbleWeatherWidget : CanvasWidget() {
 class GlassPlayerWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
+        if (Frost.ask(ctx, mgr, id, sz)) return
         val v = RemoteViews(ctx.packageName, R.layout.widget_canvas_hot)
         val track = NowPlaying.currentTrack(ctx)
         val playing = NowPlaying.currentPlaying(ctx)
@@ -488,6 +492,7 @@ class GlassPlayerWidget : CanvasWidget() {
 class DropsDockWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 80)
+        if (Frost.ask(ctx, mgr, id, sz)) return
         val v = RemoteViews(ctx.packageName, R.layout.widget_glass_grid)
         val pm = ctx.packageManager
         val (cols, rows) = grid(sz)

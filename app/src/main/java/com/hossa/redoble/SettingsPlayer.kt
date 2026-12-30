@@ -516,6 +516,12 @@ internal fun MainActivity.applyBatteryMode(m: String) {
 
 internal fun glassLevelLabel(l: Int) = when (l) { 0 -> "Sutil"; 2 -> "Extremo"; else -> "Marcado" }
 
+/** Página Vidrio líquido: su aspecto y, aparte, el desenfoque en prueba. */
+internal fun MainActivity.glassPage(): View = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    addView(glassPlate()); addView(frostPlate())
+}
+
 /** Página Vidrio líquido: cuánto se nota el vidrio en los widgets de vidrio y en el estilo Líquido. */
 internal fun MainActivity.glassPlate(): View {
     val card = ui.plateCard()
