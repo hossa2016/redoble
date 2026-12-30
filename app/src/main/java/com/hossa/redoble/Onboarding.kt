@@ -318,8 +318,8 @@ internal fun MainActivity.themeTile(t: Theme, on: Boolean, wide: Boolean = false
 internal fun MainActivity.miniCard(t: Theme): View = android.widget.FrameLayout(this).apply {
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     background = if (t.id == Themes.LIQUIDO) androidx.core.content.ContextCompat.getDrawable(this@miniCard, R.drawable.bg_liquid_card)
-        else ui.rect(androidx.core.graphics.ColorUtils.setAlphaComponent(Themes.defaultBg(t), 0xD9), 12f, Color.argb(0x22, 255, 255, 255), 1f)
-    addView(ui.text(android.text.format.DateFormat.getTimeFormat(this@miniCard).format(Now.date()).replace(Regex("\\s?[aApP]\\.?\\s?[mM]\\.?"), "").trim(),
+        else ui.rect(androidx.core.graphics.ColorUtils.setAlphaComponent(sampleBg(t), 0xD9), 12f, Color.argb(0x22, 255, 255, 255), 1f)
+    addView(ui.text(Kit.hm(this@miniCard),
         ui.condLight, 24f, t.head).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1))
 }
 

@@ -122,7 +122,7 @@ private val stageFrames = object : android.util.LruCache<String, Bitmap>(3) {}
 
 /**
  * Muestra de un tema: su escena con hora, clima, batería y reproductor en los colores y la letra del tema.
- * Es una muestra, no el widget: las medidas van en dp fijos para que se vea igual con la letra grande.
+ * Es una muestra, no el widget: la letra no crece con la del teléfono para que se vea igual con la letra grande.
  */
 private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).apply {
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -148,13 +148,13 @@ private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).a
     }, FrameLayout.LayoutParams(-1, -1))
 
     fun txt(s: String, face: android.graphics.Typeface, size: Float, color: Int) = TextView(a).apply {
-        text = I18n.tr(a, s); typeface = face; setTextSize(TypedValue.COMPLEX_UNIT_DIP, size); setTextColor(color)
+        text = I18n.tr(a, s); typeface = face; setTextSize(TypedValue.COMPLEX_UNIT_SP, size / resources.configuration.fontScale); setTextColor(color)
         maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; includeFontPadding = false
     }
     fun card() = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL
         background = if (t.id == Themes.LIQUIDO) androidx.core.content.ContextCompat.getDrawable(a, R.drawable.bg_liquid_card)
-            else ui.rect(ColorUtils.setAlphaComponent(Themes.defaultBg(t), 0xC4), 22f, if (t.light) Color.argb(0x40, 0, 0, 0) else Color.argb(0x3D, 255, 255, 255), 1f)
+            else ui.rect(ColorUtils.setAlphaComponent(sampleBg(t), 0xC4), 22f, if (t.light) Color.argb(0x40, 0, 0, 0) else Color.argb(0x3D, 255, 255, 255), 1f)
         setPadding(ui.dp(18), ui.dp(12), ui.dp(18), ui.dp(12))
     }
     val body = a.font(font.body); val med = a.font(font.med)
@@ -207,6 +207,9 @@ private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).a
     }, LinearLayout.LayoutParams(-1, ui.dp(66)).apply { topMargin = ui.dp(10) })
     addView(box, FrameLayout.LayoutParams(-1, -1))
 }
+
+/** Color de la tarjeta de muestra. El de Neón salía verde oliva: va su negro de siempre. */
+internal fun sampleBg(t: Theme): Int = if (t.family == "neon") t.bg else Themes.defaultBg(t)
 
 private fun MainActivity.font(id: Int) = ui.font(id)
 

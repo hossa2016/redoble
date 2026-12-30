@@ -365,9 +365,9 @@ internal fun MainActivity.switchRow(label: String, on: Boolean, onChange: (Boole
     val sw = com.google.android.material.materialswitch.MaterialSwitch(this).apply {
         isChecked = on
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        val off = if (Ui.light) Color.parseColor("#857B71") else Color.parseColor("#8E847A")
+        val off = if (Ui.light) Color.parseColor("#6F7890") else Color.parseColor("#8890A4")
         thumbTintList = android.content.res.ColorStateList(states, intArrayOf(Color.WHITE, off))
-        trackTintList = android.content.res.ColorStateList(states, intArrayOf(ui.accent, if (Ui.light) Color.parseColor("#E9E2DA") else Ui.WELL))
+        trackTintList = android.content.res.ColorStateList(states, intArrayOf(ui.accent, if (Ui.light) Ui.WELL else Ui.WELL))
         trackDecorationTintList = android.content.res.ColorStateList(states, intArrayOf(Color.TRANSPARENT, off))
         setOnCheckedChangeListener { b, v -> b.tick(); onChange(v) }
     }

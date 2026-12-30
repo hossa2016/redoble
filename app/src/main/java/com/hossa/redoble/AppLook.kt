@@ -35,11 +35,11 @@ enum class AppLook(
     NEGRO("negro", "Negro", false, "#000000", "#15161B", "#101116", "#20222A", "#07080A", "#2C2F39",
         "#F4F6FB", "#A8AFC0", "#99A0B3", 255, 0, emptyList()),
     OSCURO("oscuro", "Oscuro", false, "#090B12", "#171B27", "#11141E", "#21273A", "#0B0E17", "#2C3346",
-        "#F4F6FB", "#A9B0C2", "#99A1B6", 255, 10, listOf(Glow(0.88f, 0.06f, 0.42f, "#2A3658"), Glow(0.05f, 0.62f, 0.38f, "#17233C"))),
+        "#F4F6FB", "#A9B0C2", "#99A1B6", 255, 4, listOf(Glow(0.88f, 0.06f, 0.42f, "#2A3658"), Glow(0.05f, 0.62f, 0.38f, "#17233C"))),
     // Sin violetas ni lilas (no van con la estética de Prisma): coral, ámbar, turquesa y azul
     COLORIDO("colorido", "Colorido", false, "#0A2233", "#10283A", "#0C2030", "#1B3D54", "#081A28", "#2A4C62",
-        "#FFFFFF", "#D3DCE8", "#B3C2D2", 0xE0, 14, listOf(Glow(0.08f, 0.04f, 0.40f, "#93304C"), Glow(0.98f, 0.16f, 0.36f, "#80501A"),
-            Glow(0.02f, 0.52f, 0.40f, "#17508F"), Glow(1.0f, 0.66f, 0.42f, "#0E6A7C"), Glow(0.25f, 1.0f, 0.36f, "#7C2C48"))),
+        "#FFFFFF", "#DFE7F0", "#B3C2D2", 0xE0, 6, listOf(Glow(0.08f, 0.04f, 0.40f, "#872C46"), Glow(0.98f, 0.16f, 0.36f, "#704516"),
+            Glow(0.02f, 0.52f, 0.40f, "#17508F"), Glow(1.0f, 0.66f, 0.42f, "#0D6172"), Glow(0.25f, 1.0f, 0.36f, "#7C2C48"))),
     CLARO("claro", "Claro", true, "#E6EBF5", "#FFFFFF", "#F8FAFE", "#DDE4F1", "#EDF1F9", "#C6CFE0",
         "#12162A", "#4D556C", "#59617A", 255, 0, listOf(Glow(0.08f, 0.04f, 0.42f, "#FFD3DF"), Glow(0.96f, 0.18f, 0.38f, "#FFE8C6"), Glow(0.1f, 0.6f, 0.42f, "#C6EAF7")));
 
@@ -57,7 +57,7 @@ enum class AppLook(
             val w = b.width().toFloat(); val h = b.height().toFloat()
             layers = if (w <= 0f || h <= 0f) emptyList() else glows.map { g ->
                 RadialGradient(b.left + g.x * w, b.top + g.y * h, g.r * h, g.color, ColorUtils.setAlphaComponent(g.color, 0), Shader.TileMode.CLAMP)
-            } + if (flutes == 0) emptyList() else listOf(LinearGradient(0f, 0f, h / 26f, 0f,
+            } + if (flutes == 0) emptyList() else listOf(LinearGradient(0f, 0f, h / 18f, 0f,
                 intArrayOf(Color.argb(flutes, 255, 255, 255), Color.argb(0, 255, 255, 255), Color.argb(flutes * 2, 0, 0, 0)), floatArrayOf(0f, 0.3f, 1f), Shader.TileMode.REPEAT))
         }
         override fun draw(c: Canvas) {

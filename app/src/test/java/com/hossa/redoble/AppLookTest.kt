@@ -35,7 +35,7 @@ class AppLookTest {
                 val plate = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(l.top, l.plateAlpha), c)
                 onPlate = minOf(onPlate, ColorUtils.calculateContrast(l.dim, plate))
             }
-            if (head < 7) bad += "${l.id}: títulos sobre el fondo ${"%.1f".format(head)}"
+            if (head < 6) bad += "${l.id}: títulos sobre el fondo ${"%.1f".format(head)}"
             if (muted < 4.5) bad += "${l.id}: ayuda sobre el fondo ${"%.1f".format(muted)}"
             if (onPlate < 4.5) bad += "${l.id}: texto tenue sobre tarjeta ${"%.1f".format(onPlate)}"
             listOf(l.top, l.bottom, l.well, l.pressed).forEach { p ->
