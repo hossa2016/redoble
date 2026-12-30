@@ -22,7 +22,7 @@ object VideoStore {
     )
 
     /** Fondos realistas (3-5 MB cada uno): commit fijo donde están guardados, huella y tamaño. */
-    private const val PIN_REAL = "11f5509ac58fb9e2f99ebc675c494d36f876e91e"
+    private const val PIN_REAL = "71563c8eac4082c8bf1eede81ba1b294bd613452"
     private val REAL: Map<String, Meta> by lazy { listOf(
         Triple("fogata", "02ca5038b23a02e901267c9d8de4d3ff3e887fc698ce3ca8a8ffb904f72e9f99", 3.2),
         Triple("lago", "62940e18bd8c282e1d9e378cd092779848d09b4aeb03def14efd3316765bb7c0", 3.2),
@@ -67,6 +67,18 @@ object VideoStore {
         Triple("bicicleta", "6bf5c2aa1aeff1c9d349505decb55f01f1e8b90bd4c6b2c3ef4d593aea54d91c", 3.2),
         Triple("locomotora", "05c52cc6f44584ff2a77f47275151326653d390e701e73df281d494621191d78", 3.1),
         Triple("cafe", "395db6e2397b497cb9ae06a4273ea8af2c5ec25da887df6138b6d12817774dc2", 3.0),
+        Triple("naranja", "fdcd61313a19f22d95f6d1e9b3217bc5be8f945835425763646efb85dbf77b7d", 3.3),
+        Triple("deriva", "97ada90f4f3bbf634dd720464b02060ccbdd177b5f6f3c62165d9b11ca99647f", 3.3),
+        Triple("verde", "3f5a6cc13abd62f908876368e18d75dbd12d6cf30ac1f27b8de637fe6718bf6e", 3.3),
+        Triple("montana", "f8e7a403928a5c83e390363876918e08b2cde18381395ac76a636367ccb1c6f9", 3.2),
+        Triple("cian", "214eb54fbb1d2529cbc29f191f9f09851274c64637340fac831832dd4c584217", 3.3),
+        Triple("rojo", "d7c120b1dfb829c529d3162bc238865be877b371443b1e730ed0fc5b8051d783", 3.2),
+        Triple("fortaleza", "757002b544b20f96b015ec870278d6dea73fb5542063d5912813d9c26ecb30d0", 3.2),
+        Triple("cascadas", "f1e3a8bf68bba85d3cd689823b3f9eddfeefeebbcef7c7d461bdc354d72a15f3", 3.2),
+        Triple("acantilado", "2b3456dc64a335e45f629a4dc06a5d24d41242933f5ac5429bafe8ad20d35761", 3.3),
+        Triple("dragonhielo", "8fb75f1a19c903a600a15bf288325bf033164da0ccdb82ad97a40a2010f6631c", 3.2),
+        Triple("dragonrayo", "d91e79683fe2713f6738fba7c2ab63c52550d1823c024b35d697507b42ecd8a3", 3.2),
+        Triple("dragonlava", "b1d3481090f4bff97a57528fd0b5b241a839e29324f351d9c065febd9c399b5e", 3.2),
     ).associate { (n, sha, mb) -> "vid_real_$n" to Meta(sha, mb, PIN_REAL) } }
     /** Huella SHA-256 de cada video descargable: lo bajado se comprueba antes de usarlo. */
     val SHA256: Map<String, String> get() = REAL.mapValues { it.value.sha }
