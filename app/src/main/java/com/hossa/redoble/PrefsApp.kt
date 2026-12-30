@@ -22,6 +22,9 @@ fun Prefs.setTheme(ctx: Context, v: Int) {
     p(ctx).edit().putInt("theme", v).putString("rulePause", Rules.rawSig(ctx)).putString("recentThemes", rec.joinToString(",")).apply()
 }
 
+/** Se eligió algo a mano: las reglas que actúan ahora esperan hasta el próximo cambio. */
+fun Prefs.pauseRules(ctx: Context) = p(ctx).edit().putString("rulePause", Rules.rawSig(ctx)).apply()
+
 fun Prefs.recentThemes(ctx: Context): List<Int> =
     (p(ctx).getString("recentThemes", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.filter { it in Themes.ALL.indices }
 

@@ -155,8 +155,7 @@ internal fun MainActivity.layersPlate(): View {
     // Partir de un diseño hecho
     card.addView(ui.secondary("Elegir una plantilla").apply {
         setOnClickListener {
-            templateSheet { idx ->
-                    val n = Layers.PRESETS[idx].second()
+            templateSheet { n ->
                     // La foto propia, si había, se conserva
                     doc.firstOrNull { it.kind == "image" }?.let { n.add(minOf(1, n.size), it) }
                     layerSel = null; save(n)
@@ -170,11 +169,15 @@ internal fun MainActivity.layersPlate(): View {
 }
 
 /** Las plantillas dibujadas de verdad, con tus datos: se ve cómo queda antes de elegir. */
-private fun MainActivity.templateSheet(pick: (Int) -> Unit) {
+private fun MainActivity.templateSheet(pick: (MutableList<Layer>) -> Unit) {
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     var dialog: android.app.Dialog? = null
-    val size = Kit.Size(290, 140, ui.dp(290), ui.dp(140)); val ctx = this
-    Layers.PRESETS.forEachIndexed { i, (name, make) ->
+    val ctx = this
+    // Con la forma del widget que está puesto (una plantilla ancha no es igual en uno cuadrado)
+    val ref = (lookCopy.takeIf { it >= 0 } ?: Kit.ids(this, CustomWidget::class.java).firstOrNull())?.let { Kit.size(this, android.appwidget.AppWidgetManager.getInstance(this), it, 290, 140) }
+    val wDp = ref?.wDp ?: 290; val hDp = ref?.hDp ?: 140
+    val size = Kit.Size(wDp, hDp, ui.dp(wDp), ui.dp(hDp))
+    Layers.PRESETS.forEachIndexed { i, (name, _) ->
         val img = android.widget.ImageView(this).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
         list.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; isClickable = true; isFocusable = true; contentDescription = I18n.tr(ctx, name)
@@ -184,10 +187,10 @@ private fun MainActivity.templateSheet(pick: (Int) -> Unit) {
                 addView(img, android.widget.FrameLayout.LayoutParams(-1, ui.dp(146), Gravity.CENTER))
             }, LinearLayout.LayoutParams(-1, ui.dp(158)))
             addView(ui.text(name, ui.condSemi, 16f, Ui.HEAD).apply { setPadding(ui.dp(4), ui.dp(6), 0, ui.dp(14)) })
-            setOnClickListener { tick(); dialog?.dismiss(); pick(i) }
+            setOnClickListener { tick(); dialog?.dismiss(); pick(Layers.preset(i, wDp, hDp)) }
         }, LinearLayout.LayoutParams(-1, -2))
         io.execute {
-            val b = try { CustomWidget.draw(this, size, make(), Player.nowTrack(this), Player.playingNow(this)) } catch (e: Throwable) { ErrorLog.quiet(e, "templateSheet"); null }
+            val b = try { CustomWidget.draw(this, size, Layers.preset(i, wDp, hDp), Player.nowTrack(this), Player.playingNow(this)) } catch (e: Throwable) { ErrorLog.quiet(e, "templateSheet"); null }
             onUi { b?.let { img.setImageBitmap(it) } }
         }
     }

@@ -97,7 +97,7 @@ class MyThemesTest {
     }
 
     @Test fun createScreens() {
-        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true)
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true); Prefs.setLang(ctx, "es")
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView
         fun click(d: String) { all(root).first { it.isClickable && it.isShown && (it.contentDescription?.toString() == d || (it as? android.widget.TextView)?.text?.toString() == d) }.performClick(); ShadowLooper.idleMainLooper() }
         a.goTab(0); ShadowLooper.idleMainLooper(); shot(root, "inicio")
@@ -123,14 +123,17 @@ class MyThemesTest {
             s.installPackage(android.content.pm.PackageInfo().apply { packageName = p; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = p; name = "App $i" } })
             val c = android.content.ComponentName(p, "$p.Main"); s.addActivityIfNotPresent(c)
             s.addIntentFilterForActivity(c, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(android.content.Intent.CATEGORY_LAUNCHER); addCategory(android.content.Intent.CATEGORY_DEFAULT) })
+            s.setApplicationIcon(p, android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Prefs.ACCENTS[i]); setSize(144, 144) })
             ctx.getSharedPreferences("redoble", 0).edit().putString("app$i", p).commit()
         }
-        for ((name, make) in Layers.PRESETS) for ((w, h) in listOf(320 to 150, 170 to 170)) {
-            val doc = make(); assertEquals("$name se guarda igual", doc, Layers.fromJson(Layers.toJson(doc)))
+        Prefs.setLang(ctx, "es"); @Suppress("DEPRECATION") ctx.sendStickyBroadcast(android.content.Intent(android.content.Intent.ACTION_BATTERY_CHANGED).putExtra("level", 80).putExtra("scale", 100))
+        for ((n, preset) in Layers.PRESETS.withIndex()) for ((w, h) in listOf(320 to 150, 170 to 170)) {
+            val name = preset.first; val doc = Layers.preset(n, w, h); assertEquals("$name se guarda igual", doc, Layers.fromJson(Layers.toJson(doc)))
             Layers.save(ctx, doc)
             val host = FrameLayout(ctx); val v = Kit.renderAt(ctx, CustomWidget::class.java, w, h)!!.apply(ctx, host)
             val d = ctx.resources.displayMetrics.density; val pw = (w * d).toInt(); val ph = (h * d).toInt()
             host.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF23324F.toInt(), 0xFF4A3A63.toInt(), 0xFF1C2A3C.toInt()))
+            v.findViewById<android.widget.TextClock>(R.id.clock_text)?.apply { format12Hour = null; format24Hour = null; text = "10:08" }
             host.addView(v, FrameLayout.LayoutParams(pw, ph))
             host.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); host.layout(0, 0, pw, ph)
             shot(host, "plantilla-${name.lowercase().replace(' ', '_')}-$w")

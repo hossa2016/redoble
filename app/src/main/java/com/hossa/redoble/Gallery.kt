@@ -58,7 +58,7 @@ object Gallery {
             if (mine != null && old.exists()) old.copyTo(photo, overwrite = true)
         }
         // Un tema propio trae todo su aspecto guardado
-        if (l.code != null) { Backup.applyTheme(ctx, l.code); Prefs.setTheme(ctx, Prefs.theme(ctx)); Graphics.clearIcons(); return undo }
+        if (l.code != null) { Backup.applyTheme(ctx, l.code); Prefs.pauseRules(ctx); Graphics.clearIcons(); return undo }
         Prefs.applyPreset(ctx, l.preset)
         Prefs.setTheme(ctx, l.theme.coerceIn(0, Themes.ALL.size - 1))
         Prefs.setOwnAccent(ctx, Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].id, l.own)

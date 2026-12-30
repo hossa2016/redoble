@@ -146,9 +146,24 @@ object Layers {
             Layer("glass", "glass", level = 1),
             Layer("s1", "shape", shape = "pill", color = "ambar", size = 44, level = 0, x = 0.5f, y = 0.24f),
             Layer("event", "text", data = "event", size = 16, bold = true, align = "center", x = 0.5f, y = 0.24f),
-            Layer("title", "text", data = "song", size = 14, bold = true, align = "center", x = 0.5f, y = 0.5f),
+            Layer("title", "text", data = "song", size = 14, bold = true, align = "center", x = 0.5f, y = 0.57f),
             Layer("buttons", "buttons", style = "icons")) },
     )
+
+    /** Lo que cambia en una plantilla cuando el widget es cuadrado o alto: capa → (x, y, tamaño); null la oculta. */
+    private val SQUARE: Map<String, Map<String, Triple<Float, Float, Int>?>> = mapOf(
+        "Reloj de agujas" to mapOf("analog" to Triple(0.5f, 0.37f, 62), "date" to Triple(0.5f, 0.79f, 16), "weather" to Triple(0.5f, 0.91f, 12), "battery" to null),
+        "Panel del día" to mapOf("time" to Triple(0.5f, 0.17f, 28), "date" to Triple(0.5f, 0.33f, 13), "ring" to Triple(0.5f, 0.6f, 38), "event" to Triple(0.5f, 0.9f, 12)),
+        "Océano" to mapOf("s2" to Triple(0.2f, 0.88f, 34), "time" to Triple(0.5f, 0.42f, 40), "weather" to Triple(0.5f, 0.64f, 14)),
+        "Noche lila" to mapOf("s2" to Triple(0.86f, 0.86f, 36)),
+        "Agenda y música" to mapOf("s1" to Triple(0.5f, 0.2f, 27), "event" to Triple(0.5f, 0.2f, 13), "title" to Triple(0.5f, 0.52f, 14)))
+    /** La plantilla [i] acomodada a un widget de ese tamaño. */
+    fun preset(i: Int, wDp: Int, hDp: Int): MutableList<Layer> {
+        val (name, make) = PRESETS[i]; val doc = make()
+        val to = SQUARE[name]?.takeIf { wDp < hDp * 1.35f } ?: return doc
+        for (l in doc) if (l.id in to) { val p = to[l.id]; if (p == null) l.visible = false else { l.x = p.first; l.y = p.second; l.size = p.third } }
+        return doc
+    }
 
     fun name(ctx: Context, l: Layer): String = I18n.tr(ctx, if (l.kind == "text") DATA_NAME[l.data] ?: "Texto" else KIND_NAME[l.kind] ?: l.kind)
 
