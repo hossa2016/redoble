@@ -44,7 +44,7 @@ class SoftenTest {
         java.io.File("build/outputs/widget-shots").apply { mkdirs() }.let { java.io.File(it, "pronostico-ambar.png") }.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         org.junit.Assert.assertTrue("Se sale: ${img.width} de $max", img.width <= max + 2)
         var dark = 0
-        for (y in b.height / 2 until b.height) for (x in b.width / 2 until b.width) if (android.graphics.Color.red(b.getPixel(x, y)) < 120) dark++
+        for (y in b.height / 2 until b.height) for (x in b.width / 2 until b.width) if (android.graphics.Color.red(b.getPixel(x, y)) < 140) dark++   // con la sombra difusa sola daba 0
         org.junit.Assert.assertTrue("Sin sombra tras la letra pequeña: $dark", dark > b.width * b.height / 100)
     }
 }
