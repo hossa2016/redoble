@@ -223,7 +223,8 @@ jobs:
             ./gradlew connectedDebugAndroidTest --no-daemon -q
             adb uninstall com.hossa.glassbloom || true
             adb uninstall com.hossa.redoble || true
-            curl -sfL -o anterior.apk https://github.com/hossa2016/redoble/releases/download/prueba-19.43.0-330/Prisma.apk
+            curl -sf "https://api.github.com/repos/hossa2016/redoble/releases?per_page=15" | jq -r --arg n "-$GITHUB_RUN_NUMBER" '[.[] | select(.tag_name | endswith($n) | not) | .assets[] | select(.name == "Glassbloom.apk") | .browser_download_url][0]' > anterior.txt
+            cat anterior.txt; curl -sfL -o anterior.apk "$(cat anterior.txt)"
             adb install anterior.apk
             adb shell am start -W -n com.hossa.redoble/.MainActivity > /dev/null; sleep 5
             adb install -r Glassbloom.apk
