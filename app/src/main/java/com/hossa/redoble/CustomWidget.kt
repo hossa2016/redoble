@@ -61,10 +61,11 @@ class CustomWidget : CanvasWidget() {
         private const val WAVE = 3.2f
 
         /** Dónde va una hora: ancla en x y línea base (en píxeles del dibujo), tamaño, alineación, color y peso. */
-        class ClockSpot(val x: Float, val base: Float, val size: Float, val ascent: Float, val align: Paint.Align, val color: Int, val bold: Boolean, val dots: Boolean = false)
+        class ClockSpot(val x: Float, val base: Float, val size: Float, val ascent: Float, val align: Paint.Align, val color: Int, val bold: Boolean, val dots: Boolean = false,
+                        val zone: String? = null, val f12: String? = null, val f24: String? = null)
 
         /** La hora la lleva el reloj del sistema (TextClock): avanza sola aunque Glassbloom no redibuje. */
-        private fun placeClocks(ctx: Context, v: RemoteViews, sz: Kit.Size, clocks: List<ClockSpot>) {
+        internal fun placeClocks(ctx: Context, v: RemoteViews, sz: Kit.Size, clocks: List<ClockSpot>) {
             v.removeAllViews(R.id.clock_layer)
             // Del lienzo (que puede ir reducido por memoria) a píxeles de la pantalla
             val k = ctx.resources.displayMetrics.density * sz.wDp / sz.w
@@ -84,6 +85,9 @@ class CustomWidget : CanvasWidget() {
                 c.setViewPadding(R.id.clock_box, left.toInt(), ((s.base + s.ascent) * k).toInt().coerceAtLeast(0), right.toInt(), 0)
                 c.setTextViewTextSize(R.id.clock_text, TypedValue.COMPLEX_UNIT_PX, s.size * k)
                 c.setTextColor(R.id.clock_text, s.color)
+                // Otra ciudad u otro formato (Dos relojes)
+                s.zone?.let { c.setString(R.id.clock_text, "setTimeZone", it) }
+                s.f12?.let { c.setCharSequence(R.id.clock_text, "setFormat12Hour", it) }; s.f24?.let { c.setCharSequence(R.id.clock_text, "setFormat24Hour", it) }
                 v.addView(R.id.clock_layer, c)
             }
             v.setViewVisibility(R.id.clock_layer, if (clocks.isEmpty()) View.GONE else View.VISIBLE)

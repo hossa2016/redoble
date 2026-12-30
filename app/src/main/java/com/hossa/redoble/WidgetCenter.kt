@@ -83,6 +83,15 @@ object WidgetCatalog {
         Kind("count", "Cuenta regresiva", "Los días que faltan, con tu foto de fondo.", "4×2", setOf("util"),
             CountWidget::class.java, R.layout.preview_count, emptyList(),
             "Cumpleaños, viajes, conciertos… Las que se repiten cada año vuelven a empezar solas. Puedes poner una por cada fecha."),
+        Kind("month", "Calendario del mes", "El mes completo, con hoy resaltado.", "4×2", setOf("hora", "util"),
+            MonthWidget::class.java, R.layout.preview_month, listOf("agenda"),
+            "Las flechas muestran otros meses; al día siguiente vuelve solo al actual. Con permiso de tu agenda, un punto marca los días con eventos."),
+        Kind("notes", "Notas y tareas", "Una nota o una lista que marcas ahí mismo.", "4×2", setOf("util"),
+            NotesWidget::class.java, R.layout.preview_notes, emptyList(),
+            "Toca una tarea para marcarla y «+» para agregar más. Estíralo para ver más tareas. Puedes poner uno por cada lista."),
+        Kind("clocks", "Dos relojes", "La hora en dos ciudades y tu próxima alarma.", "4×2", setOf("hora"),
+            ClocksWidget::class.java, R.layout.preview_clocks, emptyList(),
+            "Cada ciudad con su cielo de día o de noche. La alarma sale si el widget tiene alto suficiente."),
         Kind("star", "Apps destacadas", "Unas apps grandes y otras pequeñas, en cristal.", "4×2", setOf("util"),
             StarAppsWidget::class.java, R.layout.preview_star, emptyList(),
             "Tres diseños: una protagonista, dos grandes o mosaico. Tú eliges qué app va en grande, o que crezcan solas las que más abres."),
@@ -318,7 +327,7 @@ internal fun MainActivity.openFicha(id: String) {
 }
 
 /** Widgets que, al tocarlos en el inicio, abren su ficha (los demás son botones). */
-internal val TAP_OPENS_FICHA = setOf("full", "clock", "mini", "week", "agenda", "pixel", "headline", "poster", "golden", "band", "habit", "count")
+internal val TAP_OPENS_FICHA = setOf("full", "clock", "mini", "week", "agenda", "pixel", "headline", "poster", "golden", "band", "habit", "count", "notes", "clocks")
 
 internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
     val k = WidgetCatalog.byId(id) ?: run { screen = "main"; col.post { build() }; return }
@@ -362,6 +371,9 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "custom" -> col.addView(plate { stateCard("layers", layersPlate()) })
         "habit" -> col.addView(plate { habitPlate() })
         "count" -> col.addView(plate { countPlate() })
+        "month" -> col.addView(plate { monthPlate() })
+        "notes" -> col.addView(plate { notesPlate() })
+        "clocks" -> col.addView(plate { worldPlate() })
         "drops", "star" -> col.addView(plate { stateCard("apps", appSetPlate(k.id)) })
         else -> {}
     }

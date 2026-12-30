@@ -17,11 +17,11 @@ import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
 import com.hossa.redoble.designsystem.R as DsR
 
-private fun pen(ctx: Context, size: Float, color: Int = Color.WHITE, bold: Boolean = true, align: Paint.Align = Paint.Align.LEFT, shadow: Boolean = true) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+internal fun pen(ctx: Context, size: Float, color: Int = Color.WHITE, bold: Boolean = true, align: Paint.Align = Paint.Align.LEFT, shadow: Boolean = true) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     typeface = Kit.font(ctx, if (bold) DsR.font.inter_semibold else DsR.font.inter_medium); textSize = size; this.color = color; textAlign = align
     if (shadow) setShadowLayer(size * 0.18f, 0f, size * 0.05f, Color.argb(190, 0, 0, 20))
 }
-private fun Canvas.line(p: Paint, text: String, x: Float, y: Float, size: Float, maxW: Float, min: Float = size * 0.7f) { Kit.fit(p, text, size, maxW, min); drawText(Kit.ellipsize(p, text, maxW), x, y, p) }
+internal fun Canvas.line(p: Paint, text: String, x: Float, y: Float, size: Float, maxW: Float, min: Float = size * 0.7f) { Kit.fit(p, text, size, maxW, min); drawText(Kit.ellipsize(p, text, maxW), x, y, p) }
 
 // ---------------------------------------------------------------------------- Hábitos
 

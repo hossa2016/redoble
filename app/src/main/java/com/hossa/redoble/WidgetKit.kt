@@ -55,6 +55,7 @@ object Kit {
         GlassPlayerWidget::class.java, DropsDockWidget::class.java, StarAppsWidget::class.java,
         // Del día a día (20.3)
         VinylWidget::class.java, HabitWidget::class.java, CountWidget::class.java,
+        MonthWidget::class.java, NotesWidget::class.java, ClocksWidget::class.java,
         // Por capas (19.12)
         CustomWidget::class.java)
 

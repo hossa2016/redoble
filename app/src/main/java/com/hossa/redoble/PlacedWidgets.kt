@@ -45,6 +45,7 @@ object PlacedWidgets {
         }
         if (k.id == "habit") Habits.all(ctx).firstOrNull { it.id == Picks.of(ctx, "habit", id) }?.let { o.put("item", it.name) }
         if (k.id == "count") Counts.all(ctx).firstOrNull { it.id == Picks.of(ctx, "count", id) }?.let { o.put("item", it.name) }
+        if (k.id == "notes") Memos.all(ctx).firstOrNull { it.id == Picks.of(ctx, "notes", id) }?.let { o.put("item", it.title) }
         if (k.id in WidgetLook.KINDS) WidgetLook.ownOf(ctx, k.id, id).forEach { (p, v) -> o.put(p, v) }
         if (k.id == "apps" && Prefs.awExists(ctx, id)) o.put("grupo", JSONObject().put("group", Prefs.awGroup(ctx, id)).put("names", Prefs.awNames(ctx, id))
             .put("auto", Prefs.awAuto(ctx, id)).put("cols", Prefs.awCols(ctx, id)).put("rows", Prefs.awRows(ctx, id)).put("name", Prefs.awName(ctx, id) ?: ""))
@@ -119,6 +120,7 @@ object PlacedWidgets {
         val item = o.optString("item")
         if (i.kind == "habit") Habits.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "habit", id, it.id) }
         if (i.kind == "count") Counts.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "count", id, it.id) }
+        if (i.kind == "notes") Memos.all(ctx).firstOrNull { it.title == item }?.let { Picks.set(ctx, "notes", id, it.id) }
         if (i.kind == "apps") o.optJSONObject("grupo")?.let { g ->
             Prefs.setAw(ctx, id, g.optInt("group"), g.optString("names", "auto"), g.optBoolean("auto", true), g.optInt("cols", 4), g.optInt("rows", 2)); Prefs.setAwName(ctx, id, g.optString("name")) }
         sp(ctx).edit().putString("done", (done(ctx) + i.n).joinToString(",")).remove("expect").commit()

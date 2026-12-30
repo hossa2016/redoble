@@ -142,8 +142,8 @@ object Picks {
 }
 
 /** Zonas que se tocan sobre un dibujo, cada una en su sitio exacto (nunca más chicas que un dedo). */
-internal fun RemoteViews.tapAt(ctx: Context, sz: Kit.Size, r: RectF, go: PendingIntent, desc: String) {
-    val min = 44f * sz.w / sz.wDp; val dx = ((min - r.width()) / 2).coerceAtLeast(0f); val dy = ((min - r.height()) / 2).coerceAtLeast(0f)
+internal fun RemoteViews.tapAt(ctx: Context, sz: Kit.Size, r: RectF, go: PendingIntent, desc: String, minDp: Float = 44f) {
+    val min = minDp * sz.w / sz.wDp; val dx = ((min - r.width()) / 2).coerceAtLeast(0f); val dy = ((min - r.height()) / 2).coerceAtLeast(0f)
     val b = RectF(r).apply { inset(-dx, -dy) }
     addView(R.id.app_layer, RemoteViews(ctx.packageName, R.layout.custom_app).apply {
         CustomWidget.boxIn(ctx, this, R.id.app_box, sz, b); setContentDescription(R.id.app_icon, desc); setOnClickPendingIntent(R.id.app_icon, go) })
@@ -151,16 +151,16 @@ internal fun RemoteViews.tapAt(ctx: Context, sz: Kit.Size, r: RectF, go: Pending
 
 // ------------------------------------------------------------------ en la app
 
-private fun MainActivity.after(cls: Class<out CanvasWidget>, kind: String) { previewCache.remove(kind); val app = applicationContext; io.execute { Kit.update(app, cls) }; build() }
+internal fun MainActivity.after(cls: Class<out CanvasWidget>, kind: String) { previewCache.remove(kind); val app = applicationContext; io.execute { Kit.update(app, cls) }; build() }
 
-private fun MainActivity.askName(title: String, value: String, max: Int, done: (String) -> Unit) {
+internal fun MainActivity.askName(title: String, value: String, max: Int, done: (String) -> Unit) {
     val f = ui.edit().apply { setText(value); setSelection(text?.length ?: 0); textSize = 18f; isSingleLine = true; hint = I18n.tr(this@askName, "Nombre"); filters = arrayOf(android.text.InputFilter.LengthFilter(max)) }
     ui.sheet(title, content = ui.boxed(f, counter = max), actions = listOf("Listo" to { f.text.toString().trim().takeIf { it.isNotBlank() }?.let(done) }))
 }
-private fun MainActivity.askColor(done: (String) -> Unit) = ui.sheet("Color", items = Habits.COLORS.map { Layers.COLORS.getValue(it) }, onItem = { done(Habits.COLORS[it]) })
+internal fun MainActivity.askColor(done: (String) -> Unit) = ui.sheet("Color", items = Habits.COLORS.map { Layers.COLORS.getValue(it) }, onItem = { done(Habits.COLORS[it]) })
 
 /** Qué muestra cada widget puesto de este tipo. */
-private fun MainActivity.copiesRows(card: LinearLayout, kind: String, cls: Class<out CanvasWidget>, items: List<Pair<Int, String>>) {
+internal fun MainActivity.copiesRows(card: LinearLayout, kind: String, cls: Class<out CanvasWidget>, items: List<Pair<Int, String>>) {
     val ids = Kit.ids(this, cls); if (ids.isEmpty() || items.size < 2) return
     card.addView(ui.label("EN TU PANTALLA"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(2) })
     ids.forEachIndexed { i, id ->

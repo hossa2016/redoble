@@ -118,4 +118,16 @@
     <string name="w_count_desc">Os dias que faltam para uma data, com sua foto de fundo.</string>
     <string name="pv_count_1">24</string>
     <string name="pv_count_2">dias · Minha viagem</string>
+    <string name="w_month">Calendário do mês</string>
+    <string name="w_month_desc">O mês inteiro, com hoje em destaque e setas para ver outros.</string>
+    <string name="pv_month_1">30</string>
+    <string name="pv_month_2">quarta · dezembro</string>
+    <string name="w_notes">Notas e tarefas</string>
+    <string name="w_notes_desc">Uma nota ou uma lista. Marque as tarefas ali mesmo.</string>
+    <string name="pv_notes_1">Mercado</string>
+    <string name="pv_notes_2">✓ Café   ○ Pão   ○ Leite</string>
+    <string name="w_clocks">Dois relógios</string>
+    <string name="w_clocks_desc">A hora em duas cidades e seu próximo alarme.</string>
+    <string name="pv_clocks_1">10:24 · 16:24</string>
+    <string name="pv_clocks_2">Bogotá · Madri</string>
 </resources>

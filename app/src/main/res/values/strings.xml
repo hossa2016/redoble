@@ -132,4 +132,16 @@
     <string name="w_count_desc">The days left until a date, with your photo behind.</string>
     <string name="pv_count_1">24</string>
     <string name="pv_count_2">days · My trip</string>
+    <string name="w_month">Month calendar</string>
+    <string name="w_month_desc">The whole month, with today highlighted and arrows to see others.</string>
+    <string name="pv_month_1">30</string>
+    <string name="pv_month_2">Wednesday · December</string>
+    <string name="w_notes">Notes and tasks</string>
+    <string name="w_notes_desc">A note or a list. Check tasks right there.</string>
+    <string name="pv_notes_1">Groceries</string>
+    <string name="pv_notes_2">✓ Coffee   ○ Bread   ○ Milk</string>
+    <string name="w_clocks">Two clocks</string>
+    <string name="w_clocks_desc">The time in two cities and your next alarm.</string>
+    <string name="pv_clocks_1">10:24 · 16:24</string>
+    <string name="pv_clocks_2">Bogotá · Madrid</string>
 </resources>

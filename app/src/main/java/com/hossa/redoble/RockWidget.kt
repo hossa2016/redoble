@@ -608,6 +608,8 @@ class ActionReceiver : android.content.BroadcastReceiver() {
                     RockWidget.scheduleMidnight(ctx)
                 }
                 Habits.ACTION -> { Habits.toggle(ctx, intent.getIntExtra("habit", 0)); previewCache.remove("habit"); HabitWidget.updateAll(ctx) }
+                Memos.ACTION -> { Memos.toggle(ctx, intent.getIntExtra("note", 0), intent.getIntExtra("task", 0)); previewCache.remove("notes"); NotesWidget.updateAll(ctx) }
+                MonthCal.ACTION -> { MonthCal.move(ctx, intent.getIntExtra("copy", -1), intent.getIntExtra("by", 0).coerceIn(-1, 1)); MonthWidget.updateAll(ctx) }
                 RockWidget.ACTION_CLOCK_CHECK -> RockWidget.onClockCheck(ctx)
                 else -> NewActions.handle(ctx, intent.action)
             }
