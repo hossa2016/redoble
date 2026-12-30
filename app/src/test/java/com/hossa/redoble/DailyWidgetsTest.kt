@@ -53,7 +53,8 @@ class DailyWidgetsTest {
     }
 
     @Test fun datesCountAndRepeat() {
-        fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).toEpochDay(); val t = day(2026, 12, 30)
+        fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).toEpochDay()
+        val t = day(2026, 12, 30)
         assertEquals(1, Count(1, "a", day(2026, 12, 31), false, "lila", "").left(t)); assertEquals(-5, Count(1, "a", day(2026, 12, 25), false, "lila", "").left(t))
         assertEquals("Navidad del año que viene", 360, Count(1, "a", day(2026, 12, 25), true, "lila", "").left(t)); assertEquals(0, Count(1, "a", day(1990, 12, 30), true, "lila", "").left(t))
         assertEquals("29 de febrero en año común", day(2027, 2, 28), Count(1, "a", day(2024, 2, 29), true, "lila", "").next(t))
