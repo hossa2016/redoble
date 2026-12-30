@@ -110,9 +110,14 @@ object TextArt {
         val w = ceil(p.measureText(t.toString())).toInt() + pad * 2
         val h = (bottom - top) + pt + pb
         val bmp = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        // [firm]: sombra doble, para letra pequeña sobre un fondo que puede ser blanco (llamas, luces)
         val c = Canvas(bmp)
-        repeat(if (firm && shadow) 2 else 1) { c.drawText(t.toString(), pad.toFloat(), (pt - top).toFloat(), p) }
+        // [firm]: además, una sombra ceñida a cada letra, para que se lea sobre un fondo casi blanco (llamas, luces)
+        if (firm && shadow && androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.4) {
+            val d = ctx.resources.displayMetrics.density
+            val q = TextPaint(p).apply { setShadowLayer(2.2f * d, 0f, 0.4f * d, Color.parseColor("#E6000000")) }
+            repeat(2) { c.drawText(t.toString(), pad.toFloat(), (pt - top).toFloat(), q) }
+        }
+        c.drawText(t.toString(), pad.toFloat(), (pt - top).toFloat(), p)
         return bmp
     }
 
@@ -172,7 +177,7 @@ object TextArt {
         val ex = if (big) (pad(ctx, true, 0) - pad(ctx, false, 0)).toFloat() else 0f
         val parts = ArrayList<Bitmap>()
         if (big) {
-            parts += render(ctx, "$temp°", s.time, 34f, color, -0.02f, shadow = true)
+            parts += render(ctx, "$temp°", s.time, 34f, color, -0.02f, shadow = true, firm = true)
             val sub = if (extra.isBlank()) desc else "$desc\n$extra"
             parts += twoLines(ctx, sub, s.med, s.body, 13f, 11f, color, dim,
                 (maxWidthPx - iconPx - gap * 2 + ex * 3 - parts[0].width).toInt().coerceAtLeast(40), shadow = true)
@@ -187,6 +192,11 @@ object TextArt {
         val h = maxOf(iconPx, parts.maxOf { it.height })
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
+        if (big && androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.4) {
+            val off = IntArray(2)
+            val dark = icon.extractAlpha(android.graphics.Paint().apply { maskFilter = android.graphics.BlurMaskFilter(2.2f * d, android.graphics.BlurMaskFilter.Blur.NORMAL) }, off)
+            c.drawBitmap(dark, off[0].toFloat(), (h - iconPx) / 2f + off[1] + 0.4f * d, android.graphics.Paint().apply { this.color = Color.parseColor("#B3000000") })
+        }
         c.drawBitmap(icon, 0f, (h - iconPx) / 2f, null)
         var x = iconPx + gap - ex
         for (b in parts) { c.drawBitmap(b, x, (h - b.height) / 2f, null); x += b.width + gap - ex * 2 }
