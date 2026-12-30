@@ -32,9 +32,10 @@ object LiquidGlass {
     class Level(val fill: Int, val rim: Int, val chroma: Int, val cx: Float, val spec: Int, val drops: Boolean, val legib: Int)
 
     val LEVELS = arrayOf(
-        Level(fill = 46, rim = 115, chroma = 0, cx = 0f, spec = 56, drops = false, legib = 0x73),
-        Level(fill = 41, rim = 235, chroma = 42, cx = 0.005f, spec = 110, drops = true, legib = 0x5C),
-        Level(fill = 52, rim = 255, chroma = 120, cx = 0.010f, spec = 155, drops = true, legib = 0x44))
+        // Medidos con los degradados a plena fuerza (19.32.0): más brillo con el texto blanco todavía legible
+        Level(fill = 24, rim = 150, chroma = 0, cx = 0f, spec = 50, drops = false, legib = 0x7A),
+        Level(fill = 28, rim = 235, chroma = 42, cx = 0.005f, spec = 88, drops = true, legib = 0x6E),
+        Level(fill = 32, rim = 255, chroma = 120, cx = 0.010f, spec = 132, drops = true, legib = 0x70))
 
     /** Qué intensidad eligió el usuario (0–2). La app la conecta a sus ajustes al arrancar (PrismaApp). */
     @Volatile var levelIndex: (Context) -> Int = { 1 }
@@ -55,6 +56,7 @@ object LiquidGlass {
         // 1 · Cuerpo: capa de legibilidad + vidrio blanco en diagonal
         p.color = ColorUtils.setAlphaComponent(base, lv.legib)
         c.drawPath(clip, p)
+        p.color = Color.WHITE   // el alfa del pincel multiplica al degradado: opaco, o el vidrio sale apagado
         p.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
             intArrayOf(Color.argb(lv.fill * 2, 255, 255, 255), Color.argb(lv.fill / 2, 255, 255, 255), Color.argb(lv.fill, 255, 255, 255)),
             floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
@@ -88,6 +90,7 @@ object LiquidGlass {
         val inner = RectF(rect.left + sw / 2, rect.top + sw / 2, rect.right - sw / 2, rect.bottom - sw / 2)
         c.drawRoundRect(inner, r, r, p)
         p.style = Paint.Style.FILL
+        p.color = Color.WHITE
         p.shader = LinearGradient(rect.left + r * 0.6f, 0f, rect.right - r * 0.6f, 0f,
             intArrayOf(Color.TRANSPARENT, Color.argb(lv.rim, 255, 255, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
         c.drawRect(rect.left + r * 0.6f, rect.top + sw * 0.6f, rect.right - r * 0.6f, rect.top + sw * 2.2f, p)
@@ -102,6 +105,7 @@ object LiquidGlass {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.color = Color.argb((60 * alpha).toInt(), 0, 0, 25)
         c.drawCircle(cx, cy + rad * 0.18f, rad, p)
+        p.color = Color.WHITE   // igual que en [body]: el degradado de la gota, a plena fuerza
         p.shader = RadialGradient(cx - rad * 0.32f, cy - rad * 0.4f, rad * 1.7f,
             intArrayOf(Color.argb((245 * alpha).toInt(), 255, 255, 255), Color.argb((64 * alpha).toInt(), 255, 255, 255),
                 Color.argb((14 * alpha).toInt(), 255, 255, 255), Color.argb((90 * alpha).toInt(), 255, 255, 255)),
