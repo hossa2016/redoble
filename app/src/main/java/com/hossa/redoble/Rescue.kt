@@ -43,7 +43,9 @@ object Rescue {
                         // Solo el hilo principal: es el que se trabó
                         val all = rd.readText()
                         val i = all.indexOf("\"main\"")
-                        if (i >= 0) all.substring(i).substringBefore("\n\n").take(5000) else all.take(5000)
+                        if (i >= 0) all.substring(i).substringBefore("\n\n").take(5000)
+                        // Sin ese dato, lo útil es el resumen (memoria y procesador), no la lista de hilos
+                        else "Android no incluyó el hilo principal.\n" + all.substringBefore("----- Waiting Channels").take(1500)
                     }
                 } catch (e: Throwable) { null } else null
                 appendNote(ctx, "=== ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(r.timestamp))}" +
@@ -54,7 +56,7 @@ object Rescue {
         return found
     }
 
-    private fun appendNote(ctx: Context, s: String) {
+    @Synchronized internal fun appendNote(ctx: Context, s: String) {
         val f = ErrorLog.file(ctx)
         val old = if (f.exists()) f.readText() else ""
         f.writeText((old + s).takeLast(40_000))

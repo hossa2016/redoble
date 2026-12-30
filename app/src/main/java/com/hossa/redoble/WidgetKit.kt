@@ -84,8 +84,10 @@ object Kit {
     }
 
     /** Dibuja un widget como si estuviera puesto (con tu estilo real), sin tocar la pantalla de inicio. */
-    fun previewViews(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? =
-        try { previewCore(ctx, id, wDp, hDp, test = false) } catch (e: Throwable) { null }
+    fun previewViews(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? {
+        forced.set(wDp to hDp)   // al tamaño en que se va a mostrar (si no, salía estirado)
+        return try { previewCore(ctx, id, wDp, hDp, test = false) } catch (e: Throwable) { null } finally { forced.set(null) }
+    }
 
     /** Como [previewViews] pero a un tamaño fijo y sin atrapar errores (para las pruebas de capturas). */
     fun previewAt(ctx: Context, id: String, wDp: Int, hDp: Int): android.widget.RemoteViews? {

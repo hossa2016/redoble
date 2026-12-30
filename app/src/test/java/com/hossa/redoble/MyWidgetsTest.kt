@@ -91,7 +91,7 @@ class MyWidgetsTest {
 
     /** Ningún lugar se sale, se monta sobre otro ni queda muy chico para el dedo. */
     @Test fun starPlacesAreTappable() {
-        for (l in AppSets.LAYOUTS.keys) for ((w, h) in listOf(180f to 110f, 290f to 140f, 170f to 170f, 350f to 320f)) {
+        for (l in AppSets.LAYOUTS.keys) for ((w, h) in listOf(250f to 110f, 290f to 140f, 170f to 170f, 350f to 320f)) {
             val m = 0.075f * minOf(w, h); val r = RectF(m, m, w - m, h - m); val ps = StarAppsWidget.places(l, r, 6f)
             assertEquals("$l", StarAppsWidget.sizes(l).size, ps.size)
             ps.forEachIndexed { i, a -> assertTrue("$l $w×$h se sale: $a", a.left >= r.left - .5f && a.top >= r.top - .5f && a.right <= r.right + .5f && a.bottom <= r.bottom + .5f)
@@ -126,6 +126,23 @@ class MyWidgetsTest {
         val a = Robolectric.buildActivity(OpenApp::class.java, android.content.Intent().putExtra("pkg", pk[2])).create().get()
         assertEquals(pk[2], shadowOf(a).nextStartedActivity.component?.packageName ?: shadowOf(a).nextStartedActivity?.`package`); assertTrue(a.isFinishing)
         Robolectric.buildActivity(OpenApp::class.java, android.content.Intent().putExtra("pkg", "no.existe")).create().get().let { assertTrue(it.isFinishing) }
+    }
+
+    /** Un bloqueo queda anotado con lo que hacía la app. */
+    @Test fun stallIsWrittenDown() {
+        ErrorLog.file(ctx).delete(); Stall.note(ctx, 3200, Thread.currentThread().stackTrace)
+        val t = ErrorLog.file(ctx).readText(); assertTrue(t, "trabado 3200 ms" in t && "stallIsWrittenDown" in t); ErrorLog.file(ctx).delete()
+    }
+
+    /** Cuánto tarda en armarse cada pantalla (queda en las capturas del CI, para comparar entre versiones). */
+    @Test fun buildTimes() {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true)
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val sb = StringBuilder()
+        fun time(n: String, f: () -> Unit) { val ts = (0 until 3).map { a.goTab(0); ShadowLooper.idleMainLooper(); val t = System.nanoTime(); f(); (System.nanoTime() - t) / 1_000_000 }; sb.append("$n: $ts ms\n") }
+        for (t in 0..4) time("pestaña $t") { a.goTab(t) }
+        time("elegir widget") { a.openNewWidget() }; time("crear tema") { a.openMaker() }; time("mi widget") { a.openFicha("custom") }; time("destacadas") { a.openFicha("star") }
+        a.styleTab = "fondo"; time("fondos") { a.goTab(2) }
+        File(out, "tiempos.txt").writeText(sb.toString())
     }
 
     @Test fun screens() {

@@ -320,7 +320,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        pausedAt = Now.ms()
+        pausedAt = Now.ms(); Stall.stop()
         // Vista previa del selector de widgets con tu estilo (Android 15+), fuera del hilo principal
         val app = applicationContext
         Draw.post(app, "vistas previas") { Previews.publish(app) }
@@ -359,6 +359,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        Stall.start(this)
         if (rescue) return
         // Catálogo de escenas de internet (cada 12 h como mucho); si trae escenas nuevas, se ven al momento en Estilo
         Catalog.refresh(this) { runOnUiThread { if (alive() && Prefs.navTab(this) == 2) build() } }
