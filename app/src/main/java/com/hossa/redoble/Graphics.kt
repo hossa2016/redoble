@@ -244,7 +244,7 @@ object Graphics {
     // ------------------------------------------------------------------
     /** Caché con límite (antes crecía sin fin con cada color y tamaño). Sincronizada. */
     /** Olvida los íconos dibujados (al cambiar el estilo de íconos). */
-    fun clearIcons() { iconCache.evictAll(); IconStyles.clear() }
+    fun clearIcons() { iconCache.evictAll(); IconStyles.clear(); IconLoad.forget() }
 
     private val iconCache = object : android.util.LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount

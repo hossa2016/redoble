@@ -102,8 +102,7 @@ internal fun MainActivity.playerPlate(): View {
 /** Lista de apps instaladas para elegir tu app de música. */
 /** [anchor] = una vista de la tarjeta que muestra la app (se rehace solo ella). */
 internal fun MainActivity.pickMusicApp(anchor: View? = null) {
-    io.execute {
-        val all = Apps.launchable(this)
+    Apps.load(this) { all ->
         // Las que reproducen música primero (RockPlay arriba si está), después las demás
         val music = try {
             packageManager.queryIntentActivities(Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH), 0).map { it.activityInfo.packageName }.toSet() +

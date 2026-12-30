@@ -24,6 +24,19 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 
 /** Paleta, fuentes y piezas reutilizables de la app de ajustes. */
+/** Íconos de otras apps: la primera vez se leen en segundo plano (abrir cada app tarda) y después salen de la memoria. */
+internal object IconLoad {
+    private val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+    private val seen = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+    fun into(v: ImageView, key: String, read: () -> android.graphics.Bitmap?) {
+        fun safe() = try { read() } catch (e: Exception) { ErrorLog.quiet(e, "IconLoad"); null }
+        if (key in seen) { safe()?.let { v.setImageBitmap(it) }; return }
+        pool.execute { val b = safe(); seen += key; if (b != null) v.post { v.setImageBitmap(b) } }
+    }
+    /** Al cambiar el estilo de los íconos se vuelven a leer. */
+    fun forget() = seen.clear()
+}
+
 class Ui(val ctx: Context, val accent: Int) {
 
     companion object {
@@ -521,7 +534,8 @@ class Ui(val ctx: Context, val accent: Int) {
             } else {
                 val color = Prefs.originalIcons(ctx)
                 val size = if (color) sizeDp - 4 else iconDp
-                Graphics.appIcon(ctx, pkg, dp(iconDp) * 2, dp(size) * 2, HEAD)?.let { iv.setImageBitmap(it) }
+                val app = ctx.applicationContext; val a = dp(iconDp) * 2; val b = dp(size) * 2; val ink = HEAD
+                IconLoad.into(iv, "$pkg|$a|$b|$ink|${Prefs.iconMode(ctx)}|${IconStyles.accent(ctx)}") { Graphics.appIcon(app, pkg, a, b, ink) }
                 addView(iv, FrameLayout.LayoutParams(dp(size), dp(size), Gravity.CENTER))
             }
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))

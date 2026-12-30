@@ -51,7 +51,10 @@ object Folders {
     /** Las carpetas; si nunca hubo, las propone. */
     @Synchronized fun all(ctx: Context): List<Folder> = read(ctx) ?: propose(ctx).also { if (it.isNotEmpty()) write(ctx, it) }
     /** Las apps de una carpeta que siguen instaladas. */
-    fun live(ctx: Context, f: Folder) = f.apps.filter { AppSets.installed(ctx, it) }
+    fun live(ctx: Context, f: Folder): List<String> { val here = here(ctx); return f.apps.filter { it in here } }
+    // Una sola consulta para todas las carpetas, válida unos segundos
+    @Volatile internal var seen: Pair<Long, Set<String>>? = null
+    private fun here(ctx: Context): Set<String> { val t = android.os.SystemClock.elapsedRealtime(); seen?.takeIf { t - it.first in 0..5_000L && it.second.isNotEmpty() }?.let { return it.second }; return Apps.kinds(ctx).keys.also { seen = t to it } }
 
     @Synchronized fun create(ctx: Context, name: String, apps: List<String> = emptyList()): Folder? {
         val l = all(ctx); if (l.size >= MAX || name.isBlank()) return null
@@ -102,9 +105,9 @@ object Folders {
 
     /** Primero «Favoritas» (las de «Mis apps»); luego los grupos con dos apps o más, los más llenos primero; al final, el resto. */
     private fun propose(ctx: Context): List<Folder> = try {
-        val pm = ctx.packageManager; val out = ArrayList<Pair<String, List<String>>>()
+        val out = ArrayList<Pair<String, List<String>>>()
         val mine = (0 until Prefs.usedSlots(ctx)).map { Prefs.app(ctx, it) }.filter { AppSets.installed(ctx, it) }.distinct(); if (mine.size >= 2) out += "Favoritas" to mine
-        val by = Apps.launchable(ctx).map { it.pkg }.groupBy { p -> group(p, try { pm.getApplicationInfo(p, 0).category } catch (e: Exception) { -1 }) }
+        val by = Apps.kinds(ctx).entries.groupBy({ group(it.key, it.value) }, { it.key })
         val full = by.filter { it.key != null && it.value.size >= 2 }.toList().sortedByDescending { minOf(it.second.size, 6) }
         full.take(MAX - 2).forEach { (n, l) -> out += n!! to l.sortedBy { mine.indexOf(it).let { i -> if (i < 0) 99 else i } } }
         val rest = by.filter { (n, l) -> n == null || full.none { it.first == n } || l.size < 2 }.values.flatten(); if (rest.isNotEmpty()) out += "Otras apps" to rest
@@ -219,7 +222,7 @@ class FolderWindow : Activity() {
             for (i in 0 until cols) { val p = l.getOrNull(i); if (p == null) { addView(View(context), LinearLayout.LayoutParams(0, 1, 1f)); continue }
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; isClickable = true; isFocusable = true; background = ui.rowBg(); setPadding(ui.dp(2), ui.dp(8), ui.dp(2), ui.dp(8)); contentDescription = Apps.label(context, p)
-                    addView(ImageView(context).apply { setImageBitmap(if (color) Graphics.colorIcon(context, p, px) else Graphics.monoIcon(context, p, white, px)) }, LinearLayout.LayoutParams(px, px))
+                    addView(ImageView(context).apply { val app = applicationContext; IconLoad.into(this, "$p|$px|$color") { if (color) Graphics.colorIcon(app, p, px) else Graphics.monoIcon(app, p, white, px) } }, LinearLayout.LayoutParams(px, px))
                     addView(ui.ellipsize(ui.text(Apps.label(context, p), ui.cond, 15f, white)).apply { gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
                     setOnClickListener { startActivity(Intent(context, OpenApp::class.java).putExtra("pkg", p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() }
                 }, LinearLayout.LayoutParams(0, -2, 1f)) }
@@ -250,7 +253,7 @@ internal fun MainActivity.foldersPlate(): View {
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = ui.rowBg(); isClickable = true; minimumHeight = ui.dp(56); setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6)); contentDescription = "${f.name}, $sub"
             addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; addView(ui.ellipsize(ui.text(f.name, ui.condSemi, 18f, Ui.HEAD))); addView(ui.text(sub, ui.cond, 15f, Ui.DIM)) }, LinearLayout.LayoutParams(0, -2, 1f))
-            live.take(4).forEach { p -> addView(ImageView(a).apply { setImageBitmap(Graphics.colorIcon(a, p, ui.dp(28))) }, LinearLayout.LayoutParams(ui.dp(28), ui.dp(28)).apply { marginStart = ui.dp(6) }) }
+            live.take(4).forEach { p -> addView(ImageView(a).apply { val app = a.applicationContext; val px = ui.dp(28); IconLoad.into(this, "$p|$px|true") { Graphics.colorIcon(app, p, px) } }, LinearLayout.LayoutParams(ui.dp(28), ui.dp(28)).apply { marginStart = ui.dp(6) }) }
             setOnClickListener {
                 val items = ArrayList<Pair<String, () -> Unit>>()
                 items += "Elegir las apps" to { pick(f) }

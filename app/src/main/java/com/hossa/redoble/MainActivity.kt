@@ -376,6 +376,7 @@ class MainActivity : AppCompatActivity() {
             val vc = packageManager.getPackageInfo(packageName, 0).longVersionCode
             if (Prefs.drawnVersion(this) != vc) { Prefs.setDrawnVersion(this, vc); WidgetUpdates.updateAll(this) }
         } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:333") }
+        if (Apps.known() == null) onUiDelayed(1500) { Apps.load(this) }   // los nombres de las apps, listos para cuando los pidas
         if (intent?.getBooleanExtra("guard", false) == true) { intent.removeExtra("guard"); onUiDelayed(400) { openReady(); showGuard() } }
         maybeAskReview()
         try { Billing.start(this) } catch (e: Exception) { ErrorLog.quiet(e, "Billing.start") }

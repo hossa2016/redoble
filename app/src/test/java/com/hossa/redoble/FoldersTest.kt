@@ -34,7 +34,7 @@ class FoldersTest {
     private val apps = listOf("com.whatsapp" to "WhatsApp", "org.telegram.messenger" to "Telegram", "com.mail" to "Correo", "com.sms" to "Textos", "com.dialer" to "Teléfono", "com.discord" to "Discord",
         "com.instagram" to "Instagram", "com.pinterest" to "Pinterest", "com.reddit" to "Reddit", "g.uno" to "Carreras", "g.dos" to "Bloques", "g.tres" to "Ajedrez", "g.cuatro" to "Cartas", "com.nequi" to "Nequi", "com.banco" to "Mi banco", "x.raro" to "Rara")
     @Before fun before() {
-        clean(); previewCache.remove("folders"); Prefs.setLang(ctx, "es"); val s = shadowOf(ctx.packageManager)
+        clean(); Folders.seen = null; previewCache.remove("folders"); Prefs.setLang(ctx, "es"); val s = shadowOf(ctx.packageManager)
         apps.forEachIndexed { i, (p, n) ->
             s.installPackage(android.content.pm.PackageInfo().apply { packageName = p; applicationInfo = ApplicationInfo().apply { packageName = p; name = n; nonLocalizedLabel = n; category = if (p.startsWith("g.")) ApplicationInfo.CATEGORY_GAME else -1 } })
             val c = android.content.ComponentName(p, "$p.Main"); s.addActivityIfNotPresent(c)
@@ -52,6 +52,13 @@ class FoldersTest {
         val l = Folders.all(ctx); val by = l.associate { it.name to it.apps.size }
         assertEquals("$by", 6, by["Mensajes"]); assertEquals("$by", 4, by["Juegos"]); assertEquals("$by", 3, by["Redes"]); assertEquals("$by", 2, by["Dinero"]); assertTrue("$by", "x.raro" in l.last().apps)
         assertEquals("Ids distintos", l.size, l.map { it.id }.toSet().size); assertTrue("Ninguna app se pierde", l.flatMap { it.apps }.toSet().containsAll(apps.map { it.first }))
+    }
+
+    /** Elegir apps no puede congelar la pantalla: los nombres se leen fuera del hilo principal y quedan guardados. */
+    @Test fun appListLoadsAside() {
+        var thread = ""; var list = emptyList<AppEntry>(); val l = java.util.concurrent.CountDownLatch(1); Apps.load(ctx) { thread = Thread.currentThread().name; list = it; l.countDown() }
+        assertTrue(l.await(10, java.util.concurrent.TimeUnit.SECONDS)); assertTrue("Fuera del hilo principal", thread != Thread.currentThread().name)
+        assertTrue("$list", list.map { it.pkg }.containsAll(apps.map { it.first })); assertEquals(list, Apps.known()); assertTrue(ctx.getSharedPreferences("nombres_apps", 0).getString("a:com.nequi", "")!!.contains("|")); assertEquals(list, Apps.launchable(ctx))
     }
 
     @Test fun changesStayAndTravel() {

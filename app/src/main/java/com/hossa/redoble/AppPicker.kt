@@ -39,7 +39,9 @@ class AppPicker(
         data class App(val entry: AppEntry) : Item()
     }
 
-    private val all = Apps.launchable(activity)
+    /** Los nombres se leen aparte: la hoja abre enseguida y la lista llega cuando está. */
+    private var all: List<AppEntry> = Apps.known().orEmpty()
+    private val warm = HashSet<String>()
     private val chosen = multi?.toMutableList()
     private val current = if (chosen != null) "" else Prefs.app(activity, slot, group)
     private val usedIn: Map<String, Int> = if (chosen != null) emptyMap() else (0 until Prefs.GROUP_SLOTS)
@@ -125,6 +127,8 @@ class AppPicker(
 
         // Lista
         val adapter = Adapter()
+        val wait = ui.bodyText("Cargando tus apps…").apply { gravity = Gravity.CENTER; setPadding(ui.dp(20), ui.dp(24), ui.dp(20), ui.dp(24)); visibility = if (all.isEmpty()) View.VISIBLE else View.GONE }
+        sheet.addView(wait)
         val list = ListView(ctx).apply {
             divider = null
             selector = ColorDrawable(Color.TRANSPARENT)
@@ -180,6 +184,11 @@ class AppPicker(
             sheet.animate().translationY(0f).setDuration(Tokens.Motion.BASE).setInterpolator(DecelerateInterpolator()).start()
         }
         dialog.show()
+        Apps.load(activity) { l -> activity.runOnUiThread {
+            if (!dialog.isShowing) return@runOnUiThread
+            wait.visibility = View.GONE
+            if (l != all) { all = l; items = build(search.text?.toString().orEmpty()); adapter.notifyDataSetChanged() }
+        } }
     }
 
     private fun choose(pkg: String) {
