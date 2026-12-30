@@ -381,7 +381,7 @@ class CustomWidget : CanvasWidget() {
                         tp.textAlign = al
                         // Ancho disponible desde el punto hasta el borde (según la alineación)
                         val room = when (al) { Paint.Align.LEFT -> rect.right - pad * 0.5f - px; Paint.Align.RIGHT -> px - rect.left - pad * 0.5f
-                            else -> 2f * minOf(px - rect.left, rect.right - px) - pad }.coerceAtLeast(fs * 2)
+                            else -> 2f * minOf(px - rect.left, rect.right - px) - pad }.coerceAtLeast(minOf(fs * 2, rect.width() - pad))
                         val clock = clocks != null && l.data == "time"
                         val s = if (clock) WIDEST else Layers.value(ctx, l, track)
                         Kit.fit(tp, s, fs, room, minOf(fs * 0.75f, 26 * k))
@@ -393,8 +393,8 @@ class CustomWidget : CanvasWidget() {
                         val cx = px.coerceIn(rect.left + pad + w / 2, rect.right - pad - w / 2)
                         tubeAt(c, p, RectF(cx - w / 2, py - th / 2, cx + w / 2, py + th / 2), th, l, acc, ctx, sample)
                     }
-                    "analog" -> square(l, minOf(short * l.size / 100f, short * 0.94f), inside = true).let { r -> dial(ctx, c, r, Layers.color(l.color, acc), hands == null, l.form); hands?.add(r to (l.form == "thin")) }
-                    "ring" -> if (l.form.isBlank()) ring(ctx, c, square(l, minOf(short * l.size / 100f, short * 0.94f), inside = true), l, acc) else LayerForms.battery(ctx, c, l, box(l), acc)
+                    "analog" -> box(l).let { r -> dial(ctx, c, r, Layers.color(l.color, acc), hands == null, l.form); hands?.add(r to (l.form == "thin")) }
+                    "ring" -> if (l.form.isBlank()) ring(ctx, c, box(l), l, acc) else LayerForms.battery(ctx, c, l, box(l), acc)
                     "sky" -> LayerForms.sky(ctx, c, l, box(l), acc, lv)
                     "cal" -> LayerForms.calendar(ctx, c, l, box(l), acc)
                     "apps" -> {

@@ -49,7 +49,7 @@ object LayerForms {
         val text = if (f.form == "photo") photo else if (l.form == "photo") "" else l.text
         if (f.kind == l.kind) return l.copy(form = f.form, text = text)
         val draw = f.kind != "text"
-        return l.copy(kind = f.kind, form = f.form, text = text, data = data(l), size = f.size, x = if (draw && !l.free) 0.5f else l.x, y = if (draw && !l.free) 0.5f else l.y,
+        return l.copy(kind = f.kind, form = f.form, text = text, data = data(l), size = f.size, x = if (draw && !l.free) (if (f.kind == "analog") 0.5f else 0.8f) else l.x, y = if (draw && !l.free) 0.5f else l.y,
             color = when { f.kind == "ring" -> CHARGE; f.kind == "cal" -> "rojo"; l.color == CHARGE || l.kind == "cal" -> "white"; else -> l.color }, shape = "round")
     }
 
@@ -92,7 +92,7 @@ object LayerForms {
             "bar" -> {
                 val tp = font(ctx, h * 0.72f).apply { textAlign = Paint.Align.RIGHT }; val tw = tp.measureText("100%")
                 c.drawText(pct(lv), r.right, r.centerY() + tp.textSize * 0.36f, tp)
-                val t = RectF(r.left, r.centerY() - h * 0.24f, r.right - tw - h * 0.28f, r.centerY() + h * 0.24f); val rad = t.height() / 2
+                val t = RectF(r.left, r.centerY() - h * 0.3f, r.right - tw - h * 0.28f, r.centerY() + h * 0.3f); val rad = t.height() / 2
                 p.color = Color.argb(48, 255, 255, 255); c.drawRoundRect(t, rad, rad, p)
                 if (lv > 0) { c.save(); c.clipPath(round(t, rad)); p.color = Color.WHITE; p.shader = fill(col, t.top, t.bottom)
                     c.drawRoundRect(RectF(t.left, t.top, t.left + maxOf(t.height(), t.width() * f), t.bottom), rad, rad, p); c.restore() }
@@ -145,8 +145,8 @@ object LayerForms {
                 c.restore()
                 if (cut) rim(path, maxOf(1.5f, h * 0.015f))
                 // El nivel, marcado con su color
-                if (lv in 1..99) { p.color = col; p.strokeWidth = maxOf(2f, h * 0.018f); p.strokeCap = Paint.Cap.ROUND; val y = y1 - (y1 - y0) * f
-                    c.save(); if (cut) c.clipPath(path); c.drawLine(b.left, y, b.right, y, p); c.restore() }
+                if (cut && lv in 1..99) { p.color = col; p.strokeWidth = maxOf(2f, h * 0.018f); p.strokeCap = Paint.Cap.ROUND; val y = y1 - (y1 - y0) * f
+                    c.save(); c.clipPath(path); c.drawLine(b.left, y, b.right, y, p); c.restore() }
             }
         }
     }
@@ -223,7 +223,7 @@ internal fun MainActivity.formGallery(l: Layer, pick: (LayerForms.Form) -> Unit)
                 foreground = ui.rect(Color.TRANSPARENT, 14f, if (on) ui.accentText else Ui.veil(0x22), if (on) 2.5f else 1f)
                 addView(img, FrameLayout.LayoutParams(-1, -1))
             }, LinearLayout.LayoutParams(ui.dp(116), ui.dp(74)))
-            addView(ui.text(f.name, if (on) ui.condSemi else ui.cond, 14f, if (on) Ui.HEAD else Ui.DIM).apply { gravity = android.view.Gravity.CENTER; maxLines = 2; setPadding(0, ui.dp(5), 0, ui.dp(4)) }, LinearLayout.LayoutParams(ui.dp(116), -2))
+            addView(ui.text(f.name, if (on) ui.condSemi else ui.cond, 14f, if (on) Ui.HEAD else Ui.DIM).apply { gravity = android.view.Gravity.CENTER; maxLines = 2; setPadding(0, ui.dp(6), 0, ui.dp(4)) }, LinearLayout.LayoutParams(ui.dp(116), -2))
             setOnClickListener { tick(); if (!on || f.form == "photo") pick(f) }
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = ui.dp(10) })
         val copy = l.copy(); io.execute { val b = try { LayerForms.sample(a, copy, f) } catch (e: Throwable) { ErrorLog.quiet(e, "formGallery"); null }; onUi { b?.let { img.setImageBitmap(it) } } }
