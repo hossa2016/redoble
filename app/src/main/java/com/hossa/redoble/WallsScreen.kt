@@ -70,7 +70,7 @@ private fun MainActivity.wallShow(col: LinearLayout, walls: List<Wall>) {
 
     val stage = FrameLayout(this)
     val screenDp = resources.displayMetrics.heightPixels / resources.displayMetrics.density
-    col.addView(stage, LinearLayout.LayoutParams(-1, ui.dp((screenDp * 0.46f).coerceIn(320f, 440f))).apply { setMargins(ui.dp(16), 0, ui.dp(16), 0) })
+    col.addView(stage, LinearLayout.LayoutParams(-1, ui.dp((screenDp * 0.385f).coerceIn(290f, 420f))).apply { setMargins(ui.dp(16), 0, ui.dp(16), 0) })
     val info = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(ui.dp(20), ui.dp(12), ui.dp(12), 0) }
     col.addView(info, LinearLayout.LayoutParams(-1, -2))
     val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(ui.dp(16), 0, ui.dp(16), 0) }
