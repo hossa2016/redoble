@@ -11,9 +11,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 
 /**
- * Protector de pantalla de Prisma (Android lo muestra mientras el teléfono carga o
+ * Protector de pantalla de Glassbloom (Android lo muestra mientras el teléfono carga o
  * está en su base). Es lo más cercano a la pantalla siempre activa que una app puede
- * ofrecer: hora, clima y reproductor de Prisma sobre el fondo elegido, con poco brillo.
+ * ofrecer: hora, clima y reproductor de Glassbloom sobre el fondo elegido, con poco brillo.
  * Se mueve un poco cada minuto para no marcar la pantalla.
  */
 class PrismaDream : DreamService() {

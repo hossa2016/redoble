@@ -92,7 +92,7 @@ internal fun MainActivity.themeOptions(l: Gallery.Look) {
         when (i) {
             0 -> askThemeName("Cambiar nombre", l.name, "Guardar" to { n: String -> MyThemes.rename(this, l.id, n); build() })
             1 -> {
-                val text = I18n.tr(this, "Mi escenario en Prisma Widgets. Para usarlo: Prisma › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}").replace("{}", Backup.pack(l.code!!))
+                val text = I18n.tr(this, "Mi escenario en Glassbloom. Para usarlo: Glassbloom › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}").replace("{}", Backup.pack(l.code!!))
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), I18n.tr(this, "Compartir mi diseño")))
             }
             else -> ui.sheet(I18n.tr(this, "¿Borrar «{}»?").replace("{}", l.name), "Lo que tienes puesto no cambia.",
@@ -157,7 +157,7 @@ internal fun MainActivity.makerView(col: LinearLayout) {
         row.post { (row.parent as? HorizontalScrollView)?.scrollTo((ui.dp(58) * at - ui.dp(120)).coerceAtLeast(0), 0) }
     }
     chips("ESTILO", Themes.ALL.map { it.name }, { draftLook!!.theme }) { set { copy(theme = it) } }
-    // Color: el que trae el estilo o cualquiera de los de Prisma
+    // Color: el que trae el estilo o cualquiera de los de Glassbloom
     strip("COLOR").let { row ->
         fun fill() {
             row.removeAllViews()

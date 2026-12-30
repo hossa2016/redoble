@@ -44,8 +44,8 @@ jobs:
           set -o pipefail
           ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease --no-daemon --stacktrace 2>&1 | tee build.log
       - run: |
-          cp app/build/outputs/apk/release/app-release.apk Prisma.apk
-          cp app/build/outputs/bundle/release/app-release.aab PrismaWidgets.aab
+          cp app/build/outputs/apk/release/app-release.apk Glassbloom.apk
+          cp app/build/outputs/bundle/release/app-release.aab Glassbloom.aab
       # Rotación de clave (APK Signature Scheme v3): el APK queda firmado con la clave vieja
       # (para Android 8) y con la nueva más la prueba de rotación (Android 9+). Se actualiza
       # encima sin desinstalar y, desde entonces, un APK firmado solo con la clave vieja ya no
@@ -66,12 +66,12 @@ jobs:
           "$BT/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --ks app/redoble.keystore --ks-key-alias redoble --ks-pass pass:redoble123 --key-pass pass:redoble123 \
             --next-signer --ks "$RUNNER_TEMP/nueva.jks" --ks-key-alias prisma --ks-pass env:PASS --key-pass env:PASS \
-            --lineage "$RUNNER_TEMP/linaje" --rotation-min-sdk-version 28 --out Prisma-rotada.apk Prisma.apk
-          "$BT/apksigner" verify -v --print-certs Prisma-rotada.apk | grep -E "Verified using|Signer|SHA-256|lineage|Number of" | head -30
-          mv Prisma-rotada.apk Prisma.apk
+            --lineage "$RUNNER_TEMP/linaje" --rotation-min-sdk-version 28 --out Glassbloom-rotada.apk Glassbloom.apk
+          "$BT/apksigner" verify -v --print-certs Glassbloom-rotada.apk | grep -E "Verified using|Signer|SHA-256|lineage|Number of" | head -30
+          mv Glassbloom-rotada.apk Glassbloom.apk
           # El .aab para Play se firma solo con la clave nueva (será la clave de subida)
-          zip -q -d PrismaWidgets.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/nueva.jks" -storepass:env PASS PrismaWidgets.aab prisma > /dev/null
+          zip -q -d Glassbloom.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/nueva.jks" -storepass:env PASS Glassbloom.aab prisma > /dev/null
           # Catálogo de escenas (catalog/scenes.json): firmado con la clave nueva; la app solo acepta esa firma
           keytool -importkeystore -noprompt -srckeystore "$RUNNER_TEMP/nueva.jks" -srcstorepass:env PASS -srcalias prisma -srckeypass:env PASS \
             -destkeystore "$RUNNER_TEMP/k.p12" -deststoretype PKCS12 -deststorepass:env PASS -destkeypass:env PASS > /dev/null
@@ -91,7 +91,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: apk
-          path: Prisma.apk
+          path: Glassbloom.apk
           retention-days: 3
       # Capturas de los widgets dibujados por WidgetShotsTest, para revisarlas a ojo
       - name: Guardar capturas de widgets
@@ -156,7 +156,7 @@ jobs:
           name: Prueba ${{ env.APP_VERSION }} (${{ github.run_number }})
           prerelease: true
           files: |
-            Prisma.apk
+            Glassbloom.apk
             widget-shots.zip
       # main: la versión se etiqueta con su número (v19.6.0), no con el número de compilación
       - name: Publicar APK
@@ -164,10 +164,10 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: v${{ env.APP_VERSION }}
-          name: Prisma ${{ env.APP_VERSION }}
+          name: Glassbloom ${{ env.APP_VERSION }}
           files: |
-            Prisma.apk
-            PrismaWidgets.aab
+            Glassbloom.apk
+            Glassbloom.aab
       # Limpieza: deja solo las 6 versiones de prueba más nuevas (y borra sus etiquetas)
       - name: Borrar versiones de prueba viejas
         if: github.ref != 'refs/heads/main' && github.event_name != 'pull_request'
@@ -215,10 +215,10 @@ jobs:
           disable-animations: true
           script: |
             ./gradlew connectedDebugAndroidTest --no-daemon -q
-            adb uninstall com.hossa.redoble || true
-            adb install -r Prisma.apk
-            adb shell am start -W -n com.hossa.redoble/.MainActivity > /dev/null; sleep 5
-            for i in 1 2 3 4 5; do adb shell am force-stop com.hossa.redoble; sleep 2; adb shell am start -W -n com.hossa.redoble/.MainActivity | grep -E "TotalTime|WaitTime" | tr '\n' ' ' >> arranque.txt; echo >> arranque.txt; done
+            adb uninstall com.hossa.glassbloom || true
+            adb install -r Glassbloom.apk
+            adb shell am start -W -n com.hossa.glassbloom/com.hossa.redoble.MainActivity > /dev/null; sleep 5
+            for i in 1 2 3 4 5; do adb shell am force-stop com.hossa.glassbloom; sleep 2; adb shell am start -W -n com.hossa.glassbloom/com.hossa.redoble.MainActivity | grep -E "TotalTime|WaitTime" | tr '\n' ' ' >> arranque.txt; echo >> arranque.txt; done
             cat arranque.txt
       - name: Resumen del arranque
         if: always()

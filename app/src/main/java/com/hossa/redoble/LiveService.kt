@@ -118,8 +118,8 @@ class LiveService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Prisma Widgets")
+            .setSmallIcon(R.drawable.ic_app)
+            .setContentTitle("Glassbloom")
             .setContentText(I18n.tr(this, "Widget en vivo"))
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)
@@ -149,7 +149,7 @@ class LiveService : Service() {
                 Prefs.setLivePaused(ctx, false)
             } catch (e: Exception) {
                 // Android 12+ no deja arrancarlo desde segundo plano (salvo batería sin restricciones):
-                // queda anotado y la app lo muestra; se reanuda al abrir Prisma o tocar el widget
+                // queda anotado y la app lo muestra; se reanuda al abrir Glassbloom o tocar el widget
                 Prefs.setLivePaused(ctx, true)
                 ErrorLog.soft(ctx, e, "arranque en vivo")
             }

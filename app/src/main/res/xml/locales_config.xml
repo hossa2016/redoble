@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 13+: el idioma de Prisma se puede elegir en Ajustes del sistema › Apps › Idioma -->
+<!-- Android 13+: el idioma de Glassbloom se puede elegir en Ajustes del sistema › Apps › Idioma -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="es" />
     <locale android:name="en" />

@@ -51,7 +51,7 @@ object MtzExport {
         }
         val dir = File(ctx.cacheDir, "temas").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }  // solo se guarda el último
-        val name = "Prisma_" + IconStyles.name(mode).replace(" ", "_") + "_" +
+        val name = "Glassbloom_" + IconStyles.name(mode).replace(" ", "_") + "_" +
             java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(Now.date()) + "_" + (Now.ms() % 100000) + ".mtz"
         val out = File(dir, name)
         FileOutputStream(out).use { fos ->
@@ -65,31 +65,31 @@ object MtzExport {
 
     private fun description(ctx: Context, mode: Int) = """<?xml version="1.0" encoding="utf-8"?>
 <theme>
-    <title>Prisma · ${IconStyles.name(mode)}</title>
-    <author>Prisma Widgets</author>
-    <designer>Prisma Widgets</designer>
+    <title>Glassbloom · ${IconStyles.name(mode)}</title>
+    <author>Glassbloom</author>
+    <designer>Glassbloom</designer>
     <version>${BuildConfig.VERSION_NAME}</version>
     <platform>2</platform>
-    <description>Íconos con el estilo ${IconStyles.name(mode)} de Prisma Widgets</description>
+    <description>Íconos con el estilo ${IconStyles.name(mode)} de Glassbloom</description>
     <defaults>0</defaults>
     <hasWallpaper>false</hasWallpaper>
     <hasLockWallpaper>false</hasLockWallpaper>
 </theme>
 """
 
-    /** Copia a Descargas/Prisma y devuelve la ruta (para la app Temas), o null si no se pudo. */
+    /** Copia a Descargas/Glassbloom y devuelve la ruta (para la app Temas), o null si no se pudo. */
     fun toDownloads(ctx: Context, f: File): String? {
         if (Build.VERSION.SDK_INT < 29) return null
         return try {
             val cv = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, f.name)
                 put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Prisma")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Glassbloom")
             }
             val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: return null
             ctx.contentResolver.openOutputStream(uri)?.use { os -> f.inputStream().use { it.copyTo(os) } }
             @Suppress("DEPRECATION")
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Prisma/" + f.name).absolutePath
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Glassbloom/" + f.name).absolutePath
         } catch (e: Exception) { null }
     }
 

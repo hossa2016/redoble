@@ -43,11 +43,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Galería web: prisma://galeria/garaje abre ese escenario -->
+            <!-- Galería web: glassbloom://galeria/garaje (y prisma://, el nombre anterior) abre ese escenario -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="glassbloom" android:host="galeria" />
                 <data android:scheme="prisma" android:host="galeria" />
             </intent-filter>
         </activity>
@@ -349,10 +350,10 @@
             android:name=".AutomationReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.hossa.redoble.SCENE" />
-                <action android:name="com.hossa.redoble.THEME" />
-                <action android:name="com.hossa.redoble.TEMPLATE" />
-                <action android:name="com.hossa.redoble.REFRESH" />
+                <action android:name="com.hossa.glassbloom.SCENE" />
+                <action android:name="com.hossa.glassbloom.THEME" />
+                <action android:name="com.hossa.glassbloom.TEMPLATE" />
+                <action android:name="com.hossa.glassbloom.REFRESH" />
             </intent-filter>
         </receiver>
         <!-- Ventanita al poner un widget de Apps (la abre el sistema) -->
@@ -395,7 +396,7 @@
         <service
             android:name=".PrismaDream"
             android:exported="true"
-            android:label="Prisma Widgets"
+            android:label="Glassbloom"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
                 <action android:name="android.service.dreams.DreamService" />

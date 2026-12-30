@@ -51,8 +51,8 @@ class RockWidget : PrismaProvider() {
     }
 
     companion object {
-        const val ACTION_REFRESH = "com.hossa.redoble.REFRESH"
-        const val ACTION_CLOCK_CHECK = "com.hossa.redoble.CLOCK_CHECK"
+        const val ACTION_REFRESH = "com.hossa.glassbloom.REFRESH"
+        const val ACTION_CLOCK_CHECK = "com.hossa.glassbloom.CLOCK_CHECK"
 
         /** Intención hacia el receptor privado (no exportado) de la app. */
         fun internal(ctx: Context, action: String): Intent =

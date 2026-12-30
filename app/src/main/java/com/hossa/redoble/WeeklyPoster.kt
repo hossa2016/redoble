@@ -30,7 +30,7 @@ object WeeklyPoster {
         val open = PendingIntent.getActivity(ctx, 340, Intent(ctx, MainActivity::class.java).putExtra("poster", true)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify(340, NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat)
+            .setSmallIcon(R.drawable.ic_app)
             .setContentTitle(I18n.tr(ctx, "Tu afiche de la semana está listo"))
             .setContentText(I18n.tr(ctx, "{} min de música. Toca para verlo y compartirlo.").replace("{}", wk.minutes.toString()))
             .setAutoCancel(true).setContentIntent(open).build())

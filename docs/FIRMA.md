@@ -1,4 +1,4 @@
-# Firma de Prisma: rotación de clave (desde la 19.7)
+# Firma de Glassbloom: rotación de clave (desde la 19.7)
 
 ## Qué pasó y qué se hizo
 

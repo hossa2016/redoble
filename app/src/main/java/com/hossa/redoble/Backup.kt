@@ -110,7 +110,7 @@ object Backup {
 
     /** Aplica una copia; devuelve cuántos ajustes se restauraron. */
     fun apply(ctx: Context, root: JSONObject, only: Set<String>? = null): Int {
-        if (root.optString("app") != "prisma-widgets") throw IllegalArgumentException("No es una copia de Prisma")
+        if (root.optString("app") != "prisma-widgets") throw IllegalArgumentException("No es una copia de Glassbloom")
         val prefs = root.getJSONObject("prefs")
         val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = sp.all
@@ -174,16 +174,19 @@ object Backup {
         return pack(toJson(ctx, share = true).toString())
     }
 
-    /** Un JSON de aspecto como código PRISMA: para compartir. */
+    /** Un código de diseño dentro de cualquier texto. Los de antes empezaban por PRISMA: y siguen sirviendo. */
+    val CODE = Regex("(?:GLASSBLOOM|PRISMA):[A-Za-z0-9_\\-=+/]+")
+
+    /** Un JSON de aspecto como código GLASSBLOOM: para compartir. */
     fun pack(json: String): String {
         val bytes = json.toByteArray()
         val bos = java.io.ByteArrayOutputStream()
         java.util.zip.GZIPOutputStream(bos).use { it.write(bytes) }
-        return "PRISMA:" + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP or Base64.URL_SAFE)
+        return "GLASSBLOOM:" + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP or Base64.URL_SAFE)
     }
 
     fun applyCode(ctx: Context, code: String): Int {
-        val raw = code.trim().removePrefix("PRISMA:")
+        val raw = code.trim().removePrefix("GLASSBLOOM:").removePrefix("PRISMA:")
         val gz = Base64.decode(raw, Base64.NO_WRAP or Base64.URL_SAFE)
         val text = java.util.zip.GZIPInputStream(gz.inputStream()).use { it.readBytes().toString(Charsets.UTF_8) }
         return apply(ctx, JSONObject(text), SHAREABLE)

@@ -464,7 +464,7 @@ internal fun MainActivity.openEditor() {
                     panel.addView(ui.secondary("Activar").apply { setOnClickListener {
                         // Igual que en Estilo › Letra: antes de encender, qué implica
                         ui.sheet("Hora con esta letra",
-                            "Para dibujar la hora cada minuto, Prisma enciende la actualización en vivo, que muestra una notificación fija. " +
+                            "Para dibujar la hora cada minuto, Glassbloom enciende la actualización en vivo, que muestra una notificación fija. " +
                             "En Xiaomi conviene además dar Inicio automático.", actions = listOf("Encender" to {
                                 Prefs.setThemeFonts(this@openEditor, true); Prefs.setThemeClock(this@openEditor, true)
                                 Prefs.setLiveUpdates(this@openEditor, true); askNotifications(); LiveService.start(this@openEditor)

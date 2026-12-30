@@ -159,7 +159,7 @@ object ShareArt {
         text.color = accent; text.textSize = 40f
         c.drawText(I18n.tr(ctx, "ADMITE UNO · SOLD OUT"), card.left + 70f, 1560f, text)
         text.typeface = font(ctx, DsR.font.barlow_condensed_light); text.color = Color.rgb(150, 140, 132); text.textSize = 34f
-        c.drawText("Prisma Widgets", card.left + 70f, card.bottom - 50f, text)
+        c.drawText("Glassbloom", card.left + 70f, card.bottom - 50f, text)
         return b
     }
 
@@ -191,7 +191,7 @@ object ShareArt {
             fit(t, line, w - 260f, 56f); c.drawText(line, 150f, 1110f + i * 90f, t)
         }
         t.typeface = font(ctx, DsR.font.barlow_condensed_light); t.color = Color.rgb(130, 120, 112); t.textSize = 36f
-        c.drawText(I18n.tr(ctx, "Prisma Widgets · Bitácora de Gira"), 150f, h - 120f, t)
+        c.drawText(I18n.tr(ctx, "Glassbloom · Bitácora de Gira"), 150f, h - 120f, t)
         return b
     }
 

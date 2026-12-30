@@ -1,12 +1,12 @@
-# Política de privacidad de Prisma Widgets
+# Política de privacidad de Glassbloom
 
 *Última actualización: 6 de diciembre de 2026*
 
-Prisma Widgets es un widget para la pantalla de inicio de Android que muestra la hora, el clima, la batería, la música que suena y accesos a tus apps. Esta política explica qué datos usa la app y para qué.
+Glassbloom es un widget para la pantalla de inicio de Android que muestra la hora, el clima, la batería, la música que suena y accesos a tus apps. Esta política explica qué datos usa la app y para qué.
 
 ## Resumen
 
-- **Prisma Widgets no tiene cuentas, ni publicidad, ni analítica.**
+- **Glassbloom no tiene cuentas, ni publicidad, ni analítica.**
 - **No vendemos ni compartimos tus datos con nadie.**
 - **Todo lo que configuras se guarda solo en tu teléfono.**
 
@@ -15,9 +15,9 @@ Prisma Widgets es un widget para la pantalla de inicio de Android que muestra la
 ### Acceso a notificaciones (reproductor de música)
 Si lo activas, Android le permite a la app ver las **sesiones de música activas**: título, artista, carátula y estado (sonando o en pausa), para mostrarlos en el widget con los botones ⏮ ⏯ ⏭.
 - La app **no lee, no guarda y no envía el contenido de tus notificaciones ni de tus mensajes**.
-- Si la app de música solo entrega la dirección de la carátula, Prisma Widgets la descarga directamente desde esa dirección para mostrarla.
+- Si la app de música solo entrega la dirección de la carátula, Glassbloom la descarga directamente desde esa dirección para mostrarla.
 - Al pedir una carátula, el servidor de imágenes ve la dirección IP del teléfono, como cualquier página web.
-- Si la canción viene de YouTube y la app de música no entrega carátula, Prisma Widgets descarga la miniatura pública del video desde los servidores de imágenes de YouTube (i.ytimg.com), usando solo el identificador de la canción. No se envía nada más.
+- Si la canción viene de YouTube y la app de música no entrega carátula, Glassbloom descarga la miniatura pública del video desde los servidores de imágenes de YouTube (i.ytimg.com), usando solo el identificador de la canción. No se envía nada más.
 - Puedes quitar este permiso cuando quieras en *Ajustes → Acceso a notificaciones*.
 
 ### Ciudad para el clima
@@ -89,6 +89,6 @@ Para dudas sobre privacidad, abre un *issue* en el repositorio del proyecto en G
 - **Batería de audífonos (opcional):** pide el permiso de dispositivos cercanos solo para leer el nivel de batería de lo que ya está conectado.
 
 ## Novedades de la versión 19.6
-- **Se quitó el Panel de Prisma.** La app ya no muestra tus notificaciones ni pide «Mostrar sobre otras apps». El acceso a notificaciones se usa solo para la música que suena.
+- **Se quitó el Panel de Glassbloom.** La app ya no muestra tus notificaciones ni pide «Mostrar sobre otras apps». El acceso a notificaciones se usa solo para la música que suena.
 - **Siempre activa con esfera de vidrio:** muestra la hora, la fecha, el clima y la batería con datos que ya están en el teléfono. No envía nada.
-- **Copia de seguridad de Android:** si la tienes activada, Android puede guardar los ajustes de la app (por ejemplo tu ciudad, sus coordenadas y las apps elegidas para el widget) en tu copia de seguridad de Google. Prisma Widgets no recibe esa copia.
+- **Copia de seguridad de Android:** si la tienes activada, Android puede guardar los ajustes de la app (por ejemplo tu ciudad, sus coordenadas y las apps elegidas para el widget) en tu copia de seguridad de Google. Glassbloom no recibe esa copia.

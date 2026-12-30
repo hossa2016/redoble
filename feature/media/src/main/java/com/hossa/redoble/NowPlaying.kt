@@ -157,7 +157,7 @@ object NowPlaying {
             con.instanceFollowRedirects = true
             (try { con.inputStream.use { readCapped(it) } } finally { con.disconnect() }) ?: return null
         } else {
-            // Solo content:// de otra app (la de música). Nunca file:// ni los archivos propios de Prisma.
+            // Solo content:// de otra app (la de música). Nunca file:// ni los archivos propios de Glassbloom.
             val u = android.net.Uri.parse(uri)
             if (u.scheme != "content" || u.authority.orEmpty().startsWith(ctx.packageName)) return null
             ctx.contentResolver.openInputStream(u)?.use { readCapped(it) } ?: return null

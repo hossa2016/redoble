@@ -19,7 +19,7 @@ object Ready {
     fun checks(a: MainActivity): List<Check> {
         val out = ArrayList<Check>()
         val anyWidget = WidgetCatalog.placedCount(a) > 0
-        out += Check("Un widget en tu pantalla", "Sin widget, Prisma no se ve en tu inicio.", "Todos",
+        out += Check("Un widget en tu pantalla", "Sin widget, Glassbloom no se ve en tu inicio.", "Todos",
             if (anyWidget) "ok" else "falta", "Ver los widgets") { it.goTabKeep(1) }
         if (AddFlow.isXiaomi()) {
             val ok = AddFlow.xiaomiShortcutAllowed(a)
@@ -39,7 +39,7 @@ object Ready {
             if (Prefs.city(a).isNotBlank()) "ok" else "opcional", "Escribir ciudad") { it.citySheet() }
         // Nunca congelado (★1): bloqueos reales detectados y prueba de 15 min
         if (Prefs.themeFonts(a) && Prefs.themeClock(a) && Prefs.liveUpdates(a)) out += Check("Nunca congelado", when {
-                Guard.week(a).first > 0 -> I18n.tr(a, "HyperOS frenó a Prisma {} veces esta semana.").replace("{}", Guard.week(a).first.toString())
+                Guard.week(a).first > 0 -> I18n.tr(a, "HyperOS frenó a Glassbloom {} veces esta semana.").replace("{}", Guard.week(a).first.toString())
                 Guard.testState(a) == "ok" -> "La prueba de 15 min salió bien."
                 else -> "Haz los pasos y la prueba de 15 min una vez." }, "Todos",
             Guard.state(a), "Ver") { it.showGuard() }
@@ -67,7 +67,7 @@ object Ready {
             if (Build.VERSION.SDK_INT >= 31) it.btPerm.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
         }
         if (Prefs.liveUpdates(a) && Prefs.livePaused(a) && !LiveService.running) out += Check("Hora y batería en vivo pausada",
-            "Android no la dejó volver sola después de que el teléfono cerró Prisma. Con «Batería sin restricciones» no vuelve a pasar.",
+            "Android no la dejó volver sola después de que el teléfono cerró Glassbloom. Con «Batería sin restricciones» no vuelve a pasar.",
             "Hora con la letra del tema", "falta", "Reanudar") { LiveService.start(it); it.toast("Reanudada") }
         if (anyWidget) out += Check("Widget al día", Reliable.label(a), "Todos",
             if (Reliable.stale(a)) "falta" else "ok", "Reparar") { it.showReliable() }
@@ -84,10 +84,10 @@ internal fun MainActivity.readyView(col: LinearLayout) {
     col.addView(ui.plateCard().apply {
         addView(ui.text(if (pending == 0) "Todo en orden" else I18n.tr(this@readyView, if (pending == 1) "1 cosa por revisar" else "{} cosas por revisar")
             .replace("{}", pending.toString()), ui.anton, 30f, if (pending == 0) Ui.OK else Ui.HEAD))
-        addView(ui.note("Permisos y ajustes del teléfono que usa Prisma. Se revisan aquí, en tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+        addView(ui.note("Permisos y ajustes del teléfono que usa Glassbloom. Se revisan aquí, en tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     })
     // Primero lo que falta, luego lo listo y al final lo opcional, cada grupo con su título
-    val groups = listOf("falta" to "Por revisar", "ok" to "Funcionando", "opcional" to "Opcional · mejora Prisma")
+    val groups = listOf("falta" to "Por revisar", "ok" to "Funcionando", "opcional" to "Opcional · mejora Glassbloom")
     for ((state, head) in groups) {
         val items = list.filter { it.state == state }
         if (items.isEmpty()) continue

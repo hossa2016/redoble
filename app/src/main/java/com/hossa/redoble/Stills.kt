@@ -6,7 +6,7 @@ import android.graphics.BitmapFactory
 import java.io.File
 
 /**
- * Fondos fijos de cristal, hechos para Prisma con `herramientas/fondos/cristal.py` (por fórmula:
+ * Fondos fijos de cristal, hechos para Glassbloom con `herramientas/fondos/cristal.py` (por fórmula:
  * no llevan fotos ni imágenes de terceros).
  */
 object Stills {

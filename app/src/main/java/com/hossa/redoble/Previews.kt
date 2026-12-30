@@ -7,7 +7,7 @@ import android.content.Context
 import android.os.Build
 
 /**
- * Android 15+: el selector de widgets del sistema muestra los de Prisma con tu estilo,
+ * Android 15+: el selector de widgets del sistema muestra los de Glassbloom con tu estilo,
  * colores y fondo (no una captura genérica). Android permite unas 2 llamadas por hora:
  * se publican como mucho 2 por pasada, cada tipo con su propia firma, en rotación,
  * y con datos de muestra (no la canción que sonaba al salir de la app).

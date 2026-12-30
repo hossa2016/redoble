@@ -37,7 +37,7 @@ object Gallery {
     private val OLD = mapOf("lluvia" to "neon_pixel", "estadio" to "garaje", "glaciar" to "oceano", "bosque" to "selva", "gala" to "tren", "aqua" to "liquido")
     fun find(id: String?): Look? = ALL.firstOrNull { it.id == (OLD[id] ?: id) }
 
-    /** Los tuyos primero y después los de Prisma. */
+    /** Los tuyos primero y después los de Glassbloom. */
     fun looks(ctx: android.content.Context): List<Look> = MyThemes.all(ctx) + ALL
 
     /** Escenarios donde la escena y los colores siguen a la música. */
@@ -66,7 +66,7 @@ object Gallery {
         Prefs.setAccentIndex(ctx, l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)); Prefs.setBgAccent(ctx, 0)
         Prefs.setPlayerSkin(ctx, l.skin)
         if (l.icons >= 0) { Prefs.setIconMode(ctx, l.icons); Graphics.clearIcons() }
-        // Los escenarios musicales encienden lo que hace distinta a Prisma: el fondo sigue la canción
+        // Los escenarios musicales encienden lo que hace distinta a Glassbloom: el fondo sigue la canción
         if (l.id in MUSICAL) Prefs.setLiveStage(ctx, true)
         if (l.id == "vinilo") Prefs.setCoverAll(ctx, true)
         return undo

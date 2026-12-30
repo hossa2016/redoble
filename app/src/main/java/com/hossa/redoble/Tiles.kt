@@ -9,7 +9,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
-/** Botones de Prisma para el centro de control (accesos rápidos). */
+/** Botones de Glassbloom para el centro de control (accesos rápidos). */
 object Tiles {
     /** (clase, nombre, ícono) de cada botón. */
     val ALL: List<Triple<Class<out TileService>, String, Int>> = listOf(

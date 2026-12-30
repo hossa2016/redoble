@@ -130,7 +130,7 @@ internal fun MainActivity.layersPlate(): View {
 
     // El próximo evento necesita permiso para leer la agenda
     if (doc.any { it.visible && it.kind == "text" && it.data == "event" } && !Extras.hasCalendar(this)) {
-        card.addView(ui.note("Para mostrar tu próximo evento, Prisma necesita leer tu agenda. No sale de tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+        card.addView(ui.note("Para mostrar tu próximo evento, Glassbloom necesita leer tu agenda. No sale de tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         card.addView(ui.primary("Permitir la agenda").apply { setOnClickListener { askCalendar { previewCache.remove("custom") } } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     }
 

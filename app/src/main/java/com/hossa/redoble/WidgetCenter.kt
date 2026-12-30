@@ -209,7 +209,7 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             addView(ImageView(this@widgetCenter).apply { setImageResource(R.drawable.ic_warn); imageTintList = android.content.res.ColorStateList.valueOf(ui.accentText) },
                 LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)))
-            addView(ui.text(I18n.tr(this@widgetCenter, "Para agregar desde aquí, Prisma necesita un permiso de {}").replace("{}", AddFlow.brand()),
+            addView(ui.text(I18n.tr(this@widgetCenter, "Para agregar desde aquí, Glassbloom necesita un permiso de {}").replace("{}", AddFlow.brand()),
                 ui.condSemi, 17f, Ui.HEAD).apply { setPadding(ui.dp(10), 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
         })
         addView(ui.note("«Accesos directos en la pantalla de inicio», en Otros permisos."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })

@@ -6,10 +6,10 @@ import android.content.Intent
 
 /**
  * Atajos para Tasker, Automate o MacroDroid (intención de difusión):
- *  · com.hossa.redoble.SCENE  extra "scene" = fogata, cafe, escenario…  (fondo animado)
- *  · com.hossa.redoble.THEME  extra "theme" = 0…n o el nombre del tema
- *  · com.hossa.redoble.TEMPLATE extra "template" = completo, musica, minimal
- *  · com.hossa.redoble.REFRESH  (redibuja todos los widgets)
+ *  · com.hossa.glassbloom.SCENE  extra "scene" = fogata, cafe, escenario…  (fondo animado)
+ *  · com.hossa.glassbloom.THEME  extra "theme" = 0…n o el nombre del tema
+ *  · com.hossa.glassbloom.TEMPLATE extra "template" = completo, musica, minimal
+ *  · com.hossa.glassbloom.REFRESH  (redibuja todos los widgets)
  * Solo funciona si la persona los permitió en Más; cambia el aspecto, no lee ni envía datos.
  * Máximo una orden cada 3 s y el trabajo se hace fuera del hilo principal.
  */
@@ -42,9 +42,9 @@ class AutomationReceiver : BroadcastReceiver() {
     companion object {
         @Volatile private var last = 0L
         private val TEMPLATES = setOf("completo", "musica", "minimal")
-        const val ACTION_SCENE = "com.hossa.redoble.SCENE"
-        const val ACTION_THEME = "com.hossa.redoble.THEME"
-        const val ACTION_TEMPLATE = "com.hossa.redoble.TEMPLATE"
-        const val ACTION_REFRESH = "com.hossa.redoble.REFRESH"
+        const val ACTION_SCENE = "com.hossa.glassbloom.SCENE"
+        const val ACTION_THEME = "com.hossa.glassbloom.THEME"
+        const val ACTION_TEMPLATE = "com.hossa.glassbloom.TEMPLATE"
+        const val ACTION_REFRESH = "com.hossa.glassbloom.REFRESH"
     }
 }

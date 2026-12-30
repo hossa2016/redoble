@@ -20,7 +20,7 @@ import java.util.concurrent.Executors
  * - Lo aceptado queda guardado: el fondo animado lo lee al arrancar aunque no haya internet.
  */
 object Catalog {
-    /** Clave pública RSA 4096 de la app (certificado «CN=Prisma Widgets», el de la rotación v3). */
+    /** Clave pública RSA 4096 de la app (certificado «CN=Glassbloom», el de la rotación v3). */
     private const val PUBLIC_KEY =
         "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAth0NiZlMNMa6bEht4+C96myAHFLeR4jhkdK3MvX9gcEbkC/z8C65wvdIMxSezHx1GJtj/oQ5po1n5lgm5iH6PjDhhccOQ4bnrZa86yu2MqVSwHS94t65hxYDqAfBLFW4LAmKG1ZP99TAmlCKTg2ZnPo23D10vpNxN5R3JebDrN1LyS5geI85Y5xkIaywhdPY9KNVAndMsCFec1tyEJoxQceTOK8A51pCYIKjH2fg1wUpfTnCE6L4DTQVLHXcPKB9932BzyEdA1Ajc/jfqekP1CIH0TuRGCd8kn4uc1r4s1LRO/FEi1VkU05rgeuKC+oAoQIWns5vnykb+n7XLSscSiKG/rk/XiPF8aFnUFGoQTYI11K22SaMj1+krmNS6dsTb0lt2ysMi/Ctw0tjWOLwWM7BMg9VfxhlOxgMetOJJUpxPJ92MCldpYOz0LnLA5kWYEPAkRU4199h5LyzFN2osgkuuup6jJ7aDvL1i48Mahy0fUzNcikSfwuIxmM1B8PBT0Rl7Q1UGCLxz8JOLfFPjq3C7VYN6oBAihlnaj5Asut5cW0oIbvVGsTEKbmHT4RLtOw3n89z8YffzCGZ63DdHN+7qjDaWhkD1bViaD/eKsASnwG/2UKoN03RgLHLFfHpcQZ7kGIuBqynhQzD12Zi8ekApWr2oBgH/3+jOb40WFUCAwEAAQ=="
     private const val BASE = "https://github.com/hossa2016/redoble/releases/download/catalogo/"

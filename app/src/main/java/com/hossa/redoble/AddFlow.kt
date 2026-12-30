@@ -62,9 +62,9 @@ object AddFlow {
     } catch (e: Exception) { 0 }
 }
 
-/** Nombre visible de un widget por su clase (para «¡Listo! Prisma · Apps está en tu pantalla»). */
+/** Nombre visible de un widget por su clase (para «¡Listo! Glassbloom · Apps está en tu pantalla»). */
 internal fun MainActivity.widgetName(cls: Class<*>): String =
-    WidgetCatalog.ALL.firstOrNull { it.cls == cls }?.let { I18n.tr(this, it.name) } ?: "Prisma"
+    WidgetCatalog.ALL.firstOrNull { it.cls == cls }?.let { I18n.tr(this, it.name) } ?: "Glassbloom"
 
 /** Agrega un widget (el flujo completo). Devuelve false si el teléfono no lo admite desde la app. */
 internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Boolean {
@@ -89,7 +89,7 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
             if (now > before || pausedAt <= pausedBefore && Now.ms() - started > 4000 || n >= 30) addingCls = null
             when {
                 now > before -> { hideActionBar(); toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
-                // Salió la ventana del launcher (Prisma pasó a segundo plano): se espera sin molestar
+                // Salió la ventana del launcher (Glassbloom pasó a segundo plano): se espera sin molestar
                 pausedAt > pausedBefore -> if (n < 30) check(n + 1) else addingCls = null
                 Now.ms() - started > 4000 -> { hideActionBar(); showManualSteps(cls, unsupported = false) }
                 else -> check(n + 1)
@@ -103,11 +103,11 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
 /** Antes de intentar en Xiaomi: el permiso que falta, en 3 pasos y con su botón. */
 internal fun MainActivity.showShortcutPermission(cls: Class<*>) {
     ui.sheet(I18n.tr(this, "Un permiso de {} para agregar widgets").replace("{}", AddFlow.brand()),
-        "Para que Prisma ponga el widget en tu inicio, HyperOS pide un permiso aparte.\n\n" +
+        "Para que Glassbloom ponga el widget en tu inicio, HyperOS pide un permiso aparte.\n\n" +
         "1. Toca «Abrir permisos».\n" +
         "2. Entra a «Otros permisos».\n" +
         "3. Activa «Accesos directos en la pantalla de inicio».\n\n" +
-        "Al volver, Prisma lo agrega solo.",
+        "Al volver, Glassbloom lo agrega solo.",
         actions = listOf("Abrir permisos" to { openMiuiPermissions() },
             "Ponerlo a mano" to { pendingPin = null; showManualSteps(cls, unsupported = false) },
             "Ahora no" to { pendingPin = null }),
@@ -120,7 +120,7 @@ internal fun MainActivity.showManualSteps(cls: Class<*>, unsupported: Boolean) {
     val head = if (unsupported) I18n.tr(this, "Tu teléfono no deja agregarlo desde la app. Hazlo así:")
         else I18n.tr(this, "No apareció. Puede faltar un permiso o hacerlo a mano:")
     val steps = I18n.tr(this, "1. Mantén presionado un espacio vacío de la pantalla de inicio.\n" +
-        "2. Toca Widgets.\n3. Baja hasta «Prisma Widgets» (en Xiaomi está al final, en «Apps con widgets»).\n" +
+        "2. Toca Widgets.\n3. Baja hasta «Glassbloom» (en Xiaomi está al final, en «Apps con widgets»).\n" +
         "4. Elige «{}» y arrástralo.").replace("{}", name)
     val actions = ArrayList<Pair<String, () -> Unit>>()
     if (!unsupported && AddFlow.isXiaomi()) actions += "Revisar el permiso" to { pendingPin = cls; openMiuiPermissions() }

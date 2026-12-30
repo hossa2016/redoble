@@ -350,7 +350,7 @@ object Prefs {
     fun liveStage(ctx: Context) = p(ctx).getBoolean("liveStage", false)
     fun setLiveStage(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("liveStage", v).apply()
     /** Versión de la app con la que se dibujaron los widgets por última vez. */
-    // Prisma Plus (Plus.kt): compra en Play y prueba de 3 días
+    // Glassbloom Plus (Plus.kt): compra en Play y prueba de 3 días
     fun plusOwned(ctx: Context) = p(ctx).getBoolean("plusOwned", false)
     fun setPlusOwned(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("plusOwned", v).apply()
     fun plusTrialStart(ctx: Context) = p(ctx).getLong("plusTrialStart", 0L)
@@ -524,7 +524,7 @@ object Prefs {
         p(ctx).edit().putString("bandDay", today).putInt("bandSkip", bandSkip(ctx) + 1).apply()
     }
 
-    /** Pedalera: lo que Prisma pidió a la app de música (el estado real no siempre se puede leer). */
+    /** Pedalera: lo que Glassbloom pidió a la app de música (el estado real no siempre se puede leer). */
     fun pedalShuffle(ctx: Context) = p(ctx).getBoolean("pedShuffle", false)
     fun setPedalShuffle(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("pedShuffle", v).apply()
     /** 0 = sin repetir, 1 = repetir la canción, 2 = repetir todo. */

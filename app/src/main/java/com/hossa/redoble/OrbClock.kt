@@ -162,7 +162,7 @@ class OrbClockView(ctx: Context) : View(ctx) {
 }
 
 /**
- * Pantalla siempre activa de Prisma: se abre desde el botón del panel o desde la app,
+ * Pantalla siempre activa de Glassbloom: se abre desde el botón del panel o desde la app,
  * se ve encima de la pantalla de bloqueo y mantiene la pantalla encendida con poco brillo
  * y la menor frecuencia de pantalla disponible. Se apaga sola: al desenchufar, al pasar
  * el tiempo elegido sin cargador, o si el teléfono queda tapado (bolsillo) unos segundos.

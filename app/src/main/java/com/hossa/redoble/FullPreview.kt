@@ -328,7 +328,7 @@ internal fun MainActivity.stillWallpaper(w: Int, h: Int): Bitmap? {
     }
 }
 
-/** Abre la pantalla de Android para poner el fondo animado de Prisma Widgets. */
+/** Abre la pantalla de Android para poner el fondo animado de Glassbloom. */
 internal fun MainActivity.launchLiveWallpaper() {
     val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
         WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, ComponentName(this, PrismaWallpaper::class.java))

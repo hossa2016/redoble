@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Reglas de Prisma Plus: con el muro apagado todo es gratis; encendido, compra o prueba de 3 días. */
+/** Reglas de Glassbloom Plus: con el muro apagado todo es gratis; encendido, compra o prueba de 3 días. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class PlusTest {

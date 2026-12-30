@@ -163,7 +163,7 @@ object DepthArt {
     }
 }
 
-/** Fondo de pantalla «Prisma · Profundidad»: se redibuja cada minuto solo mientras se ve. */
+/** Fondo de pantalla «Glassbloom · Profundidad»: se redibuja cada minuto solo mientras se ve. */
 class DepthWallpaper : WallpaperService() {
     override fun onCreateEngine(): Engine = DepthEngine()
 

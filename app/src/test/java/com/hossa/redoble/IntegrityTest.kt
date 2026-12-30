@@ -59,7 +59,7 @@ class IntegrityTest {
         Backup.applyCode(ctx, code)
         assertTrue("Vuelven las esquinas del tipo", WidgetLook.custom(ctx, "band"))
         assertEquals(0.20f, WidgetLook.radiusFrac(ctx, "band"), 0.001f)
-        assertTrue("El aspecto de una copia no viaja", !Backup.shareCode(ctx).let { java.util.zip.GZIPInputStream(android.util.Base64.decode(it.removePrefix("PRISMA:"), android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE).inputStream()).readBytes().toString(Charsets.UTF_8) }.contains("@9"))
+        assertTrue("El aspecto de una copia no viaja", !Backup.shareCode(ctx).let { java.util.zip.GZIPInputStream(android.util.Base64.decode(it.removePrefix("GLASSBLOOM:"), android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE).inputStream()).readBytes().toString(Charsets.UTF_8) }.contains("@9"))
         WidgetLook.reset(ctx, "band"); WidgetLook.forget(ctx, 9)
     }
 
@@ -186,5 +186,15 @@ class IntegrityTest {
             val info = try { ctx.packageManager.getServiceInfo(ComponentName(ctx, cls), 0) } catch (e: PackageManager.NameNotFoundException) { null }
             assertTrue("Falta ${cls.simpleName} en el manifiesto", info != null)
         }
+    }
+
+    /** El cambio de nombre: los códigos y copias de Prisma siguen sirviendo, y no queda el nombre viejo a la vista. */
+    @Test fun oldNameStillImports() {
+        Prefs.setAccentIndex(ctx, 4); val code = Backup.shareCode(ctx); assertTrue(code.startsWith("GLASSBLOOM:"))
+        Prefs.setAccentIndex(ctx, 1); val old = code.replace("GLASSBLOOM:", "PRISMA:")
+        assertEquals(old, Backup.CODE.find("Usa este: $old gracias")?.value); Backup.applyCode(ctx, old); assertEquals(4, Prefs.accentIndex(ctx))
+        val full = Backup.toJson(ctx); Prefs.setAccentIndex(ctx, 1); Backup.apply(ctx, full); assertEquals(4, Prefs.accentIndex(ctx)); Prefs.setAccentIndex(ctx, 0)
+        val seen = ctx.assets.open("i18n.tsv").bufferedReader().readLines().filter { Regex("prisma", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+        assertTrue("Queda el nombre viejo: $seen", seen.isEmpty()); assertEquals("com.hossa.glassbloom", ctx.packageName); assertEquals("Glassbloom", ctx.getString(R.string.app_name))
     }
 }

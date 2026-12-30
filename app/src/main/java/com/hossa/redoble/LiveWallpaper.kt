@@ -215,7 +215,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
     }
 }
 
-/** El fondo de pantalla animado de Prisma Widgets (video real con profundidad). */
+/** El fondo de pantalla animado de Glassbloom (video real con profundidad). */
 class PrismaWallpaper : WallpaperService() {
     override fun onCreateEngine(): Engine = VideoEngine()
 

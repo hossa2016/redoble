@@ -58,7 +58,7 @@ class AgendaWidget : PrismaProvider() {
                 })
             }
             v.setEmptyView(R.id.agenda_list, R.id.agenda_empty)
-            // Tocar un evento lo abre en tu calendario; sin permiso, abre Prisma
+            // Tocar un evento lo abre en tu calendario; sin permiso, abre Glassbloom
             v.setPendingIntentTemplate(R.id.agenda_list, PendingIntent.getActivity(ctx, 330,
                 Intent(ctx, OpenEventActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

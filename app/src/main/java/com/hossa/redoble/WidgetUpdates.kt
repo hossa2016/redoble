@@ -10,7 +10,7 @@ import android.content.Context
  * Cómo se dibuja cada uno está en su clase (el Completo, en [RockWidget]).
  */
 object WidgetUpdates {
-    /** ¿Hay algún widget de Prisma puesto (el Completo o una de las piezas)? */
+    /** ¿Hay algún widget de Glassbloom puesto (el Completo o una de las piezas)? */
     fun hasWidgets(ctx: Context): Boolean =
         intArrayOf(Widgets.FULL, Widgets.CLOCK, Widgets.APPS, Widgets.PLAYER).any { Widgets.has(ctx, it) } ||
             listOf(MiniWidget::class.java, WeekWidget::class.java, SmartWidget::class.java, AgendaWidget::class.java).any {

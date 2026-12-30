@@ -13,7 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * Pantalla de rescate: si Prisma se cerró o se trabó la última vez, al abrir se muestra
+ * Pantalla de rescate: si Glassbloom se cerró o se trabó la última vez, al abrir se muestra
  * esta pantalla sencilla (sin vista previa ni widgets) con el informe para compartirlo.
  */
 object Rescue {
@@ -49,7 +49,7 @@ object Rescue {
                     }
                 } catch (e: Throwable) { null } else null
                 appendNote(ctx, "=== ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(r.timestamp))}" +
-                    " · $kind · Prisma ${BuildConfig.VERSION_NAME} · ${r.description ?: ""}\n" + (trace ?: "") + "\n")
+                    " · $kind · Glassbloom ${BuildConfig.VERSION_NAME} · ${r.description ?: ""}\n" + (trace ?: "") + "\n")
             }
             sp.edit().putLong("seen", newest).apply()
         } catch (e: Throwable) { }
@@ -77,8 +77,8 @@ object Rescue {
         }
         fun text(s: String, size: Float, c: Int, face: android.graphics.Typeface? = ui?.cond) = TextView(a).apply {
             text = s; textSize = size; setTextColor(c); setPadding(0, 0, 0, dp(14)); face?.let { typeface = it } }
-        col.addView(text(I18n.tr(a, "Prisma se cerró la última vez"), 30f, head, ui?.anton))
-        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Prisma en Inicio."), 17f, muted))
+        col.addView(text(I18n.tr(a, "Glassbloom se cerró la última vez"), 30f, head, ui?.anton))
+        col.addView(text(I18n.tr(a, "Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Glassbloom en Inicio."), 17f, muted))
         fun button(label: String, primary: Boolean, click: () -> Unit) = Button(a).apply {
             text = I18n.tr(a, label); isAllCaps = false; textSize = 17f
             ui?.condSemi?.let { typeface = it }

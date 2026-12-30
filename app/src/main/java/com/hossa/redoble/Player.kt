@@ -35,10 +35,10 @@ object Player {
     /** App de música preferida por defecto (si está instalada). */
     const val DEFAULT_MUSIC_APP = NowPlaying.DEFAULT_MUSIC_APP
 
-    const val ACTION_PLAY_PAUSE = "com.hossa.redoble.PLAYER_PLAY_PAUSE"
-    const val ACTION_NEXT = "com.hossa.redoble.PLAYER_NEXT"
-    const val ACTION_PREV = "com.hossa.redoble.PLAYER_PREV"
-    const val ACTION_CLOSE = "com.hossa.redoble.PLAYER_CLOSE"
+    const val ACTION_PLAY_PAUSE = "com.hossa.glassbloom.PLAYER_PLAY_PAUSE"
+    const val ACTION_NEXT = "com.hossa.glassbloom.PLAYER_NEXT"
+    const val ACTION_PREV = "com.hossa.glassbloom.PLAYER_PREV"
+    const val ACTION_CLOSE = "com.hossa.glassbloom.PLAYER_CLOSE"
 
     private fun key(c: MediaController): String =
         c.packageName + "|" + (c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "")

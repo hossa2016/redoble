@@ -46,7 +46,7 @@ internal fun MainActivity.showReliable() {
         }
     } catch (e: Exception) { ErrorLog.quiet(e, "Reliable:47") }
     line(bat, if (bat) "Batería: sin restricciones" else "Batería: con restricciones (puede congelarse)")
-    box.addView(ui.note("En Xiaomi también activa «Inicio automático». Si el widget se queda en otra hora, Prisma lo repara solo cada media hora.", sp = 14f),
+    box.addView(ui.note("En Xiaomi también activa «Inicio automático». Si el widget se queda en otra hora, Glassbloom lo repara solo cada media hora.", sp = 14f),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
     ui.sheet("Modo confiable", null, content = box, actions = listOfNotNull(
         ("Batería sin restricciones" to {

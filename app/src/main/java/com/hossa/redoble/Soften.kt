@@ -3,7 +3,7 @@ package com.hossa.redoble
 import android.content.Context
 
 /**
- * «Suavizar el fondo»: el fondo animado de Prisma se ve suave en el inicio, para que los widgets y los
+ * «Suavizar el fondo»: el fondo animado de Glassbloom se ve suave en el inicio, para que los widgets y los
  * íconos se lean mejor. En la pantalla de bloqueo sigue nítido. Apagado de fábrica.
  */
 object Soften {
@@ -20,7 +20,7 @@ object Soften {
     fun listen(l: () -> Unit) { listeners += l }
     fun unlisten(l: () -> Unit) { listeners -= l }
 
-    /** ¿El fondo animado de Prisma es el que está puesto en el inicio? */
+    /** ¿El fondo animado de Glassbloom es el que está puesto en el inicio? */
     fun wallpaperIsOurs(ctx: Context) = try {
         android.app.WallpaperManager.getInstance(ctx).wallpaperInfo?.component?.className == PrismaWallpaper::class.java.name
     } catch (e: Exception) { false }
@@ -36,6 +36,6 @@ internal fun MainActivity.softenPlate(): android.view.View {
     })
     card.addView(ui.note("Difumina el fondo de tu inicio para que los widgets se lean mejor. La pantalla de bloqueo sigue nítida."), lp())
     if (Soften.level(this) != Soften.OFF && !Soften.wallpaperIsOurs(this))
-        card.addView(ui.note("Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondos)."), lp())
+        card.addView(ui.note("Falta poner un fondo animado de Glassbloom en la pantalla de inicio (Estilo › Fondos)."), lp())
     return card
 }

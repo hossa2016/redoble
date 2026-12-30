@@ -63,7 +63,7 @@ object Draw {
 }
 
 /**
- * Base de todos los widgets de Prisma: lo que manda el sistema (actualizar, cambio de
+ * Base de todos los widgets de Glassbloom: lo que manda el sistema (actualizar, cambio de
  * tamaño, borrar) se atiende en el hilo de dibujo, nunca en el principal.
  */
 abstract class PrismaProvider : android.appwidget.AppWidgetProvider() {

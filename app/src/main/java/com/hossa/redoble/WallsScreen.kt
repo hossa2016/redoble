@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 // Pantalla Fondos (Estilo › Fondos): igual que Temas, pero solo cambia el fondo de pantalla.
-// Arriba, los de Prisma (animados y fijos) por grupos; debajo, foto propia, colores y videos.
+// Arriba, los de Glassbloom (animados y fijos) por grupos; debajo, foto propia, colores y videos.
 
 /** Un fondo de la colección: una escena animada o una imagen fija. */
 internal class Wall(val scene: VideoScenes.Info?, val still: Stills.Still?) {
@@ -35,7 +35,7 @@ internal fun MainActivity.wallsIn(group: String): List<Wall> {
     }
 }
 
-/** El fondo que Prisma puso por última vez, si es de la colección. */
+/** El fondo que Glassbloom puso por última vez, si es de la colección. */
 private fun MainActivity.wallInUse(): String? = when (Prefs.wallStyle(this)) {
     "anim" -> Prefs.liveScene(this).takeIf { ourWallpaper() }
     "cristal" -> Prefs.stillWall(this).let { if (it.startsWith(Stills.QUIET)) it else "f_$it" }
@@ -207,7 +207,7 @@ private fun MainActivity.wallStage(w: Wall): View = FrameLayout(this).apply {
     }, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
 }
 
-/** Aplica una escena animada. Si el fondo de Prisma ya está puesto, pregunta si se queda en las mismas pantallas. */
+/** Aplica una escena animada. Si el fondo de Glassbloom ya está puesto, pregunta si se queda en las mismas pantallas. */
 internal fun MainActivity.chooseScene(s: VideoScenes.Info, done: () -> Unit) {
     val ours = try { WallpaperManager.getInstance(this).wallpaperInfo?.packageName == packageName } catch (e: Exception) { false }
     fun set(pick: Boolean) {

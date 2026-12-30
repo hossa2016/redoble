@@ -61,7 +61,7 @@ class CustomWidget : CanvasWidget() {
         /** Dónde va una hora: ancla en x y línea base (en píxeles del dibujo), tamaño, alineación, color y peso. */
         class ClockSpot(val x: Float, val base: Float, val size: Float, val ascent: Float, val align: Paint.Align, val color: Int, val bold: Boolean)
 
-        /** La hora la lleva el reloj del sistema (TextClock): avanza sola aunque Prisma no redibuje. */
+        /** La hora la lleva el reloj del sistema (TextClock): avanza sola aunque Glassbloom no redibuje. */
         private fun placeClocks(ctx: Context, v: RemoteViews, sz: Kit.Size, clocks: List<ClockSpot>) {
             v.removeAllViews(R.id.clock_layer)
             // Del lienzo (que puede ir reducido por memoria) a píxeles de la pantalla
@@ -93,7 +93,7 @@ class CustomWidget : CanvasWidget() {
                 ((sz.w - r.right) * k).toInt().coerceAtLeast(0), ((sz.h - r.bottom) * k).toInt().coerceAtLeast(0))
         }
 
-        /** Las agujas las mueve el reloj del sistema (AnalogClock): avanzan solas, sin que Prisma redibuje. */
+        /** Las agujas las mueve el reloj del sistema (AnalogClock): avanzan solas, sin que Glassbloom redibuje. */
         private fun placeHands(ctx: Context, v: RemoteViews, sz: Kit.Size, hands: List<RectF>) {
             for (r in hands) v.addView(R.id.clock_layer, RemoteViews(ctx.packageName, R.layout.custom_hands).apply { boxIn(ctx, this, R.id.hands_box, sz, r) })
             if (hands.isNotEmpty()) v.setViewVisibility(R.id.clock_layer, View.VISIBLE)
@@ -383,7 +383,7 @@ class CustomWidget : CanvasWidget() {
                         val x0 = px.coerceIn(rect.left + step * n / 2, rect.right - step * n / 2) - step * n / 2
                         val cy = py.coerceIn(rect.top + step / 2, rect.bottom - step / 2)
                         if (mine.isEmpty()) font(ctx, false, 13 * k, Color.WHITE).let { tp -> tp.textAlign = Paint.Align.CENTER
-                            c.drawText(Kit.ellipsize(tp, I18n.tr(ctx, "Elige tus apps en Prisma"), rect.width() - pad * 2), px, cy, tp) }
+                            c.drawText(Kit.ellipsize(tp, I18n.tr(ctx, "Elige tus apps en Glassbloom"), rect.width() - pad * 2), px, cy, tp) }
                         mine.forEachIndexed { i, (slot, pkg) ->
                             val r = RectF(x0 + step * i, cy - step / 2, x0 + step * (i + 1), cy + step / 2)
                             if (apps != null) apps += AppSpot(slot, pkg, r)

@@ -10,14 +10,14 @@ object VideoScenes {
         val remote get() = thumbFile != null || cat != null
     }
     val ALL = listOf(
-        // Cristal: hechos para Prisma con herramientas/fondos/cristal.py (por fórmula, sin material de terceros)
+        // Cristal: hechos para Glassbloom con herramientas/fondos/cristal.py (por fórmula, sin material de terceros)
         Info("acanalado", "Vidrio acanalado", "Luces de amanecer que se quiebran en un vidrio con estrías", "vid_acanalado"),
         Info("gotas", "Gotas de vidrio", "Gotas transparentes que flotan, se juntan y se separan", "vid_gotas"),
         Info("pliegues", "Pliegues de hielo", "Vidrio azul que se dobla despacio, como seda", "vid_pliegues"),
         Info("seda_lila", "Seda lila", "Pliegues de vidrio lila y rosa que se mueven despacio", "vid_seda_lila"),
         Info("facetas", "Cristal tallado", "Facetas de cobre y una luz que les da la vuelta", "vid_facetas"),
         Info("anillos", "Medianoche", "Aros de luz fina sobre negro, suave con la batería", "vid_anillos"),
-        // Realistas: imágenes generadas para Prisma y animadas con herramientas/fondos/ (reales.py, paisajes.py, bucle.py).
+        // Realistas: imágenes generadas para Glassbloom y animadas con herramientas/fondos/ (reales.py, paisajes.py, bucle.py).
         // Se descargan al ponerlas (ver [VideoStore.REAL])
         Info("r_fogata", "Fogata de luna", "Llamas vivas, chispas y su reflejo en el agua", "vid_real_fogata"),
         Info("r_lago", "Fogata del lago", "Fuego bajito a la orilla, con el lago al anochecer", "vid_real_lago"),

@@ -15,7 +15,7 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 
 /**
- * Prisma Plus (docs/PLAY_STORE.md §7): pago único que desbloquea las funciones premium.
+ * Glassbloom Plus (docs/PLAY_STORE.md §7): pago único que desbloquea las funciones premium.
  *
  * Por ahora el muro de pago está APAGADO ([paywallOn] = BuildConfig.PLUS_PAYWALL = false): todo
  * sigue gratis para todos. El cobro ya está integrado para encenderlo sin otra versión grande
@@ -23,7 +23,7 @@ import com.android.billingclient.api.QueryPurchasesParams
  */
 object Plus {
     /** Id del producto en Play Console (Productos › Productos integrados en la aplicación). */
-    const val PRODUCT = "prisma_plus"
+    const val PRODUCT = "glassbloom_plus"
     const val TRIAL_MS = 3 * 24 * 60 * 60 * 1000L
 
     /** Lo que desbloquea Plus. Lo demás (estilo Líquido, unos 6 widgets, «Completa tu HyperOS») es siempre gratis. */

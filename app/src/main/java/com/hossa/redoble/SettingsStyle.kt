@@ -531,14 +531,14 @@ internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
             }
             // Antes de encender: qué implica (notificación fija y permisos de Xiaomi)
             if (on && !liveOn) ui.sheet("Hora con esta letra",
-                "Para dibujar la hora cada minuto, Prisma enciende la actualización en vivo, que muestra una notificación fija. " +
+                "Para dibujar la hora cada minuto, Glassbloom enciende la actualización en vivo, que muestra una notificación fija. " +
                 "En Xiaomi conviene además dar Inicio automático.", actions = listOf("Encender" to { go() }), dismissLabel = "Cancelar")
             else go()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
         card.addView(ui.note(if (Prefs.themeClock(this) && liveOn) "Se dibuja cada minuto."
             else if (curFont != "tema") "Apagado: la hora no usa esta letra. Enciéndelo para que todo combine."
             else "Apagado: la hora usa la letra del sistema.",
-            "Prisma Widgets dibuja la hora, el día y la fecha cada minuto con esta letra (enciende la actualización en vivo). " +
+            "Glassbloom dibuja la hora, el día y la fecha cada minuto con esta letra (enciende la actualización en vivo). " +
             "Si la actualización en vivo se detiene, el widget vuelve solo al reloj del sistema, que nunca se atrasa."))
     }
     return card
@@ -549,10 +549,10 @@ internal fun MainActivity.fontSection(card: LinearLayout, own: Boolean): View {
  * del tema no se congele hay que darle Inicio automático y batería sin restricciones.
  */
 internal fun MainActivity.showKeepAliveSteps() {
-    val msg = "Para que HyperOS no cierre Prisma Widgets y la hora no se congele:\n\n" +
+    val msg = "Para que HyperOS no cierre Glassbloom y la hora no se congele:\n\n" +
         "1. Activa Inicio automático.\n" +
         "2. En Batería (Ahorro de batería) elige Sin restricciones.\n" +
-        "3. En Recientes, baja la tarjeta de Prisma Widgets para bloquearla (candado).\n\n" +
+        "3. En Recientes, baja la tarjeta de Glassbloom para bloquearla (candado).\n\n" +
         "Si HyperOS la cierra igual, el widget usa el reloj del sistema hasta que vuelvas a abrir la app."
     ui.sheet("Mantener la hora al día", msg, actions = listOf(
         "Inicio automático" to { openAutostart() },

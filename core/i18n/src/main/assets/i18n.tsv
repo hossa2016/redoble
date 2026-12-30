@@ -41,7 +41,7 @@ Alarma	Alarm	Alarme
 Algo nublado	Partly cloudy	Parcialmente nublado
 Amanecer {} · Atardecer {}	Sunrise {} · Sunset {}	Nascer do sol {} · Pôr do sol {}
 Ambas	Both	Ambas
-Android pide este permiso para mostrar la música en un widget. Prisma Widgets solo lo usa para leer la canción y los controles; no lee ni guarda tus mensajes.	Android requires this permission to show music in a widget. Prisma Widgets only uses it to read the song and controls; it never reads or stores your messages.	O Android pede esta permissão para mostrar a música em um widget. O Prisma Widgets só a usa para ler a música e os controles; não lê nem guarda suas mensagens.
+Android pide este permiso para mostrar la música en un widget. Glassbloom solo lo usa para leer la canción y los controles; no lee ni guarda tus mensajes.	Android requires this permission to show music in a widget. Glassbloom only uses it to read the song and controls; it never reads or stores your messages.	O Android pede esta permissão para mostrar a música em um widget. O Glassbloom só a usa para ler a música e os controles; não lê nem guarda suas mensagens.
 Animado	Animated	Animado
 Apagado	Off	Desligado
 Apariencia y ayuda	Appearance and help	Aparência e ajuda
@@ -72,9 +72,9 @@ Brasas	Embers	Brasas
 Brasas volando en la oscuridad	Embers flying in the dark	Brasas voando no escuro
 Brasero	Brazier	Braseiro
 Brillo	Brightness	Brilho
-Busca Prisma Widgets en la lista.	Find Prisma Widgets in the list.	Procure Prisma Widgets na lista.
-Busca Prisma Widgets y arrástralo a la pantalla.	Find Prisma Widgets and drag it to the screen.	Procure Prisma Widgets e arraste-o para a tela.
-Busca «Acceso a notificaciones» en Ajustes y activa Prisma Widgets.	Scene for “Notification access” in Settings and turn on Prisma Widgets.	Procure “Acesso a notificações” nas Configurações e ative o Prisma Widgets.
+Busca Glassbloom en la lista.	Find Glassbloom in the list.	Procure Glassbloom na lista.
+Busca Glassbloom y arrástralo a la pantalla.	Find Glassbloom and drag it to the screen.	Procure Glassbloom e arraste-o para a tela.
+Busca «Acceso a notificaciones» en Ajustes y activa Glassbloom.	Scene for “Notification access” in Settings and turn on Glassbloom.	Procure “Acesso a notificações” nas Configurações e ative o Glassbloom.
 Buscando {}…	Searching {}…	Buscando {}…
 Buscar app	Search app	Buscar app
 CABEZA DE CARTEL	HEADLINER	ATRAÇÃO PRINCIPAL
@@ -151,7 +151,7 @@ Escenario	Stage	Palco
 Escenario Vivo	Live Stage	Palco Vivo
 Escribe el nombre de tu ciudad.	Type your city's name.	Digite o nome da sua cidade.
 Escribe tu ciudad para ver el clima en el widget.	Type your city to see the weather on the widget.	Digite sua cidade para ver o clima no widget.
-Ese archivo no es una copia de Prisma	That file isn't a Prisma backup	Esse arquivo não é uma cópia do Prisma
+Ese archivo no es una copia de Glassbloom	That file isn't a Glassbloom backup	Esse arquivo não é uma cópia do Glassbloom
 Ese código no es válido	That code isn't valid	Esse código não é válido
 Esmeralda	Emerald	Esmeralda
 Estallido	Burst	Explosão
@@ -231,7 +231,7 @@ Mar	Tue	Ter
 Martes	Tuesday	Terça-feira
 Mañana	Tomorrow	Amanhã
 mañana	tomorrow	amanhã
-Mi escenario en Prisma Widgets. Para usarlo: Prisma › Más › Usar un diseño compartido, y pega este código:\n\n{}	My look in Prisma Widgets. To use it: Prisma › More › Use a shared design, and paste this code:\n\n{}	Meu visual no Prisma Widgets. Para usar: Prisma › Mais › Usar um design compartilhado, e cole este código:\n\n{}
+Mi escenario en Glassbloom. Para usarlo: Glassbloom › Más › Usar un diseño compartido, y pega este código:\n\n{}	My look in Glassbloom. To use it: Glassbloom › More › Use a shared design, and paste this code:\n\n{}	Meu visual no Glassbloom. Para usar: Glassbloom › Mais › Usar um design compartilhado, e cole este código:\n\n{}
 Mientras suena, la hora, el clima y los detalles toman el color del disco.	While music plays, the time, weather and details take the record's color.	Enquanto toca, a hora, o clima e os detalhes ganham a cor do disco.
 Mis apps	My apps	Meus apps
 Mié	Wed	Qua
@@ -281,8 +281,8 @@ PRÓXIMOS DÍAS	NEXT DAYS	PRÓXIMOS DIAS
 Pantalla al cargar	Screen while charging	Tela ao carregar
 Pantalla de bloqueo	Lock screen	Tela de bloqueio
 Pantalla de inicio	Home screen	Tela inicial
-Para que HyperOS no cierre Prisma Widgets y la hora no se congele:\n\n1. Activa Inicio automático.\n2. En Batería (Ahorro de batería) elige Sin restricciones.\n3. En Recientes, baja la tarjeta de Prisma Widgets para bloquearla (candado).\n\nSi HyperOS la cierra igual, el widget usa el reloj del sistema hasta que vuelvas a abrir la app.	So HyperOS doesn't close Prisma Widgets and the time doesn't freeze:\n\n1. Turn on Autostart.\n2. In Battery (Battery saver) choose No restrictions.\n3. In Recents, pull down the Prisma Widgets card to lock it (padlock).\n\nIf HyperOS still closes it, the widget uses the system clock until you open the app again.	Para o HyperOS não fechar o Prisma Widgets e a hora não congelar:\n\n1. Ative Início automático.\n2. Em Bateria (Economia de bateria) escolha Sem restrições.\n3. Em Recentes, puxe o cartão do Prisma Widgets para bloqueá-lo (cadeado).\n\nSe o HyperOS fechar mesmo assim, o widget usa o relógio do sistema até você abrir o app de novo.
-Para ver la canción y los botones ⏮ ⏯ ⏭ en el widget, Android pide el acceso a notificaciones. Prisma Widgets solo lo usa para leer la música que suena; no lee ni guarda tus mensajes.	To see the song and the ⏮ ⏯ ⏭ buttons on the widget, Android requires notification access. Prisma Widgets only uses it to read the music that's playing; it never reads or stores your messages.	Para ver a música e os botões ⏮ ⏯ ⏭ no widget, o Android pede acesso a notificações. O Prisma Widgets só o usa para ler a música que está tocando; não lê nem guarda suas mensagens.
+Para que HyperOS no cierre Glassbloom y la hora no se congele:\n\n1. Activa Inicio automático.\n2. En Batería (Ahorro de batería) elige Sin restricciones.\n3. En Recientes, baja la tarjeta de Glassbloom para bloquearla (candado).\n\nSi HyperOS la cierra igual, el widget usa el reloj del sistema hasta que vuelvas a abrir la app.	So HyperOS doesn't close Glassbloom and the time doesn't freeze:\n\n1. Turn on Autostart.\n2. In Battery (Battery saver) choose No restrictions.\n3. In Recents, pull down the Glassbloom card to lock it (padlock).\n\nIf HyperOS still closes it, the widget uses the system clock until you open the app again.	Para o HyperOS não fechar o Glassbloom e a hora não congelar:\n\n1. Ative Início automático.\n2. Em Bateria (Economia de bateria) escolha Sem restrições.\n3. Em Recentes, puxe o cartão do Glassbloom para bloqueá-lo (cadeado).\n\nSe o HyperOS fechar mesmo assim, o widget usa o relógio do sistema até você abrir o app de novo.
+Para ver la canción y los botones ⏮ ⏯ ⏭ en el widget, Android pide el acceso a notificaciones. Glassbloom solo lo usa para leer la música que suena; no lee ni guarda tus mensajes.	To see the song and the ⏮ ⏯ ⏭ buttons on the widget, Android requires notification access. Glassbloom only uses it to read the music that's playing; it never reads or stores your messages.	Para ver a música e os botões ⏮ ⏯ ⏭ no widget, o Android pede acesso a notificações. O Glassbloom só o usa para ler a música que está tocando; não lê nem guarda suas mensagens.
 Partículas doradas que suben sobre negro	Golden particles rising over black	Partículas douradas subindo sobre o preto
 Paso {} de {}	Step {} of {}	Passo {} de {}
 Pausa la música después de un rato, para dormir.	Pauses the music after a while, for sleeping.	Pausa a música depois de um tempo, para dormir.
@@ -302,7 +302,7 @@ Ponlo en tu pantalla de inicio y estíralo para que ocupe el ancho y casi todo e
 Por ejemplo: Inicio, Trabajo, Música	For example: Home, Work, Music	Por exemplo: Início, Trabalho, Música
 Posición	Position	Posição
 Primero elige una foto	Choose a photo first	Escolha uma foto primeiro
-Prisma guardó en tu teléfono el detalle de algunos cierres. No incluye datos personales. ¿Quieres compartirlo?	Prisma saved details of some crashes on your phone. It includes no personal data. Do you want to share it?	O Prisma salvou no celular os detalhes de alguns fechamentos. Não inclui dados pessoais. Quer compartilhar?
+Glassbloom guardó en tu teléfono el detalle de algunos cierres. No incluye datos personales. ¿Quieres compartirlo?	Glassbloom saved details of some crashes on your phone. It includes no personal data. Do you want to share it?	O Glassbloom salvou no celular os detalhes de alguns fechamentos. Não inclui dados pessoais. Quer compartilhar?
 Probar agregarlo	Try adding it	Tentar adicionar
 Pronóstico de mañana	Tomorrow's forecast	Previsão de amanhã
 Próxima alarma	Next alarm	Próximo alarme
@@ -459,8 +459,8 @@ Taller de Afiches · letra del widget	Poster Workshop · widget font	Oficina de 
 {} MINUTOS EN ESCENA	{} MINUTES ON STAGE	{} MINUTOS NO PALCO
 Primero da el acceso a notificaciones (arriba, en esta sección)	First grant notification access (above, in this section)	Primeiro dê o acesso a notificações (acima, nesta seção)
 Es un protector de pantalla: aparece cuando el teléfono está cargando y se apaga la pantalla (o al ponerlo en su base). Muestra tu widget Hora y clima y, si suena música, el reproductor con sus botones. Usa poco brillo y se mueve un poco cada minuto para no marcar la pantalla. La pantalla siempre activa de HyperOS no permite widgets de otras apps; esto es lo más parecido.	It's a screen saver: it appears when the phone is charging and the screen turns off (or when docked). It shows your Time & weather widget and, if music is playing, the player with its buttons. It uses low brightness and shifts a little every minute so the screen doesn't burn in. HyperOS always-on display doesn't allow other apps' widgets; this is the closest thing.	É um protetor de tela: aparece quando o celular está carregando e a tela apaga (ou na base). Mostra seu widget Hora e clima e, se tocar música, o player com seus botões. Usa pouco brilho e se move um pouco a cada minuto para não marcar a tela. A tela sempre ativa do HyperOS não permite widgets de outros apps; isto é o mais parecido.
-1. Mantén presionado un espacio vacío de la pantalla de inicio.\n2. Toca Widgets.\n3. Busca Prisma Widgets.\n4. Arrástralo a la pantalla y estíralo a lo ancho.	1. Long-press an empty spot on the home screen.\n2. Tap Widgets.\n3. Find Prisma Widgets.\n4. Drag it to the screen and stretch it to full width.	1. Mantenha pressionado um espaço vazio da tela inicial.\n2. Toque em Widgets.\n3. Procure Prisma Widgets.\n4. Arraste para a tela e estique na largura.
-Tu teléfono no abrió el ajuste directamente. Búscalo así:\n\n1. Abre Ajustes y busca «Protector de pantalla» (o «Salvapantallas»).\n2. Elige Prisma Widgets.\n3. En «Cuándo empezar», elige «Mientras se carga».\n\nSi tu versión de HyperOS no tiene esa opción, el teléfono no admite protectores de pantalla.	Your phone didn't open the setting directly. Find it like this:\n\n1. Open Settings and search for “Screen saver”.\n2. Choose Prisma Widgets.\n3. In “When to start”, choose “While charging”.\n\nIf your HyperOS version doesn't have that option, the phone doesn't support screen savers.	Seu celular não abriu o ajuste direto. Procure assim:\n\n1. Abra Configurações e procure “Protetor de tela”.\n2. Escolha Prisma Widgets.\n3. Em “Quando iniciar”, escolha “Enquanto carrega”.\n\nSe sua versão do HyperOS não tiver essa opção, o celular não aceita protetores de tela.
+1. Mantén presionado un espacio vacío de la pantalla de inicio.\n2. Toca Widgets.\n3. Busca Glassbloom.\n4. Arrástralo a la pantalla y estíralo a lo ancho.	1. Long-press an empty spot on the home screen.\n2. Tap Widgets.\n3. Find Glassbloom.\n4. Drag it to the screen and stretch it to full width.	1. Mantenha pressionado um espaço vazio da tela inicial.\n2. Toque em Widgets.\n3. Procure Glassbloom.\n4. Arraste para a tela e estique na largura.
+Tu teléfono no abrió el ajuste directamente. Búscalo así:\n\n1. Abre Ajustes y busca «Protector de pantalla» (o «Salvapantallas»).\n2. Elige Glassbloom.\n3. En «Cuándo empezar», elige «Mientras se carga».\n\nSi tu versión de HyperOS no tiene esa opción, el teléfono no admite protectores de pantalla.	Your phone didn't open the setting directly. Find it like this:\n\n1. Open Settings and search for “Screen saver”.\n2. Choose Glassbloom.\n3. In “When to start”, choose “While charging”.\n\nIf your HyperOS version doesn't have that option, the phone doesn't support screen savers.	Seu celular não abriu o ajuste direto. Procure assim:\n\n1. Abra Configurações e procure “Protetor de tela”.\n2. Escolha Glassbloom.\n3. Em “Quando iniciar”, escolha “Enquanto carrega”.\n\nSe sua versão do HyperOS não tiver essa opção, o celular não aceita protetores de tela.
 Cartel · Alarma	Poster · Alarm	Pôster · Alarme
 Cartel · Alarma · Agenda	Poster · Alarm · Calendar	Pôster · Alarme · Agenda
 Alarma · Agenda	Alarm · Calendar	Alarme · Agenda
@@ -592,7 +592,7 @@ Widget al día · hace {} min	Widget up to date · {} min ago	Widget em dia · h
 Widget redibujado ahora mismo	Widget redrawn just now	Widget redesenhado agora
 Batería: sin restricciones	Battery: unrestricted	Bateria: sem restrições
 Batería: con restricciones (puede congelarse)	Battery: restricted (it may freeze)	Bateria: com restrições (pode congelar)
-En Xiaomi también activa «Inicio automático». Si el widget se queda en otra hora, Prisma lo repara solo cada media hora.	On Xiaomi also turn on “Autostart”. If the widget gets stuck, Prisma fixes it by itself every half hour.	No Xiaomi ative também “Início automático”. Se o widget travar, o Prisma o conserta sozinho a cada meia hora.
+En Xiaomi también activa «Inicio automático». Si el widget se queda en otra hora, Glassbloom lo repara solo cada media hora.	On Xiaomi also turn on “Autostart”. If the widget gets stuck, Glassbloom fixes it by itself every half hour.	No Xiaomi ative também “Início automático”. Se o widget travar, o Glassbloom o conserta sozinho a cada meia hora.
 Modo confiable	Reliable mode	Modo confiável
 Batería sin restricciones	No restrictions	Bateria sem restrições
 Inicio automático y pasos	Autostart and steps	Início automático e passos
@@ -655,7 +655,7 @@ Desliza para moverlo	Slide to move it	Deslize para mover
 Continuar	Continue	Continuar
 Ahora no	Not now	Agora não
 Antes de dar el permiso	Before you allow it	Antes de permitir
-Android lo llama «Acceso a notificaciones», pero Prisma Widgets solo lo usa para ver la canción que suena: título, artista, carátula y los botones ⏮ ⏯ ⏭.	Android calls it “Notification access”, but Prisma Widgets only uses it to see the song that's playing: title, artist, cover and the ⏮ ⏯ ⏭ buttons.	O Android chama de “Acesso a notificações”, mas o Prisma Widgets só usa para ver a música que toca: título, artista, capa e os botões ⏮ ⏯ ⏭.
+Android lo llama «Acceso a notificaciones», pero Glassbloom solo lo usa para ver la canción que suena: título, artista, carátula y los botones ⏮ ⏯ ⏭.	Android calls it “Notification access”, but Glassbloom only uses it to see the song that's playing: title, artist, cover and the ⏮ ⏯ ⏭ buttons.	O Android chama de “Acesso a notificações”, mas o Glassbloom só usa para ver a música que toca: título, artista, capa e os botões ⏮ ⏯ ⏭.
 No lee, no guarda y no envía tus notificaciones ni tus mensajes. Puedes quitar el permiso cuando quieras.	It doesn't read, store or send your notifications or messages. You can remove the permission any time.	Não lê, não guarda e não envia suas notificações nem mensagens. Você pode tirar a permissão quando quiser.
 Mini 1×1	Mini 1×1	Mini 1×1
 Día, fecha y batería en un cuadrito	Day, date and battery in a small square	Dia, data e bateria num quadradinho
@@ -690,7 +690,7 @@ Buscar fechas	Find dates	Buscar datas
 Buscar conciertos de {}	Find concerts by {}	Buscar shows de {}
 concierto	concert	show
 Leer QR de una imagen	Read QR from an image	Ler QR de uma imagem
-No encontré un código de Prisma en esa imagen	I couldn't find a Prisma code in that image	Não encontrei um código do Prisma nessa imagem
+No encontré un código de Glassbloom en esa imagen	I couldn't find a Glassbloom code in that image	Não encontrei um código do Glassbloom nessa imagem
 Aviso del afiche cada domingo	Poster reminder every Sunday	Aviso do pôster todo domingo
 Tu afiche de la semana está listo	Your weekly poster is ready	Seu pôster da semana está pronto
 {} min de música. Toca para verlo y compartirlo.	{} min of music. Tap to see and share it.	{} min de música. Toque para ver e compartilhar.
@@ -705,7 +705,7 @@ Todo con la letra de tu teléfono.	Everything in your phone's font.	Tudo com a f
 Clima, batería, música y apps con {}.	Weather, battery, music and apps in {}.	Clima, bateria, música e apps com {}.
 La hora y la fecha también	Time and date too	A hora e a data também
 Apagado: la hora usa la letra del sistema.	Off: the time uses the system font.	Desligado: a hora usa a fonte do sistema.
-Prisma Widgets dibuja la hora, el día y la fecha cada minuto con esta letra (enciende la actualización en vivo). Si la actualización en vivo se detiene, el widget vuelve solo al reloj del sistema, que nunca se atrasa.	Prisma Widgets draws the time, day and date every minute in this font (turns on live updates). If live updates stop, the widget goes back to the system clock, which is never late.	O Prisma Widgets desenha a hora, o dia e a data a cada minuto com esta fonte (liga a atualização ao vivo). Se a atualização ao vivo parar, o widget volta sozinho ao relógio do sistema, que nunca atrasa.
+Glassbloom dibuja la hora, el día y la fecha cada minuto con esta letra (enciende la actualización en vivo). Si la actualización en vivo se detiene, el widget vuelve solo al reloj del sistema, que nunca se atrasa.	Glassbloom draws the time, day and date every minute in this font (turns on live updates). If live updates stop, the widget goes back to the system clock, which is never late.	O Glassbloom desenha a hora, o dia e a data a cada minuto com esta fonte (liga a atualização ao vivo). Se a atualização ao vivo parar, o widget volta sozinho ao relógio do sistema, que nunca atrasa.
 La hora se ve con esta letra cuando está encendida «La hora y la fecha también» (en Estilo › Tema).	The time uses this font when “Time and date too” is on (in Style › Theme).	A hora usa esta fonte quando «A hora e a data também» está ligado (em Estilo › Tema).
 Permiso del calendario dado ✓	Calendar access granted ✓	Permissão da agenda concedida ✓
 Ninguna regla ahora	No rule right now	Nenhuma regra agora
@@ -724,8 +724,8 @@ Pon música y pisa un pedal	Play music and stomp a pedal	Toque música e pise nu
 Reproducir o pausar	Play or pause	Tocar ou pausar
 Dormir en 30 minutos	Sleep in 30 minutes	Dormir em 30 minutos
 Dormir	Sleep	Dormir
-Abrir el panel de Prisma	Open the Prisma panel	Abrir o painel do Prisma
-Panel de Prisma	Prisma panel	Painel do Prisma
+Abrir el panel de Glassbloom	Open the Glassbloom panel	Abrir o painel do Glassbloom
+Panel de Glassbloom	Glassbloom panel	Painel do Glassbloom
 Toca para abrirlo	Tap to open it	Toque para abrir
 Toca para agregarlo	Tap to add it	Toque para adicionar
 BANDA DEL DÍA	BAND OF THE DAY	BANDA DO DIA
@@ -753,8 +753,8 @@ AMANECER	SUNRISE	NASCER DO SOL
 para el amanecer	until sunrise	até o nascer do sol
 de luz · hora dorada en {}	of light · golden hour in {}	de luz · hora dourada em {}
 de luz · ¡hora dorada ahora!	of light · golden hour now!	de luz · hora dourada agora!
-Elige tu ciudad en Prisma para ver el sol	Pick your city in Prisma to see the sun	Escolha sua cidade no Prisma para ver o sol
-Elige tu ciudad en Prisma para ver el clima	Pick your city in Prisma to see the weather	Escolha sua cidade no Prisma para ver o clima
+Elige tu ciudad en Glassbloom para ver el sol	Pick your city in Glassbloom to see the sun	Escolha sua cidade no Glassbloom para ver o sol
+Elige tu ciudad en Glassbloom para ver el clima	Pick your city in Glassbloom to see the weather	Escolha sua cidade no Glassbloom para ver o clima
 {} en {}: {}°	{} in {}: {}°	{} em {}: {}°
 Madrugada fría	Cold early hours	Madrugada fria
 Madrugada fresca	Cool early hours	Madrugada fresca
@@ -789,7 +789,7 @@ Todo al día	All caught up	Tudo em dia
 Volumen	Volume	Volume
 {} más	{} more	mais {}
 {} canciones	{} songs	{} músicas
-Da a Prisma el acceso a notificaciones (el del reproductor) para verlas aquí.	Give Prisma notification access (the player one) to see them here.	Dê ao Prisma o acesso às notificações (o do player) para vê-las aqui.
+Da a Glassbloom el acceso a notificaciones (el del reproductor) para verlas aquí.	Give Glassbloom notification access (the player one) to see them here.	Dê ao Glassbloom o acesso às notificações (o do player) para vê-las aqui.
 Pisa BOOST en la Pedalera para guardar la que suena	Stomp BOOST on the Pedalboard to save the song	Pise BOOST na Pedaleira para salvar a música
 Elegir fecha y hora	Pick date and time	Escolher data e hora
 Estilo actual: {}	Current style: {}	Estilo atual: {}
@@ -799,7 +799,7 @@ Altura de la manija	Handle height	Altura da alça
 Vista previa de Profundidad	Depth preview	Prévia da Profundidade
 Abrir tema	Open theme	Abrir tema
 Compartir tema	Share theme	Compartilhar tema
-Quedó en Descargas › Prisma.	Saved in Downloads › Prisma.	Ficou em Downloads › Prisma.
+Quedó en Descargas › Glassbloom.	Saved in Downloads › Glassbloom.	Ficou em Downloads › Glassbloom.
 Tu versión de HyperOS no dejó aplicarlo directo. Ábrelo con Temas o con una app de temas MTZ.	Your HyperOS version didn't apply it directly. Open it with Themes or an MTZ theme app.	Sua versão do HyperOS não aplicou direto. Abra com Temas ou um app de temas MTZ.
 Rock garage	Garage rock	Rock de garagem
 Rock alternativo	Alternative rock	Rock alternativo
@@ -821,7 +821,7 @@ Cambiar la foto	Change photo	Trocar foto
 Poner como fondo de pantalla	Set as wallpaper	Definir como papel de parede
 Crear tema de íconos	Create icon theme	Criar tema de ícones
 Abrir el panel ahora	Open the panel now	Abrir o painel agora
-Estilo de Prisma	Prisma style	Estilo do Prisma
+Estilo de Glassbloom	Glassbloom style	Estilo do Glassbloom
 {} de {} en pantalla	{} of {} on screen	{} de {} na tela
 Tinte	Tint	Tom
 experimental	experimental	experimental
@@ -841,7 +841,7 @@ Dibujando los íconos…	Drawing the icons…	Desenhando os ícones…
 Abriendo Temas de Xiaomi…	Opening Xiaomi Themes…	Abrindo Temas da Xiaomi…
 Botón agregado	Button added	Botão adicionado
 Tu Xiaomi no dejó ponerlo	Your Xiaomi didn't allow it	Seu Xiaomi não permitiu
-Abrir permisos de Prisma	Open Prisma permissions	Abrir permissões do Prisma
+Abrir permisos de Glassbloom	Open Glassbloom permissions	Abrir permissões do Glassbloom
 # ---- 19.0: navegación nueva y auditoría UX
 Inicio	Home	Início
 Ajustes	Settings	Ajustes
@@ -853,7 +853,7 @@ Todo listo	All set	Tudo pronto
 {} por revisar	{} to check	{} para revisar
 Permisos y diagnóstico al día	Permissions and diagnostics up to date	Permissões e diagnóstico em dia
 Permisos, batería y {}	Permissions, battery and {}	Permissões, bateria e {}
-Permisos y ajustes del teléfono que usa Prisma. Nada sale de tu teléfono.	Phone permissions and settings Prisma uses. Nothing leaves your phone.	Permissões e ajustes do celular que o Prisma usa. Nada sai do seu celular.
+Permisos y ajustes del teléfono que usa Glassbloom. Nada sale de tu teléfono.	Phone permissions and settings Glassbloom uses. Nothing leaves your phone.	Permissões e ajustes do celular que o Glassbloom usa. Nada sai do seu celular.
 Lo usa: {}	Used by: {}	Usado por: {}
 Falta	Missing	Falta
 Opcional	Optional	Opcional
@@ -878,7 +878,7 @@ Activar	Turn on	Ativar
 Escribir ciudad	Type city	Escrever cidade
 Ver todos	See all	Ver todos
 Todavía no tienes widgets en tu pantalla.	You don't have widgets on your screen yet.	Você ainda não tem widgets na tela.
-Para agregar desde aquí, Prisma necesita un permiso de {}	To add from here, Prisma needs a {} permission	Para adicionar daqui, o Prisma precisa de uma permissão da {}
+Para agregar desde aquí, Glassbloom necesita un permiso de {}	To add from here, Glassbloom needs a {} permission	Para adicionar daqui, o Glassbloom precisa de uma permissão da {}
 Dar el permiso	Grant permission	Dar a permissão
 Esperando a tu pantalla de inicio…	Waiting for your home screen…	Esperando sua tela inicial…
 ¡Listo! {} está en tu pantalla	Done! {} is on your screen	Pronto! {} está na sua tela
@@ -912,7 +912,7 @@ Copias, ayuda y más	Backups, help and more	Cópias, ajuda e mais
 Copias, guía y privacidad	Backups, guide and privacy	Cópias, guia e privacidade
 Actualización en vivo y Modo confiable	Minute-by-minute updates and Reliable mode	Atualização a cada minuto e Modo confiável
 Laboratorio	Lab	Laboratório
-Panel de Prisma y tema de íconos	Prisma panel and icon theme	Painel do Prisma e tema de ícones
+Panel de Glassbloom y tema de íconos	Glassbloom panel and icon theme	Painel do Glassbloom e tema de ícones
 Funciones en prueba: pueden fallar en algunos teléfonos. Puedes apagarlas cuando quieras.	Features in testing: they may fail on some phones. You can turn them off anytime.	Funções em teste: podem falhar em alguns celulares. Você pode desligá-las quando quiser.
 Tema de íconos para todo el teléfono	Icon theme for the whole phone	Tema de ícones para o celular todo
 Contar cómo te fue	Tell us how it went	Contar como foi
@@ -982,27 +982,27 @@ En Música	In Music	Em Música
 seleccionado	selected	selecionado
 elegido	selected	escolhido
 Intentar igual	Try anyway	Tentar mesmo assim
-Prisma se cerró la última vez	Prisma closed unexpectedly last time	O Prisma fechou da última vez
+Glassbloom se cerró la última vez	Glassbloom closed unexpectedly last time	O Glassbloom fechou da última vez
 Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló.	Sorry. Share the report so we can fix it: it has no personal data, only where it failed.	Desculpe. Compartilhe o relatório para podermos corrigir: não tem dados pessoais, só onde falhou.
 Compartir el informe	Share the report	Compartilhar o relatório
-Abrir Prisma en Inicio	Open Prisma on Home	Abrir o Prisma no Início
+Abrir Glassbloom en Inicio	Open Glassbloom on Home	Abrir o Glassbloom no Início
 Abrir como estaba	Open as it was	Abrir como estava
 Para quitarlo: mantenlo presionado en tu inicio › Quitar. Sus botones controlan la música o el temporizador.	To remove it: long-press it on your home screen › Remove. Its buttons control the music or the timer.	Para remover: mantenha pressionado na tela inicial › Remover. Os botões controlam a música ou o timer.
 Después, estíralo a lo ancho y casi todo el alto. Tocar su hora abre sus ajustes.	Then stretch it to full width and almost full height. Tapping its time opens its settings.	Depois, estique na largura e quase toda a altura. Tocar na hora abre os ajustes.
 Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha.	To remove it: long-press it on your home screen › Remove. Tapping it opens this page.	Para remover: mantenha pressionado na tela inicial › Remover. Tocar nele abre esta ficha.
 # ---- 19.2: reauditoría
-Para que Prisma ponga el widget en tu inicio, HyperOS pide un permiso aparte.\n\n1. Toca «Abrir permisos».\n2. Entra a «Otros permisos».\n3. Activa «Accesos directos en la pantalla de inicio».\n\nAl volver, Prisma lo agrega solo.	For Prisma to put the widget on your home screen, HyperOS asks for a separate permission.\n\n1. Tap “Open permissions”.\n2. Go to “Other permissions”.\n3. Turn on “Home screen shortcuts”.\n\nWhen you come back, Prisma adds it by itself.	Para o Prisma colocar o widget na sua tela inicial, o HyperOS pede uma permissão à parte.\n\n1. Toque em «Abrir permissões».\n2. Entre em «Outras permissões».\n3. Ative «Atalhos na tela inicial».\n\nAo voltar, o Prisma adiciona sozinho.
-1. Mantén presionado un espacio vacío de la pantalla de inicio.\n2. Toca Widgets.\n3. Baja hasta «Prisma Widgets» (en Xiaomi está al final, en «Apps con widgets»).\n4. Elige «{}» y arrástralo.	1. Long-press an empty spot on your home screen.\n2. Tap Widgets.\n3. Scroll to “Prisma Widgets” (on Xiaomi it's at the end, under “Apps with widgets”).\n4. Pick “{}” and drag it.	1. Mantenha pressionado um espaço vazio da tela inicial.\n2. Toque em Widgets.\n3. Desça até «Prisma Widgets» (na Xiaomi fica no final, em «Apps com widgets»).\n4. Escolha «{}» e arraste.
+Para que Glassbloom ponga el widget en tu inicio, HyperOS pide un permiso aparte.\n\n1. Toca «Abrir permisos».\n2. Entra a «Otros permisos».\n3. Activa «Accesos directos en la pantalla de inicio».\n\nAl volver, Glassbloom lo agrega solo.	For Glassbloom to put the widget on your home screen, HyperOS asks for a separate permission.\n\n1. Tap “Open permissions”.\n2. Go to “Other permissions”.\n3. Turn on “Home screen shortcuts”.\n\nWhen you come back, Glassbloom adds it by itself.	Para o Glassbloom colocar o widget na sua tela inicial, o HyperOS pede uma permissão à parte.\n\n1. Toque em «Abrir permissões».\n2. Entre em «Outras permissões».\n3. Ative «Atalhos na tela inicial».\n\nAo voltar, o Glassbloom adiciona sozinho.
+1. Mantén presionado un espacio vacío de la pantalla de inicio.\n2. Toca Widgets.\n3. Baja hasta «Glassbloom» (en Xiaomi está al final, en «Apps con widgets»).\n4. Elige «{}» y arrástralo.	1. Long-press an empty spot on your home screen.\n2. Tap Widgets.\n3. Scroll to “Glassbloom” (on Xiaomi it's at the end, under “Apps with widgets”).\n4. Pick “{}” and drag it.	1. Mantenha pressionado um espaço vazio da tela inicial.\n2. Toque em Widgets.\n3. Desça até «Glassbloom» (na Xiaomi fica no final, em «Apps com widgets»).\n4. Escolha «{}» e arraste.
 Agregar widgets desde la app	Add widgets from the app	Adicionar widgets pelo app
 Permiso de Xiaomi «Accesos directos en la pantalla de inicio».	Xiaomi permission “Home screen shortcuts”.	Permissão da Xiaomi «Atalhos na tela inicial».
 «Accesos directos en la pantalla de inicio», en Otros permisos.	“Home screen shortcuts”, under Other permissions.	«Atalhos na tela inicial», em Outras permissões.
-En {} primero se da un permiso: Prisma te lleva y lo agrega solo al volver.	On {} you first grant a permission: Prisma takes you there and adds it when you come back.	Na {} primeiro se dá uma permissão: o Prisma leva você e adiciona sozinho ao voltar.
-Sin widget, Prisma no se ve en tu inicio.	Without a widget, Prisma doesn't show on your home screen.	Sem widget, o Prisma não aparece na tela inicial.
+En {} primero se da un permiso: Glassbloom te lleva y lo agrega solo al volver.	On {} you first grant a permission: Glassbloom takes you there and adds it when you come back.	Na {} primeiro se dá uma permissão: o Glassbloom leva você e adiciona sozinho ao voltar.
+Sin widget, Glassbloom no se ve en tu inicio.	Without a widget, Glassbloom doesn't show on your home screen.	Sem widget, o Glassbloom não aparece na tela inicial.
 El Completo junta hora, clima, música y apps. Hay 14 más para elegir después.	Full brings time, weather, music and apps together. There are 14 more to pick later.	O Completo junta hora, clima, música e apps. Há mais 14 para escolher depois.
 Siete estilos, cada uno con sus colores y letras. Lo cambias cuando quieras.	Seven styles, each with its own colors and fonts. Change it anytime.	Sete estilos, cada um com suas cores e fontes. Mude quando quiser.
 Para el clima, el sol y la frase del día. Puedes saltarlo.	For the weather, the sun and the phrase of the day. You can skip it.	Para o clima, o sol e a frase do dia. Você pode pular.
-Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes.	To show the song and its buttons in your widgets. Prisma doesn't read or keep your messages.	Para ver a música e seus botões nos widgets. O Prisma não lê nem guarda suas mensagens.
-Para ver la canción y los botones en tus widgets. Prisma no lee tus mensajes.	To show the song and buttons in your widgets. Prisma doesn't read your messages.	Para ver a música e os botões nos widgets. O Prisma não lê suas mensagens.
+Para ver la canción y sus botones en tus widgets. Glassbloom no lee ni guarda tus mensajes.	To show the song and its buttons in your widgets. Glassbloom doesn't read or keep your messages.	Para ver a música e seus botões nos widgets. O Glassbloom não lê nem guarda suas mensagens.
+Para ver la canción y los botones en tus widgets. Glassbloom no lee tus mensajes.	To show the song and buttons in your widgets. Glassbloom doesn't read your messages.	Para ver a música e os botões nos widgets. O Glassbloom não lê suas mensagens.
 Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras.	This is what's set. Adjust the rest in the app anytime.	Isto é o que ficou. O resto você ajusta no app quando quiser.
 Este estilo trae su propio color. Enciende el interruptor para cambiarlo.	This style has its own color. Turn on the switch to change it.	Este estilo tem cor própria. Ligue o interruptor para mudar.
 Este estilo usa el color que elijas abajo.	This style uses the color you pick below.	Este estilo usa a cor que você escolher abaixo.
@@ -1016,9 +1016,9 @@ Ver widgets	See widgets	Ver widgets
 Volver a empezar	Start over	Começar de novo
 Seguir donde estaba	Continue where I was	Continuar de onde estava
 Ver detalles	See details	Ver detalhes
-Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Prisma en Inicio.	Sorry. Share the report so we can fix it: it has no personal data, only where it failed. “Start over” opens Prisma on Home.	Desculpe. Compartilhe o relatório para podermos corrigir: não tem dados pessoais, só onde falhou. «Começar de novo» abre o Prisma no Início.
+Perdón. Comparte el informe para que lo podamos corregir: no tiene datos personales, solo dónde falló. «Volver a empezar» abre Glassbloom en Inicio.	Sorry. Share the report so we can fix it: it has no personal data, only where it failed. “Start over” opens Glassbloom on Home.	Desculpe. Compartilhe o relatório para podermos corrigir: não tem dados pessoais, só onde falhou. «Começar de novo» abre o Glassbloom no Início.
 Pégalo en Ajustes › Copias, ayuda y más › Usar un diseño compartido	Paste it in Settings › Backups, help and more › Use a shared design	Cole em Ajustes › Cópias, ajuda e mais › Usar um design compartilhado
-Mi escenario en Prisma Widgets. Para usarlo: Prisma › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}	My look in Prisma Widgets. To use it: Prisma › Settings › Backups, help and more › Use a shared design, and paste this code:\n\n{}	Meu visual no Prisma Widgets. Para usar: Prisma › Ajustes › Cópias, ajuda e mais › Usar um design compartilhado, e cole este código:\n\n{}
+Mi escenario en Glassbloom. Para usarlo: Glassbloom › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}	My look in Glassbloom. To use it: Glassbloom › Settings › Backups, help and more › Use a shared design, and paste this code:\n\n{}	Meu visual no Glassbloom. Para usar: Glassbloom › Ajustes › Cópias, ajuda e mais › Usar um design compartilhado, e cole este código:\n\n{}
 Para usar este grupo en una copia del widget Apps: Widgets › Apps › «Widgets de Apps» › toca una.	To use this group in an Apps widget copy: Widgets › Apps › “Apps widgets” › tap one.	Para usar este grupo numa cópia do widget Apps: Widgets › Apps › «Widgets de Apps» › toque em uma.
 Cumpleaños y aniversarios	Birthdays and anniversaries	Aniversários e datas
 pestaña	tab	aba
@@ -1035,9 +1035,9 @@ No se pudo recortar el sujeto de esta foto: la hora va encima. Prueba otra foto 
 {} no se pudieron bajar: revisa tu internet.	{} couldn't be downloaded: check your internet.	{} não puderam ser baixados: verifique sua internet.
 Crear con el estilo {}	Create with the {} style	Criar com o estilo {}
 Con la app Temas de Xiaomi	With Xiaomi's Themes app	Com o app Temas da Xiaomi
-Descargas › Prisma	Downloads › Prisma	Downloads › Prisma
-Descargas › Prisma › {}	Downloads › Prisma › {}	Downloads › Prisma › {}
-Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.	If nothing works, the icon styles still show in your Prisma widgets.	Se nada funcionar, os estilos de ícones continuam nos seus widgets do Prisma.
+Descargas › Glassbloom	Downloads › Glassbloom	Downloads › Glassbloom
+Descargas › Glassbloom › {}	Downloads › Glassbloom › {}	Downloads › Glassbloom › {}
+Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Glassbloom.	If nothing works, the icon styles still show in your Glassbloom widgets.	Se nada funcionar, os estilos de ícones continuam nos seus widgets do Glassbloom.
 Un tema de íconos de Xiaomi con el estilo de arriba. Puede no funcionar en todas las versiones de HyperOS.	A Xiaomi icon theme with the style above. It may not work on every HyperOS version.	Um tema de ícones da Xiaomi com o estilo de cima. Pode não funcionar em todas as versões do HyperOS.
 Quitar el show escrito	Remove the typed show	Remover o show escrito
 La cuenta regresiva del widget Cartel.	The countdown of the Poster widget.	A contagem regressiva do widget Cartaz.
@@ -1104,7 +1104,7 @@ Ver: {}	Show: {}	Ver: {}
 ¿Cuál widget ver?	Which widget to show?	Qual widget ver?
 Comparte	Share	Compartilhe
 Conciertos	Concerts	Shows
-Al volver, Prisma lo agrega solo.	When you come back, Prisma adds it by itself.	Ao voltar, o Prisma adiciona sozinho.
+Al volver, Glassbloom lo agrega solo.	When you come back, Glassbloom adds it by itself.	Ao voltar, o Glassbloom adiciona sozinho.
 Elige la fecha	Pick the date	Escolha a data
 Elige la hora	Pick the time	Escolha a hora
 Hora, clima, música y apps, todo junto.	Time, weather, music and apps, all together.	Hora, clima, música e apps, tudo junto.
@@ -1135,7 +1135,7 @@ Agenda, Pila, Cartel, Completo	Calendar, Stack, Poster, Full	Agenda, Pilha, Cart
 Para la actualización en vivo y el aviso del domingo.	For live updates and the Sunday notice.	Para a atualização ao vivo e o aviso de domingo.
 Para la batería de tus audífonos.	For your earbuds' battery.	Para a bateria dos seus fones.
 Titular, panel	Headline, panel	Manchete, painel
-Para el Panel de Prisma (Laboratorio).	For the Prisma Panel (Lab).	Para o Painel do Prisma (Laboratório).
+Para el Panel de Glassbloom (Laboratorio).	For the Glassbloom Panel (Lab).	Para o Painel do Glassbloom (Laboratório).
 Tu propio clip como fondo animado	Your own clip as animated wallpaper	Seu próprio clipe como fundo animado
 Temas no lo abrió: mira «Cómo importarlo»	Themes didn't open it: see “How to import it”	O Temas não abriu: veja «Como importar»
 Sin ciudad (puedes ponerla en Widgets › Tus datos)	No city (you can add it in Widgets › Your data)	Sem cidade (você pode colocar em Widgets › Seus dados)
@@ -1153,11 +1153,11 @@ Canciones guardadas	Saved songs	Músicas salvas
 Compartir la lista	Share the list	Compartilhar a lista
 Borrar la lista	Delete the list	Apagar a lista
 La hora detrás de la persona o el objeto de tu foto.	The time behind the person or object in your photo.	A hora atrás da pessoa ou do objeto da sua foto.
-Prisma en tu panel de accesos rápidos.	Prisma in your quick settings panel.	O Prisma no seu painel de acesso rápido.
+Glassbloom en tu panel de accesos rápidos.	Glassbloom in your quick settings panel.	O Glassbloom no seu painel de acesso rápido.
 Falta un permiso: «Mostrar sobre otras apps».	A permission is missing: “Display over other apps”.	Falta uma permissão: «Mostrar sobre outros apps».
-Activa «Mostrar sobre otras apps» para Prisma	Turn on “Display over other apps” for Prisma	Ative «Mostrar sobre outros apps» para o Prisma
+Activa «Mostrar sobre otras apps» para Glassbloom	Turn on “Display over other apps” for Glassbloom	Ative «Mostrar sobre outros apps» para o Glassbloom
 Y el widget Banda del día	And the Band of the day widget	E o widget Banda do dia
-Para agregar desde aquí, {} pide un permiso: Prisma te lleva.	To add from here, {} asks for a permission: Prisma takes you there.	Para adicionar daqui, a {} pede uma permissão: o Prisma leva você.
+Para agregar desde aquí, {} pide un permiso: Glassbloom te lleva.	To add from here, {} asks for a permission: Glassbloom takes you there.	Para adicionar daqui, a {} pede uma permissão: o Glassbloom leva você.
 Batería al instante (con una notificación fija).	Instant battery (with a pinned notification).	Bateria na hora (com uma notificação fixa).
 Siete estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado.	Seven styles, each with its colors and fonts. You see the result under the preview.	Sete estilos, cada um com suas cores e fontes. Embaixo da prévia você vê o resultado.
 Ese botón ya está	That button is already there	Esse botão já está lá
@@ -1165,14 +1165,14 @@ No se agregó	It wasn't added	Não foi adicionado
 Agrégalo desde Editar en el centro de control	Add it from Edit in the control center	Adicione pelo Editar na central de controle
 Ver la vista previa	Show the preview	Ver a prévia
 Escribe tu próximo concierto, viaje o fecha especial. Si activas la agenda, también usa eventos que digan «concierto», «festival», «show», «toque» o «tour». Se muestra el más cercano.	Type your next concert, trip or special date. If you turn on the calendar, it also uses events that say “concert”, “festival”, “show”, “gig” or “tour”. The nearest one is shown.	Escreva seu próximo show, viagem ou data especial. Se ativar a agenda, também usa eventos que digam «show», «festival», «concerto», «toque» ou «turnê». Mostra o mais próximo.
-Elige una foto con un sujeto claro (una persona, una montaña, una guitarra). Prisma lo recorta en tu teléfono, sin subir nada, y pone la hora entre el fondo y el sujeto. Es un fondo de pantalla propio: se redibuja una vez por minuto solo mientras lo ves. La primera vez, Google Play puede tardar un minuto en bajar el recorte.	Pick a photo with a clear subject (a person, a mountain, a guitar). Prisma cuts it out on your phone, without uploading anything, and puts the time between the background and the subject. It's its own wallpaper: it redraws once a minute only while you see it. The first time, Google Play may take a minute to download the cutout.	Escolha uma foto com um sujeito claro (uma pessoa, uma montanha, uma guitarra). O Prisma recorta no seu celular, sem enviar nada, e coloca a hora entre o fundo e o sujeito. É um papel de parede próprio: redesenha uma vez por minuto só enquanto você vê. Na primeira vez, o Google Play pode levar um minuto para baixar o recorte.
-1. Abre Temas › Mi cuenta (abajo a la derecha) › Temas.\n2. Baja hasta el final: si aparece «Importar», elige el archivo de Descargas › Prisma y aplícalo.\n3. En la versión global de HyperOS suele no estar: usa una app de temas MTZ de la Play Store (por ejemplo, un «Theme Editor» para HyperOS).\n\nSi nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.	1. Open Themes › My account (bottom right) › Themes.\n2. Scroll to the end: if “Import” shows up, pick the file in Downloads › Prisma and apply it.\n3. The global HyperOS version usually lacks it: use an MTZ theme app from the Play Store (for example, a “Theme Editor” for HyperOS).\n\nIf nothing works, the icon styles still show in your Prisma widgets.	1. Abra Temas › Minha conta (embaixo à direita) › Temas.\n2. Desça até o final: se aparecer «Importar», escolha o arquivo em Downloads › Prisma e aplique.\n3. Na versão global do HyperOS costuma não ter: use um app de temas MTZ da Play Store (por exemplo, um «Theme Editor» para HyperOS).\n\nSe nada funcionar, os estilos de ícones continuam nos seus widgets do Prisma.
-Desliza el centro de control, toca el lápiz (Editar) y arrastra los botones de Prisma. En Android 13 o más nuevo, también puedes agregarlos desde aquí.	Swipe down the control center, tap the pencil (Edit) and drag Prisma's buttons. On Android 13 or newer, you can also add them from here.	Deslize a central de controle, toque no lápis (Editar) e arraste os botões do Prisma. No Android 13 ou mais novo, também pode adicioná-los daqui.
+Elige una foto con un sujeto claro (una persona, una montaña, una guitarra). Glassbloom lo recorta en tu teléfono, sin subir nada, y pone la hora entre el fondo y el sujeto. Es un fondo de pantalla propio: se redibuja una vez por minuto solo mientras lo ves. La primera vez, Google Play puede tardar un minuto en bajar el recorte.	Pick a photo with a clear subject (a person, a mountain, a guitar). Glassbloom cuts it out on your phone, without uploading anything, and puts the time between the background and the subject. It's its own wallpaper: it redraws once a minute only while you see it. The first time, Google Play may take a minute to download the cutout.	Escolha uma foto com um sujeito claro (uma pessoa, uma montanha, uma guitarra). O Glassbloom recorta no seu celular, sem enviar nada, e coloca a hora entre o fundo e o sujeito. É um papel de parede próprio: redesenha uma vez por minuto só enquanto você vê. Na primeira vez, o Google Play pode levar um minuto para baixar o recorte.
+1. Abre Temas › Mi cuenta (abajo a la derecha) › Temas.\n2. Baja hasta el final: si aparece «Importar», elige el archivo de Descargas › Glassbloom y aplícalo.\n3. En la versión global de HyperOS suele no estar: usa una app de temas MTZ de la Play Store (por ejemplo, un «Theme Editor» para HyperOS).\n\nSi nada funciona, los estilos de íconos se siguen viendo en tus widgets de Glassbloom.	1. Open Themes › My account (bottom right) › Themes.\n2. Scroll to the end: if “Import” shows up, pick the file in Downloads › Glassbloom and apply it.\n3. The global HyperOS version usually lacks it: use an MTZ theme app from the Play Store (for example, a “Theme Editor” for HyperOS).\n\nIf nothing works, the icon styles still show in your Glassbloom widgets.	1. Abra Temas › Minha conta (embaixo à direita) › Temas.\n2. Desça até o final: se aparecer «Importar», escolha o arquivo em Downloads › Glassbloom e aplique.\n3. Na versão global do HyperOS costuma não ter: use um app de temas MTZ da Play Store (por exemplo, um «Theme Editor» para HyperOS).\n\nSe nada funcionar, os estilos de ícones continuam nos seus widgets do Glassbloom.
+Desliza el centro de control, toca el lápiz (Editar) y arrastra los botones de Glassbloom. En Android 13 o más nuevo, también puedes agregarlos desde aquí.	Swipe down the control center, tap the pencil (Edit) and drag Glassbloom's buttons. On Android 13 or newer, you can also add them from here.	Deslize a central de controle, toque no lápis (Editar) e arraste os botões do Glassbloom. No Android 13 ou mais novo, também pode adicioná-los daqui.
 Una manija fina en el borde de la pantalla abre un panel con la hora, la música, la linterna, el volumen, accesos a Wi-Fi, datos y Bluetooth, y tus notificaciones. No reemplaza el de Xiaomi (eso pide root): va aparte. Android no deja que otras apps enciendan el Wi-Fi o los datos con un toque, así que esos botones abren su ajuste. Necesita el permiso «Mostrar sobre otras apps» y, para las notificaciones, el acceso que ya usa el reproductor.	A thin handle on the screen edge opens a panel with the time, music, flashlight, volume, shortcuts to Wi-Fi, data and Bluetooth, and your notifications. It doesn't replace Xiaomi's (that needs root): it's separate. Android doesn't let other apps turn Wi-Fi or data on with one tap, so those buttons open their setting. It needs the “Display over other apps” permission and, for notifications, the access the player already uses.	Uma alça fina na borda da tela abre um painel com a hora, a música, a lanterna, o volume, atalhos para Wi-Fi, dados e Bluetooth, e suas notificações. Não substitui o da Xiaomi (isso pede root): fica à parte. O Android não deixa outros apps ligarem o Wi-Fi ou os dados com um toque, então esses botões abrem o ajuste. Precisa da permissão «Mostrar sobre outros apps» e, para as notificações, do acesso que o player já usa.
 Tus ajustes no se tocan: al pasar el momento, todo vuelve. Si eliges algo a mano mientras una regla actúa, manda lo que elegiste hasta el próximo cambio. La noche y los audífonos se revisan solos; la lluvia, con cada dato del clima.	Your settings aren't touched: when the moment passes, everything goes back. If you pick something by hand while a rule is active, your choice wins until the next change. Night and earbuds are checked by themselves; rain, with each weather update.	Seus ajustes não são tocados: quando o momento passa, tudo volta. Se escolher algo à mão enquanto uma regra age, vale o que escolheu até a próxima mudança. A noite e os fones são verificados sozinhos; a chuva, a cada dado do clima.
 Guardián del widget	Widget guardian	Guardião do widget
 Nunca congelado	Never frozen	Nunca congelado
-HyperOS frenó a Prisma {} veces esta semana.	HyperOS stopped Prisma {} times this week.	O HyperOS travou o Prisma {} vezes esta semana.
+HyperOS frenó a Glassbloom {} veces esta semana.	HyperOS stopped Glassbloom {} times this week.	O HyperOS travou o Glassbloom {} vezes esta semana.
 La prueba de 15 min salió bien.	The 15-min test went fine.	O teste de 15 min deu certo.
 Haz los pasos y la prueba de 15 min una vez.	Do the steps and the 15-min test once.	Faça os passos e o teste de 15 min uma vez.
 Info de la app › Ahorro de batería › Sin restricciones.	App info › Battery saver › No restrictions.	Informações do app › Economia de bateria › Sem restrições.
@@ -1181,25 +1181,25 @@ Abrir	Open	Abrir
 Ver	View	Ver
 Busca «Ahorro de batería» y elige «Sin restricciones»	Find “Battery saver” and choose “No restrictions”	Procure «Economia de bateria» e escolha «Sem restrições»
 Tu widget estuvo quieto {}	Your widget was frozen for {}	Seu widget ficou parado {}
-HyperOS frenó a Prisma. Ya lo repararon; toca para que no vuelva a pasar.	HyperOS stopped Prisma. It's fixed now; tap so it doesn't happen again.	O HyperOS travou o Prisma. Já foi consertado; toque para não acontecer de novo.
+HyperOS frenó a Glassbloom. Ya lo repararon; toca para que no vuelva a pasar.	HyperOS stopped Glassbloom. It's fixed now; tap so it doesn't happen again.	O HyperOS travou o Glassbloom. Já foi consertado; toque para não acontecer de novo.
 Prueba superada	Test passed	Teste aprovado
 La prueba llegó tarde	The test came late	O teste chegou atrasado
-HyperOS deja trabajar a Prisma: tu widget no se va a congelar.	HyperOS lets Prisma work: your widget won't freeze.	O HyperOS deixa o Prisma trabalhar: seu widget não vai congelar.
-HyperOS está frenando a Prisma. Toca para ver los pasos.	HyperOS is stopping Prisma. Tap to see the steps.	O HyperOS está travando o Prisma. Toque para ver os passos.
+HyperOS deja trabajar a Glassbloom: tu widget no se va a congelar.	HyperOS lets Glassbloom work: your widget won't freeze.	O HyperOS deixa o Glassbloom trabalhar: seu widget não vai congelar.
+HyperOS está frenando a Glassbloom. Toca para ver los pasos.	HyperOS is stopping Glassbloom. Tap to see the steps.	O HyperOS está travando o Glassbloom. Toque para ver os passos.
 Sin bloqueos en los últimos 7 días	No freezes in the last 7 days	Sem travamentos nos últimos 7 dias
 {} bloqueos esta semana (el más largo: {} min)	{} freezes this week (longest: {} min)	{} travamentos esta semana (o mais longo: {} min)
 Prueba de 15 min: superada	15-min test: passed	Teste de 15 min: aprovado
-Prueba de 15 min: HyperOS frenó a Prisma	15-min test: HyperOS stopped Prisma	Teste de 15 min: o HyperOS travou o Prisma
+Prueba de 15 min: HyperOS frenó a Glassbloom	15-min test: HyperOS stopped Glassbloom	Teste de 15 min: o HyperOS travou o Glassbloom
 Prueba en curso: faltan {} min	Test running: {} min left	Teste em andamento: faltam {} min
 Todavía no hiciste la prueba de 15 min	You haven't done the 15-min test yet	Você ainda não fez o teste de 15 min
 Haz estos pasos una vez. Después, la prueba te dice si quedó bien.	Do these steps once. Then the test tells you if it worked.	Faça estes passos uma vez. Depois, o teste diz se deu certo.
 1. Ahorro de batería: Sin restricciones	1. Battery saver: No restrictions	1. Economia de bateria: Sem restrições
 Info de la app › Ahorro de batería › Sin restricciones	App info › Battery saver › No restrictions	Informações do app › Economia de bateria › Sem restrições
 2. Inicio automático	2. Autostart	2. Início automático
-Actívalo para Prisma	Turn it on for Prisma	Ative para o Prisma
+Actívalo para Glassbloom	Turn it on for Glassbloom	Ative para o Glassbloom
 3. Bloquear en Recientes	3. Lock in Recents	3. Bloquear em Recentes
 2. Bloquear en Recientes	2. Lock in Recents	2. Bloquear em Recentes
-Abre Recientes, mantén presionada la tarjeta de Prisma y toca el candado	Open Recents, long-press Prisma's card and tap the lock	Abra Recentes, mantenha pressionado o cartão do Prisma e toque no cadeado
+Abre Recientes, mantén presionada la tarjeta de Glassbloom y toca el candado	Open Recents, long-press Glassbloom's card and tap the lock	Abra Recentes, mantenha pressionado o cartão do Glassbloom e toque no cadeado
 Probar 15 minutos	Test for 15 minutes	Testar 15 minutos
 Reiniciar la prueba	Restart the test	Reiniciar o teste
 Prueba iniciada: en 15 min te aviso cómo salió	Test started: in 15 min I'll tell you how it went	Teste iniciado: em 15 min aviso como foi
@@ -1215,9 +1215,9 @@ Toca dos veces para salir	Tap twice to exit	Toque duas vezes para sair
 Esfera de cristal	Glass orb	Esfera de vidro
 Siempre activa con esfera de cristal.	Always on with a glass orb.	Sempre ativa com esfera de vidro.
 Abrir siempre activa	Open always on	Abrir sempre ativa
-Si instalaste Prisma desde un archivo y Android dice «Ajuste restringido»: abre Ajustes › Apps › Prisma Widgets, toca ⋮ (arriba a la derecha) › «Permitir ajustes restringidos» y vuelve a intentarlo.	If you installed Prisma from a file and Android says "Restricted setting": open Settings › Apps › Prisma Widgets, tap ⋮ (top right) › "Allow restricted settings" and try again.	Se você instalou o Prisma por um arquivo e o Android disser «Configuração restrita»: abra Configurações › Apps › Prisma Widgets, toque em ⋮ (canto superior direito) › «Permitir configurações restritas» e tente de novo.
+Si instalaste Glassbloom desde un archivo y Android dice «Ajuste restringido»: abre Ajustes › Apps › Glassbloom, toca ⋮ (arriba a la derecha) › «Permitir ajustes restringidos» y vuelve a intentarlo.	If you installed Glassbloom from a file and Android says "Restricted setting": open Settings › Apps › Glassbloom, tap ⋮ (top right) › "Allow restricted settings" and try again.	Se você instalou o Glassbloom por um arquivo e o Android disser «Configuração restrita»: abra Configurações › Apps › Glassbloom, toque em ⋮ (canto superior direito) › «Permitir configurações restritas» e tente de novo.
 Tema de íconos del teléfono	Phone icon theme	Tema de ícones do celular
-Android no la dejó volver sola después de que el teléfono cerró Prisma. Con «Batería sin restricciones» no vuelve a pasar.	Android didn't let it come back on its own after the phone closed Prisma. With "Unrestricted battery" it won't happen again.	O Android não deixou voltar sozinha depois que o celular fechou o Prisma. Com «Bateria sem restrições» não acontece de novo.
+Android no la dejó volver sola después de que el teléfono cerró Glassbloom. Con «Batería sin restricciones» no vuelve a pasar.	Android didn't let it come back on its own after the phone closed Glassbloom. With "Unrestricted battery" it won't happen again.	O Android não deixou voltar sozinha depois que o celular fechou o Glassbloom. Com «Bateria sem restrições» não acontece de novo.
 Hora con la letra del tema	Time in the style's font	Hora com a letra do estilo
 Reanudar	Resume	Retomar
 Reanudada	Resumed	Retomada
@@ -1233,7 +1233,7 @@ Se apaga sola sin cargador	Auto-off when unplugged	Desliga sozinha sem carregado
 A los 10 min	10 min	Após 10 min
 A los 30 min	30 min	Após 30 min
 Sin límite	No limit	Sem limite
-Desliza el centro de control, toca Editar y busca «Siempre activa» de Prisma.	Swipe down the control center, tap Edit and look for Prisma's "Always on".	Deslize a central de controle, toque em Editar e procure «Sempre ativa» do Prisma.
+Desliza el centro de control, toca Editar y busca «Siempre activa» de Glassbloom.	Swipe down the control center, tap Edit and look for Glassbloom's "Always on".	Deslize a central de controle, toque em Editar e procure «Sempre ativa» do Glassbloom.
 Líquido	Liquid	Líquido
 Estilo Líquido	Liquid style	Estilo Líquido
 Iridiscente	Iridescent	Iridescente
@@ -1261,16 +1261,16 @@ Esfera de cristal · sin límite al cargar	Glass orb · no limit while charging	
 Hora y batería en vivo	Live time & battery	Hora e bateria ao vivo
 Hora y batería en vivo pausada	Live time & battery paused	Hora e bateria ao vivo pausada
 Para la hora y batería al minuto y el aviso del domingo.	For time & battery every minute and the Sunday reminder.	Para hora e bateria a cada minuto e o aviso de domingo.
-Prisma en tu centro de control.	Prisma in your Quick Settings.	O Prisma nas suas Configurações rápidas.
+Glassbloom en tu centro de control.	Glassbloom in your Quick Settings.	O Glassbloom nas suas Configurações rápidas.
 Agregar el botón al centro de control	Add the button to Quick Settings	Adicionar o botão às Configurações rápidas
 Se ve en el Titular cuando unos audífonos conectados informan su batería.	Shows in Headline when connected headphones report their battery.	Aparece no Manchete quando fones conectados informam a bateria.
 Apagadas: el tema de íconos del teléfono no se muestra.	Off: the phone icon theme is hidden.	Desligadas: o tema de ícones do celular não aparece.
-Para dibujar la hora cada minuto, Prisma enciende la actualización en vivo, que muestra una notificación fija. En Xiaomi conviene además dar Inicio automático.	To draw the time every minute, Prisma turns on minute-by-minute updates, which show a persistent notification. On Xiaomi, also allow Autostart.	Para desenhar a hora a cada minuto, o Prisma liga a atualização a cada minuto, que mostra uma notificação fixa. No Xiaomi, permita também o Início automático.
+Para dibujar la hora cada minuto, Glassbloom enciende la actualización en vivo, que muestra una notificación fija. En Xiaomi conviene además dar Inicio automático.	To draw the time every minute, Glassbloom turns on minute-by-minute updates, which show a persistent notification. On Xiaomi, also allow Autostart.	Para desenhar a hora a cada minuto, o Glassbloom liga a atualização a cada minuto, que mostra uma notificação fixa. No Xiaomi, permita também o Início automático.
 Reflectores	Spotlights	Holofotes
 Luces sobre el público en un concierto de noche	Lights over the crowd at a night concert	Luzes sobre o público num show à noite
-Prisma Widgets · Bitácora de Gira	Prisma Widgets · Tour Log	Prisma Widgets · Diário de Turnê
-El teléfono no cerró Prisma esta semana	The phone did not close Prisma this week	O celular não fechou o Prisma esta semana
-El teléfono cerró Prisma {} veces esta semana	The phone closed Prisma {} times this week	O celular fechou o Prisma {} vezes esta semana
+Glassbloom · Bitácora de Gira	Glassbloom · Tour Log	Glassbloom · Diário de Turnê
+El teléfono no cerró Glassbloom esta semana	The phone did not close Glassbloom this week	O celular não fechou o Glassbloom esta semana
+El teléfono cerró Glassbloom {} veces esta semana	The phone closed Glassbloom {} times this week	O celular fechou o Glassbloom {} vezes esta semana
 Revisión	Setup check	Verificação
 Todo en orden	All good	Tudo certo
 Pantalla en reposo	Standby screen	Tela em repouso
@@ -1284,11 +1284,11 @@ Widgets, fondo y reloj en reposo con vidrio líquido, a juego con tu sistema.	Wi
 Ver cómo queda	See how it looks	Ver como fica
 HyperOS no dice si está activo: revísalo una vez.	HyperOS doesn't say if it's on: check it once.	O HyperOS não diz se está ativo: confira uma vez.
 Agregar desde la app	Add from the app	Adicionar pelo app
-Permisos y ajustes del teléfono que usa Prisma. Se revisan aquí, en tu teléfono.	Phone permissions and settings Prisma uses. Checked here, on your phone.	Permissões e ajustes do celular que o Prisma usa. Verificados aqui, no seu celular.
+Permisos y ajustes del teléfono que usa Glassbloom. Se revisan aquí, en tu teléfono.	Phone permissions and settings Glassbloom uses. Checked here, on your phone.	Permissões e ajustes do celular que o Glassbloom usa. Verificados aqui, no seu celular.
 Por revisar	Needs attention	Para revisar
-Opcional · mejora Prisma	Optional · makes Prisma better	Opcional · melhora o Prisma
+Opcional · mejora Glassbloom	Optional · makes Glassbloom better	Opcional · melhora o Glassbloom
 1 bloqueo esta semana ({} min)	1 freeze this week ({} min)	1 travamento esta semana ({} min)
-El teléfono cerró Prisma una vez esta semana	The phone closed Prisma once this week	O celular fechou o Prisma uma vez esta semana
+El teléfono cerró Glassbloom una vez esta semana	The phone closed Glassbloom once this week	O celular fechou o Glassbloom uma vez esta semana
 Reloj de esfera que abres desde el centro de control o desde aquí. No reemplaza la siempre activa de HyperOS.	An orb clock you open from the control center or here. It doesn't replace HyperOS's always-on display.	Relógio de esfera que você abre pela central de controle ou por aqui. Não substitui a tela sempre ativa do HyperOS.
 Muestra la hora, la fecha, el clima y la batería sobre negro, con muy poco brillo y la menor frecuencia de pantalla que permita tu teléfono. Se apaga sola al desenchufar el cargador, al pasar el tiempo que elijas o si el teléfono va al bolsillo. Toca dos veces para salir (con TalkBack, un toque). La siempre activa de HyperOS no admite apps de otros: esta va aparte.	Shows time, date, weather and battery on black, very dim and at the lowest refresh rate your phone allows. It turns off when you unplug, after the time you choose, or in your pocket. Double-tap to exit (one tap with TalkBack). HyperOS always-on doesn't accept other apps: this one is separate.	Mostra hora, data, clima e bateria sobre preto, com pouquíssimo brilho e a menor taxa de atualização que seu celular permite. Desliga ao tirar do carregador, depois do tempo que você escolher ou no bolso. Toque duas vezes para sair (com TalkBack, um toque). A tela sempre ativa do HyperOS não aceita apps de terceiros: esta é à parte.
 Cuándo se apaga	When it turns off	Quando desliga
@@ -1297,7 +1297,7 @@ Falta el permiso de Xiaomi «Mostrar en la pantalla de bloqueo»: sin él, apare
 Esfera de vidrio	Glass orb	Esfera de vidro
 Los colores del teléfono siguen la canción	Phone colors follow the song	As cores do celular seguem a música
 Con tus colores dinámicos activos, el centro de control, el teclado y los íconos toman el color de la carátula (como mucho una vez por canción).	With dynamic colors on, the control center, keyboard and icons take the album art color (at most once per song).	Com as cores dinâmicas ativas, a central de controle, o teclado e os ícones pegam a cor da capa (no máximo uma vez por música).
-Necesita el fondo animado de Prisma y la música conectada.	Needs Prisma's animated wallpaper and music connected.	Precisa do fundo animado do Prisma e da música conectada.
+Necesita el fondo animado de Glassbloom y la música conectada.	Needs Glassbloom's animated wallpaper and music connected.	Precisa do fundo animado do Glassbloom e da música conectada.
 Solo en tu teléfono. Para el widget Mi semana, tu banda del día y el afiche del domingo.	Only on your phone. For the My week widget, your band of the day and the Sunday poster.	Só no seu celular. Para o widget Minha semana, sua banda do dia e o pôster de domingo.
 Activa «Recordar lo que escucho» y el domingo tendrás tu afiche.	Turn on "Remember what I listen to" and you'll get your poster on Sunday.	Ative "Lembrar o que eu ouço" e no domingo você terá seu pôster.
 Para el Completo y los widgets de Apps.	For the Full widget and the Apps widgets.	Para o Completo e os widgets de Apps.
@@ -1326,7 +1326,7 @@ Con tus colores dinámicos activos, el centro de control, el teclado y los ícon
 Batería baja: la siempre activa se abre con más del 20 % o con el cargador.	Low battery: always-on opens above 20% or on the charger.	Bateria baixa: a sempre ativa abre com mais de 20 % ou no carregador.
 En el acceso {}	In shortcut {}	No atalho {}
 Falta conectar la música.	Music isn't connected yet.	Falta conectar a música.
-Falta poner el fondo animado de Prisma.	Prisma's animated wallpaper isn't set yet.	Falta pôr o fundo animado do Prisma.
+Falta poner el fondo animado de Glassbloom.	Glassbloom's animated wallpaper isn't set yet.	Falta pôr o fundo animado do Glassbloom.
 Funcionando	Working	Funcionando
 Lo que gasta batería	What uses battery	O que gasta bateria
 nada extra	nothing extra	nada extra
@@ -1362,7 +1362,7 @@ Reproductor de cristal	Glass player	Player de cristal
 La carátula bajo un cristal y botones de vidrio.	The cover under glass and glass buttons.	A capa sob um cristal e botões de vidro.
 Accesos en gotas	Drop shortcuts	Atalhos em gotas
 Cuatro apps, cada una en una gota de vidrio.	Four apps, each in a glass drop.	Quatro apps, cada um numa gota de vidro.
-Muestra las cuatro primeras apps de tu lista de Apps (Widgets › Apps). Una gota vacía abre Prisma para elegirlas.	Shows the first four apps of your Apps list (Widgets › Apps). An empty drop opens Prisma to pick them.	Mostra os quatro primeiros apps da sua lista de Apps (Widgets › Apps). Uma gota vazia abre o Prisma para escolhê-los.
+Muestra las cuatro primeras apps de tu lista de Apps (Widgets › Apps). Una gota vacía abre Glassbloom para elegirlas.	Shows the first four apps of your Apps list (Widgets › Apps). An empty drop opens Glassbloom to pick them.	Mostra os quatro primeiros apps da sua lista de Apps (Widgets › Apps). Uma gota vazia abre o Glassbloom para escolhê-los.
 cargando	charging	carregando
 Toca para abrir tu música	Tap to open your music	Toque para abrir sua música
 Anterior	Previous	Anterior
@@ -1383,7 +1383,7 @@ Nítido	Sharp	Nítido
 Suave	Soft	Suave
 Fuerte	Strong	Forte
 Difumina el fondo de tu inicio para que los widgets se lean mejor. La pantalla de bloqueo sigue nítida.	Blurs your home wallpaper so widgets are easier to read. The lock screen stays sharp.	Desfoca o fundo da tela inicial para os widgets ficarem mais legíveis. A tela de bloqueio continua nítida.
-Falta poner un fondo animado de Prisma en la pantalla de inicio (Estilo › Fondos).	Set a Prisma live wallpaper on your home screen first (Style › Wallpapers).	Falta colocar um fundo animado do Prisma na tela inicial (Estilo › Fundos).
+Falta poner un fondo animado de Glassbloom en la pantalla de inicio (Estilo › Fondos).	Set a Glassbloom live wallpaper on your home screen first (Style › Wallpapers).	Falta colocar um fundo animado do Glassbloom na tela inicial (Estilo › Fundos).
 Color del vidrio	Glass color	Cor do vidro
 Del fondo	From wallpaper	Do fundo
 Neutro	Neutral	Neutro
@@ -1413,11 +1413,11 @@ Copia {}	Copy {}	Cópia {}
 Elige si el cambio es para todas las copias de este widget o solo para una.	Choose whether the change is for every copy of this widget or just one.	Escolha se a mudança vale para todas as cópias deste widget ou só para uma.
 Igual que las demás	Same as the others	Igual às outras
 Como las demás	Like the others	Como as outras
-Prisma Plus	Prisma Plus	Prisma Plus
+Glassbloom Plus	Glassbloom Plus	Glassbloom Plus
 Incluido gratis en el lanzamiento	Free during launch	Grátis no lançamento
 En prueba	On trial	Em teste
 Un solo pago	One-time payment	Pagamento único
-Todo Prisma para siempre, con un solo pago. Sin suscripción y sin anuncios.	All of Prisma, forever, with a single payment. No subscription and no ads.	Todo o Prisma para sempre, com um único pagamento. Sem assinatura e sem anúncios.
+Todo Glassbloom para siempre, con un solo pago. Sin suscripción y sin anuncios.	All of Glassbloom, forever, with a single payment. No subscription and no ads.	Todo o Glassbloom para sempre, com um único pagamento. Sem assinatura e sem anúncios.
 INCLUYE	INCLUDES	INCLUI
 SIEMPRE GRATIS	ALWAYS FREE	SEMPRE GRÁTIS
 Todos los escenarios	Every setup	Todos os cenários
@@ -1429,11 +1429,11 @@ Más esferas para el reloj en reposo	More faces for the screensaver clock	Mais m
 Estilos de íconos	Icon styles	Estilos de ícones
 El estilo Líquido, «Completa tu HyperOS» con los colores de tu música, seis widgets y la revisión de tu pantalla. Sin anuncios.	The Liquid style, "Complete your HyperOS" with your music's colors, six widgets and your screen check. No ads.	O estilo Líquido, "Complete seu HyperOS" com as cores da sua música, seis widgets e a revisão da sua tela. Sem anúncios.
 Durante el lanzamiento todo está incluido gratis. Antes de que Plus llegue, te avisaremos dentro de la app.	During launch everything is included for free. Before Plus arrives, we'll let you know inside the app.	Durante o lançamento tudo está incluído de graça. Antes de o Plus chegar, avisaremos dentro do app.
-Ya tienes Prisma Plus. ¡Gracias por apoyar a la banda!	You have Prisma Plus. Thanks for backing the band!	Você já tem o Prisma Plus. Obrigado por apoiar a banda!
+Ya tienes Glassbloom Plus. ¡Gracias por apoyar a la banda!	You have Glassbloom Plus. Thanks for backing the band!	Você já tem o Glassbloom Plus. Obrigado por apoiar a banda!
 La compra se hace en la versión de Google Play.	The purchase is made in the Google Play version.	A compra é feita na versão do Google Play.
 Te quedan {} días de prueba.	{} trial days left.	Restam {} dias de teste.
-Comprar Prisma Plus	Buy Prisma Plus	Comprar Prisma Plus
-Comprar Prisma Plus · {}	Buy Prisma Plus · {}	Comprar Prisma Plus · {}
+Comprar Glassbloom Plus	Buy Glassbloom Plus	Comprar Glassbloom Plus
+Comprar Glassbloom Plus · {}	Buy Glassbloom Plus · {}	Comprar Glassbloom Plus · {}
 No se pudo conectar con Google Play. Prueba de nuevo.	Couldn't connect to Google Play. Try again.	Não foi possível conectar ao Google Play. Tente de novo.
 Probar 3 días gratis	Try 3 days free	Testar 3 dias grátis
 ¡Listo! Tienes Plus por 3 días	Done! You have Plus for 3 days	Pronto! Você tem o Plus por 3 dias
@@ -1536,7 +1536,7 @@ Buscando tu ubicación…	Finding your location…	Procurando sua localização�
 No pudimos ubicarte. Activa la ubicación del teléfono o escribe tu ciudad.	We couldn't find you. Turn on location or type your city.	Não conseguimos localizar você. Ative a localização ou digite sua cidade.
 Sin permiso de ubicación. Puedes escribir tu ciudad.	No location permission. You can type your city.	Sem permissão de localização. Você pode digitar sua cidade.
 Nombre	Name	Nome
-Código PRISMA:…	PRISMA code:…	Código PRISMA:…
+Código GLASSBLOOM:…	GLASSBLOOM code:…	Código GLASSBLOOM:…
 El fondo animado ya está puesto. Puedes cambiarlo ahí mismo o volver a elegir las pantallas.	The animated wallpaper is already set. You can change it right there or choose the screens again.	O fundo animado já está aplicado. Você pode trocá-lo ali mesmo ou escolher as telas de novo.
 Donde ya está	Where it already is	Onde já está
 Elegir inicio, bloqueo o ambas	Choose home, lock or both	Escolher início, bloqueio ou ambas
@@ -1547,7 +1547,7 @@ Cambia los colores de esta app. Tus widgets siguen igual.	Changes this app's col
 Claro de día, oscuro de noche	Light by day, dark at night	Claro de dia, escuro à noite
 Sigue el modo de tu teléfono. Si eliges un aspecto arriba, deja de cambiar solo.	Follows your phone's mode. If you pick a look above, it stops changing by itself.	Segue o modo do seu celular. Se escolher uma aparência acima, para de mudar sozinho.
 ¿Cómo te gusta más?	Which one do you like best?	Qual você prefere?
-Elige los colores de Prisma. Puedes cambiarlos cuando quieras en Ajustes › Apariencia.	Choose Prisma's colors. You can change them anytime in Settings › Appearance.	Escolha as cores do Prisma. Você pode mudar quando quiser em Ajustes › Aparência.
+Elige los colores de Glassbloom. Puedes cambiarlos cuando quieras en Ajustes › Apariencia.	Choose Glassbloom's colors. You can change them anytime in Settings › Appearance.	Escolha as cores do Glassbloom. Você pode mudar quando quiser em Ajustes › Aparência.
 Un tema pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.	A theme sets style, animated wallpaper and layout in one tap. Or pick just one of the {} styles.	Um tema aplica estilo, fundo animado e layout num toque. Ou escolha só um dos {} estilos.
 Tema: {}	Theme: {}	Tema: {}
 Fondo animado sin poner (Estilo › Fondos)	Animated wallpaper not set (Style › Wallpapers)	Fundo animado não aplicado (Estilo › Fundos)
@@ -1723,9 +1723,9 @@ Noche lila	Lilac night	Noite lilás
 Agenda y música	Calendar and music	Agenda e música
 Sin permiso de la agenda	No calendar access	Sem acesso à agenda
 Sin eventos pronto	No upcoming events	Sem eventos em breve
-Elige tus apps en Prisma	Choose your apps in Prisma	Escolha seus apps no Prisma
+Elige tus apps en Glassbloom	Choose your apps in Glassbloom	Escolha seus apps no Glassbloom
 Sin apps elegidas	No apps chosen	Nenhum app escolhido
-Para mostrar tu próximo evento, Prisma necesita leer tu agenda. No sale de tu teléfono.	To show your next event, Prisma needs to read your calendar. It never leaves your phone.	Para mostrar seu próximo evento, o Prisma precisa ler sua agenda. Nada sai do seu celular.
+Para mostrar tu próximo evento, Glassbloom necesita leer tu agenda. No sale de tu teléfono.	To show your next event, Glassbloom needs to read your calendar. It never leaves your phone.	Para mostrar seu próximo evento, o Glassbloom precisa ler sua agenda. Nada sai do seu celular.
 Permitir la agenda	Allow calendar	Permitir a agenda
 Muestra hasta 4 de las apps de tus widgets. Toca un ícono en el widget para abrirla.	Shows up to 4 of the apps in your widgets. Tap an icon on the widget to open it.	Mostra até 4 dos apps dos seus widgets. Toque em um ícone no widget para abrir.
 Elegir las apps	Choose the apps	Escolher os apps
@@ -1805,3 +1805,4 @@ Volver a «Mis apps»	Back to “My apps”	Voltar a “Meus apps”
 Elige tus apps	Choose your apps	Escolha seus apps
 Toca hasta {}. El orden en que las toques es su lugar.	Tap up to {}. The order you tap them is their place.	Toque em até {}. A ordem em que tocar é o lugar deles.
 Elige hasta 4 apps solo para este widget. Toca un ícono en el widget para abrirla.	Choose up to 4 apps just for this widget. Tap an icon on the widget to open it.	Escolha até 4 apps só para este widget. Toque em um ícone no widget para abrir.
+Ya tengo una copia de mis ajustes	I already have a backup of my settings	Já tenho uma cópia dos meus ajustes

@@ -234,15 +234,15 @@ class PosterWidget : CanvasWidget() {
 
 /** Lo que hacen los pedales y el temporizador (lo atiende el receptor privado). */
 object NewActions {
-    const val SHUFFLE = "com.hossa.redoble.PEDAL_SHUFFLE"
-    const val REPEAT = "com.hossa.redoble.PEDAL_REPEAT"
-    const val SLEEP = "com.hossa.redoble.PEDAL_SLEEP"
-    const val BOOST = "com.hossa.redoble.PEDAL_BOOST"
-    const val SLEEP_15 = "com.hossa.redoble.SLEEP_15"
-    const val SLEEP_30 = "com.hossa.redoble.SLEEP_30"
-    const val SLEEP_45 = "com.hossa.redoble.SLEEP_45"
-    const val SLEEP_TICK = "com.hossa.redoble.SLEEP_TICK"
-    const val BAND_NEXT = "com.hossa.redoble.BAND_NEXT"
+    const val SHUFFLE = "com.hossa.glassbloom.PEDAL_SHUFFLE"
+    const val REPEAT = "com.hossa.glassbloom.PEDAL_REPEAT"
+    const val SLEEP = "com.hossa.glassbloom.PEDAL_SLEEP"
+    const val BOOST = "com.hossa.glassbloom.PEDAL_BOOST"
+    const val SLEEP_15 = "com.hossa.glassbloom.SLEEP_15"
+    const val SLEEP_30 = "com.hossa.glassbloom.SLEEP_30"
+    const val SLEEP_45 = "com.hossa.glassbloom.SLEEP_45"
+    const val SLEEP_TICK = "com.hossa.glassbloom.SLEEP_TICK"
+    const val BAND_NEXT = "com.hossa.glassbloom.BAND_NEXT"
 
     fun handle(ctx: Context, action: String?) {
         when (action) {
@@ -564,7 +564,7 @@ class GoldenWidget : CanvasWidget() {
             val cool = Color.parseColor("#4FD8F0"); val warm = Color.parseColor("#F2B66B")
             if (rise.isBlank() || set.isBlank()) {
                 t.typeface = Kit.font(ctx, spec.semi); t.color = th.head; t.textAlign = Paint.Align.CENTER
-                val msg = I18n.tr(ctx, "Elige tu ciudad en Prisma para ver el sol")
+                val msg = I18n.tr(ctx, "Elige tu ciudad en Glassbloom para ver el sol")
                 Kit.fit(t, msg, H * 0.12f, W - pad * 2); c.drawText(msg, W / 2, H / 2, t)
                 return out to msg
             }

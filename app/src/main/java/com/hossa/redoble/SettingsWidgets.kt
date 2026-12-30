@@ -162,7 +162,7 @@ internal fun MainActivity.dreamPlate(): View {
         if (!ok) ui.sheet("Activar el protector de pantalla",
             "Tu teléfono no abrió el ajuste directamente. Búscalo así:\n\n" +
             "1. Abre Ajustes y busca «Protector de pantalla» (o «Salvapantallas»).\n" +
-            "2. Elige Prisma Widgets.\n" +
+            "2. Elige Glassbloom.\n" +
             "3. En «Cuándo empezar», elige «Mientras se carga».\n\n" +
             "Si tu versión de HyperOS no tiene esa opción, el teléfono no admite protectores de pantalla.",
             dismissLabel = "Listo")
@@ -214,7 +214,7 @@ internal fun MainActivity.alwaysOnPlate(): View {
     val add = ui.secondary("Agregar el botón al centro de control")
     add.setOnClickListener {
         if (android.os.Build.VERSION.SDK_INT >= 33) Tiles.requestAdd(this, AlwaysOnTile::class.java, "Siempre activa", R.drawable.ic_tile_aod)
-        else ui.sheet("Siempre activa", "Desliza el centro de control, toca Editar y busca «Siempre activa» de Prisma.", dismissLabel = "Listo")
+        else ui.sheet("Siempre activa", "Desliza el centro de control, toca Editar y busca «Siempre activa» de Glassbloom.", dismissLabel = "Listo")
     }
     card.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card

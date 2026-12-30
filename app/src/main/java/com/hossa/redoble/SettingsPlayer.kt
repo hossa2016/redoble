@@ -28,7 +28,7 @@ internal fun MainActivity.playerPlate(): View {
         addView(ui.dot(if (on) Ui.OK else Ui.ALERT), LinearLayout.LayoutParams(ui.dp(7), ui.dp(7)))
         addView(ui.text(
             if (on) "Activo: puede ver qué suena."
-            else "Para ver la canción y los botones en tus widgets. Prisma no lee tus mensajes.",
+            else "Para ver la canción y los botones en tus widgets. Glassbloom no lee tus mensajes.",
             ui.cond, 15f, Ui.MUTED
         ).apply { setPadding(ui.dp(8), 0, 0, 0) })
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
@@ -126,7 +126,7 @@ internal fun MainActivity.widgetPlate(): View {
     card.addView(ui.sectionTitle("Agrega tu primer widget"))
     card.addView(ui.note("Hay 15 para elegir. El Completo junta hora, clima, música y apps."))
     if (AddFlow.xiaomiShortcutAllowed(this) == false) card.addView(ui.note(
-        I18n.tr(this, "Para agregar desde aquí, {} pide un permiso: Prisma te lleva.").replace("{}", AddFlow.brand()), color = Ui.MUTED),
+        I18n.tr(this, "Para agregar desde aquí, {} pide un permiso: Glassbloom te lleva.").replace("{}", AddFlow.brand()), color = Ui.MUTED),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     row.addView(ui.primary("Agregar el Completo").apply { setOnClickListener { addWidget(RockWidget::class.java) } },
@@ -174,12 +174,12 @@ internal fun MainActivity.helpPlate(): View {
         setOnClickListener { feedbackSheet() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     link("Guardar copia de ajustes", R.drawable.ic_download) {
-        exportDoc.launch("prisma-ajustes-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(Now.date()) + ".json")
+        exportDoc.launch("glassbloom-ajustes-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(Now.date()) + ".json")
     }
     link("Restaurar una copia", R.drawable.ic_upload) { importDoc.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
     link("Usar un diseño compartido", R.drawable.ic_key) { askSetupCode() }
     if (ErrorLog.has(this)) link("Enviar informe de errores", R.drawable.ic_info) {
-        ui.sheet("Informe de errores", "Prisma guardó en tu teléfono el detalle de algunos cierres. No incluye datos personales. ¿Quieres compartirlo?",
+        ui.sheet("Informe de errores", "Glassbloom guardó en tu teléfono el detalle de algunos cierres. No incluye datos personales. ¿Quieres compartirlo?",
             actions = listOf("Compartir" to { ErrorLog.share(this) }, "Borrar el informe" to { ErrorLog.clear(this); refreshCard(card) }))
     }
     link("Atajos para Tasker y Automate", R.drawable.ic_bolt) {
@@ -188,10 +188,10 @@ internal fun MainActivity.helpPlate(): View {
             I18n.tr(this, if (on) "Los atajos están permitidos." else "Los atajos están apagados: otras apps no pueden cambiar tu widget.") + "\n\n" +
             I18n.tr(this, "Envía una intención de difusión (broadcast) con estas acciones:") + "\n\n" +
             I18n.tr(this, "Agrega siempre el extra «token» con tu clave:") + " " + Prefs.automationToken(this) + "\n\n" +
-            "· com.hossa.redoble.SCENE  ‹scene› = fogata, cafe, escenario…\n" +
-            "· com.hossa.redoble.THEME  ‹theme› = 0…" + (Themes.ALL.size - 1) + "\n" +
-            "· com.hossa.redoble.TEMPLATE  ‹template› = completo, musica, minimal\n" +
-            "· com.hossa.redoble.REFRESH\n\n" +
+            "· com.hossa.glassbloom.SCENE  ‹scene› = fogata, cafe, escenario…\n" +
+            "· com.hossa.glassbloom.THEME  ‹theme› = 0…" + (Themes.ALL.size - 1) + "\n" +
+            "· com.hossa.glassbloom.TEMPLATE  ‹template› = completo, musica, minimal\n" +
+            "· com.hossa.glassbloom.REFRESH\n\n" +
             I18n.tr(this, "Solo cambian el aspecto; no leen ni envían datos."),
             actions = listOf((if (on) "Apagar atajos" else "Permitir atajos") to {
                 Prefs.setAutomation(this, !on)
@@ -211,16 +211,16 @@ internal fun MainActivity.helpPlate(): View {
 /** Pegar el código de un setup compartido (sin datos personales). */
 internal fun MainActivity.askSetupCode() {
     val field = ui.edit().apply {
-        hint = I18n.tr(this@askSetupCode, "Código PRISMA:…")
+        hint = I18n.tr(this@askSetupCode, "Código GLASSBLOOM:…")
         maxLines = 4
         // Si hay un código copiado, se pega solo
         val clip = (getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
             ?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
-        clip?.let { c -> Regex("PRISMA:[A-Za-z0-9_\\-=]+").find(c)?.value?.let { setText(it) } }
+        clip?.let { c -> Backup.CODE.find(c)?.value?.let { setText(it) } }
     }
     ui.sheet("Usar un diseño compartido", "Cambia tema, fondo, colores y diseño. Tu ciudad y tus fotos no se tocan.", content = ui.boxed(field),
         actions = listOf("Aplicar" to {
-            val n = try { Backup.applyCode(this, Regex("PRISMA:[A-Za-z0-9_\\-=]+").find(field.text.toString())?.value ?: field.text.toString()) }
+            val n = try { Backup.applyCode(this, Backup.CODE.find(field.text.toString())?.value ?: field.text.toString()) }
                 catch (e: Exception) { -1 }
             if (n < 0) toast("Ese código no es válido") else afterRestore(n)
         }, "Leer QR de una imagen" to {
@@ -335,16 +335,16 @@ internal fun MainActivity.sharePlate(): View {
     }
     row("Compartir mi diseño", R.drawable.ic_share, "Código y QR con tu tema y colores") {
         val code = Backup.shareCode(this)
-        val text = I18n.tr(this@sharePlate, "Mi escenario en Prisma Widgets. Para usarlo: Prisma › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}").replace("{}", code)
+        val text = I18n.tr(this@sharePlate, "Mi escenario en Glassbloom. Para usarlo: Glassbloom › Ajustes › Copias, ayuda y más › Usar un diseño compartido, y pega este código:\n\n{}").replace("{}", code)
         io.execute {
-            // Imagen con el QR (se escanea con la cámara y se pega el texto en Prisma)
+            // Imagen con el QR (se escanea con la cámara y se pega el texto en Glassbloom)
             val f = Gallery.qr(code, 900)?.let { q ->
                 val out = android.graphics.Bitmap.createBitmap(1000, 1180, android.graphics.Bitmap.Config.ARGB_8888)
                 val c = android.graphics.Canvas(out); c.drawColor(android.graphics.Color.WHITE)
                 c.drawBitmap(q, 50f, 50f, null)
                 val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                     color = android.graphics.Color.BLACK; textSize = 56f; textAlign = android.graphics.Paint.Align.CENTER; typeface = ui.condSemi }
-                c.drawText("PRISMA WIDGETS", 500f, 1050f, p)
+                c.drawText("GLASSBLOOM", 500f, 1050f, p)
                 p.textSize = 34f; p.typeface = ui.cond
                 c.drawText(I18n.tr(this@sharePlate, "Pégalo en Ajustes › Copias, ayuda y más › Usar un diseño compartido"), 500f, 1110f, p)
                 ShareArt.save(this@sharePlate, out, "diseno_qr")

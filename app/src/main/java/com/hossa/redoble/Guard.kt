@@ -19,7 +19,7 @@ import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
 /**
- * «Nunca congelado» (★1): un guardián que revisa cada 30 min si HyperOS dejó correr a Prisma.
+ * «Nunca congelado» (★1): un guardián que revisa cada 30 min si HyperOS dejó correr a Glassbloom.
  * Si hubo un hueco largo (la app estuvo frenada y el widget pudo quedarse con la hora vieja),
  * lo anota, repara el widget y avisa con un botón para arreglarlo. Incluye una prueba de 15 min.
  */
@@ -39,7 +39,7 @@ object Guard {
             am.getHistoricalProcessExitReasons(ctx.packageName, 0, 100).count { e ->
                 if (e.timestamp < since) return@count false
                 if (e.reason in sure) return@count true
-                // HyperOS anota como «otro» o «señal» también cuando la persona desliza Prisma fuera de Recientes:
+                // HyperOS anota como «otro» o «señal» también cuando la persona desliza Glassbloom fuera de Recientes:
                 // solo cuenta si no fue la persona y la app no estaba a la vista
                 val d = (e.description ?: "").lowercase()
                 e.reason in maybe && e.importance >= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE &&
@@ -54,7 +54,7 @@ object Guard {
     }
 
     /**
-     * Lo llama el guardián (y la app al abrir). Un bloqueo real es: la hora va dibujada por Prisma
+     * Lo llama el guardián (y la app al abrir). Un bloqueo real es: la hora va dibujada por Glassbloom
      * («Actualización en vivo»), la pantalla está encendida y el widget lleva más de 10 min sin redibujarse.
      * Así no cuentan las pausas normales de Android con la pantalla apagada ni el teléfono apagado (E1).
      */
@@ -63,8 +63,8 @@ object Guard {
         if (fromWorker) s.edit().putLong("lastRun", now).apply()
         // Los avisos de la 19.4.3 contaban como bloqueo el reloj del sistema (que nunca se congela): se borran una vez
         if (!s.getBoolean("reset1944", false)) s.edit().remove("gaps").putBoolean("reset1944", true).apply()
-        // Solo se puede congelar la hora que dibuja Prisma (con la letra del tema). Con el reloj del sistema
-        // la hora avanza sola aunque Prisma no redibuje: ahí no hay nada que vigilar.
+        // Solo se puede congelar la hora que dibuja Glassbloom (con la letra del tema). Con el reloj del sistema
+        // la hora avanza sola aunque Glassbloom no redibuje: ahí no hay nada que vigilar.
         val drawnClock = Prefs.themeFonts(ctx) && Prefs.themeClock(ctx) && Prefs.liveUpdates(ctx) &&
             (Prefs.el(ctx, "hora") || Widgets.has(ctx, Widgets.CLOCK))
         if (!WidgetUpdates.hasWidgets(ctx) || !drawnClock) return
@@ -148,17 +148,17 @@ object Guard {
         if (!canNotify(ctx) || now - s.getLong("lastNotice", 0L) < 12 * 3_600_000L) return
         s.edit().putLong("lastNotice", now).apply()
         val time = if (gapMin >= 120) I18n.tr(ctx, "{} h").replace("{}", (gapMin / 60).toString()) else I18n.tr(ctx, "{} min").replace("{}", gapMin.toString())
-        channel(ctx).notify(350, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat)
+        channel(ctx).notify(350, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_app)
             .setContentTitle(I18n.tr(ctx, "Tu widget estuvo quieto {}").replace("{}", time))
-            .setContentText(I18n.tr(ctx, "HyperOS frenó a Prisma. Ya lo repararon; toca para que no vuelva a pasar."))
+            .setContentText(I18n.tr(ctx, "HyperOS frenó a Glassbloom. Ya lo repararon; toca para que no vuelva a pasar."))
             .setAutoCancel(true).setContentIntent(open(ctx)).build())
     }
 
     private fun notifyTest(ctx: Context, ok: Boolean) {
         if (!canNotify(ctx)) return
-        channel(ctx).notify(351, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat)
+        channel(ctx).notify(351, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_app)
             .setContentTitle(I18n.tr(ctx, if (ok) "Prueba superada" else "La prueba llegó tarde"))
-            .setContentText(I18n.tr(ctx, if (ok) "HyperOS deja trabajar a Prisma: tu widget no se va a congelar." else "HyperOS está frenando a Prisma. Toca para ver los pasos."))
+            .setContentText(I18n.tr(ctx, if (ok) "HyperOS deja trabajar a Glassbloom: tu widget no se va a congelar." else "HyperOS está frenando a Glassbloom. Toca para ver los pasos."))
             .setAutoCancel(true).setContentIntent(open(ctx)).build())
     }
 }
@@ -188,15 +188,15 @@ internal fun MainActivity.showGuard() {
     line(n == 0, if (n == 0) I18n.tr(this, "Sin bloqueos en los últimos 7 días")
         else I18n.tr(this, if (n == 1) "1 bloqueo esta semana ({} min)" else "{} bloqueos esta semana (el más largo: {} min)")
             .let { if (n == 1) it.replace("{}", longest.toString()) else it.replaceFirst("{}", n.toString()).replaceFirst("{}", longest.toString()) })
-    // Evidencia real (Android 11+): cuántas veces el sistema cerró Prisma esta semana
+    // Evidencia real (Android 11+): cuántas veces el sistema cerró Glassbloom esta semana
     Guard.systemKills(this)?.let { k ->
-        line(k == 0, if (k == 0) I18n.tr(this, "El teléfono no cerró Prisma esta semana")
-            else if (k == 1) I18n.tr(this, "El teléfono cerró Prisma una vez esta semana")
-            else I18n.tr(this, "El teléfono cerró Prisma {} veces esta semana").replace("{}", k.toString()))
+        line(k == 0, if (k == 0) I18n.tr(this, "El teléfono no cerró Glassbloom esta semana")
+            else if (k == 1) I18n.tr(this, "El teléfono cerró Glassbloom una vez esta semana")
+            else I18n.tr(this, "El teléfono cerró Glassbloom {} veces esta semana").replace("{}", k.toString()))
     }
     when (Guard.testState(this)) {
         "ok" -> line(true, I18n.tr(this, "Prueba de 15 min: superada"))
-        "tarde", "fallo" -> line(false, I18n.tr(this, "Prueba de 15 min: HyperOS frenó a Prisma"))
+        "tarde", "fallo" -> line(false, I18n.tr(this, "Prueba de 15 min: HyperOS frenó a Glassbloom"))
         "corriendo" -> line(null, I18n.tr(this, "Prueba en curso: faltan {} min").replace("{}", Guard.testMinutesLeft(this).toString()))
         else -> line(null, I18n.tr(this, "Todavía no hiciste la prueba de 15 min"))
     }
@@ -207,9 +207,9 @@ internal fun MainActivity.showGuard() {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
     step("1. Ahorro de batería: Sin restricciones", "Info de la app › Ahorro de batería › Sin restricciones") {
         toast("Busca «Ahorro de batería» y elige «Sin restricciones»"); openAppInfo() }
-    if (AddFlow.isXiaomi()) step("2. Inicio automático", "Actívalo para Prisma") { openAutostart() }
+    if (AddFlow.isXiaomi()) step("2. Inicio automático", "Actívalo para Glassbloom") { openAutostart() }
     step(if (AddFlow.isXiaomi()) "3. Bloquear en Recientes" else "2. Bloquear en Recientes",
-        "Abre Recientes, mantén presionada la tarjeta de Prisma y toca el candado", null)
+        "Abre Recientes, mantén presionada la tarjeta de Glassbloom y toca el candado", null)
     ui.sheet("Nunca congelado", null, content = box, actions = listOf(
         (if (Guard.testState(this) == "corriendo") "Reiniciar la prueba" else "Probar 15 minutos") to {
             Guard.startTest(this); toast("Prueba iniciada: en 15 min te aviso cómo salió")

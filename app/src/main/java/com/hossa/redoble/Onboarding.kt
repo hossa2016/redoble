@@ -36,11 +36,11 @@ internal fun MainActivity.onboardingView(): View {
         col.postDelayed({ me.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }, 300)
     })
     val (title, body) = when (step) {
-        0 -> "¿Cómo te gusta más?" to "Elige los colores de Prisma. Puedes cambiarlos cuando quieras en Ajustes › Apariencia."
+        0 -> "¿Cómo te gusta más?" to "Elige los colores de Glassbloom. Puedes cambiarlos cuando quieras en Ajustes › Apariencia."
         1 -> "Elige cómo se ve tu pantalla" to I18n.tr(this, "Un tema pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.").replace("{}", Themes.ALL.size.toString())
         2 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."
         3 -> "Agrega tu widget" to I18n.tr(this, "El Completo junta hora, clima, música y apps. Hay {} más para elegir después.").replace("{}", (WidgetCatalog.ALL.size - 1).toString())
-        4 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
+        4 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Glassbloom no lee ni guarda tus mensajes."
         else -> "Todo listo" to "Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras."
     }
     col.addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply {
@@ -51,7 +51,11 @@ internal fun MainActivity.onboardingView(): View {
 
     val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     when (step) {
-        0 -> content.addView(lookGrid(148), LinearLayout.LayoutParams(-1, -2))
+        0 -> {
+            content.addView(lookGrid(148), LinearLayout.LayoutParams(-1, -2))
+            content.addView(ui.secondary("Ya tengo una copia de mis ajustes").apply { setOnClickListener { importDoc.launch(arrayOf("application/json", "text/plain", "*/*")) } },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) })
+        }
         1 -> {
             // Primero los escenarios completos (el resultado «de foto»); al tocar uno se aplica entero
             content.addView(ui.label("TEMAS"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
@@ -117,7 +121,7 @@ internal fun MainActivity.onboardingView(): View {
             add.setOnClickListener { if (!has) addWidget(RockWidget::class.java) }
             content.addView(add, LinearLayout.LayoutParams(-1, ui.dp(52)))
             if (AddFlow.xiaomiShortcutAllowed(this) == false) content.addView(ui.note(
-                I18n.tr(this, "En {} primero se da un permiso: Prisma te lleva y lo agrega solo al volver.").replace("{}", AddFlow.brand())),
+                I18n.tr(this, "En {} primero se da un permiso: Glassbloom te lleva y lo agrega solo al volver.").replace("{}", AddFlow.brand())),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
             content.addView(ui.note("Después, estíralo a lo ancho y casi todo el alto. Tocar su hora abre sus ajustes."),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
@@ -139,7 +143,7 @@ internal fun MainActivity.onboardingView(): View {
             val give = if (on) ui.secondary("Música conectada ✓") else ui.primary("Conectar música")
             give.setOnClickListener { if (!on) askNotificationAccess(ui) }
             content.addView(give, LinearLayout.LayoutParams(-1, ui.dp(52)))
-            // Lo que hace a Prisma distinta, ofrecido aquí (antes venía apagado y escondido)
+            // Lo que hace a Glassbloom distinta, ofrecido aquí (antes venía apagado y escondido)
             content.addView(switchRow("Recordar lo que escucho", Prefs.tourLog(this)) { v -> Prefs.setTourLog(this, v) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
             content.addView(ui.note("Solo en tu teléfono. Para el widget Mi semana, tu banda del día y el afiche del domingo."),
@@ -149,9 +153,9 @@ internal fun MainActivity.onboardingView(): View {
             // Sin sus requisitos el interruptor no haría nada visible: se dice qué falta
             if (!on || !ourWallpaper()) {
                 content.addView(ui.note(when {
-                    !on && !ourWallpaper() -> "Necesita el fondo animado de Prisma y la música conectada."
+                    !on && !ourWallpaper() -> "Necesita el fondo animado de Glassbloom y la música conectada."
                     !on -> "Falta conectar la música."
-                    else -> "Falta poner el fondo animado de Prisma."
+                    else -> "Falta poner el fondo animado de Glassbloom."
                 }),
                     LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
                 if (!ourWallpaper()) content.addView(ui.secondary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } },
@@ -323,7 +327,7 @@ internal fun MainActivity.miniCard(t: Theme): View = android.widget.FrameLayout(
         ui.condLight, 24f, t.head).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1))
 }
 
-/** ¿El fondo de pantalla actual es el animado de Prisma? */
+/** ¿El fondo de pantalla actual es el animado de Glassbloom? */
 internal fun MainActivity.ourWallpaper(): Boolean = try {
     android.app.WallpaperManager.getInstance(this).wallpaperInfo?.packageName == packageName
 } catch (e: Exception) { true }

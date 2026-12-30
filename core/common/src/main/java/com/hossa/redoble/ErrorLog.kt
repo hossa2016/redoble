@@ -14,7 +14,7 @@ object ErrorLog {
         val f = file(ctx)
         val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
         val head = "=== ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())} · $note · " +
-            "Prisma ${version(ctx)} · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n"
+            "Glassbloom ${version(ctx)} · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n"
         val old = if (f.exists()) f.readText() else ""
         f.writeText((old + head + sw.toString().take(6000) + "\n").takeLast(MAX))
     }
@@ -44,7 +44,7 @@ object ErrorLog {
         val text = file(ctx).takeIf { it.exists() }?.readText() ?: return
         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Prisma Widgets · informe de errores")
+            putExtra(Intent.EXTRA_SUBJECT, "Glassbloom · informe de errores")
             putExtra(Intent.EXTRA_TEXT, text)
         }, "Enviar informe de errores").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

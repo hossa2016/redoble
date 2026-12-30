@@ -19,13 +19,13 @@ import kotlin.math.ceil
 
 /**
  * Frase del clima en lenguaje natural («Noche fresca en Envigado: 17°. Sin lluvia hasta mañana.»),
- * armada con reglas a partir de los datos que ya guarda Prisma. Sin red ni IA.
+ * armada con reglas a partir de los datos que ya guarda Glassbloom. Sin red ni IA.
  */
 object WeatherPhrase {
     private fun moment(h: Int) = when (h) { in 0..4 -> "Madrugada"; in 5..11 -> "Mañana"; in 12..18 -> "Tarde"; else -> "Noche" }
 
     fun build(ctx: Context): String {
-        if (Prefs.weatherAt(ctx) == 0L) return I18n.tr(ctx, "Elige tu ciudad en Prisma para ver el clima")
+        if (Prefs.weatherAt(ctx) == 0L) return I18n.tr(ctx, "Elige tu ciudad en Glassbloom para ver el clima")
         if (!Prefs.weatherFresh(ctx)) return I18n.tr(ctx, "El clima lleva horas sin actualizarse")
         val code = Prefs.weatherCode(ctx)
         val t = Prefs.weatherTemp(ctx)

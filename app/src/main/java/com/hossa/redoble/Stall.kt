@@ -5,7 +5,7 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Vigila que Prisma responda mientras se ve en pantalla. Si el hilo principal pasa más de 3 segundos ocupado, anota en
+ * Vigila que Glassbloom responda mientras se ve en pantalla. Si el hilo principal pasa más de 3 segundos ocupado, anota en
  * el registro del teléfono qué estaba haciendo (Android a veces entrega el informe de un bloqueo sin ese dato).
  */
 object Stall {
@@ -36,6 +36,6 @@ object Stall {
 
     internal fun note(ctx: Context, ms: Long, stack: Array<StackTraceElement>) = try {
         Rescue.appendNote(ctx, "=== ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(Now.ms()))}" +
-            " · trabado $ms ms · Prisma ${BuildConfig.VERSION_NAME}\n" + stack.take(40).joinToString("\n") { "  $it" } + "\n")
+            " · trabado $ms ms · Glassbloom ${BuildConfig.VERSION_NAME}\n" + stack.take(40).joinToString("\n") { "  $it" } + "\n")
     } catch (e: Throwable) { }
 }

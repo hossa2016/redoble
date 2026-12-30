@@ -154,7 +154,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Tras restaurar una copia o un setup: se redibuja todo con los ajustes nuevos. */
     internal fun afterRestore(n: Int) {
-        if (n < 0) { toast("Ese archivo no es una copia de Prisma"); return }
+        if (n < 0) { toast("Ese archivo no es una copia de Glassbloom"); return }
         WidgetUpdates.updateAll(this)
         Widgets.updateKind(this, Widgets.APPS)
         toast("Ajustes restaurados")
@@ -215,9 +215,9 @@ class MainActivity : AppCompatActivity() {
     internal val qrPick = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
         io.execute {
-            val code = Gallery.readQr(this, uri)?.let { Regex("PRISMA:[A-Za-z0-9_\\-=+/]+").find(it)?.value }
+            val code = Gallery.readQr(this, uri)?.let { Backup.CODE.find(it)?.value }
             onUi {
-                if (code == null) toast("No encontré un código de Prisma en esa imagen")
+                if (code == null) toast("No encontré un código de Glassbloom en esa imagen")
                 else {
                     val n = try { Backup.applyCode(this, code) } catch (e: Exception) { -1 }
                     if (n < 0) toast("Ese código no es válido") else afterRestore(n)
@@ -409,7 +409,7 @@ class MainActivity : AppCompatActivity() {
         LiveService.start(this)
         if (!opened) try { build() } catch (e: Throwable) { ErrorLog.write(this, e, "pantalla"); rescue = true; showRescue(); return }
         // Enlace prisma://galeria/<id> (desde la galería web): abre ese escenario
-        intent?.data?.takeIf { it.scheme == "prisma" && it.host == "galeria" }?.let { d ->
+        intent?.data?.takeIf { (it.scheme == "glassbloom" || it.scheme == "prisma") && it.host == "galeria" }?.let { d ->
             intent.data = null
             Gallery.find(d.lastPathSegment)?.let { openLook(it) }
         }
@@ -468,7 +468,7 @@ class MainActivity : AppCompatActivity() {
             tab == 3 -> musicView(col)
             else -> settingsView(col)
         }
-        col.addView(ui.text("Prisma Widgets " + BuildConfig.VERSION_NAME, ui.cond, 14f, Ui.MUTED).apply { gravity = Gravity.CENTER },
+        col.addView(ui.text("Glassbloom " + BuildConfig.VERSION_NAME, ui.cond, 14f, Ui.MUTED).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = ui.dp(6)
             })
@@ -571,7 +571,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun topBar(): View {
-        val brand = ui.text("Prisma", ui.anton, 34f, Ui.HEAD, 0.03f).apply {
+        val brand = ui.text("Glassbloom", ui.anton, 34f, Ui.HEAD, 0.03f).apply {
             setShadowLayer(ui.dp(3).toFloat(), 0f, ui.dp(2).toFloat(), Color.parseColor(if (Ui.light) "#26000000" else "#E6000000"))
         }
         brand.post {
@@ -591,7 +591,6 @@ class MainActivity : AppCompatActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.BOTTOM
                 addView(brand)
-                addView(ui.text("WIDGETS", ui.condSemi, 14f, Ui.MUTED, 0.2f).apply { setPadding(ui.dp(8), 0, 0, ui.dp(8)) })
             })
             // Estado en un chip pequeño bajo el logo (secundario, no compite con la marca)
             val active = WidgetUpdates.hasWidgets(this@MainActivity)
@@ -626,7 +625,7 @@ class MainActivity : AppCompatActivity() {
     /** Tema para los selectores de fecha y hora del sistema (oscuro o claro como la app). */
     internal fun pickerTheme(): Int = if (Ui.light) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
 
-    /** Contexto con el acento de Prisma para el calendario y el reloj (B7). */
+    /** Contexto con el acento de Glassbloom para el calendario y el reloj (B7). */
     private fun pickerContext(): android.content.Context =
         android.view.ContextThemeWrapper(this, if (Ui.light) R.style.PrismaPickerLight else R.style.PrismaPicker)
 
@@ -636,7 +635,7 @@ class MainActivity : AppCompatActivity() {
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) previewCache.clear()
     }
 
-    /** Fecha en una hoja propia de Prisma (no el diálogo del sistema). */
+    /** Fecha en una hoja propia de Glassbloom (no el diálogo del sistema). */
     internal fun pickDate(initial: java.util.Calendar, minNow: Boolean = false, onPick: (Int, Int, Int) -> Unit) {
         val dp = android.widget.DatePicker(pickerContext()).apply {
             init(initial.get(java.util.Calendar.YEAR), initial.get(java.util.Calendar.MONTH), initial.get(java.util.Calendar.DAY_OF_MONTH), null)
@@ -645,7 +644,7 @@ class MainActivity : AppCompatActivity() {
         ui.sheet("Elige la fecha", content = dp, actions = listOf("Listo" to { onPick(dp.year, dp.month, dp.dayOfMonth) }), dismissLabel = "Cancelar")
     }
 
-    /** Hora en una hoja propia de Prisma. */
+    /** Hora en una hoja propia de Glassbloom. */
     internal fun pickTime(h: Int, m: Int, onPick: (Int, Int) -> Unit) {
         val tp = android.widget.TimePicker(pickerContext()).apply {
             setIs24HourView(android.text.format.DateFormat.is24HourFormat(this@MainActivity)); hour = h; minute = m

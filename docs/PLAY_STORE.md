@@ -1,4 +1,4 @@
-# Prisma Widgets · Paquete para publicar en Google Play
+# Glassbloom · Paquete para publicar en Google Play
 
 Lista de lo que hay que hacer en la consola de Google Play (no se puede hacer desde el código).
 
@@ -18,7 +18,7 @@ con la clave nueva): `docs/FIRMA.md`.
 Desde la 19.6 hay **uno solo** (se quitó el Panel con su servicio y el permiso de mostrar sobre otras apps).
 Texto sugerido para la declaración:
 > «Actualización en vivo» es opcional y la activa el usuario. Mantiene al día la batería y la hora dibujada con la letra del tema en el widget de la pantalla de inicio. Si el sistema detiene el servicio, el widget vuelve al reloj del sistema y la batería se actualiza con las alarmas periódicas; nada se pierde.
-- Grabar un video corto: abrir Prisma → Ajustes → Batería → Hora y batería en vivo → encenderla → ver la notificación fija y el widget actualizándose.
+- Grabar un video corto: abrir Glassbloom → Ajustes → Batería → Hora y batería en vivo → encenderla → ver la notificación fija y el widget actualizándose.
 - Plan B si lo rechazan: quitar el servicio y dejar las actualizaciones periódicas que ya existen.
 
 ## 4. Seguridad de los datos (Data safety)
@@ -30,24 +30,24 @@ Texto sugerido para la declaración:
 | Historial de escucha (opcional) | No (solo en el teléfono) | No | Bitácora de Gira |
 | Registros de errores | No (solo en el teléfono, el usuario decide compartir) | No | |
 | Ubicación aproximada para conciertos (solo si la versión incluye Ticketmaster) | **Sí**, efímera | **Sí: Ticketmaster** (coordenadas de la ciudad y nombre del artista) | Declarar «Ubicación aproximada · compartida · funcionalidad de la app». Si se publica sin clave de Ticketmaster, esta fila no aplica |
-| Compras (Prisma Plus) | **Sí**: historial de compras, cuando se encienda el cobro | No (Google Play procesa el pago; la app solo guarda en el teléfono si Plus está comprado) | Declarar «Historial de compras · recogido · funcionalidad de la app» al encender `PLUS_PAYWALL` |
+| Compras (Glassbloom Plus) | **Sí**: historial de compras, cuando se encienda el cobro | No (Google Play procesa el pago; la app solo guarda en el teléfono si Plus está comprado) | Declarar «Historial de compras · recogido · funcionalidad de la app» al encender `PLUS_PAYWALL` |
 | Ajustes de la app en la copia de seguridad de Android | Lo hace Android, no la app | No | Mencionarlo en la política (ya está) |
-- Portapapeles: al pegar un setup compartido, la app lee el texto copiado solo para buscar un código «PRISMA:».
+- Portapapeles: al pegar un setup compartido, la app lee el texto copiado solo para buscar un código «GLASSBLOOM:».
 - Cifrado en tránsito: sí (HTTPS). Eliminar datos: desinstalar o «Borrar el informe».
 
 ## 5. Ficha
 - Posicionamiento: **widgets para los que viven con música**, que no se congelan en Xiaomi. Sin «Liquid Glass» ni «iOS»
   en la ficha (son nombres de Apple): usar «Líquido», «vidrio» o «glass».
 - Título (30 caracteres):
-  - es: «Prisma: Widgets de Música» (25; alternativa para probar: «Prisma: widgets para melómanos», 30)
-  - en: «Prisma: Music Widgets & Glass»
-  - pt: «Prisma: Widgets de Música» (25)
+  - es: «Glassbloom: widgets y fondos» (28)
+  - en: «Glassbloom: Glass Widgets» (25)
+  - pt: «Glassbloom: widgets e fundos» (28)
 - Descripción corta (80 caracteres):
   - es: «Widgets de música y fondos que cambian con tu canción. Vidrio, sin anuncios.» (76)
   - en: «Music widgets & live wallpapers that change with your song. Glass, no ads.» (74)
   - pt: «Widgets de música e fundos que mudam com sua canção. Vidro, sem anúncios.» (73)
 - Descripción larga (es; traducir igual):
-  > Prisma junta widgets, estilo y fondo animado en escenarios listos: tocas uno y tu pantalla queda como en la foto. Si no te convence, «Deshacer».
+  > Glassbloom junta widgets, estilo y fondo animado en escenarios listos: tocas uno y tu pantalla queda como en la foto. Si no te convence, «Deshacer».
   >
   > • 15 widgets: Completo, Hora y clima, Reproductor, Apps, Agenda, Mi semana, Píxel, Titular y más.
   > • 8 estilos, entre ellos Líquido: vidrio sobre ondas de luz, también en teléfonos de gama media.
@@ -68,7 +68,7 @@ Texto sugerido para la declaración:
   5) «Tu próximo concierto»: Cartel y entrada (solo si la versión de Play incluye la clave de Ticketmaster; si no, «Tu banda del día» con el widget Mi semana); 6) «La hora detrás de ti»: Profundidad; 7) «Bonita y liviana»: la página Batería en Equilibrado;
   8) «Sin anuncios · sin cuentas» sobre la pantalla de escenarios. Video vertical de 20–30 s: tocar un escenario, que suene
   una canción, que cambie el fondo y mostrar el afiche.
-- Nombre: Prisma Widgets · Categoría: Personalización.
+- Nombre: Glassbloom · Categoría: Personalización.
 - Política de privacidad: enlace a `PRIVACY.md` del repositorio.
 - Idiomas de la ficha: español, inglés y portugués (la app ya está traducida).
 
@@ -79,21 +79,21 @@ Texto sugerido para la declaración:
   `https://hossa2016.github.io/redoble/privacy.html`, en GitHub: Settings › Pages ›
   «Deploy from a branch» › main › /docs › Save. Mientras tanto sirve
   `https://github.com/hossa2016/redoble/blob/main/PRIVACY.md`.
-- Cada versión publica también `PrismaWidgets.aab` (el formato que pide Play).
+- Cada versión publica también `Glassbloom.aab` (el formato que pide Play).
 
 ## 6. Plan de lanzamiento
 
 1. **Club de la Banda (prueba cerrada, unas 4 semanas).** 20–25 personas (para que queden al menos 12 activas los 14 días seguidos; Play rechaza las pruebas con poca participación real) que escuchen mucha música y usen Xiaomi/HyperOS, Samsung y Pixel. Un grupo (Telegram o WhatsApp) con una pregunta por semana: ¿qué escenario dejaste puesto?, ¿se quedó quieto algún widget?, ¿qué te falta? Play exige 12 probadores activos durante 14 días antes de la producción en cuentas personales nuevas.
 2. **«Completa tu HyperOS 4».** Campaña en comunidades de Xiaomi (Reddit r/Xiaomi y r/HyperOS, foros de Mi Community, grupos locales) con el escenario Líquido: video de 15 s de la pantalla de inicio, reloj en reposo y widgets a juego. En la app, la tarjeta «Completa tu HyperOS» de Inicio lleva al mismo escenario.
-3. **Melómanos.** Afiche de la semana compartible (marca discreta de Prisma) y escenarios musicales (Garaje, Estadio, Lluvia, Neón Pixel) como ganchos en TikTok/Reels.
-4. **Galería web.** Activar GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`) para que `docs/index.html` y `docs/galeria.html` sirvan de landing y de enlaces «Abrir en Prisma». Esto lo hace el dueño del repositorio.
+3. **Melómanos.** Afiche de la semana compartible (marca discreta de Glassbloom) y escenarios musicales (Garaje, Estadio, Lluvia, Neón Pixel) como ganchos en TikTok/Reels.
+4. **Galería web.** Activar GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`) para que `docs/index.html` y `docs/galeria.html` sirvan de landing y de enlaces «Abrir en Glassbloom». Esto lo hace el dueño del repositorio.
 5. **Producción.** Con las notas del Club corregidas, lanzamiento escalonado (20 % → 50 % → 100 %) vigilando ANR y fallos en Play Console.
 
 ## 6b. Decisiones para la primera versión en Play
 
 - **Sin clave de Ticketmaster** en la primera versión: menos permisos que declarar y sin dudas sobre las condiciones comerciales. Captura 5 = «Tu banda del día».
 - **Colores que siguen la canción:** se anuncia como «Android 12+ con colores dinámicos». Si en la prueba cerrada HyperOS no recalcula la paleta desde el fondo animado en algún modelo, se nombra la lista de modelos probados.
-- **Marca:** antes de producción, decidir entre mantener «Prisma: Widgets de Música» o pasar a «Prisma Widgets: Música y Vidrio». El nombre de la app no debe cambiar después de tener reseñas.
+- **Marca:** antes de producción, decidir entre mantener «Glassbloom: Widgets de Música» o pasar a «Glassbloom: Música y Vidrio». El nombre de la app no debe cambiar después de tener reseñas.
 - **Verificación:** registrar en Play Console también el paquete del APK de GitHub (hay usuarios en Brasil, donde ya se exige).
 
 ## 6c. Metas de los 90 días
@@ -106,12 +106,12 @@ Texto sugerido para la declaración:
 
 ## 7. Modelo de cobro (decidido; integrado y apagado desde la 19.11.18)
 
-El código está en `Plus.kt`: producto integrado `prisma_plus` (pago único, crearlo con ese id en Play Console), prueba de 3 días que lleva la app y lista de funciones en `Plus.Feature`. El muro se enciende con `PLUS_PAYWALL = true` en `app/build.gradle.kts` cuando se cumplan las señales acordadas (nota de 4,3 o más, pocos cierres y retención a 30 días).
+El código está en `Plus.kt`: producto integrado `glassbloom_plus` (pago único, crearlo con ese id en Play Console), prueba de 3 días que lleva la app y lista de funciones en `Plus.Feature`. El muro se enciende con `PLUS_PAYWALL = true` en `app/build.gradle.kts` cuando se cumplan las señales acordadas (nota de 4,3 o más, pocos cierres y retención a 30 días).
 
 Recomendación de las auditorías de producto y mercado (19.8):
 
 - **Gratis, sin anuncios:** estilo Líquido, escenario «Completa tu HyperOS» con los colores que siguen la canción (la función insignia se prueba gratis), unos 6 widgets y la revisión. El gancho de adquisición nunca va detrás del pago.
-- **Prisma Plus, pago único:** COP 9.900 · MXN 49 · BRL 12,90 · US$3,99. Desbloquea todos los escenarios, el fondo que sigue la música y los colores que siguen la canción con cualquier escenario, Profundidad, el afiche anual, el reloj en reposo con más esferas y los estilos de íconos.
+- **Glassbloom Plus, pago único:** COP 9.900 · MXN 49 · BRL 12,90 · US$3,99. Desbloquea todos los escenarios, el fondo que sigue la música y los colores que siguen la canción con cualquier escenario, Profundidad, el afiche anual, el reloj en reposo con más esferas y los estilos de íconos.
 - **Prueba:** 3 días de Plus completo con un contador dentro de la app (los pagos únicos no admiten periodo de prueba en Play).
 - **Lanzamiento:** 30 % menos las dos primeras semanas y código de agradecimiento para el Club de la Banda y los usuarios del APK. Probar COP 7.900 frente a 9.900 en la semana 8.
 - **Extras:** paquetes de escenarios (COP 3.900–4.900) y «propina a la banda».

@@ -112,7 +112,7 @@ internal fun MainActivity.depthPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Profundidad"))
     card.addView(ui.note("La hora detrás de la persona o el objeto de tu foto.",
-        "Elige una foto con un sujeto claro (una persona, una montaña, una guitarra). Prisma lo recorta en tu teléfono, " +
+        "Elige una foto con un sujeto claro (una persona, una montaña, una guitarra). Glassbloom lo recorta en tu teléfono, " +
         "sin subir nada, y pone la hora entre el fondo y el sujeto. Es un fondo de pantalla propio: se redibuja una vez " +
         "por minuto solo mientras lo ves. La primera vez, Google Play puede tardar un minuto en bajar el recorte."))
     if (DepthStore.ready(this)) {
@@ -196,7 +196,7 @@ internal fun MainActivity.phoneIconsPlate(): View {
     card.addView((if (last == null) ui.primary("Crear tema de íconos") else ui.secondary("Crearlo de nuevo")).apply {
         isEnabled = busy["mtz"] == null; setOnClickListener { makeIt() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    step(2, "Guardado en tu teléfono", last?.let { I18n.tr(this, "Descargas › Prisma › {}").replace("{}", it.second) } ?: "Descargas › Prisma", last != null)
+    step(2, "Guardado en tu teléfono", last?.let { I18n.tr(this, "Descargas › Glassbloom › {}").replace("{}", it.second) } ?: "Descargas › Glassbloom", last != null)
     if (last != null) card.addView(ui.textButton("Copiar la ruta").apply {
         setOnClickListener {
             (getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
@@ -211,26 +211,26 @@ internal fun MainActivity.phoneIconsPlate(): View {
         card.addView(ui.textButton("Si no se aplica: cómo importarlo").apply { setOnClickListener {
             ui.sheet("Importar el tema",
                 "1. Abre Temas › Mi cuenta (abajo a la derecha) › Temas.\n" +
-                "2. Baja hasta el final: si aparece «Importar», elige el archivo de Descargas › Prisma y aplícalo.\n" +
+                "2. Baja hasta el final: si aparece «Importar», elige el archivo de Descargas › Glassbloom y aplícalo.\n" +
                 "3. En la versión global de HyperOS suele no estar: usa una app de temas MTZ de la Play Store (por ejemplo, un «Theme Editor» para HyperOS).\n\n" +
-                "Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Prisma.",
+                "Si nada funciona, los estilos de íconos se siguen viendo en tus widgets de Glassbloom.",
                 actions = listOf("Compartir el archivo" to { MtzExport.share(this@phoneIconsPlate) }), dismissLabel = "Listo")
         } }, LinearLayout.LayoutParams(-2, -2))
     }
     return card
 }
 
-/** Botones de Prisma para el centro de control. */
+/** Botones de Glassbloom para el centro de control. */
 internal fun MainActivity.tilesPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Botones del centro de control"))
-    card.addView(ui.note("Prisma en tu centro de control.",
-        "Desliza el centro de control, toca el lápiz (Editar) y arrastra los botones de Prisma. En Android 13 o más nuevo, " +
+    card.addView(ui.note("Glassbloom en tu centro de control.",
+        "Desliza el centro de control, toca el lápiz (Editar) y arrastra los botones de Glassbloom. En Android 13 o más nuevo, " +
         "también puedes agregarlos desde aquí."))
     Tiles.ALL.forEach { (cls, name, icon) ->
         val row = ui.actionRow(name, icon, if (Build.VERSION.SDK_INT >= 33) I18n.tr(this, "Toca para agregarlo") else null)
         row.setOnClickListener { if (Build.VERSION.SDK_INT >= 33) Tiles.requestAdd(this, cls, name, icon) else ui.sheet(name,
-            "Desliza el centro de control, toca Editar y busca «$name» de Prisma.", dismissLabel = "Listo") }
+            "Desliza el centro de control, toca Editar y busca «$name» de Glassbloom.", dismissLabel = "Listo") }
         card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     }
     return card

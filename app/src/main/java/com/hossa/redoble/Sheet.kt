@@ -12,7 +12,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /**
- * Hoja inferior de Material 3 (BottomSheetDialog) con el estilo de las tarjetas de Prisma, en vez
+ * Hoja inferior de Material 3 (BottomSheetDialog) con el estilo de las tarjetas de Glassbloom, en vez
  * de las ventanas del sistema que HyperOS pinta a su manera. Se cierra arrastrándola hacia abajo,
  * tocando fuera o con el gesto de atrás (con vista previa en Android 14+), y deja espacio para la
  * barra de navegación y el teclado.
