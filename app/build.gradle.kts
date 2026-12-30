@@ -14,8 +14,8 @@ android {
         minSdk = 28   // Android 9+: la clave nueva (rotación v3) manda en todos los teléfonos admitidos
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 223
-        versionName = "20.0.1"
+        versionCode = 224
+        versionName = "20.1.0"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
         // Muro de pago de Prisma Plus: apagado hasta que la app tenga buenas reseñas en Play (Plus.kt)
         buildConfigField("boolean", "PLUS_PAYWALL", "false")

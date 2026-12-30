@@ -43,6 +43,10 @@ private fun MainActivity.pictureBox(hDp: Int, make: () -> Bitmap?): View = Frame
     io.execute { val b = make(); if (b != null) onUi { img.setImageBitmap(b) } }
 }
 
+/** Uno de los que se vuelven a poner, con su diseño y sus apps. */
+internal fun MainActivity.designPicture(i: PlacedWidgets.Item): View = kindSize(i.kind).let { (w, h) ->
+    pictureBox(110) { kindPicture(i.kind, Kit.Size(w, h, w * 2, h * 2), i.doc, i.set) } }
+
 internal fun MainActivity.newWidgetView(col: LinearLayout) {
     MyWidgets.purge(this)
     val a = this
@@ -134,7 +138,7 @@ private fun MainActivity.renameDesign(d: MyWidgets.Design) {
 /** Pone una copia unida a este diseño: la que aparezca nueva de su tipo será suya. */
 internal fun MainActivity.placeDesign(id: Int) {
     val k = MyWidgets.get(this, id)?.let { WidgetCatalog.byId(it.kind) } ?: return
-    MyWidgets.expect(this, id, Kit.ids(this, k.cls))
+    PlacedWidgets.clearExpected(this); MyWidgets.expect(this, id, Kit.ids(this, k.cls))
     addWidget(k.cls)
 }
 

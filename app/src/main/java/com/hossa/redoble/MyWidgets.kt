@@ -38,6 +38,11 @@ object AppSets {
     fun save(ctx: Context, kind: String, s: Set, id: Int? = null) = sp(ctx).edit().putString(key(kind, id), toJson(s)).apply()
     fun reset(ctx: Context, kind: String, id: Int? = null) = sp(ctx).edit().remove(key(kind, id)).apply()
 
+    fun hasOwn(ctx: Context, kind: String, id: Int) = sp(ctx).contains("$kind@$id")
+    /** Las de cada tipo de widget (sin las de cada copia), para la copia completa. */
+    fun exportKinds(ctx: Context) = JSONObject().apply { MyWidgets.KINDS.forEach { k -> sp(ctx).getString(k, null)?.let { put(k, it) } } }
+    fun importKinds(ctx: Context, o: JSONObject) = MyWidgets.KINDS.forEach { k -> fromJson(o.optString(k))?.let { save(ctx, k, it) } }
+
     /** «Mis apps» que siguen instaladas. */
     private fun mine(ctx: Context) = (0 until Prefs.usedSlots(ctx)).map { Prefs.app(ctx, it) }.filter { it.isNotBlank() }.distinct()
     fun installed(ctx: Context, pkg: String) = pkg.isNotBlank() && ctx.packageManager.getLaunchIntentForPackage(pkg) != null
@@ -141,6 +146,7 @@ object MyWidgets {
         if (copy in before || linkOf(ctx, copy) != null || get(ctx, id)?.kind != kind) return
         sp(ctx).edit().putInt("link@$copy", id).remove("expect").commit()
     }
+    fun link(ctx: Context, copy: Int, id: Int) { if (copy >= 0 && isDesign(id)) sp(ctx).edit().putInt("link@$copy", id).commit() }
     fun forgetCopy(ctx: Context, copy: Int) { sp(ctx).edit().remove("link@$copy").apply() }
     fun restored(ctx: Context, old: IntArray, new: IntArray) {
         val e = sp(ctx).edit(); val links = old.map { linkOf(ctx, it) }

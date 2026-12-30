@@ -88,7 +88,7 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
             val now = AddFlow.count(this, cls)
             if (now > before || pausedAt <= pausedBefore && Now.ms() - started > 4000 || n >= 30) addingCls = null
             when {
-                now > before -> { hideActionBar(); toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
+                now > before -> { putBackArrived(cls); hideActionBar(); toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(cls))); build() }
                 // Salió la ventana del launcher (Glassbloom pasó a segundo plano): se espera sin molestar
                 pausedAt > pausedBefore -> if (n < 30) check(n + 1) else addingCls = null
                 Now.ms() - started > 4000 -> { hideActionBar(); showManualSteps(cls, unsupported = false) }
@@ -98,6 +98,11 @@ internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Bool
     }
     check(0)
     return true
+}
+
+/** Si el sistema todavía no le avisó al widget nuevo, se arma aquí y se redibuja. */
+private fun MainActivity.putBackArrived(cls: Class<*>) {
+    if (PlacedWidgets.claim(this, cls, Kit.ids(this, cls))) { val app = applicationContext; io.execute { WidgetUpdates.updateAll(app) } }
 }
 
 /** Antes de intentar en Xiaomi: el permiso que falta, en 3 pasos y con su botón. */
@@ -143,7 +148,7 @@ internal fun MainActivity.retryPendingPin() {
         if (pausedAt > addStartedAt) onUiDelayed(1200) {
             if (addingCls != c) return@onUiDelayed
             addingCls = null; hideActionBar()
-            if (AddFlow.count(this, c) > addBefore) { toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(c))); build() }
+            if (AddFlow.count(this, c) > addBefore) { putBackArrived(c); toast(I18n.tr(this, "¡Listo! {} está en tu pantalla").replace("{}", widgetName(c))); build() }
         }
     }
     val cls = pendingPin ?: return

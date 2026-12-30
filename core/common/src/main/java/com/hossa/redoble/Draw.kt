@@ -68,7 +68,16 @@ object Draw {
  */
 abstract class PrismaProvider : android.appwidget.AppWidgetProvider() {
     final override fun onReceive(ctx: android.content.Context, intent: android.content.Intent) =
-        Draw.async(this, ctx, javaClass.simpleName) { handle(ctx, intent) }
+        Draw.async(this, ctx, javaClass.simpleName) {
+            if (intent.action == android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                intent.getIntArrayExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS)?.let { onArrive?.invoke(ctx, javaClass, it) }
+            handle(ctx, intent)
+        }
+
+    companion object {
+        /** Antes de dibujar los que manda el sistema: la app mira si alguno es uno que se está volviendo a poner. */
+        @Volatile var onArrive: ((android.content.Context, Class<*>, IntArray) -> Unit)? = null
+    }
 
     /** Por defecto, lo de siempre (onUpdate, onDeleted…), ya en el hilo de dibujo. */
     open fun handle(ctx: android.content.Context, intent: android.content.Intent) = super.onReceive(ctx, intent)

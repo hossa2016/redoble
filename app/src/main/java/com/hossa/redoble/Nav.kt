@@ -142,6 +142,7 @@ internal fun MainActivity.backLabel(): String {
         p.screen == "ready" -> "Revisión"
         p.screen == "crear" -> "Crear un tema"
         p.screen == "nuevo" -> "Crear un widget"
+        p.screen == "volver" -> "Tus widgets"
         p.screen.startsWith("d:") -> p.screen.removePrefix("d:").toIntOrNull()?.let { MyWidgets.get(this, it)?.name } ?: "Widgets"
         p.screen.startsWith("w:") -> WidgetCatalog.byId(p.screen.removePrefix("w:"))?.name ?: "Widgets"
         p.screen.startsWith("p:") -> PAGES.firstOrNull { it.key == p.screen.removePrefix("p:") }?.title ?: "Ajustes"
@@ -169,6 +170,7 @@ internal fun MainActivity.homeView(col: LinearLayout) {
     col.addView(topBar())
     val hasWidget = WidgetCatalog.placedCount(this) > 0
     if (!hasWidget) col.addView(plate { widgetPlate() })
+    putBackCard()?.let { col.addView(it) }
     placedCarousel()?.let { col.addView(it) }
     // Atajos
     col.addView(tileRow(listOf(Triple("Temas", R.drawable.ic_palette) { styleTab = "estilo"; goTab(2) },

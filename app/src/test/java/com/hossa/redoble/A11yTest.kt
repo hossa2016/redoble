@@ -94,6 +94,8 @@ class A11yTest {
 
         for (t in 0..4) audit("Destino $t") { a.goTab(t) }
         audit("Crear un widget") { a.openNewWidget() }
+        PlacedWidgets.import(a, org.json.JSONArray("""[{"kind":"full","cols":4,"rows":4},{"kind":"star","cols":4,"rows":2}]"""))
+        audit("Volver a poner") { a.openPutBack() }; PlacedWidgets.clear(a)
         audit("Diseño de widget") { a.openDesign(MyWidgets.create(a, "star", "Prueba")!!) }
         audit("Crear un tema") { a.openMaker() }
         audit("Estilo › Íconos") { a.styleTab = "iconos"; a.goTab(2) }

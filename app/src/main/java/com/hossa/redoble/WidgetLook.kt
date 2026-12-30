@@ -81,6 +81,11 @@ object WidgetLook {
         e.apply()
     }
 
+    /** Lo propio de la copia [id] («a_» opacidad, «r_» esquinas), si lo tiene. */
+    fun ownOf(ctx: Context, kind: String, id: Int): Map<String, Int> = listOf("a_", "r_").filter { sp(ctx).contains("$it$kind@$id") }.associateWith { sp(ctx).getInt("$it$kind@$id", 0) }
+    fun setOwn(ctx: Context, kind: String, id: Int, a: Int, r: Int) = sp(ctx).edit().apply {
+        if (a >= 0) putInt("a_$kind@$id", a.coerceIn(0, 255)); if (r >= 0) putInt("r_$kind@$id", r.coerceIn(0, 25)) }.apply()
+
     /** Al quitar una copia del inicio se borra su aspecto propio. */
     fun forget(ctx: Context, id: Int) {
         val e = sp(ctx).edit(); sp(ctx).all.keys.filter { it.endsWith("@$id") }.forEach { e.remove(it) }; e.apply()

@@ -32,7 +32,7 @@ class MyWidgetsTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val out = File("build/outputs/widget-shots").apply { mkdirs() }
     private val apps = listOf("Música", "Mensajes", "Mapas", "Correo", "Cámara", "Notas", "Banco", "Fotos").mapIndexed { i, n -> "com.app$i" to n }
-    private fun clean() { listOf("redoble", "mis_widgets", "appsets", "toques", "layers").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
+    private fun clean() { listOf("redoble", "mis_widgets", "appsets", "toques", "layers", "por_poner", "look").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
 
     @Before fun before() {
         clean(); Prefs.setLang(ctx, "es")
@@ -87,6 +87,54 @@ class MyWidgetsTest {
         val star = MyWidgets.all(ctx).first { it.kind == "star" }; assertEquals("duo", AppSets.own(ctx, "star", star.id)!!.layout); assertTrue(id <= -100)
         assertTrue("No viajan al compartir", !Backup.toJson(ctx, share = true).has("misWidgets"))
         repeat(40) { MyWidgets.create(ctx, "star", "x", draft = false) }; assertEquals(MyWidgets.MAX, MyWidgets.all(ctx).size)
+    }
+
+    private fun bind(id: Int, cls: Class<*>) { val m = android.appwidget.AppWidgetManager.getInstance(ctx); shadowOf(m).setAllowedToBindAppWidgets(true)
+        assertTrue(m.bindAppWidgetIdIfAllowed(id, android.content.ComponentName(ctx, cls))) }
+
+    /** La copia recuerda los widgets puestos y, al volver a ponerlos, llegan como estaban. */
+    @Test fun placedWidgetsComeBack() {
+        val d = MyWidgets.create(ctx, "star", "Trabajo", set = AppSets.Set(pk.take(3), "duo"), draft = false)!!
+        bind(901, StarAppsWidget::class.java); MyWidgets.link(ctx, 901, d)
+        val doc = Layers.preset(6, 290, 140); bind(902, CustomWidget::class.java); Layers.save(ctx, doc, 902)
+        bind(903, AppsWidget::class.java); Prefs.setAw(ctx, 903, 1, "siempre", false, 5, 3); Prefs.setAwName(ctx, 903, "Música")
+        bind(904, PixelWidget::class.java); WidgetLook.setOpacity(ctx, "pixel", 40, 904); bind(905, RockWidget::class.java)
+        AppSets.save(ctx, "drops", AppSets.Set(listOf(pk[4], pk[6])))
+        assertTrue("No se comparten", !Backup.toJson(ctx, share = true).let { it.has("puestos") || it.has("imagenes") || it.has("appsTipo") })
+        val copy = org.json.JSONObject(Backup.toJson(ctx).toString())
+        Backup.apply(ctx, copy); assertTrue("Con todo puesto no hay nada que poner", PlacedWidgets.pending(ctx).isEmpty())
+        // En otro teléfono: los mismos widgets, sin nada propio, no son los que tenía
+        clean(); Backup.apply(ctx, copy); val l = PlacedWidgets.pending(ctx)
+        assertEquals("El Completo ya está puesto igual", setOf("star", "custom", "apps", "pixel"), l.map { it.kind }.toSet())
+        assertEquals(listOf(pk[4], pk[6]), AppSets.own(ctx, "drops")!!.apps); assertTrue("El número viejo no sirve", !Prefs.awExists(ctx, 77))
+        fun put(kind: String, id: Int) { val i = PlacedWidgets.pending(ctx).first { it.kind == kind }; val cls = WidgetCatalog.byId(kind)!!.cls
+            PlacedWidgets.expect(ctx, i.n, Kit.ids(ctx, cls)); assertTrue("Los de antes no cuentan", !PlacedWidgets.claim(ctx, cls, Kit.ids(ctx, cls)))
+            assertTrue(!PlacedWidgets.claim(ctx, ClockWidget::class.java, intArrayOf(id))); assertTrue(PlacedWidgets.claim(ctx, cls, intArrayOf(id))) }
+        put("star", 911); assertEquals("Trabajo", MyWidgets.get(ctx, MyWidgets.linkOf(ctx, 911)!!)!!.name); assertEquals("duo", AppSets.own(ctx, "star", 911)!!.layout)
+        put("custom", 912); assertEquals(doc, Layers.load(ctx, 912))
+        put("apps", 913); assertEquals(1, Prefs.awGroup(ctx, 913)); assertEquals(5, Prefs.awCols(ctx, 913)); assertEquals("Música", Prefs.awName(ctx, 913))
+        assertEquals("Lo que falta también viaja", 1, PlacedWidgets.export(ctx).let { e -> (0 until e.length()).count { e.getJSONObject(it).let { o -> o.optString("kind") == "pixel" && o.has("a_") } } })
+        put("pixel", 914); assertTrue(WidgetLook.custom(ctx, "pixel", 914)); assertTrue(PlacedWidgets.pending(ctx).isEmpty()); assertEquals(4, PlacedWidgets.total(ctx))
+        // Basura y copias viejas
+        PlacedWidgets.import(ctx, org.json.JSONArray("""[{"kind":"nada"},7,{"kind":"star","set":"x"}]""")); assertEquals(1, PlacedWidgets.pending(ctx).size)
+        PlacedWidgets.importImages(ctx, org.json.JSONObject().put("../fuera.jpg", "AAAA").put("img_ok1.jpg", "AAAA"))
+        assertTrue(!File(ctx.filesDir, "fuera.jpg").exists() && File(ctx.filesDir, "layers/img_ok1.jpg").exists())
+    }
+
+    @Test fun putBackScreen() {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true)
+        val star = AppSets.toJson(AppSets.Set(pk.take(7), "mosaic")); val doc = Layers.toJson(Layers.preset(6, 290, 140))
+        PlacedWidgets.import(ctx, org.json.JSONArray().put(org.json.JSONObject().put("kind", "full").put("cols", 4).put("rows", 4))
+            .put(org.json.JSONObject().put("kind", "star").put("design", "Trabajo").put("set", star)).put(org.json.JSONObject().put("kind", "custom").put("doc", doc)).put(org.json.JSONObject().put("kind", "vial").put("cols", 2)))
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView
+        fun settle() { Thread.sleep(2500); ShadowLooper.idleMainLooper() }
+        a.goTab(0); settle(); shot(root, "volver-inicio")
+        all(root).first { (it as? android.widget.TextView)?.text?.toString() == "Ver cuáles" }.performClick(); assertEquals("volver", a.screen); settle(); shot(root, "volver")
+        val b = all(root).first { it.contentDescription?.toString() == "Agregar Trabajo" }; b.performClick()
+        assertTrue("Queda esperando el suyo", PlacedWidgets.claim(ctx, StarAppsWidget::class.java, intArrayOf(77))); assertEquals("mosaic", AppSets.own(ctx, "star", 77)!!.layout)
+        a.build(); settle(); shot(root, "volver-2"); assertTrue(all(root).none { it.contentDescription?.toString() == "Agregar Trabajo" })
+        PlacedWidgets.pending(ctx).forEach { i -> PlacedWidgets.expect(ctx, i.n, intArrayOf()); PlacedWidgets.claim(ctx, WidgetCatalog.byId(i.kind)!!.cls, intArrayOf(80 + i.n)) }
+        a.build(); ShadowLooper.idleMainLooper(); shot(root, "volver-listo"); a.goBack(); ShadowLooper.idleMainLooper(); assertTrue(all(root).none { it.tag == "volver" })
     }
 
     /** Ningún lugar se sale, se monta sobre otro ni queda muy chico para el dedo. */

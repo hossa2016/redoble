@@ -242,6 +242,8 @@ object Layers {
         sp(ctx).edit().remove("doc@$id").apply()
         mine.forEach { if (it.isNotBlank() && !inUse(ctx, it)) LayerImages.delete(ctx, it) }
     }
+    /** Todas las fotos que usan las listas guardadas. */
+    fun images(ctx: Context): List<String> = sp(ctx).all.values.filterIsInstance<String>().flatMap { fromJson(it).orEmpty() }.filter { it.kind == "image" && it.text.isNotBlank() }.map { it.text }.distinct()
     /** ¿Alguna lista guardada usa este archivo de imagen? */
     fun inUse(ctx: Context, name: String): Boolean = sp(ctx).all.values.any { v ->
         v is String && fromJson(v)?.any { it.kind == "image" && it.text == name } == true }

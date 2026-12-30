@@ -148,7 +148,11 @@ class MainActivity : AppCompatActivity() {
     internal val importDoc = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) io.execute {
             val n = try { Backup.import(this, uri) } catch (e: Exception) { ErrorLog.soft(this, e, "restaurar"); -1 }
-            onUi { afterRestore(n) }
+            onUi {
+                // Los widgets que tenías se vuelven a poner desde una lista: se abre de una vez
+                if (n >= 0 && PlacedWidgets.pending(this).isNotEmpty()) { navStack.clear(); screen = "volver"; Prefs.setNavTab(this, 0) }
+                afterRestore(n)
+            }
         }
     }
 
@@ -459,6 +463,7 @@ class MainActivity : AppCompatActivity() {
             screen == "ready" -> readyView(col)
             screen == "crear" -> makerView(col)
             screen == "nuevo" -> newWidgetView(col)
+            screen == "volver" -> putBackView(col)
             screen.startsWith("d:") -> designView(screen.removePrefix("d:").toIntOrNull() ?: 0, col)
             screen.startsWith("w:") -> fichaView(screen.removePrefix("w:"), col)
             screen.startsWith("p:") -> pageView(screen.removePrefix("p:"), col)

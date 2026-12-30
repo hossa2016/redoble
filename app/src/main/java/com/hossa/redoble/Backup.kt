@@ -26,6 +26,7 @@ class PrismaApp : Application() {
         NowPlaying.onArtLoaded = { NowPlaying.refresh(it) }
         // Un solo lugar reacciona a la música: los widgets (agrupados y sin redibujar con la
         // pantalla apagada), el Escenario Vivo y el registro de canciones
+        PrismaProvider.onArrive = { c, cls, ids -> PlacedWidgets.claim(c, cls, ids) }   // «Vuelve a poner tus widgets»
         val app = this
         NowPlaying.state.drop(1).onEach {
             WidgetUpdates.requestUpdate(app, 600, playerOnly = true)
@@ -99,6 +100,8 @@ object Backup {
             if (photo.exists() && photo.length() < 8_000_000) root.put("photo", Base64.encodeToString(photo.readBytes(), Base64.NO_WRAP))
             MyThemes.export(ctx)?.let { root.put("misTemas", it) }
             MyWidgets.export(ctx)?.let { root.put("misWidgets", it) }
+            // Las apps de cada tipo de widget, los que están puestos y las fotos de sus diseños
+            root.put("appsTipo", AppSets.exportKinds(ctx)).put("puestos", PlacedWidgets.export(ctx)).put("imagenes", PlacedWidgets.images(ctx))
         }
         return root
     }
@@ -117,8 +120,11 @@ object Backup {
         val ed = sp.edit()
         var n = 0
         val typeOf = mapOf("b" to Boolean::class, "i" to Int::class, "l" to Long::class, "f" to Float::class, "s" to String::class)
+        val appCopies = Kit.ids(ctx, AppsWidget::class.java)
         for (k in prefs.keys()) {
             if (only != null && k !in only) continue
+            // El grupo de cada copia de «Apps» va con su número: solo sirve si esa copia sigue puesta
+            if (k.startsWith("aw_") && k.split("_").getOrNull(1)?.toIntOrNull() !in appCopies.toList()) continue
             if (k in PRIVATE) continue
             val o = prefs.optJSONObject(k) ?: continue
             // Un valor con otro tipo que el guardado cerraría la app al leerlo: se ignora
@@ -154,6 +160,9 @@ object Backup {
             File(ctx.filesDir, "fondo.jpg").writeBytes(Base64.decode(it, Base64.NO_WRAP))
         }
         if (only == null) root.optJSONArray("misWidgets")?.let { MyWidgets.import(ctx, it) }
+        if (only == null) root.optJSONObject("imagenes")?.let { PlacedWidgets.importImages(ctx, it) }
+        if (only == null) root.optJSONObject("appsTipo")?.let { AppSets.importKinds(ctx, it) }
+        if (only == null) root.optJSONArray("puestos")?.let { PlacedWidgets.import(ctx, it) }
         if (only == null) root.optJSONObject("misTemas")?.let { MyThemes.import(ctx, it) }
         return n
     }
