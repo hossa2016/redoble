@@ -200,6 +200,17 @@
                 android:resource="@xml/widget_star_info" />
         </receiver>
         <receiver
+            android:name=".FoldersWidget"
+            android:exported="true"
+            android:label="@string/w_folders">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_folders_info" />
+        </receiver>
+        <receiver
             android:name=".MonthWidget"
             android:exported="true"
             android:label="@string/w_month">
@@ -412,6 +423,12 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".FolderWindow"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Redoble.Folder" />
         <receiver
             android:name=".AutomationReceiver"
             android:exported="true">

@@ -12,6 +12,7 @@
     <include domain="sharedpref" path="habitos.xml" />
     <include domain="sharedpref" path="cuentas.xml" />
     <include domain="sharedpref" path="notas.xml" />
+    <include domain="sharedpref" path="carpetas.xml" />
     <include domain="sharedpref" path="elegidos.xml" />
     <include domain="sharedpref" path="por_poner.xml" />
     <include domain="file" path="temas/" />

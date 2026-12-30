@@ -50,6 +50,8 @@
     <string name="w_glassplayer_desc">The song with its cover under glass and glass buttons.</string>
     <string name="w_custom">My widget</string>
     <string name="w_custom_desc">Your own widget, built layer by layer: cover, song, time, battery, weather and more.</string>
+    <string name="w_folders">App folders</string>
+    <string name="w_folders_desc">Four apps in a glass folder. Stretch it to see more folders.</string>
     <string name="w_star">Featured apps</string>
     <string name="w_star_desc">Some apps big, others small, all in glass. Choose which ones stand out.</string>
     <string name="w_drops">Drop shortcuts</string>

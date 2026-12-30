@@ -23,6 +23,18 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.72</item>
     </style>
+    <!-- La carpeta abierta: una ventana transparente sobre la pantalla de inicio -->
+    <style name="Theme.Redoble.Folder" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Toast</item>
+    </style>
     <!-- Calendario y reloj dentro de las hojas de Prisma (B7): color de marca en vez del azul del sistema -->
     <style name="PrismaPicker" parent="android:Theme.DeviceDefault">
         <item name="android:colorAccent">#E58272</item>

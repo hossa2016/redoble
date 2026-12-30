@@ -1,0 +1,87 @@
+package com.hossa.redoble
+
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.test.core.app.ApplicationProvider
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+
+/** «Carpetas de apps»: la propuesta, el dibujo, los toques, la ventana y la copia. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class FoldersTest {
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+    private val out = File("build/outputs/widget-shots").apply { mkdirs() }
+    private fun clean() { listOf("redoble", "carpetas", "elegidos", "por_poner", "toques").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
+    private val apps = listOf("com.whatsapp" to "WhatsApp", "org.telegram.messenger" to "Telegram", "com.mail" to "Correo", "com.sms" to "Textos", "com.dialer" to "Teléfono", "com.discord" to "Discord",
+        "com.instagram" to "Instagram", "com.pinterest" to "Pinterest", "com.reddit" to "Reddit", "g.uno" to "Carreras", "g.dos" to "Bloques", "g.tres" to "Ajedrez", "g.cuatro" to "Cartas", "com.nequi" to "Nequi", "com.banco" to "Mi banco", "x.raro" to "Rara")
+    @Before fun before() {
+        clean(); Prefs.setLang(ctx, "es"); val s = shadowOf(ctx.packageManager)
+        apps.forEachIndexed { i, (p, n) ->
+            s.installPackage(android.content.pm.PackageInfo().apply { packageName = p; applicationInfo = ApplicationInfo().apply { packageName = p; name = n; nonLocalizedLabel = n; category = if (p.startsWith("g.")) ApplicationInfo.CATEGORY_GAME else -1 } })
+            val c = android.content.ComponentName(p, "$p.Main"); s.addActivityIfNotPresent(c)
+            s.addIntentFilterForActivity(c, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(android.content.Intent.CATEGORY_LAUNCHER); addCategory(android.content.Intent.CATEGORY_DEFAULT) })
+            s.setApplicationIcon(p, GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Prefs.ACCENTS[i % 12], androidx.core.graphics.ColorUtils.blendARGB(Prefs.ACCENTS[(i * 5 + 2) % 12], 0xFF000000.toInt(), 0.2f))).apply { shape = GradientDrawable.OVAL; setSize(144, 144) })
+        }
+    }
+    @After fun after() = clean()
+    private fun all(v: View, o: MutableList<View> = ArrayList()): List<View> { o += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), o); return o }
+    private fun shot(v: View, name: String) { ShadowLooper.idleMainLooper(); val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
+        File(out, "carpeta-$name.png").outputStream().use { Bitmap.createScaledBitmap(b, v.width / 3, v.height / 3, true).compress(Bitmap.CompressFormat.PNG, 100, it) } }
+
+    @Test fun foldersAreProposedByType() {
+        assertEquals("Juegos", Folders.group("a.b", ApplicationInfo.CATEGORY_GAME)); assertEquals("Mensajes", Folders.group("com.whatsapp", ApplicationInfo.CATEGORY_SOCIAL)); assertEquals("Redes", Folders.group("otra.app", ApplicationInfo.CATEGORY_SOCIAL)); assertEquals("Dinero", Folders.group("com.x.banking.app", -1)); assertEquals(null, Folders.group("x.raro", -1))
+        val l = Folders.all(ctx); val by = l.associate { it.name to it.apps.size }
+        assertEquals("$by", 6, by["Mensajes"]); assertEquals("$by", 4, by["Juegos"]); assertEquals("$by", 3, by["Redes"]); assertEquals("$by", 2, by["Dinero"]); assertTrue("$by", "x.raro" in l.last().apps)
+        assertEquals("Ids distintos", l.size, l.map { it.id }.toSet().size); assertTrue("Ninguna app se pierde", l.flatMap { it.apps }.toSet().containsAll(apps.map { it.first }))
+    }
+
+    @Test fun changesStayAndTravel() {
+        val f = Folders.create(ctx, "Banda", listOf("g.uno", "com.nequi"))!!; Folders.up(ctx, f.id); Folders.change(ctx, f.id) { it.copy(name = "Mi banda") }; Folders.setColor(ctx, false)
+        val before = Folders.all(ctx).map { it.name to it.apps }; val copy = org.json.JSONObject(Backup.toJson(ctx).toString()); assertTrue("Al compartir no va", !Backup.toJson(ctx, share = true).has("carpetas"))
+        clean(); Backup.apply(ctx, copy); Backup.apply(ctx, copy); assertEquals(before, Folders.all(ctx).map { it.name to it.apps }); assertTrue(!Folders.color(ctx))
+        Folders.all(ctx).forEach { Folders.delete(ctx, it.id) }; assertTrue("Si las borras todas, no vuelven solas", Folders.all(ctx).isEmpty()); repeat(20) { Folders.create(ctx, "C$it") }; assertEquals(Folders.MAX, Folders.all(ctx).size)
+    }
+
+    private fun placed(w: Int, h: Int): FrameLayout {
+        val host = FrameLayout(ctx); val v = Kit.renderAt(ctx, FoldersWidget::class.java, w, h)!!.apply(ctx, host); val d = ctx.resources.displayMetrics.density; val pw = (w * d).toInt(); val ph = (h * d).toInt()
+        host.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF23324F.toInt(), 0xFF4A3A63.toInt(), 0xFF1C2A3C.toInt())); host.addView(v, FrameLayout.LayoutParams(pw, ph))
+        host.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); host.layout(0, 0, pw, ph); return host
+    }
+
+    @Test fun widgetShowsAndOpens() {
+        val d = ctx.resources.displayMetrics.density
+        for ((s, n) in listOf((165 to 180) to 1, (345 to 180) to 2, (345 to 390) to 4, (345 to 90) to 2, (120 to 110) to 1, (255 to 390) to 2)) {
+            val host = placed(s.first, s.second); shot(host, "${s.first}x${s.second}"); assertEquals("${s.first}×${s.second}", n, FoldersWidget.grid(Kit.Size(s.first, s.second, 9, 9)).let { it.first * it.second })
+            val taps = all(host).filter { it.id == R.id.app_icon }; assertTrue(taps.size >= n * 3); for (t in taps) assertTrue("${t.contentDescription}: ${t.width / d}×${t.height / d}", t.hasOnClickListeners() && !t.contentDescription.isNullOrBlank() && t.width / d >= 33 && t.height / d >= 33)
+            assertTrue(taps.any { it.contentDescription == "WhatsApp" || it.contentDescription == "Correo" }); assertTrue(taps.any { it.contentDescription == "Abrir carpeta Mensajes" })
+        }
+        Folders.setColor(ctx, false); shot(placed(345, 180), "sin-color"); Folders.setNames(ctx, false); shot(placed(165, 165), "sin-nombre"); Folders.all(ctx).drop(1).forEach { Folders.delete(ctx, it.id) }; Folders.setNames(ctx, true); shot(placed(345, 180), "por-llenar")
+    }
+
+    @Test fun windowAndScreen() {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true); val f = Folders.all(ctx).first { it.name == "Mensajes" }
+        fun open(id: Int, n: String) { val w = Robolectric.buildActivity(FolderWindow::class.java, android.content.Intent().putExtra("folder", id)).setup(); Thread.sleep(400); ShadowLooper.idleMainLooper(java.time.Duration.ofSeconds(1).toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS); val root = w.get().window.decorView; root.setBackgroundColor(0xFF2B3550.toInt()); shot(root, n)
+            all(root).first { it.contentDescription == "WhatsApp" }.performClick(); val go = shadowOf(w.get()).nextStartedActivity; assertEquals("com.whatsapp", go.getStringExtra("pkg")); assertTrue(w.get().isFinishing) }
+        open(f.id, "abierta"); val big = Folders.create(ctx, "Todas", apps.map { it.first } + apps.map { it.first })!!; open(big.id, "abierta-16")
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView; a.openFicha("folders"); Thread.sleep(2500); ShadowLooper.idleMainLooper(); shot(root, "ficha"); all(root).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, 1500); shot(root, "ficha-2")
+    }
+}

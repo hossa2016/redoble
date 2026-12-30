@@ -49,6 +49,8 @@
     <string name="w_glassplayer_desc">A música com a capa sob um cristal e botões de vidro.</string>
     <string name="w_custom">Meu widget</string>
     <string name="w_custom_desc">Seu próprio widget, montado em camadas: capa, música, hora, bateria, clima e mais.</string>
+    <string name="w_folders">Pastas de apps</string>
+    <string name="w_folders_desc">Quatro apps em uma pasta de vidro. Estique para ver mais pastas.</string>
     <string name="w_star">Apps em destaque</string>
     <string name="w_star_desc">Alguns apps grandes e outros pequenos, em vidro. Você escolhe quais se destacam.</string>
     <string name="w_drops">Atalhos em gotas</string>

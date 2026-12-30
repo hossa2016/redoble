@@ -92,6 +92,9 @@ object WidgetCatalog {
         Kind("clocks", "Dos relojes", "La hora en dos ciudades y tu próxima alarma.", "4×2", setOf("hora"),
             ClocksWidget::class.java, R.layout.preview_clocks, emptyList(),
             "Cada ciudad con su cielo de día o de noche. La alarma sale si el widget tiene alto suficiente."),
+        Kind("folders", "Carpetas de apps", "Cuatro apps en una carpeta de cristal; las demás, a un toque.", "2×2", setOf("util"),
+            FoldersWidget::class.java, R.layout.preview_folders, emptyList(),
+            "Se arman solas según el tipo de cada app, y las cambias cuando quieras. Estíralo para ver dos o cuatro carpetas juntas."),
         Kind("star", "Apps destacadas", "Unas apps grandes y otras pequeñas, en cristal.", "4×2", setOf("util"),
             StarAppsWidget::class.java, R.layout.preview_star, emptyList(),
             "Tres diseños: una protagonista, dos grandes o mosaico. Tú eliges qué app va en grande, o que crezcan solas las que más abres."),
@@ -348,7 +351,8 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         addView((if (on) ui.secondary("Agregar otra copia") else ui.primary("Agregar a mi pantalla")).apply {
             setOnClickListener { MyWidgets.clearExpected(this@fichaView); addWidget(k.cls) }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-        if (on && k.id != "apps") addView(ui.note(if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."
+        if (on && k.id != "apps") addView(ui.note(if (k.id == "folders") "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tus apps no se tocan."
+            else if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."
             else "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Sus botones controlan la música o el temporizador."),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
@@ -374,6 +378,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "month" -> col.addView(plate { monthPlate() })
         "notes" -> col.addView(plate { notesPlate() })
         "clocks" -> col.addView(plate { worldPlate() })
+        "folders" -> col.addView(plate { foldersPlate() })
         "drops", "star" -> col.addView(plate { stateCard("apps", appSetPlate(k.id)) })
         else -> {}
     }

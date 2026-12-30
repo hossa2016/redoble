@@ -49,6 +49,8 @@
     <string name="w_glassplayer_desc">La canción con su carátula bajo un cristal y botones de vidrio.</string>
     <string name="w_custom">Mi widget</string>
     <string name="w_custom_desc">Tu propio widget, armado por capas: carátula, canción, hora, batería, clima y más.</string>
+    <string name="w_folders">Carpetas de apps</string>
+    <string name="w_folders_desc">Cuatro apps en una carpeta de cristal. Estíralo para ver más carpetas.</string>
     <string name="w_star">Apps destacadas</string>
     <string name="w_star_desc">Unas apps grandes y otras pequeñas, en cristal. Tú eliges cuáles resaltan.</string>
     <string name="w_drops">Accesos en gotas</string>

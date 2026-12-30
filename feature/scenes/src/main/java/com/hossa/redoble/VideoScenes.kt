@@ -62,15 +62,30 @@ object VideoScenes {
         Info("r_bicicleta", "Bicicleta y rosas", "Pétalos que caen junto a un muro de piedra", "vid_real_bicicleta"),
         Info("r_locomotora", "Locomotora", "Una máquina de vapor echando humo en la montaña", "vid_real_locomotora"),
         Info("r_cafe", "Café humeante", "Vapor que sube de una taza de café", "vid_real_cafe"),
+        Info("r_naranja", "Autopista naranja", "Un compacto a toda marcha bajo la lluvia", "vid_real_naranja"),
+        Info("r_deriva", "Deriva de neón", "Fuego en el escape y las luces de la ciudad", "vid_real_deriva"),
+        Info("r_verde", "Neón verde", "Luz verde bajo el auto y lluvia en la calle", "vid_real_verde"),
+        Info("r_montana", "Curva de montaña", "Humo, fuego y faros amarillos entre la niebla", "vid_real_montana"),
+        Info("r_cian", "Neón azul", "Lluvia fuerte y luz azul sobre el asfalto", "vid_real_cian"),
+        Info("r_rojo", "Neón rojo", "Un auto negro con luz roja y el piso mojado", "vid_real_rojo"),
+        Info("r_fortaleza", "Fortaleza nevada", "Nieve, chimeneas y ventanas encendidas en el valle", "vid_real_fortaleza"),
+        Info("r_cascadas", "Ciudad de las cascadas", "Torres, faroles y agua que cae entre la niebla", "vid_real_cascadas"),
+        Info("r_acantilado", "Castillo del acantilado", "Olas contra las rocas y antorchas al anochecer", "vid_real_acantilado"),
+        Info("r_dragonhielo", "Dragón de hielo", "Mueve las alas y respira frío en su cueva", "vid_real_dragonhielo"),
+        Info("r_dragonrayo", "Dragón de la tormenta", "Rayos que se encienden entre las nubes", "vid_real_dragonrayo"),
+        Info("r_dragonlava", "Dragón de lava", "Grietas que arden, humo y chispas", "vid_real_dragonlava"),
     )
     /** Categorías del catálogo (clave, nombre visible). */
-    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "lugares" to "Lugares", "naturaleza" to "Naturaleza")
+    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "autos" to "Autos", "castillos" to "Castillos", "dragones" to "Dragones", "lugares" to "Lugares", "naturaleza" to "Naturaleza")
     private val CAT_OF = mapOf(
         "acanalado" to "cristal", "gotas" to "cristal", "pliegues" to "cristal", "seda_lila" to "cristal", "facetas" to "cristal", "anillos" to "cristal",
         "r_fogata" to "fuego", "r_lago" to "fuego", "r_brasas" to "fuego",
         "r_ciudad" to "lluvia", "r_ventana" to "lluvia", "r_lluviacafe" to "lluvia",
         "r_vinilo" to "musica", "r_bateria" to "musica", "r_guitarra" to "musica",
         "r_cuarzo" to "cristal", "r_geoda" to "cristal",
+        "r_naranja" to "autos", "r_deriva" to "autos", "r_verde" to "autos", "r_montana" to "autos", "r_cian" to "autos", "r_rojo" to "autos",
+        "r_fortaleza" to "castillos", "r_cascadas" to "castillos", "r_acantilado" to "castillos",
+        "r_dragonhielo" to "dragones", "r_dragonrayo" to "dragones", "r_dragonlava" to "dragones",
         "r_leon" to "animales", "r_tigre" to "animales", "r_pantera" to "animales", "r_lobo" to "animales", "r_buho" to "animales", "r_gato" to "animales", "r_artico" to "animales", "r_zorro" to "animales", "r_ciervo" to "animales", "r_ballena" to "animales",
         "r_playa" to "naturaleza", "r_olivo" to "naturaleza", "r_ancla" to "naturaleza", "r_bote" to "naturaleza", "r_niebla" to "naturaleza", "r_muelle" to "naturaleza", "r_puente" to "naturaleza", "r_luna" to "naturaleza",
         "r_casa" to "lugares", "r_torii" to "lugares", "r_tren" to "lugares", "r_pozo" to "lugares", "r_faro2" to "lugares", "r_faro" to "lugares", "r_castillo" to "lugares", "r_molino" to "lugares", "r_cabana" to "lugares", "r_vagon" to "lugares", "r_jardin" to "lugares", "r_bicicleta" to "lugares", "r_locomotora" to "lugares", "r_cafe" to "lugares")
@@ -137,6 +152,18 @@ object VideoScenes {
         "r_bicicleta" to R.drawable.thumb_r_bicicleta,
         "r_locomotora" to R.drawable.thumb_r_locomotora,
         "r_cafe" to R.drawable.thumb_r_cafe,
+        "r_naranja" to R.drawable.thumb_r_naranja,
+        "r_deriva" to R.drawable.thumb_r_deriva,
+        "r_verde" to R.drawable.thumb_r_verde,
+        "r_montana" to R.drawable.thumb_r_montana,
+        "r_cian" to R.drawable.thumb_r_cian,
+        "r_rojo" to R.drawable.thumb_r_rojo,
+        "r_fortaleza" to R.drawable.thumb_r_fortaleza,
+        "r_cascadas" to R.drawable.thumb_r_cascadas,
+        "r_acantilado" to R.drawable.thumb_r_acantilado,
+        "r_dragonhielo" to R.drawable.thumb_r_dragonhielo,
+        "r_dragonrayo" to R.drawable.thumb_r_dragonrayo,
+        "r_dragonlava" to R.drawable.thumb_r_dragonlava,
     )
     fun thumb(id: String): Int? = THUMBS[id]
     /** Pone la miniatura de la escena (de la app o del catálogo); false si no hay ninguna todavía. */
