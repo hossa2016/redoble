@@ -30,7 +30,7 @@ class LayersTest {
         val s = """[{"id":"a","kind":"glass"},{"id":"b","kind":"glass"},{"id":"c","kind":"text","data":"hack","size":999,"color":"red"},{"id":"d","kind":"bomb"}]"""
         val doc = Layers.fromJson(s)!!
         assertEquals("Un solo vidrio y nada desconocido", 2, doc.size)
-        assertEquals("free", doc[1].data); assertEquals(40, doc[1].size); assertEquals("white", doc[1].color)
+        assertEquals("free", doc[1].data); assertEquals(120, doc[1].size); assertEquals("white", doc[1].color)
     }
 
     @Test fun perCopyAndReset() {

@@ -156,7 +156,7 @@ class MyThemesTest {
 
     @Test fun shapesAreCleaned() {
         val doc = Layers.fromJson("""[{"id":"a","kind":"shape","shape":"bomba","color":"lila","size":900},{"id":"b","kind":"shape","shape":"heart"},{"id":"c","kind":"analog"},{"id":"d","kind":"analog"}]""")!!
-        assertEquals(3, doc.size); assertEquals("circle", doc[0].shape); assertEquals(160, doc[0].size); assertEquals("lila", doc[0].color)
+        assertEquals("Puede haber dos relojes", 4, doc.size); assertEquals("circle", doc[0].shape); assertEquals(160, doc[0].size); assertEquals("lila", doc[0].color)
         assertTrue("Siempre tienen lugar", doc.all { it.free })
     }
 }

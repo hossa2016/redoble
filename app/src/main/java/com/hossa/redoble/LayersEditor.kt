@@ -50,13 +50,13 @@ internal fun MainActivity.layersPlate(): View {
     doc.forEachIndexed { i, l ->
         val name = Layers.name(this, l)
         val sub = if (!l.visible) I18n.tr(this, "Oculta") else when (l.kind) {
-            "text" -> if (l.data == "free") "«${l.text.ifBlank { I18n.tr(this, "Buen día") }}»" else I18n.tr(this, "Texto")
+            "text" -> if (l.data == "free") "«${l.text.ifBlank { I18n.tr(this, "Buen día") }}»" else I18n.tr(this, LayerForms.current(l)?.name ?: "Texto")
             "glass" -> I18n.tr(this, listOf("Sutil", "Marcado", "Extremo")[l.level])
             "cover" -> I18n.tr(this, if (l.shape == "circle") "Círculo" else "Redondeada")
-            "progress" -> I18n.tr(this, if (l.color == "ice") "Plateado hielo" else "Color de la carátula")
+            "progress" -> I18n.tr(this, LayerForms.current(l)?.name ?: "Lisa")
             "buttons" -> I18n.tr(this, if (l.style == "icons") "Solo íconos" else "Píldoras")
             "shape" -> I18n.tr(this, Layers.SHAPES[l.shape] ?: "Círculo") + ", " + I18n.tr(this, Layers.COLORS[l.color] ?: "Blanco")
-            "analog", "ring" -> I18n.tr(this, Layers.COLORS[l.color] ?: "Blanco")
+            "analog", "ring", "sky", "cal" -> I18n.tr(this, LayerForms.current(l)?.name ?: "Texto")
             "apps" -> CustomWidget.myApps(this, c).joinToString(", ") { Apps.label(this, it.second) }.ifBlank { I18n.tr(this, "Sin apps elegidas") }
             "image" -> I18n.tr(this, if (LayerImages.load(this, l.text) == null) "Sin imagen" else if (l.shape == "cover") "En lugar de la carátula" else "Fondo")
             else -> I18n.tr(this, "Adorno")
@@ -153,7 +153,7 @@ internal fun MainActivity.layersPlate(): View {
                 } else if (missing[idx - opts.size] in Layers.ALWAYS_FREE) {
                     val k = missing[idx - opts.size]
                     n += Layer(id, k, size = when (k) { "analog" -> 80; "ring" -> 50; "apps" -> 34; else -> 60 },
-                        color = when (k) { "ring" -> "verde"; "shape" -> "lila"; else -> "ice" }, shape = if (k == "shape") "circle" else "round", x = 0.5f, y = 0.5f)
+                        color = when (k) { "ring" -> LayerForms.CHARGE; "shape" -> "lila"; else -> "ice" }, shape = if (k == "shape") "circle" else "round", x = 0.5f, y = 0.5f)
                 } else n += Layers.template().first { it.kind == missing[idx - opts.size] }
                 layerSel = n.last().id; save(n)
             })
@@ -232,8 +232,26 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
         box.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
     }
     fun colors() = group("COLOR", Layers.COLORS.map { it.value to (l.color == it.key) }) { l.color = Layers.COLORS.keys.elementAt(it) }
+    // Cómo se ve su dato: cada forma, dibujada
+    if (LayerForms.of(l).size > 1) {
+        box.addView(ui.label("CÓMO SE VE"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(6) })
+        box.addView(formGallery(l) { f ->
+            fun put(photo: String) { val i = doc.indexOf(l); val old = l.photo; if (i >= 0) doc[i] = LayerForms.change(l, f, photo); save(doc)
+                if (old.isNotBlank() && old != photo && !Layers.inUse(this, old)) LayerImages.delete(this, old) }
+            if (f.form == "photo") pickLayerImage { put(it) } else put("")
+        }, LinearLayout.LayoutParams(-1, -2))
+    }
     when (l.kind) {
-        "analog", "ring" -> { colors(); sizeRow(box, l.size, 30, 95, 5) { l.size = it; save(doc) } }
+        "ring" -> {
+            if (l.form == "photo") {
+                box.addView(ui.note("Tu imagen se ve apagada y se llena de color según la carga. Toca «Tu imagen» para cambiarla."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+                group("FORMA", listOf("Redondeada" to (l.shape != "circle"), "Círculo" to (l.shape == "circle"))) { l.shape = if (it == 1) "circle" else "round" }
+            }
+            group("COLOR", listOf("Según la carga" to (l.color == LayerForms.CHARGE)) + Layers.COLORS.map { it.value to (l.color == it.key) }) { l.color = if (it == 0) LayerForms.CHARGE else Layers.COLORS.keys.elementAt(it - 1) }
+            sizeRow(box, l.size, 15, 95, 5) { l.size = it; save(doc) }
+        }
+        "sky", "cal" -> { colors(); sizeRow(box, l.size, 20, 95, 5) { l.size = it; save(doc) } }
+        "analog" -> { colors(); sizeRow(box, l.size, 30, 95, 5) { l.size = it; save(doc) } }
         "shape" -> {
             group("FORMA", Layers.SHAPES.map { it.value to (l.shape == it.key) }) { l.shape = Layers.SHAPES.keys.elementAt(it) }
             colors()
@@ -246,7 +264,7 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
             sizeRow(box, l.size, 20, 56, 2) { l.size = it; save(doc) }
         }
         "text" -> {
-            group("DATO", Layers.DATA.map { Layers.DATA_NAME.getValue(it) to (l.data == it) }) { l.data = Layers.DATA[it] }
+            group("DATO", Layers.DATA.map { Layers.DATA_NAME.getValue(it) to (l.data == it) }) { l.data = Layers.DATA[it]; l.form = "" }
             if (l.data == "free") box.addView(ui.secondary(I18n.tr(this, "Escribir el texto")).apply {
                 setOnClickListener {
                     val field = ui.edit().apply {
@@ -260,7 +278,7 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
             group("PESO", listOf("Normal" to !l.bold, "Negrita" to l.bold)) { l.bold = it == 1 }
             group("ALINEACIÓN", listOf("Automática", "Izquierda", "Centro", "Derecha").mapIndexed { i, n -> n to (l.align == Layers.ALIGNS[i]) }) { l.align = Layers.ALIGNS[it] }
             colors()
-            sizeRow(box, l.size, 8, 34) { l.size = it; save(doc) }
+            sizeRow(box, l.size, 8, Layers.TEXT_MAX, 0) { l.size = it; save(doc) }
         }
         "glass" -> group("INTENSIDAD", listOf("Sutil", "Marcado", "Extremo").mapIndexed { i, n -> n to (l.level == i) }) { l.level = it }
         "cover" -> group("FORMA", listOf("Redondeada" to (l.shape == "round"), "Círculo" to (l.shape == "circle"))) { l.shape = if (it == 1) "circle" else "round" }
@@ -291,20 +309,22 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
     if (l.kind == "text" || l.kind in Layers.ALWAYS_FREE || l.id.startsWith("x")) box.addView(ui.secondary("Quitar esta capa").apply {
         setOnClickListener {
             doc.remove(l); layerSel = null; save(doc)
-            if (l.kind == "image" && !Layers.inUse(this@layerSettings, l.text)) LayerImages.delete(this@layerSettings, l.text)
+            if (l.photo.isNotBlank() && !Layers.inUse(this@layerSettings, l.photo)) LayerImages.delete(this@layerSettings, l.photo)
         }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     return box
 }
 
 private fun MainActivity.sizeRow(box: LinearLayout, value: Int, min: Int, max: Int, step: Int = 1, set: (Int) -> Unit) {
+    // Paso 0: de a poco en las letras chicas y más rápido en las grandes
+    fun by(v: Int) = if (step > 0) step else if (v < 20) 1 else if (v < 40) 2 else 5
     box.addView(ui.label("TAMAÑO"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(4) })
     box.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        addView(ui.secondary("−").apply { contentDescription = I18n.tr(this@sizeRow, "Más pequeño"); setOnClickListener { set((value - step).coerceAtLeast(min)) } },
+        addView(ui.secondary("−").apply { contentDescription = I18n.tr(this@sizeRow, "Más pequeño"); setOnClickListener { set((value - by(value - 1)).coerceAtLeast(min)) } },
             LinearLayout.LayoutParams(ui.dp(56), ui.dp(48)))
         addView(ui.text("$value", ui.condSemi, 17f, Ui.HEAD).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(ui.secondary("+").apply { contentDescription = I18n.tr(this@sizeRow, "Más grande"); setOnClickListener { set((value + step).coerceAtMost(max)) } },
+        addView(ui.secondary("+").apply { contentDescription = I18n.tr(this@sizeRow, "Más grande"); setOnClickListener { set((value + by(value)).coerceAtMost(max)) } },
             LinearLayout.LayoutParams(ui.dp(56), ui.dp(48)))
     })
 }

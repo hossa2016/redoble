@@ -80,7 +80,7 @@ object PlacedWidgets {
         } catch (e: Exception) { ErrorLog.quiet(e, "PlacedWidgets.images") }
     }
     private val IMG = Regex("[A-Za-z0-9_]{1,40}\\.jpg")
-    private fun imagesOf(i: Item) = i.doc.orEmpty().filter { it.kind == "image" }.map { it.text }
+    private fun imagesOf(i: Item) = i.doc.orEmpty().map { it.photo }.filter { it.isNotBlank() }
 
     // ---- Por poner
 

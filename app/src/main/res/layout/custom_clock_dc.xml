@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La hora de «Mi widget»; su lugar, tamaño y color los pone CustomWidget -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clock_box"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextClock
+        android:id="@+id/clock_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/doto_black"
+        android:format12Hour="h:mm"
+        android:format24Hour="H:mm"
+        android:gravity="center_horizontal"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#C8000014"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        android:textColor="#FFFFFFFF"
+        android:textSize="28dp" />
+</FrameLayout>

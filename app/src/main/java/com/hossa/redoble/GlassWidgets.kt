@@ -292,7 +292,7 @@ class BubbleWeatherWidget : CanvasWidget() {
         }
 
         /** Ícono del clima (códigos WMO): sol, nubes, lluvia, nieve o tormenta. */
-        private fun icon(c: Canvas, code: Int, cx: Float, cy: Float, s: Float) {
+        internal fun icon(c: Canvas, code: Int, cx: Float, cy: Float, s: Float) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val sun = 0xFFFFE27A.toInt()
             fun cloud(x: Float, y: Float, k: Float, col: Int) {

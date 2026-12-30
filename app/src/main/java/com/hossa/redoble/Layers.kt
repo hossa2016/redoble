@@ -29,8 +29,11 @@ data class Layer(
     var align: String = "auto",     // text: auto (según el tamaño), left, center, right
     var x: Float = -1f,             // posición libre (centro, fracción del ancho 0..1); -1 = automática
     var y: Float = -1f,             // ídem del alto
+    var form: String = "",          // cómo se dibuja su dato (ver LayerForms); vacío = la de siempre
 ) {
     val free get() = x >= 0f && y >= 0f
+    /** El archivo de imagen propia que usa, si usa alguno. */
+    val photo get() = if (kind == "image" || kind == "ring" && form == "photo") text else ""
 }
 
 object Layers {
@@ -40,18 +43,19 @@ object Layers {
         "battery" to "Batería", "weather" to "Clima", "event" to "Próximo evento", "free" to "Texto propio")
     val KIND_NAME = mapOf("glass" to "Vidrio", "cover" to "Carátula", "text" to "Texto", "progress" to "Barra de progreso",
         "buttons" to "Botones", "drop" to "Gota", "image" to "Imagen propia",
-        "analog" to "Reloj de agujas", "ring" to "Anillo de batería", "apps" to "Mis apps", "shape" to "Forma de color")
+        "analog" to "Reloj de agujas", "ring" to "Anillo de batería", "apps" to "Mis apps", "shape" to "Forma de color", "sky" to "Clima", "cal" to "Fecha")
     /** Los tipos que solo pueden estar una vez (los textos pueden repetirse). */
-    val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop", "image", "analog", "ring", "apps")
+    val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop", "image", "apps")
     private val IMG_NAME = Regex("^img_[a-z0-9]{1,14}\\.jpg$")
     const val MAX_LAYERS = 14
+    const val TEXT_MAX = 120
     val ALIGNS = listOf("auto", "left", "center", "right")
     /** Las capas que se pueden poner en una posición libre (botones y vidrio tienen su sitio fijo). */
-    val MOVABLE = setOf("text", "cover", "progress", "drop", "analog", "ring", "apps", "shape")
+    val MOVABLE = setOf("text", "cover", "progress", "drop", "analog", "ring", "apps", "shape", "sky", "cal")
     /** Las que no tienen sitio en la columna: siempre van donde se pongan. */
-    val ALWAYS_FREE = setOf("analog", "ring", "apps", "shape")
+    val ALWAYS_FREE = setOf("analog", "ring", "apps", "shape", "sky", "cal")
     /** Las que se miden en porcentaje del lado corto del widget (no en tamaño de letra). */
-    val BIG = setOf("analog", "ring", "shape")
+    val BIG = setOf("analog", "ring", "shape", "sky", "cal")
     /** Colores que se pueden elegir (además del de la carátula). */
     val COLORS = linkedMapOf("white" to "Blanco", "ice" to "Hielo", "cover" to "Carátula", "lila" to "Lila", "azul" to "Azul", "turquesa" to "Turquesa",
         "verde" to "Verde", "ambar" to "Ámbar", "rojo" to "Rojo", "rosa" to "Rosa")
@@ -165,14 +169,15 @@ object Layers {
         return doc
     }
 
-    fun name(ctx: Context, l: Layer): String = I18n.tr(ctx, if (l.kind == "text") DATA_NAME[l.data] ?: "Texto" else KIND_NAME[l.kind] ?: l.kind)
+    fun name(ctx: Context, l: Layer): String = I18n.tr(ctx, if (l.kind == "text") DATA_NAME[l.data] ?: "Texto" else if (l.kind == "ring") "Batería" else KIND_NAME[l.kind] ?: l.kind)
 
     // ------------------------------------------------------------------ JSON
 
     fun toJson(list: List<Layer>): String = JSONArray().apply {
         list.forEach { l ->
             put(JSONObject().put("id", l.id).put("kind", l.kind).put("visible", l.visible).put("data", l.data).put("text", l.text)
-                .put("size", l.size).put("bold", l.bold).put("color", l.color).put("level", l.level).put("shape", l.shape).put("style", l.style).put("align", l.align).put("x", l.x.toDouble()).put("y", l.y.toDouble()))
+                .put("size", l.size).put("bold", l.bold).put("color", l.color).put("level", l.level).put("shape", l.shape).put("style", l.style).put("align", l.align).put("x", l.x.toDouble()).put("y", l.y.toDouble())
+                .apply { if (l.form.isNotBlank()) put("form", l.form) })
         }
     }.toString()
 
@@ -189,19 +194,20 @@ object Layers {
                 val id = o.optString("id").take(24).ifBlank { "l$i" }
                 if (!seen.add(id)) continue
                 val img = kind == "image"
+                val form = o.optString("form").takeIf { it in LayerForms.VALID[kind].orEmpty() }.orEmpty()
                 out += Layer(id, kind, o.optBoolean("visible", true),
                     o.optString("data").takeIf { it in DATA } ?: if (kind == "text") "free" else "",
                     // Una imagen solo puede nombrar un archivo propio de la carpeta (nada de rutas)
-                    o.optString("text").take(40).let { if (img) it.takeIf { n -> IMG_NAME.matches(n) } ?: "" else it },
-                    if (kind in BIG) o.optInt("size", 60).coerceIn(15, 160) else o.optInt("size", 14).coerceIn(6, if (kind == "apps") 60 else 40), o.optBoolean("bold"),
-                    o.optString("color", "white").takeIf { it in COLORS } ?: "white",
+                    o.optString("text").take(40).let { if (img || form == "photo") it.takeIf { n -> IMG_NAME.matches(n) } ?: "" else it },
+                    if (kind in BIG) o.optInt("size", 60).coerceIn(15, 160) else o.optInt("size", 14).coerceIn(6, when (kind) { "apps" -> 60; "text" -> TEXT_MAX; else -> 40 }), o.optBoolean("bold"),
+                    o.optString("color", "white").takeIf { it in COLORS || kind == "ring" && it == LayerForms.CHARGE } ?: "white",
                     o.optInt("level", 1).coerceIn(0, 2),
                     if (img) o.optString("shape").takeIf { it in setOf("back", "cover") } ?: "back"
                     else if (kind == "shape") o.optString("shape").takeIf { it in SHAPES } ?: "circle"
                     else o.optString("shape", "round").takeIf { it in setOf("round", "circle") } ?: "round",
                     o.optString("style", "pills").takeIf { it in setOf("pills", "icons") } ?: "pills",
                     o.optString("align", "auto").takeIf { it in ALIGNS } ?: "auto",
-                    pos(o.optDouble("x", if (kind in ALWAYS_FREE) 0.5 else -1.0)), pos(o.optDouble("y", if (kind in ALWAYS_FREE) 0.5 else -1.0)))
+                    pos(o.optDouble("x", if (kind in ALWAYS_FREE) 0.5 else -1.0)), pos(o.optDouble("y", if (kind in ALWAYS_FREE) 0.5 else -1.0)), form)
                     .let { if (kind in ALWAYS_FREE && !it.free) it.copy(x = 0.5f, y = 0.5f) else it }
             }
             out
@@ -238,19 +244,19 @@ object Layers {
     }
     fun forget(ctx: Context, id: Int) {
         // Su imagen propia se borra si ninguna otra lista la usa
-        val mine = fromJson(sp(ctx).getString("doc@$id", null))?.filter { it.kind == "image" }?.map { it.text }.orEmpty()
+        val mine = fromJson(sp(ctx).getString("doc@$id", null))?.map { it.photo }.orEmpty()
         sp(ctx).edit().remove("doc@$id").apply()
         mine.forEach { if (it.isNotBlank() && !inUse(ctx, it)) LayerImages.delete(ctx, it) }
     }
     /** Todas las fotos que usan las listas guardadas. */
-    fun images(ctx: Context): List<String> = sp(ctx).all.values.filterIsInstance<String>().flatMap { fromJson(it).orEmpty() }.filter { it.kind == "image" && it.text.isNotBlank() }.map { it.text }.distinct()
+    fun images(ctx: Context): List<String> = sp(ctx).all.values.filterIsInstance<String>().flatMap { fromJson(it).orEmpty() }.map { it.photo }.filter { it.isNotBlank() }.distinct()
     /** ¿Alguna lista guardada usa este archivo de imagen? */
     fun inUse(ctx: Context, name: String): Boolean = sp(ctx).all.values.any { v ->
-        v is String && fromJson(v)?.any { it.kind == "image" && it.text == name } == true }
+        v is String && fromJson(v)?.any { it.photo == name } == true }
 
     /** ¿Alguna copia muestra este dato? (para redibujar solo cuando hace falta) */
     fun shows(ctx: Context, data: String, ids: IntArray): Boolean =
-        (ids.map { load(ctx, it) } + listOf(load(ctx))).any { doc -> doc.any { it.visible && (it.kind == "text" && it.data == data || data == "battery" && it.kind == "ring") } }
+        (ids.map { load(ctx, it) } + listOf(load(ctx))).any { doc -> doc.any { it.visible && LayerForms.data(it) == data } }
 
     /** El texto que muestra una capa de texto ahora. */
     fun value(ctx: Context, l: Layer, track: Pair<String, String>?): String = when (l.data) {
@@ -297,10 +303,18 @@ object LayerImages {
             val k = minOf(1f, MAX.toFloat() / maxOf(raw.width, raw.height))
             val b = if (k < 1f) android.graphics.Bitmap.createScaledBitmap(raw, (raw.width * k).toInt().coerceAtLeast(1), (raw.height * k).toInt().coerceAtLeast(1), true) else raw
             val name = "img_" + Now.ms().toString(36)
-            java.io.File(dir(ctx), "$name.jpg").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+            java.io.File(dir(ctx), "$name.jpg").outputStream().use {
+                // Con fondo transparente se guarda como PNG (la silueta se conserva); el nombre es solo un nombre
+                if (b.hasAlpha() && clear(b)) b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) else b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
             "$name.jpg"
         }
     } catch (e: Exception) { ErrorLog.quiet(e, "LayerImages.save"); null }
+
+    /** ¿Tiene de verdad partes transparentes? */
+    private fun clear(b: android.graphics.Bitmap): Boolean {
+        for (y in 0 until b.height step maxOf(1, b.height / 40)) for (x in 0 until b.width step maxOf(1, b.width / 40)) if (android.graphics.Color.alpha(b.getPixel(x, y)) < 128) return true
+        return false
+    }
 
     fun delete(ctx: Context, name: String) {
         if (name.isBlank() || name.contains('/')) return

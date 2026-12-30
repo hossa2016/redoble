@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Las agujas de «Mi widget»: el reloj del sistema las mueve solo; la esfera la dibuja CustomWidget -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/hands_box"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <AnalogClock
+        android:id="@+id/hands"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/clock_dial_empty"
+        android:hand_hour="@drawable/clock_hand_hour_thin"
+        android:hand_minute="@drawable/clock_hand_minute_thin"
+        tools:ignore="Deprecated" />
+</FrameLayout>
