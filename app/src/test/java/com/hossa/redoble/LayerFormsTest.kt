@@ -83,6 +83,12 @@ class LayerFormsTest {
         for ((k, d) in listOf("sky" to "weather", "cal" to "date", "ring" to "battery")) { Layers.save(ctx, listOf(Layer("x", k, x = .5f, y = .5f))); assertTrue("$k se actualiza", Layers.shows(ctx, d, intArrayOf(5))) }
     }
 
+    /** El anillo de la carátula no deja además la barra, esté libre o en la columna. */
+    @Test fun songRingHasNoBar() {
+        fun d(l: Layer, vararg more: Layer) = CustomWidget.draw(ctx, Kit.Size(320, 150, 640, 300), listOf(Layer("c", "cover", shape = "circle", x = 0.2f, y = 0.5f), *more) + l, null, false, sample = true)
+        for (x in listOf(-1f, 0.7f)) { val b = d(Layer("p", "progress", form = "ring", x = x, y = if (x < 0) -1f else 0.5f)); assertTrue("Sin barra a la derecha", (300 until 640).all { i -> (0 until 300 step 2).all { Color.alpha(b.getPixel(i, it)) < 20 } }) }
+    }
+
     /** Letra hasta 120: entra en el widget, con la hora del sistema. */
     @Test fun bigText() {
         for ((w, h) in listOf(320 to 150, 170 to 170)) for (l in listOf(Layer("t", "text", data = "time", size = 120, bold = true, align = "center"), Layer("t", "text", data = "time", size = 120, form = "dots", x = .5f, y = .5f), Layer("d", "text", data = "date", size = 120, x = .5f, y = .5f))) {

@@ -388,7 +388,7 @@ class CustomWidget : CanvasWidget() {
                         if (clock) clocks!! += ClockSpot(px, py + tp.textSize * 0.35f, tp.textSize, tp.fontMetrics.ascent, al, col, l.bold, dots)
                         else c.drawText(Kit.ellipsize(tp, s, room), px, py + tp.textSize * 0.35f, tp)
                     }
-                    "progress" -> {
+                    "progress" -> if (l !== songRing) {
                         val th = rect.height() * 0.054f; val w = rect.width() * 0.6f
                         val cx = px.coerceIn(rect.left + pad + w / 2, rect.right - pad - w / 2)
                         tubeAt(c, p, RectF(cx - w / 2, py - th / 2, cx + w / 2, py + th / 2), th, l, acc, ctx, sample)
