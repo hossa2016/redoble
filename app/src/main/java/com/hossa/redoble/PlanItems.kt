@@ -150,7 +150,7 @@ object Memos {
     fun import(ctx: Context, a: JSONArray) = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull { parse(it) }.forEach { m ->
         if (all(ctx).none { it.title == m.title && it.text == m.text && it.tasks == m.tasks }) create(ctx, m.title, m.list, m.text, m.tasks, m.color) }
 
-    fun sample(ctx: Context) = Memo(0, I18n.tr(ctx, "Mercado"), "ambar", true, "", listOf("Café", "Frutas", "Pan", "Leche").mapIndexed { i, t -> Task(i + 1, I18n.tr(ctx, t), i == 1) })
+    fun sample(ctx: Context) = Memo(0, I18n.tr(ctx, "Mercado"), "ambar", true, "", listOf("Huevos", "Frutas", "Pan", "Leche").mapIndexed { i, t -> Task(i + 1, I18n.tr(ctx, t), i == 1) })
 }
 
 /** Escribir tareas nuevas para una lista (una por renglón). */
