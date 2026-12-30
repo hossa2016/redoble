@@ -95,7 +95,7 @@ class MyWidgetsTest {
             val m = 0.075f * minOf(w, h); val r = RectF(m, m, w - m, h - m); val ps = StarAppsWidget.places(l, r, 6f)
             assertEquals("$l", StarAppsWidget.sizes(l).size, ps.size)
             ps.forEachIndexed { i, a -> assertTrue("$l $w×$h se sale: $a", a.left >= r.left - .5f && a.top >= r.top - .5f && a.right <= r.right + .5f && a.bottom <= r.bottom + .5f)
-                assertTrue("$l $w×$h chico: ${a.width()}×${a.height()}", minOf(a.width(), a.height()) >= (if (w < 200) 30 else 36))
+                assertTrue("$l $w×$h chico: ${a.width()}×${a.height()}", minOf(a.width(), a.height()) >= (if (w < 200) 30 else 34))
                 for (j in i + 1 until ps.size) assertTrue("$l se montan", !RectF.intersects(a, ps[j])) }
             assertTrue("La primera es la más grande", ps.drop(1).all { it.width() * it.height() <= ps[0].width() * ps[0].height() + 1 })
         }

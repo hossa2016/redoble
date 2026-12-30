@@ -104,7 +104,8 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     }
     // Mientras se dibuja el de verdad: el diseño de la lista del sistema, a escala fija (no crece con la letra grande)
     try {
-        val fixed = createConfigurationContext(android.content.res.Configuration(resources.configuration).apply { fontScale = 1f })
+        // Uno para todas: crear uno por widget volvía a leer las letras 22 veces y trababa la pestaña
+        val fixed = fixedFontContext()
         val v = LayoutInflater.from(fixed).inflate(k.preview, frame, false)
         val square = k.size == "1×1" || k.size == "2×2"
         frame.addView(v, FrameLayout.LayoutParams(if (square) ui.dp(hDp - 16) else -1, -1, Gravity.CENTER))
@@ -157,6 +158,15 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
         }
     }
     return frame
+}
+
+private var fixedCtx: Pair<android.content.res.Configuration, Context>? = null
+/** La pantalla con la letra a tamaño normal (las muestras no crecen con la letra grande). */
+private fun MainActivity.fixedFontContext(): Context {
+    val conf = android.content.res.Configuration(resources.configuration).apply { fontScale = 1f }
+    fixedCtx?.takeIf { it.first == conf }?.let { return it.second }
+    // Del contexto de la app, para no retener una pantalla cerrada
+    return android.view.ContextThemeWrapper(applicationContext.createConfigurationContext(conf), R.style.Theme_Redoble).also { fixedCtx = conf to it }
 }
 
 /** Vistas previas reales ya dibujadas (se rehacen si cambia el estilo, o cada 1–5 minutos según el widget). */
