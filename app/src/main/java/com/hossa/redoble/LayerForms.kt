@@ -78,7 +78,7 @@ object LayerForms {
 
     /** Cuánto mide cada dibujo respecto a su tamaño: ancho y alto. */
     fun shape(l: Layer): Pair<Float, Float> = when (l.kind + ":" + l.form) {
-        "ring:bar" -> 2.6f to 0.5f; "ring:cell" -> 1.9f to 0.92f; "ring:vial" -> 0.56f to 1f
+        "ring:bar" -> 2.6f to 0.5f; "ring:cell" -> 1.9f to 0.92f; "ring:vial" -> 0.56f to 1f; "ring:heart" -> 1.36f to 1f
         "sky:icon", "sky:" -> 2.1f to 0.95f; "cal:" -> 0.92f to 1f; else -> 1f to 1f
     }
 

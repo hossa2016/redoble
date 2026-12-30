@@ -45,7 +45,7 @@ class LayerFormsTest {
     }
 
     @Test fun everyFormDrawsInsideAndRoundTrips() {
-        val img = photo(true)
+        val img = photo(true); val outside = ArrayList<String>()
         for (l in all) for (f in LayerForms.of(l)) {
             val one = LayerForms.change(l, f, img); val back = Layers.fromJson(Layers.toJson(listOf(one)))!!
             assertEquals("${f.name} se guarda igual", listOf(one), back); assertEquals(f.name, LayerForms.current(back[0])!!.name); assertEquals("Mismo dato", LayerForms.data(l), LayerForms.data(one))
@@ -56,10 +56,11 @@ class LayerFormsTest {
                 for ((x, y) in listOf(0f to 0f, 1f to 1f)) {   // en las esquinas no se sale del widget
                     val b = CustomWidget.draw(ctx, Kit.Size(w, h, w * 2, h * 2), listOf(one.copy(size = size, x = x, y = y)), null, false)
                     val edge = (0 until b.width).count { Color.alpha(b.getPixel(it, 0)) > 120 || Color.alpha(b.getPixel(it, b.height - 1)) > 120 } + (0 until b.height).count { Color.alpha(b.getPixel(0, it)) > 120 || Color.alpha(b.getPixel(b.width - 1, it)) > 120 }
-                    assertTrue("${f.name} $w×$h tamaño $size se sale ($edge)", edge == 0)
+                    if (edge > 0) outside += "${f.name} $w×$h tamaño $size en $x: $edge"
                 }
             }
         }
+        File(out, "formas.txt").writeText(outside.joinToString("\n")); assertTrue("Se salen: $outside", outside.isEmpty())
         val bad = Layers.fromJson("""[{"id":"a","kind":"ring","form":"bomba","color":"carga"},{"id":"b","kind":"text","data":"song","color":"carga","form":"bar"},{"id":"c","kind":"ring","form":"photo","text":"../../x.xml"}]""")!!
         assertEquals("", bad[0].form); assertEquals("carga", bad[0].color); assertEquals("white", bad[1].color); assertEquals("", bad[1].form); assertEquals("", bad[2].text)
         assertTrue("Los diseños de antes se guardan igual", "form" !in Layers.toJson(Layers.template()))
