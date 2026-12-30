@@ -260,8 +260,8 @@ object Layers {
 
     /** El texto que muestra una capa de texto ahora. */
     fun value(ctx: Context, l: Layer, track: Pair<String, String>?): String = when (l.data) {
-        "song" -> track?.first ?: I18n.tr(ctx, "Nada sonando")
-        "artist" -> track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
+        "song" -> track?.first ?: Player.idleText(ctx).first
+        "artist" -> track?.second ?: Player.idleText(ctx).second
         "time" -> Kit.hm(ctx)
         "date" -> java.text.SimpleDateFormat("EEEE d", java.util.Locale.forLanguageTag(I18n.lang(ctx))).format(Now.date())
             .replaceFirstChar { it.uppercase() }

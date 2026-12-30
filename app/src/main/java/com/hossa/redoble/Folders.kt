@@ -232,7 +232,7 @@ class FolderWindow : Activity() {
             contentDescription = I18n.tr(context, "Cerrar"); setOnClickListener { finish() }
             addView(card, FrameLayout.LayoutParams(w, if (big) (resources.displayMetrics.heightPixels * 0.72f).toInt() else -2, Gravity.CENTER))
         })
-        if (savedInstanceState == null && Ui.motionOn(this)) card.apply { scaleX = 0.86f; scaleY = 0.86f; alpha = 0f; animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(180).start() }
+        if (savedInstanceState == null && Ui.motionOn(this)) card.apply { scaleX = 0.86f; scaleY = 0.86f; alpha = 0f; animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(Tokens.Motion.FAST).start() }
     }
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) finish() }
 }

@@ -169,7 +169,7 @@ class VinylWidget : CanvasWidget() {
         val sz = Kit.size(ctx, mgr, id, 290, 140); val track = NowPlaying.currentTrack(ctx); val playing = NowPlaying.currentPlaying(ctx)
         val v = RemoteViews(ctx.packageName, R.layout.widget_star); v.removeAllViews(R.id.app_layer); val spots = ArrayList<RectF>()
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, track, playing, NowPlaying.currentProgress(ctx), if (track != null) NowPlaying.currentArt(ctx) else null, spots))
-        v.setContentDescription(R.id.canvas_root, track?.let { "${it.first}, ${it.second}" } ?: I18n.tr(ctx, "Nada sonando"))
+        v.setContentDescription(R.id.canvas_root, track?.let { "${it.first}, ${it.second}" } ?: Player.idleText(ctx).first)
         v.setOnClickPendingIntent(R.id.canvas_root, Kit.musicApp(ctx, 770))
         listOf(Player.ACTION_PREV to "Anterior", Player.ACTION_PLAY_PAUSE to if (playing) "Pausa" else "Reproducir", Player.ACTION_NEXT to "Siguiente").forEachIndexed { i, (act, name) -> v.tapAt(ctx, sz, spots[i], Kit.action(ctx, 771 + i, act), I18n.tr(ctx, name)) }
         Kit.push(mgr, id, v)
@@ -187,7 +187,7 @@ class VinylWidget : CanvasWidget() {
             disc(c, cx, cy, rad, art, acc); arm(c, cx, cy, rad, if (track != null) prog else -1f)
             // Textos
             val tl = if (wide) cx + rad * 1.42f else rect.left + pad; val tr = rect.right - pad * 1.2f; val tw = tr - tl; val al = if (wide) Paint.Align.LEFT else Paint.Align.CENTER; val tx = if (wide) tl else rect.centerX()
-            val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando"); val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
+            val t1 = track?.first ?: Player.idleText(ctx).first; val t2 = track?.second ?: Player.idleText(ctx).second
             val y1 = if (wide) rect.top + pad * 1.2f + fs * 0.85f else cy + rad + pad * 0.5f + fs; c.line(pen(ctx, fs, align = al), t1, tx, y1, fs, tw); c.line(pen(ctx, fs * 0.76f, Color.argb(228, 255, 255, 255), false, al), t2, tx, y1 + fs * 1.12f, fs * 0.76f, tw)
             // Botones, abajo
             val by = rect.bottom - pad - ph / 2; val gap = minOf(tw / 3f, ph * 1.7f); val bx = tl + tw / 2

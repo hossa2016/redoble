@@ -35,6 +35,7 @@ abstract class CanvasWidget : PrismaProvider() {
     }
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+        Player.reconnect(ctx)
         val kind = WidgetLook.kindOf(javaClass)
         ids.forEach { try { WidgetLook.with(kind) { WidgetLook.withCopy(it) { render(ctx, mgr, it) } } } catch (e: Exception) { ErrorLog.soft(ctx, e, javaClass.simpleName) } }
         try { RockWidget.scheduleMidnight(ctx) } catch (e: Exception) { ErrorLog.quiet(e, "WidgetKit:33") }
@@ -214,7 +215,8 @@ object Kit {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).apply(extras),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    fun action(ctx: Context, code: Int, action: String): PendingIntent =
+    private val PLAYER = setOf(Player.ACTION_PLAY_PAUSE, Player.ACTION_NEXT, Player.ACTION_PREV)
+    fun action(ctx: Context, code: Int, action: String): PendingIntent = if (action in PLAYER && !Player.enabled(ctx)) Player.connect(ctx, code) else
         PendingIntent.getBroadcast(ctx, code, RockWidget.internal(ctx, action),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
@@ -226,6 +228,7 @@ object Kit {
     }
 
     fun musicApp(ctx: Context, code: Int): PendingIntent {
+        if (!Player.enabled(ctx)) return Player.connect(ctx, code)
         val pkg = Player.controller(ctx)?.packageName ?: Prefs.musicApp(ctx)
         val i = ctx.packageManager.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return if (i != null) PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

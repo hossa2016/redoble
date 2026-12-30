@@ -387,11 +387,11 @@ class PedalWidget : CanvasWidget() {
                 } else c.drawPath(Path().apply { moveTo(bx + btn * 0.4f, by + btn * 0.28f); lineTo(bx + btn * 0.74f, by + btn / 2); lineTo(bx + btn * 0.4f, by + btn * 0.72f); close() }, p)
                 val tw = bx - pad * 2.4f
                 t.typeface = Kit.font(ctx, spec.semi); t.color = th.head; t.letterSpacing = 0f; t.textSize = H * 0.12f
-                val title = track?.first ?: I18n.tr(ctx, "Nada sonando")
+                val title = track?.first ?: Player.idleText(ctx).first
                 Kit.fit(t, title, H * 0.12f, tw, H * 0.09f)
                 c.drawText(Kit.ellipsize(t, title, tw), pad * 1.4f, rowTop * 0.62f + lh * 0.3f, t)
                 t.typeface = Kit.font(ctx, spec.med); t.color = th.dim; t.textSize = H * 0.08f
-                val sub = track?.second ?: I18n.tr(ctx, "Pon música y pisa un pedal")
+                val sub = track?.second ?: Player.idleText(ctx, "Pon música y pisa un pedal").second
                 c.drawText(Kit.ellipsize(t, sub, tw), pad * 1.4f, rowTop * 0.62f + lh * 0.3f + t.textSize * 1.4f, t)
             }
             // Pedales

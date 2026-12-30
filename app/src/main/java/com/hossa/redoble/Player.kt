@@ -48,6 +48,18 @@ object Player {
     /** ¿El usuario dio el permiso de acceso a notificaciones? */
     fun enabled(ctx: Context): Boolean = NowPlaying.enabled(ctx)
     fun isPlaying(c: MediaController): Boolean = NowPlaying.isPlaying(c)
+
+    /** Lo que dicen los widgets de música sin canción: que falta el permiso, o que no suena nada. */
+    fun idleText(ctx: Context, sub: String = "Toca para abrir tu música"): Pair<String, String> =
+        if (enabled(ctx)) I18n.tr(ctx, "Nada sonando") to I18n.tr(ctx, sub) else I18n.tr(ctx, "Conecta tu música") to I18n.tr(ctx, "Toca para dar el permiso")
+    /** Abre la app con la explicación del permiso para ver la música. */
+    fun connect(ctx: Context, code: Int): PendingIntent = Kit.openApp(ctx, code) { putExtra("connectMusic", true) }
+
+    /** Con el permiso dado pero sin conexión (pasa tras actualizar la app, o si el teléfono la cortó), pide a Android que conecte de nuevo. */
+    fun reconnect(ctx: Context) {
+        if (MediaListener.instance != null || !enabled(ctx)) return
+        try { NotificationListenerService.requestRebind(ComponentName(ctx, MediaListener::class.java)) } catch (e: Exception) { ErrorLog.quiet(e, "Player.reconnect") }
+    }
     /** La sesión a mostrar (ver [NowPlaying.controller]). */
     fun controller(ctx: Context): MediaController? = NowPlaying.controller(ctx)
     private fun clean(s: String) = NowPlaying.clean(s)
@@ -90,7 +102,14 @@ object Player {
 
     /** Botones del widget. */
     fun handle(ctx: Context, action: String?) {
-        val c = controller(ctx) ?: return
+        reconnect(ctx)
+        val c = controller(ctx)
+        if (c == null) {
+            // Nada abierto: el botón ▶ despierta la última app de música, como el de unos audífonos
+            if (action == ACTION_PLAY_PAUSE) (ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).let { am ->
+                for (a in intArrayOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) am.dispatchMediaKeyEvent(android.view.KeyEvent(a, android.view.KeyEvent.KEYCODE_MEDIA_PLAY)) }
+            return
+        }
         val t = c.transportControls
         when (action) {
             ACTION_PLAY_PAUSE -> if (isPlaying(c)) t.pause() else t.play()
@@ -275,12 +294,12 @@ object Player {
             prev = broadcast(ctx, ACTION_PREV, 303); open = c.sessionActivity ?: launch(pkg)
         } else {
             val (lt, la, lp) = Prefs.lastSong(ctx)
-            val useLast = Prefs.pwIdle(ctx) == "last" && lt.isNotBlank()
-            title = if (useLast) lt else I18n.tr(ctx, "Nada sonando")
-            artist = if (useLast) la else I18n.tr(ctx, "Toca ▶ para abrir tu música")
+            val on = enabled(ctx); val useLast = on && Prefs.pwIdle(ctx) == "last" && lt.isNotBlank(); val (t0, a0) = idleText(ctx, "Toca ▶ para abrir tu música")
+            title = if (useLast) lt else t0
+            artist = if (useLast) la else a0
             playing = false
             pkg = (if (useLast) lp else "").ifBlank { Prefs.musicApp(ctx) }
-            val l = launch(pkg)
+            val l = if (on) launch(pkg) else connect(ctx, 311)
             play = l; next = l; prev = l; open = l
         }
         val th = coverTheme(ctx, Themes.widget(ctx), art)
@@ -377,11 +396,11 @@ object Player {
         val d = ctx.resources.displayMetrics.density
         val W = if (widthPx > 0) widthPx else (360 * d).toInt()
         val (lt, la, lp) = Prefs.lastSong(ctx)
-        val useLast = Prefs.pwIdle(ctx) == "last" && lt.isNotBlank()
-        val title = if (useLast) lt else I18n.tr(ctx, "Nada sonando")
-        val artist = if (useLast) la else I18n.tr(ctx, "Toca ▶ para abrir tu música")
+        val on = enabled(ctx); val useLast = on && Prefs.pwIdle(ctx) == "last" && lt.isNotBlank(); val (t0, a0) = idleText(ctx, "Toca ▶ para abrir tu música")
+        val title = if (useLast) lt else t0
+        val artist = if (useLast) la else a0
         val pkg = (if (useLast) lp else "").ifBlank { Prefs.musicApp(ctx) }
-        val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)?.let {
+        val launch = if (!on) connect(ctx, 221) else ctx.packageManager.getLaunchIntentForPackage(pkg)?.let {
             PendingIntent.getActivity(ctx, 220, it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
@@ -661,6 +680,8 @@ class MediaListener : NotificationListenerService() {
             attach(m.getActiveSessions(me))
         } catch (e: SecurityException) { }
         schedule()
+        // Los que decían «Conecta tu música» se actualizan aunque no suene nada
+        WidgetUpdates.updateAll(this)
     }
 
     override fun onDestroy() { instance = null; super.onDestroy() }

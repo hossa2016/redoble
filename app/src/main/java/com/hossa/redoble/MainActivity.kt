@@ -365,7 +365,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        Stall.start(this)
+        Stall.start(this); Player.reconnect(this)
         if (rescue) return
         // Catálogo de escenas de internet (cada 12 h como mucho); si trae escenas nuevas, se ven al momento en Estilo
         Catalog.refresh(this) { runOnUiThread { if (alive() && Prefs.navTab(this) == 2) build() } }
@@ -397,6 +397,8 @@ class MainActivity : AppCompatActivity() {
         // Desde «Notas y tareas»: esa lista abierta y, con el «+», lista para escribir
         intent?.getIntExtra("note", 0)?.takeIf { it > 0 }?.let { n -> intent.removeExtra("note"); noteOpen = n
             if (intent.getBooleanExtra("addTask", false)) { intent.removeExtra("addTask"); onUiDelayed(400) { addTasks(n) } } }
+        // Desde un widget de música sin permiso: la explicación y el botón para darlo
+        if (intent?.getBooleanExtra("connectMusic", false) == true) { intent.removeExtra("connectMusic"); onUiDelayed(400) { if (!Player.enabled(this)) askNotificationAccess(ui) } }
         // Desde una gota vacía de «Accesos en gotas»: elegir la app de ese lugar sin pasos intermedios
         intent?.getIntExtra("pickApp", -1)?.takeIf { it >= 0 }?.let { slot ->
             intent.removeExtra("pickApp")

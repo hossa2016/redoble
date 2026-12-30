@@ -34,7 +34,7 @@ class FoldersTest {
     private val apps = listOf("com.whatsapp" to "WhatsApp", "org.telegram.messenger" to "Telegram", "com.mail" to "Correo", "com.sms" to "Textos", "com.dialer" to "Teléfono", "com.discord" to "Discord",
         "com.instagram" to "Instagram", "com.pinterest" to "Pinterest", "com.reddit" to "Reddit", "g.uno" to "Carreras", "g.dos" to "Bloques", "g.tres" to "Ajedrez", "g.cuatro" to "Cartas", "com.nequi" to "Nequi", "com.banco" to "Mi banco", "x.raro" to "Rara")
     @Before fun before() {
-        clean(); Prefs.setLang(ctx, "es"); val s = shadowOf(ctx.packageManager)
+        clean(); previewCache.remove("folders"); Prefs.setLang(ctx, "es"); val s = shadowOf(ctx.packageManager)
         apps.forEachIndexed { i, (p, n) ->
             s.installPackage(android.content.pm.PackageInfo().apply { packageName = p; applicationInfo = ApplicationInfo().apply { packageName = p; name = n; nonLocalizedLabel = n; category = if (p.startsWith("g.")) ApplicationInfo.CATEGORY_GAME else -1 } })
             val c = android.content.ComponentName(p, "$p.Main"); s.addActivityIfNotPresent(c)
@@ -83,5 +83,13 @@ class FoldersTest {
             all(root).first { it.contentDescription == "WhatsApp" }.performClick(); val go = shadowOf(w.get()).nextStartedActivity; assertEquals("com.whatsapp", go.getStringExtra("pkg")); assertTrue(w.get().isFinishing) }
         open(f.id, "abierta"); val big = Folders.create(ctx, "Todas", apps.map { it.first } + apps.map { it.first })!!; open(big.id, "abierta-16")
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView; a.openFicha("folders"); Thread.sleep(2500); ShadowLooper.idleMainLooper(); shot(root, "ficha"); all(root).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, 1500); shot(root, "ficha-2")
+    }
+
+    /** Sin el permiso, los widgets de música lo dicen y llevan a darlo; con él, vuelven a «Nada sonando». */
+    @Test fun musicSaysWhatIsMissing() {
+        val key = "enabled_notification_listeners"; val r = ctx.contentResolver
+        android.provider.Settings.Secure.putString(r, key, ""); assertEquals("Conecta tu música", Player.idleText(ctx).first); assertTrue(shadowOf(Kit.musicApp(ctx, 9)).savedIntent.getBooleanExtra("connectMusic", false)); assertTrue(shadowOf(Kit.action(ctx, 8, Player.ACTION_PLAY_PAUSE)).savedIntent.getBooleanExtra("connectMusic", false))
+        android.provider.Settings.Secure.putString(r, key, ctx.packageName + "/com.hossa.redoble.MediaListener"); assertEquals("Nada sonando", Player.idleText(ctx).first); assertTrue(!shadowOf(Kit.musicApp(ctx, 7)).savedIntent.getBooleanExtra("connectMusic", false)); Player.reconnect(ctx); Player.handle(ctx, Player.ACTION_PLAY_PAUSE)
+        android.provider.Settings.Secure.putString(r, key, "")
     }
 }

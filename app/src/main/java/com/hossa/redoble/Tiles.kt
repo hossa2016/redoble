@@ -72,7 +72,7 @@ class PlayTile : PrismaTile() {
         val track = Player.nowTrack(this)
         t.state = if (track == null) Tile.STATE_INACTIVE else if (Player.playingNow(this)) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         t.label = track?.first?.take(18) ?: I18n.tr(this, "Música")
-        sub(t, track?.second?.take(18) ?: I18n.tr(this, "Nada sonando"))
+        sub(t, track?.second?.take(18) ?: Player.idleText(this).first)
     }
     override fun onClick() { Player.handle(this, Player.ACTION_PLAY_PAUSE); qsTile?.let { t -> t.state = if (t.state == Tile.STATE_ACTIVE) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; t.updateTile() } }
 }

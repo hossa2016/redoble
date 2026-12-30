@@ -353,7 +353,7 @@ class GlassPlayerWidget : CanvasWidget() {
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, track, playing))
         Kit.hot(v, Kit.musicApp(ctx, 750), listOf(
             Kit.action(ctx, 751, Player.ACTION_PREV), Kit.action(ctx, 752, Player.ACTION_PLAY_PAUSE), Kit.action(ctx, 753, Player.ACTION_NEXT)))
-        v.setContentDescription(R.id.hot_top, track?.let { "${it.first}, ${it.second}" } ?: I18n.tr(ctx, "Nada sonando"))
+        v.setContentDescription(R.id.hot_top, track?.let { "${it.first}, ${it.second}" } ?: Player.idleText(ctx).first)
         v.setContentDescription(R.id.hot0, I18n.tr(ctx, "Anterior"))
         v.setContentDescription(R.id.hot1, I18n.tr(ctx, if (playing) "Pausa" else "Reproducir"))
         v.setContentDescription(R.id.hot2, I18n.tr(ctx, "Siguiente"))
@@ -410,8 +410,8 @@ class GlassPlayerWidget : CanvasWidget() {
             // Título, artista y el avance como tubo de líquido
             val tx = if (compact) rect.centerX() else cover.right + pad * 0.9f
             val tw = if (compact) rect.width() - pad * 2 else rect.right - pad - tx
-            val t1 = track?.first ?: I18n.tr(ctx, "Nada sonando")
-            val t2 = track?.second ?: I18n.tr(ctx, "Toca para abrir tu música")
+            val t1 = track?.first ?: Player.idleText(ctx).first
+            val t2 = track?.second ?: Player.idleText(ctx).second
             // Título grande (se achica solo si no cabe) y artista en blanco casi pleno, los dos con sombra
             val fs = if (compact) minOf(rect.height() * 0.075f, rect.width() * 0.11f) else cs * 0.3f
             val title = textPaint(ctx, DsR.font.inter_semibold, fs)
