@@ -20,7 +20,7 @@ object VideoStore {
         "vid_luces" to R.raw.vid_luces, "vid_copos" to R.raw.vid_copos, "vid_cafe" to R.raw.vid_cafe,
         "vid_escenario" to R.raw.vid_escenario, "vid_ambar" to R.raw.vid_ambar,
         "vid_acanalado" to R.raw.vid_acanalado, "vid_gotas" to R.raw.vid_gotas, "vid_pliegues" to R.raw.vid_pliegues,
-        "vid_facetas" to R.raw.vid_facetas, "vid_anillos" to R.raw.vid_anillos,
+        "vid_facetas" to R.raw.vid_facetas, "vid_anillos" to R.raw.vid_anillos, "vid_seda_lila" to R.raw.vid_seda_lila,
     )
     /** Tamaño aproximado (MB) de cada video que se descarga, para avisar antes. */
     private val SIZE_MB = mapOf("vid_agua" to 1.2, "vid_aurora" to 0.7, "vid_bateria" to 2.0, "vid_brasero" to 0.9,

@@ -34,6 +34,7 @@ object VideoScenes {
         Info("acanalado", "Vidrio acanalado", "Luces de amanecer que se quiebran en un vidrio con estrías", "vid_acanalado"),
         Info("gotas", "Gotas de vidrio", "Gotas transparentes que flotan, se juntan y se separan", "vid_gotas"),
         Info("pliegues", "Pliegues de hielo", "Vidrio azul que se dobla despacio, como seda", "vid_pliegues"),
+        Info("seda_lila", "Seda lila", "Pliegues de vidrio lila y rosa que se mueven despacio", "vid_seda_lila"),
         Info("facetas", "Cristal tallado", "Facetas de cobre y una luz que les da la vuelta", "vid_facetas"),
         Info("anillos", "Medianoche", "Aros de luz fina sobre negro, suave con la batería", "vid_anillos"),
     )
@@ -42,7 +43,7 @@ object VideoScenes {
     private val CAT_OF = mapOf(
         "fogata" to "fuego", "brasero" to "fuego", "chispas" to "fuego", "brasas" to "fuego",
         "ciudad" to "lluvia", "cafe" to "lluvia", "ventana" to "lluvia", "neon" to "lluvia",
-        "acanalado" to "cristal", "gotas" to "cristal", "pliegues" to "cristal", "facetas" to "cristal", "anillos" to "cristal",
+        "acanalado" to "cristal", "gotas" to "cristal", "pliegues" to "cristal", "seda_lila" to "cristal", "facetas" to "cristal", "anillos" to "cristal",
         "bateria" to "musica", "escenario" to "musica",
         "cristal" to "luz", "oro" to "luz", "luces" to "luz", "estallido" to "luz", "ambar" to "luz", "ondas" to "luz",
         "aurora" to "naturaleza", "nieve" to "naturaleza", "hojas" to "naturaleza", "agua" to "naturaleza")
@@ -81,6 +82,7 @@ object VideoScenes {
         "acanalado" to R.drawable.thumb_acanalado,
         "gotas" to R.drawable.thumb_gotas,
         "pliegues" to R.drawable.thumb_pliegues,
+        "seda_lila" to R.drawable.thumb_seda_lila,
         "facetas" to R.drawable.thumb_facetas,
         "anillos" to R.drawable.thumb_anillos
     )

@@ -45,12 +45,6 @@ class Theme(
 }
 
 object Themes {
-    /** Prisma no usa violeta ni lila: si un color cae en ese tono (p. ej. el del sistema), pasa al azul hielo. */
-    fun noViolet(c: Int): Int {
-        val hsv = FloatArray(3); Color.colorToHSV(c, hsv)
-        return if (hsv[1] > 0.12f && hsv[0] in 235f..320f) { hsv[0] = 200f; Color.HSVToColor(Color.alpha(c), hsv) } else c
-    }
-
     private fun c(s: String) = Color.parseColor(s)
 
     /** Tema Líquido (tarjetas de vidrio y fondo de ondas). */
@@ -227,7 +221,7 @@ object Themes {
             cv.drawCircle(cx, cy, r, p)
         }
         orb(w * 0.15f, h * 0.12f, w * 1.05f, c("#6FA8FF"), 0.85f)
-        // Índigo frío, no lila (la app quitó el lila en la 19.4.2)
+        // Índigo frío, no lila
         orb(w * 0.95f, h * 0.50f, w * 0.90f, c("#7C8CFF"), 0.75f)
         orb(w * 0.30f, h * 1.00f, w * 1.00f, c("#2FD3FF"), 0.70f)
         val stroke = maxOf(1.5f, w / 300f)

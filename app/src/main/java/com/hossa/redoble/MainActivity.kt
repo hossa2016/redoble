@@ -426,7 +426,7 @@ class MainActivity : AppCompatActivity() {
         val wth = try { Themes.widget(this) } catch (e: Exception) { th }
         val raw = if (wth.light && !Ui.light && wth.usesUserAccent.not() && !Prefs.ownAccent(this, wth.id))
             Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else wth.accent(this)
-        val base = Themes.noViolet(raw)
+        val base = raw
         // En modo claro los acentos muy claros (plata, ámbar, cian) se oscurecen para que se lean
         val accent = if (Ui.light && androidx.core.graphics.ColorUtils.calculateLuminance(base) > 0.4)
             androidx.core.graphics.ColorUtils.blendARGB(base, Color.BLACK, 0.35f) else base

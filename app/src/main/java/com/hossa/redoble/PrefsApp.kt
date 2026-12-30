@@ -10,7 +10,7 @@ import android.content.Context
 
 fun Prefs.accent(ctx: Context): Int =
     if (bgAccent(ctx) != 0) bgAccent(ctx)
-    else if (systemAccent(ctx)) Themes.noViolet(ctx.getColor(android.R.color.system_accent1_300))
+    else if (systemAccent(ctx)) ctx.getColor(android.R.color.system_accent1_300)
     else ACCENTS[accentIndex(ctx).coerceIn(0, ACCENTS.size - 1)]
 
 /** Tu app de música preferida (paquete). Por defecto, la de rock si está instalada. */

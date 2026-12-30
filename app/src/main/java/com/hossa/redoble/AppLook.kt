@@ -36,7 +36,6 @@ enum class AppLook(
         "#F4F6FB", "#A8AFC0", "#99A0B3", 255, 0, emptyList()),
     OSCURO("oscuro", "Oscuro", false, "#090B12", "#171B27", "#11141E", "#21273A", "#0B0E17", "#2C3346",
         "#F4F6FB", "#A9B0C2", "#99A1B6", 255, 4, listOf(Glow(0.88f, 0.06f, 0.42f, "#2A3658"), Glow(0.05f, 0.62f, 0.38f, "#17233C"))),
-    // Sin violetas ni lilas (no van con la estética de Prisma): coral, ámbar, turquesa y azul
     COLORIDO("colorido", "Colorido", false, "#0A2233", "#10283A", "#0C2030", "#1B3D54", "#081A28", "#2A4C62",
         "#FFFFFF", "#DFE7F0", "#B3C2D2", 0xE0, 6, listOf(Glow(0.08f, 0.04f, 0.40f, "#872C46"), Glow(0.98f, 0.16f, 0.36f, "#704516"),
             Glow(0.02f, 0.52f, 0.40f, "#17508F"), Glow(1.0f, 0.66f, 0.42f, "#0D6172"), Glow(0.25f, 1.0f, 0.36f, "#7C2C48"))),

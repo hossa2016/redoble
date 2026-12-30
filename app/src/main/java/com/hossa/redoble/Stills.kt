@@ -19,6 +19,8 @@ object Stills {
         Still("gotas_esmeralda", "Gotas verdes", "Gotas de vidrio sobre verdes profundos", R.drawable.fijo_gotas_esmeralda),
         Still("pliegues_amanecer", "Seda de amanecer", "Pliegues de coral, ámbar y azul", R.drawable.fijo_pliegues_amanecer),
         Still("facetas_amanecer", "Cristal de amanecer", "Facetas talladas con todos los colores del alba", R.drawable.fijo_facetas_amanecer),
+        Still("acanalado_lila", "Lila acanalado", "Lilas, rosa y azul detrás de un vidrio con estrías", R.drawable.fijo_acanalado_lila),
+        Still("facetas_lila", "Amatista", "Facetas talladas en lila y violeta", R.drawable.fijo_facetas_lila),
         Still("anillos_noche", "Eclipse", "Aros de luz sobre negro, suave con la batería", R.drawable.fijo_anillos_noche),
     )
     fun find(id: String) = ALL.firstOrNull { it.id == id } ?: ALL[0]

@@ -108,8 +108,10 @@ class AppLookTest {
         Prefs.setOnboarded(ctx, true); val a = open()
         a.styleTab = "fondo"; a.goTab(2); shot(a, "fondos-cristal")
         val crystal = a.wallsIn("cristal")
-        assertEquals(5 + Stills.ALL.size, crystal.size); assertEquals("acanalado", a.wallSel)
-        for (k in listOf("gotas", "f_facetas_hielo", "f_anillos_noche")) { a.wallSel = k; a.goTab(2); Thread.sleep(700); shot(a, "fondos-$k") }
+        assertEquals(6 + Stills.ALL.size, crystal.size); assertEquals("acanalado", a.wallSel)
+        for (k in listOf("gotas", "seda_lila", "f_facetas_hielo", "f_facetas_lila")) { a.wallSel = k; a.goTab(2); Thread.sleep(700); shot(a, "fondos-$k") }
+        Prefs.setAccentIndex(ctx, Prefs.NAMES.indexOf("Lila")); a.wallSel = "seda_lila"; a.goTab(2); assertEquals("El lila se respeta", Prefs.ACCENTS.last(), a.ui.accent); shot(a, "lila-fondos")
+        a.styleTab = "acento"; a.goTab(2); shot(a, "lila-acento"); a.styleTab = "fondo"; Prefs.setAccentIndex(ctx, 0)
         Prefs.setSceneFilter(ctx, "fuego"); a.wallSel = null; a.goTab(2); shot(a, "fondos-fuego"); assertTrue(a.wallSel in a.wallsIn("fuego").map { it.key })
         Prefs.setSceneFilter(ctx, "fav"); a.wallSel = null; a.goTab(2); shot(a, "fondos-vacio")
         Prefs.toggleFavScene(ctx, "f_anillos_noche"); assertEquals(listOf("f_anillos_noche"), a.wallsIn("fav").map { it.key })

@@ -19,10 +19,11 @@ object Prefs {
         Color.parseColor("#C6F03D"), // Lima neón (antes Morado neón: mismo lugar para no mover los guardados)
         Color.parseColor("#3FD0E0"), // Cian eléctrico
         Color.parseColor("#9DB8A0"), // Salvia (antes Rojo neón: había 4 rojos; mismo lugar para no mover los guardados)
-        Color.parseColor("#C9A97A")  // Arena (nuevo, al final; distinto de Plata)
+        Color.parseColor("#C9A97A"), // Arena (nuevo, al final; distinto de Plata)
+        Color.parseColor("#B79CFF")  // Lila (al final, para no mover los guardados)
     )
     val NAMES = arrayOf("Carmín", "Azul", "Plata", "Rojo rock", "Ámbar", "Verde vúmetro",
-        "Naranja fuego", "Lima neón", "Cian eléctrico", "Salvia", "Arena")
+        "Naranja fuego", "Lima neón", "Cian eléctrico", "Salvia", "Arena", "Lila")
 
     // Apps por defecto (solo se muestran si están instaladas)
     private val DEFAULT_APPS = listOf(
@@ -135,10 +136,9 @@ object Prefs {
     fun widgetColor(ctx: Context) = p(ctx).getInt("widgetColor", 0)
     fun setWidgetColor(ctx: Context, c: Int) = p(ctx).edit().putInt("widgetColor", c).apply()
 
-    // Sin violetas ni lilas (no van con la estética de la app); en su lugar pizarra, grafito cálido, plata y arena
-    val DARK_TONES = listOf("#0E3B5C", "#0B4F57", "#0F4A33", "#5A1622", "#6B3A1E", "#6E5520", "#24343B", "#2A2A2E")
+    val DARK_TONES = listOf("#0E3B5C", "#0B4F57", "#0F4A33", "#5A1622", "#6B3A1E", "#6E5520", "#24343B", "#2A2A2E", "#3B2358", "#2A2A66")
         .map { android.graphics.Color.parseColor(it) }
-    val LIGHT_TONES = listOf("#F2C6D2", "#D6DCE0", "#C6EBD9", "#C7E2F5", "#F7D3BC", "#F3EBD8", "#E4D9CC", "#CFDCC8")
+    val LIGHT_TONES = listOf("#F2C6D2", "#D6DCE0", "#C6EBD9", "#C7E2F5", "#F7D3BC", "#F3EBD8", "#E4D9CC", "#CFDCC8", "#DCCBF5", "#CFD0F7")
         .map { android.graphics.Color.parseColor(it) }
 
     /**

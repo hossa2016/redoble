@@ -580,22 +580,24 @@ internal fun MainActivity.colorSwatches(cur: Int, onPick: (Int) -> Unit): View {
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     fun line(title: String, colors: List<Int>) {
         box.addView(ui.label(title), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12) })
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        // Cada color es un círculo de verdad (antes se estiraba en óvalo) dentro de una
-        // celda alta de 44 dp, más fácil de tocar. En modo claro el aro va oscuro para que se vea.
+        // Cada color es un círculo de verdad (antes se estiraba en óvalo) dentro de una celda de 48 dp de alto, de a
+        // cinco por fila: fácil de tocar. En modo claro el aro va oscuro para que se vea.
         val ring = if (Ui.light) Ui.HEAD else Color.WHITE
-        colors.forEachIndexed { i, c ->
-            val on = c == cur
-            row.addView(FrameLayout(this).apply {
-                addView(View(this@colorSwatches).apply {
-                    background = ui.oval(c, if (on) ring else Ui.veil(0x33), if (on) 3f else 1f)
-                }, FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
-                background = ui.rowBg()
-                contentDescription = I18n.tr(this@colorSwatches, colorName(c)); isSelected = on
-                setOnClickListener { onPick(c) }
-            }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
+        colors.chunked(5).forEachIndexed { r, five ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            five.forEach { c ->
+                val on = c == cur
+                row.addView(FrameLayout(this).apply {
+                    addView(View(this@colorSwatches).apply {
+                        background = ui.oval(c, if (on) ring else Ui.veil(0x33), if (on) 3f else 1f)
+                    }, FrameLayout.LayoutParams(ui.dp(32), ui.dp(32), Gravity.CENTER))
+                    background = ui.rowBg()
+                    contentDescription = I18n.tr(this@colorSwatches, colorName(c)); isSelected = on
+                    setOnClickListener { onPick(c) }
+                }, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
+            }
+            box.addView(row, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { if (r == 0) topMargin = ui.dp(2) })
         }
-        box.addView(row, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(2) })
     }
     line("Oscuros", Prefs.DARK_TONES)
     line("Claros", Prefs.LIGHT_TONES)
@@ -739,7 +741,8 @@ internal fun colorName(c: Int): String {
         "#0E3B5C" to "Azul noche", "#0B4F57" to "Azul petróleo", "#0F4A33" to "Verde bosque", "#5A1622" to "Vino",
         "#6B3A1E" to "Café", "#6E5520" to "Mostaza oscuro", "#24343B" to "Pizarra", "#2A2A2E" to "Grafito",
         "#F2C6D2" to "Rosa claro", "#D6DCE0" to "Gris perla", "#C6EBD9" to "Menta", "#C7E2F5" to "Celeste",
-        "#F7D3BC" to "Durazno", "#F3EBD8" to "Crema", "#E4D9CC" to "Arena", "#CFDCC8" to "Salvia")
+        "#F7D3BC" to "Durazno", "#F3EBD8" to "Crema", "#E4D9CC" to "Arena", "#CFDCC8" to "Salvia",
+        "#3B2358" to "Ciruela", "#2A2A66" to "Índigo", "#DCCBF5" to "Lila", "#CFD0F7" to "Lavanda")
     return names.entries.firstOrNull { android.graphics.Color.parseColor(it.key) == c }?.value ?: "Color"
 }
 
