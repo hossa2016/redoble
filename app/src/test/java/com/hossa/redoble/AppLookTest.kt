@@ -77,7 +77,7 @@ class AppLookTest {
         for (l in AppLook.entries) {
             Prefs.setAppLook(ctx, l.id, l.light)
             a.goTab(0); shot(a, "${l.id}-inicio")
-            a.themeSel = when (l) { AppLook.NEGRO -> "garaje"; AppLook.OSCURO -> "liquido"; AppLook.COLORIDO -> "glaciar"; else -> "gala" }
+            a.themeSel = when (l) { AppLook.NEGRO -> "garaje"; AppLook.OSCURO -> "liquido"; AppLook.COLORIDO -> "oceano"; else -> "tren" }
             a.styleTab = "estilo"; a.goTab(2); shot(a, "${l.id}-temas")
             a.styleTab = "acento"; org.robolectric.shadows.ShadowLooper.idleMainLooper(); shot(a, "${l.id}-acento")
             a.goTab(4); a.openPage("apariencia"); shot(a, "${l.id}-apariencia")
@@ -92,13 +92,20 @@ class AppLookTest {
             (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it), d) } }
         find(a.window.decorView, "Tema Fogata")!!.performClick(); assertEquals("fogata", a.themeSel)
         a.applyLook(Gallery.ALL.first { it.id == "fogata" })
-        assertEquals("fogata", Gallery.current(ctx)?.id); assertEquals("fogata", Prefs.liveScene(ctx))
+        assertEquals("fogata", Gallery.current(ctx)?.id); assertEquals("r_fogata", Prefs.liveScene(ctx))
+    }
+
+    /** Todos los temas, uno por uno. */
+    @Test fun everyTheme() {
+        Prefs.setOnboarded(ctx, true); val a = open(); a.styleTab = "estilo"
+        for (l in Gallery.ALL) { a.themeSel = l.id; a.goTab(2); shot(a, "tema-${l.id}") }
+        a.applyLook(Gallery.find("lila")!!); assertEquals(Prefs.ACCENTS.last(), Themes.saved(ctx).accent(ctx))
     }
 
     @Test fun bigFontFits() {
         RuntimeEnvironment.setFontScale(1.5f)
         Prefs.setOnboarded(ctx, true); val a = open()
-        a.themeSel = "lluvia"; a.styleTab = "estilo"; a.goTab(2); shot(a, "letra-grande-temas")
+        a.themeSel = "neon_pixel"; a.styleTab = "estilo"; a.goTab(2); shot(a, "letra-grande-temas")
         a.goTab(4); a.openPage("apariencia"); shot(a, "letra-grande-apariencia")
         RuntimeEnvironment.setFontScale(1f)
     }
@@ -123,6 +130,8 @@ class AppLookTest {
     /** Los fijos llenan la pantalla que se les pida y, elegidos, son el fondo de las vistas previas. */
     @Test fun stillsRender() {
         for (s in Stills.ALL) { val b = Stills.render(ctx, s, 610, 1356)!!; assertEquals(610, b.width); assertEquals(1356, b.height) }
+        // Un animado puesto quieto: sin su cuadro (otro teléfono) usa la miniatura, y nunca se confunde con otro
+        val q = Stills.find("v_r_leon"); assertEquals("León", q.name); assertEquals(610, Stills.render(ctx, q, 610, 1356)!!.width)
         Prefs.setWallStyle(ctx, "cristal"); Prefs.setStillWall(ctx, "facetas_hielo")
         assertEquals(200, Themes.styledWallpaper(ctx, Themes.ALL[0], 200, 440).width)
         Backup.applyCode(ctx, Backup.shareCode(ctx).also { Prefs.setStillWall(ctx, "") }); assertEquals("facetas_hielo", Prefs.stillWall(ctx))

@@ -141,7 +141,7 @@ private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).a
     rounded(28); background = ui.rect(Color.BLACK, 28f)
     val a = this@themeStage
     val t = Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)]
-    val acc = if (t.usesUserAccent) Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)] else t.accentFixed()
+    val acc = if (t.usesUserAccent || l.own) Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)] else t.accentFixed()
     val font = TextArt.spec(t.family)
 
     val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP }

@@ -38,7 +38,7 @@ internal fun MainActivity.wallsIn(group: String): List<Wall> {
 /** El fondo que Prisma puso por última vez, si es de la colección. */
 private fun MainActivity.wallInUse(): String? = when (Prefs.wallStyle(this)) {
     "anim" -> Prefs.liveScene(this).takeIf { ourWallpaper() }
-    "cristal" -> "f_" + Prefs.stillWall(this)
+    "cristal" -> Prefs.stillWall(this).let { if (it.startsWith(Stills.QUIET)) it else "f_$it" }
     else -> null
 }
 
@@ -115,18 +115,25 @@ private fun MainActivity.wallShow(col: LinearLayout, walls: List<Wall>) {
 
         foot.removeAllViews()
         val live = w.scene != null && w.key == used
-        foot.addView((if (live) ui.secondary("Elegir inicio, bloqueo o ambas") else ui.primary("Poner este fondo")).apply {
+        val main = (if (live) ui.secondary("Elegir inicio, bloqueo o ambas") else ui.primary("Poner este fondo")).apply {
             setOnClickListener {
                 tick()
-                if (live) launchLiveWallpaper() else if (w.scene != null) chooseScene(w.scene) {} else applyStillSheet({ sw, sh -> Stills.render(this@wallShow, w.still!!, sw, sh) }) {
-                    Prefs.setStillWall(this@wallShow, w.still!!.id); Prefs.setWallStyle(this@wallShow, "cristal")
-                    WidgetUpdates.updateAll(this@wallShow); build()
-                }
+                if (live) launchLiveWallpaper() else if (w.scene != null) chooseScene(w.scene) {} else applyStillSheet({ sw, sh -> Stills.render(this@wallShow, w.still!!, sw, sh) }) { stillApplied(w.still!!.id, it) }
             }
-        }, LinearLayout.LayoutParams(-1, -2))
+        }
         val s = w.scene
+        if (s == null) foot.addView(main, LinearLayout.LayoutParams(-1, -2))
+        // Los animados también se pueden poner quietos: gastan menos y sirven para el bloqueo
+        else foot.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
+            ui.fitText(main, 17, 12)
+            addView(main, LinearLayout.LayoutParams(0, -1, 1.5f))
+            addView(ui.secondary("Poner quieto").apply { ui.fitText(this, 17, 12); setOnClickListener { tick(); applyQuiet(s) } },
+                LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = ui.dp(10) })
+        }, LinearLayout.LayoutParams(-1, ui.dp(52)))
         val line = when {
             live -> "En uso"
+            used == Stills.QUIET + w.key -> "En uso, quieto"
             s == null -> "Fijo: eliges inicio, bloqueo o ambas."
             !VideoStore.ready(this, s) -> I18n.tr(this, "Animado ({} MB): toca la muestra para bajarlo y verlo moverse.").replace("{}", Math.round(VideoStore.sizeMb(s)).coerceAtLeast(1).toString())
             else -> "Animado: Android te pide confirmarlo."
@@ -218,8 +225,23 @@ internal fun MainActivity.chooseScene(s: VideoScenes.Info, done: () -> Unit) {
         items = listOf("Donde ya está", "Elegir inicio, bloqueo o ambas"), onItem = { i -> set(i == 1) })
 }
 
+/** Pone quieto un fondo animado: si hace falta baja su video, saca un cuadro y pregunta dónde ponerlo. */
+internal fun MainActivity.applyQuiet(s: VideoScenes.Info) {
+    fun go() = applyStillSheet({ sw, sh -> Stills.render(this, Stills.quiet(this, s), sw, sh) }) { stillApplied(Stills.QUIET + s.id, it) }
+    if (VideoStore.ready(this, s)) { go(); return }
+    toast("Descargando el video…")
+    VideoStore.fetch(this, s, done = { ok -> onUi { if (ok) go() else toast("Sin internet: el video se descarga cuando haya conexión") } })
+}
+
+/** Una imagen fija quedó puesta. Solo en el bloqueo, el fondo de inicio sigue siendo el de antes. */
+internal fun MainActivity.stillApplied(id: String, lockOnly: Boolean) {
+    if (lockOnly) return
+    Prefs.setStillWall(this, id); Prefs.setWallStyle(this, "cristal")
+    WidgetUpdates.updateAll(this); build()
+}
+
 /** Aplica una imagen fija: pregunta inicio, bloqueo o ambas. [done] solo si quedó puesta. */
-internal fun MainActivity.applyStillSheet(make: (Int, Int) -> Bitmap?, done: () -> Unit) {
+internal fun MainActivity.applyStillSheet(make: (Int, Int) -> Bitmap?, done: (lockOnly: Boolean) -> Unit) {
     val flags = intArrayOf(WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
     ui.sheet("Aplicar en", items = listOf("Pantalla de inicio", "Pantalla de bloqueo", "Ambas"), onItem = { i ->
         toast("Aplicando…")
@@ -229,7 +251,7 @@ internal fun MainActivity.applyStillSheet(make: (Int, Int) -> Bitmap?, done: () 
                 val wall = make(sw, sh) ?: throw IllegalStateException("sin imagen")
                 WallpaperManager.getInstance(this).setBitmap(wall, android.graphics.Rect(0, 0, sw, sh), true, flags[i]); true
             } catch (e: Throwable) { ErrorLog.quiet(e, "WallsScreen:apply"); false }
-            onUi { toast(if (ok) "Fondo aplicado" else "No se pudo aplicar"); if (ok) done() }
+            onUi { toast(if (ok) "Fondo aplicado" else "No se pudo aplicar"); if (ok) done(i == 1) }
         }
     })
 }

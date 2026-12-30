@@ -315,7 +315,6 @@ Quitar	Remove	Remover
 Quitar del widget	Remove from widget	Remover do widget
 Quitar el nombre	Remove the name	Remover o nome
 Qué música muestra	Which music it shows	Que música mostra
-Reflectores sobre el público en un concierto de noche	Spotlights over the crowd at a night concert	Refletores sobre o público em um show noturno
 Reintentar	Retry	Tentar de novo
 Renombrar	Rename	Renomear
 Reproducir	Play	Tocar
@@ -359,7 +358,6 @@ Sáb	Sat	Sáb
 Sábado	Saturday	Sábado
 TU AÑO EN ESCENA	YOUR YEAR ON STAGE	SEU ANO NO PALCO
 Tamaño	Size	Tamanho
-Tambores entre humo y luz de fuego, con chispas	Drums in smoke and firelight, with sparks	Tambores entre fumaça e luz de fogo, com faíscas
 Tema	Theme	Tema
 Tema {}	Theme {}	Tema {}
 Tema {}, elegido	Theme {}, selected	Tema {}, selecionado
@@ -438,7 +436,6 @@ app	app	app
 apps	apps	apps
 Setlist del Día	Setlist of the Day	Setlist do Dia
 FECHAS ESPECIALES	SPECIAL DATES	DATAS ESPECIAIS
-Ese día el widget lo celebra y el fondo pasa a «Reflectores».	That day the widget celebrates and the wallpaper switches to “Spotlights”.	Nesse dia o widget comemora e o fundo passa para “Holofotes”.
 Agregar una fecha	Add a date	Adicionar uma data
 ¿Qué se celebra?	What are we celebrating?	O que se comemora?
 Por ejemplo: Mi primer concierto	For example: My first concert	Por exemplo: Meu primeiro show
@@ -604,7 +601,6 @@ Atajos para Tasker y Automate	Shortcuts for Tasker and Automate	Atalhos para Tas
 Fin de semana	Weekend	Fim de semana
 Sábado y domingo: fondo Escenario.	Saturday and Sunday: Stage background.	Sábado e domingo: fundo Palco.
 Concierto en tu agenda	Concert in your calendar	Show na sua agenda
-Si hoy hay un concierto o festival en tu calendario: fondo Reflectores.	If there's a concert or festival in your calendar today: Spotlights background.	Se hoje houver um show ou festival na agenda: fundo Holofotes.
 Necesita leer tu calendario: enciende «Próximo evento de la agenda» en Widget.	It needs to read your calendar: turn on “Next calendar event” in Widget.	Precisa ler sua agenda: ative “Próximo evento da agenda” em Widget.
 Calma	Calm	Calma
 Con batería baja o «No molestar», el fondo animado va más lento para ahorrar.	With low battery or “Do not disturb”, the animated background slows down to save power.	Com bateria baixa ou “Não perturbe”, o fundo animado fica mais lento para economizar.
@@ -633,7 +629,6 @@ Neón y lluvia en la ventana, reproductor grande.	Neon and rain on the window, b
 Fogata	Campfire	Fogueira
 Tonos ámbar y fuego para la noche.	Amber and fire tones for the night.	Tons âmbar e fogo para a noite.
 Estadio	Stadium	Estádio
-Reflectores sobre el público y carátula en todo.	Spotlights over the crowd and the cover everywhere.	Refletores sobre o público e capa em tudo.
 Glaciar	Glacier	Geleira
 Frío y limpio: aurora y vidrio azul.	Cold and clean: aurora and blue glass.	Frio e limpo: aurora e vidro azul.
 Bosque	Forest	Floresta
@@ -1696,3 +1691,19 @@ Café humeante	Steaming coffee	Café fumegante
 Vapor que sube de una taza de café	Steam rising from a cup of coffee	Vapor que sobe de uma xícara de café
 Animales	Animals	Animais
 Lugares	Places	Lugares
+Una taza humeante frente a la ventana, con neón y gotas	A steaming cup by the window, with neon and raindrops	Uma xícara fumegante diante da janela, com neon e gotas
+Océano	Ocean	Oceano
+Selva	Jungle	Selva
+Noche japonesa	Japanese night	Noite japonesa
+Vidrio líquido y luces de amanecer detrás.	Liquid glass with sunrise lights behind it.	Vidro líquido com luzes do amanhecer atrás.
+Azul profundo con una ballena que flota despacio.	Deep blue with a slowly floating whale.	Azul profundo com uma baleia que flutua devagar.
+Esmeralda y una pantera que te mira en la noche.	Emerald and a panther watching you at night.	Esmeralda e uma pantera que olha para você à noite.
+Faroles cálidos y pétalos de cerezo.	Warm lanterns and cherry petals.	Lanternas quentes e pétalas de cerejeira.
+Lujo dorado y una locomotora bajo las estrellas.	Golden luxury and a steam engine under the stars.	Luxo dourado e uma locomotiva sob as estrelas.
+Un disco girando y tu música en grande.	A spinning record and your music up front.	Um disco girando e sua música em destaque.
+Seda lila y rosa, con todo en ese tono.	Lilac and pink silk, with everything in that tone.	Seda lilás e rosa, com tudo nesse tom.
+Poner quieto	Set as still	Deixar parado
+En uso, quieto	In use, still	Em uso, parado
+Guitarra	Guitar	Violão
+Si hoy hay un concierto o festival en tu calendario: fondo Batería en escena.	If there's a concert or festival in your calendar today: Drums on stage background.	Se hoje houver um show ou festival na agenda: fundo Bateria no palco.
+Ese día el widget lo celebra y el fondo pasa a «Batería en escena».	That day the widget celebrates and the wallpaper switches to “Drums on stage”.	Nesse dia o widget comemora e o fundo passa para “Bateria no palco”.

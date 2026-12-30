@@ -10,53 +10,25 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Videos de fondo: las de cristal y algunas más vienen dentro de la app y las demás se descargan
- * la primera vez que se eligen (≈1-3 MB cada una) y quedan guardadas en el teléfono.
- * Si no hay internet, el fondo usa la Fogata hasta que la descarga termine.
+ * Videos de fondo: los de cristal y la Fogata de luna vienen dentro de la app; los demás se descargan
+ * la primera vez que se eligen (≈3 MB cada uno) y quedan guardados en el teléfono.
+ * Si no hay internet, el fondo usa la Fogata de luna hasta que la descarga termine.
  */
 object VideoStore {
     private val BUNDLED = mapOf(
-        "vid_fogata" to R.raw.vid_fogata, "vid_chispas" to R.raw.vid_chispas, "vid_brasas" to R.raw.vid_brasas,
-        "vid_luces" to R.raw.vid_luces, "vid_copos" to R.raw.vid_copos, "vid_cafe" to R.raw.vid_cafe,
-        "vid_escenario" to R.raw.vid_escenario, "vid_ambar" to R.raw.vid_ambar,
+        "vid_real_fogata" to R.raw.vid_real_fogata,
         "vid_acanalado" to R.raw.vid_acanalado, "vid_gotas" to R.raw.vid_gotas, "vid_pliegues" to R.raw.vid_pliegues,
         "vid_facetas" to R.raw.vid_facetas, "vid_anillos" to R.raw.vid_anillos, "vid_seda_lila" to R.raw.vid_seda_lila,
     )
-    /** Tamaño aproximado (MB) de cada video que se descarga, para avisar antes. */
-    private val SIZE_MB = mapOf("vid_agua" to 1.2, "vid_aurora" to 0.7, "vid_bateria" to 2.0, "vid_brasero" to 0.9,
-        "vid_ciudad" to 0.6, "vid_cristal" to 1.5, "vid_estallido" to 2.3, "vid_hojas" to 0.4,
-        "vid_neon" to 2.1, "vid_nieve" to 1.0, "vid_ondas" to 1.5, "vid_oro" to 1.5, "vid_ventana" to 1.0)
-    // Dos copias públicas del mismo archivo, fijadas a un commit (no a una rama que puede
-    // cambiar): si una falla se prueba la otra
-    private const val PIN = "4243e175818364aef170a6136cf705b7c734315f"
-    private val MIRRORS = listOf(
-        "https://raw.githubusercontent.com/hossa2016/redoble/$PIN/videos/",
-        "https://cdn.jsdelivr.net/gh/hossa2016/redoble@$PIN/videos/",
-    )
-    /** Huella SHA-256 de cada video: lo descargado se comprueba antes de usarlo. */
-    val SHA256 = mapOf(
-        "vid_agua" to "a43bdbe4d3ed737d7687429e2c492f767fc07887888f402482a092d108c4690a",
-        "vid_aurora" to "2603895445dd98e7b6386484637768bad828558b8c7110b91e8d94a1a4c05735",
-        "vid_bateria" to "eecf43f905b2bca0c1054a5712f50d60a857775d41e508f6f0403959d0f08cee",
-        "vid_brasero" to "53d63e3d5ee7ef77e814ae17cb457d06fac4f1f70c590d14f772ae31848d8b2d",
-        "vid_ciudad" to "6a792466de9adf6c8203e2457aecb26f4a4f1841b70c2b1c07129d1480db91a4",
-        "vid_cristal" to "1b2b83880cf4500d6f242b5d6dfff638a77388bb4a31350e7a0e815ab6507ce8",
-        "vid_estallido" to "399ea0773e4eb3a5083cac3f629844cea0e52a7241e2208b87309831e4938b10",
-        "vid_hojas" to "2e71331cc9fece5ca285fafe8e1e1df34d6ad1fc4f90579eeab778278e0a3696",
-        "vid_neon" to "ada70b0d3103b7da0f41d9a021e65af22d950577e1a5cc13161b691d79388273",
-        "vid_nieve" to "95e7537cf47d6cd451d4902866cbb623e05b5600aaf234943fcc2cb88cbb7461",
-        "vid_ondas" to "15efbbeffc3276ba2c4bae74a6aaf1686aa2565b12b9e60a4503256373d2cfe1",
-        "vid_oro" to "764657ed17054b9b30f3a980659faf48762b7ccd4142c72f2f0699ef7432b422",
-        "vid_ventana" to "4cd678aecb6b4e64c75d71bce348bd5319b9cc14d756330b0a7e6fbb271efcd1",
-    )
 
     /** Fondos realistas (3-5 MB cada uno): commit fijo donde están guardados, huella y tamaño. */
-    private const val PIN_REAL = "3dbd719c01d5855c4608ac1076a7c010a5d71be1"
+    private const val PIN_REAL = "11f5509ac58fb9e2f99ebc675c494d36f876e91e"
     private val REAL: Map<String, Meta> by lazy { listOf(
         Triple("fogata", "02ca5038b23a02e901267c9d8de4d3ff3e887fc698ce3ca8a8ffb904f72e9f99", 3.2),
         Triple("lago", "62940e18bd8c282e1d9e378cd092779848d09b4aeb03def14efd3316765bb7c0", 3.2),
         Triple("brasas", "0f949f894cb480d4ccffcee6585d262b67ef6e01773e4c063328bbfa4c76da27", 3.1),
         Triple("ciudad", "c347800f7a4ef47fed9c0422673e80e8e40476e032b031499a00a6852763fa49", 2.6),
+        Triple("lluviacafe", "0f54b0c3dc722a518763092b8f3b829edfca0243c35be9d312e450f54013ffe3", 3.2),
         Triple("ventana", "12f577b7b5d10ce59cd51ab565faab73b0344b4d4578a49066a3b2f865e65fbc", 3.2),
         Triple("vinilo", "5626f491edd8b3b958f893b6b69493960ce7503aa8b745c1559564ac8d82c268", 2.8),
         Triple("bateria", "3d99f3c72991912794e9b62a5a333a37b8dd0cfa88ad67ce4a79edb22f324744", 3.2),
@@ -102,9 +74,9 @@ object VideoStore {
     class Meta(val sha: String, val mb: Double, val pin: String)
     @Volatile internal var extra: Map<String, Meta> = emptyMap()
     /** Nombres de video que la app ya conoce (incluidos o con huella propia). */
-    fun knownNames(): Set<String> = BUNDLED.keys + SHA256.keys + REAL.keys
-    private fun shaOf(name: String) = SHA256[name] ?: meta(name)?.sha
-    private fun mbOf(name: String) = SIZE_MB[name] ?: meta(name)?.mb
+    fun knownNames(): Set<String> = BUNDLED.keys + REAL.keys
+    private fun shaOf(name: String) = meta(name)?.sha
+    private fun mbOf(name: String) = meta(name)?.mb
 
     private fun sha256(f: File): String {
         val md = java.security.MessageDigest.getInstance("SHA-256")
@@ -144,8 +116,9 @@ object VideoStore {
         val app = ctx.applicationContext
         io.execute { try { for (n in RETIRED) for (ext in listOf(".mp4", ".mp4.ok", ".mp4.part")) File(dir(app), n + ext).delete() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:retirados") } }
     }
-    /** «Concierto» se retiró en la 19.33.0: daba hasta 12 destellos por segundo (el límite seguro es 3). */
-    private val RETIRED = listOf("vid_concierto")
+    /** Retirados: «Concierto» (destellaba demasiado) y, en la 19.41.0, los clips cuyo origen no se pudo comprobar. */
+    private val RETIRED = listOf("concierto", "fogata", "chispas", "brasas", "luces", "copos", "cafe", "escenario", "ambar", "agua", "aurora", "bateria", "brasero",
+        "ciudad", "cristal", "estallido", "hojas", "neon", "nieve", "ondas", "oro", "ventana").map { "vid_$it" }
     /** MB que ocupan los videos bajados (los que vienen dentro de la app no cuentan). */
     fun downloadedMb(ctx: Context): Double = (dir(ctx).listFiles { f -> f.name.endsWith(".mp4") }?.sumOf { it.length() } ?: 0L) / 1_048_576.0
 
@@ -194,11 +167,11 @@ object VideoStore {
 
     private fun get(ctx: Context, name: String, progress: (Int) -> Unit): Boolean {
         val out = file(ctx, name); val tmp = File(out.path + ".part")
-        // Un video del catálogo se pide fijado a su propio commit
-        val mirrors = meta(name)?.let { m -> listOf("https://raw.githubusercontent.com/hossa2016/redoble/${m.pin}/videos/",
-            "https://cdn.jsdelivr.net/gh/hossa2016/redoble@${m.pin}/videos/") } ?: MIRRORS
         // Sin huella conocida no se baja nada (así ningún catálogo puede pedir un archivo sin comprobar)
-        if (shaOf(name) == null) return false
+        val m = meta(name) ?: return false
+        // Dos copias públicas del mismo archivo, fijadas a un commit: si una falla se prueba la otra
+        val mirrors = listOf("https://raw.githubusercontent.com/hossa2016/redoble/${m.pin}/videos/",
+            "https://cdn.jsdelivr.net/gh/hossa2016/redoble@${m.pin}/videos/")
         for (base in mirrors) {
             try {
                 val c = (URL("$base$name.mp4").openConnection() as HttpURLConnection).apply {

@@ -11,7 +11,7 @@ import java.util.Calendar
  *  · Lluvia → escena «Lluvia y café»
  *  · Noche (8 p. m. a 5 a. m.) → tema Ámbar y escena Fogata
  *  · Audífonos → diseño Música grande
- *  · Fechas especiales (Encore) → escena Reflectores y el aviso del día
+ *  · Fechas especiales (Encore) → escena Batería en escena y el aviso del día
  */
 object Rules {
     fun isNight(): Boolean { val h = Now.cal().get(Calendar.HOUR_OF_DAY); return h >= 20 || h < 5 }
@@ -58,11 +58,11 @@ object Rules {
 
     /** Escena que pide una regla (o null). */
     private fun rawScene(ctx: Context): String? = when {
-        Encore.today(ctx) != null -> "escenario"
-        Prefs.ruleGig(ctx) && gigToday(ctx) -> "escenario"
-        Prefs.ruleRain(ctx) && isRain(ctx) -> "cafe"
-        Prefs.ruleNight(ctx) && isNight() -> "fogata"
-        Prefs.ruleWeekend(ctx) && isWeekend() -> "escenario"
+        Encore.today(ctx) != null -> "r_bateria"
+        Prefs.ruleGig(ctx) && gigToday(ctx) -> "r_bateria"
+        Prefs.ruleRain(ctx) && isRain(ctx) -> "r_lluviacafe"
+        Prefs.ruleNight(ctx) && isNight() -> "r_fogata"
+        Prefs.ruleWeekend(ctx) && isWeekend() -> "r_bateria"
         else -> null
     }
 

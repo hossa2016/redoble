@@ -111,10 +111,10 @@ class MainActivity : AppCompatActivity() {
     internal var calForHeader = false
 
     internal val suggested = listOf(
-        R.drawable.fondo_bateria to "Tambores",
-        R.drawable.fondo_neon to "Batería neón",
-        R.drawable.fondo_baquetas to "Baquetas",
-        R.drawable.fondo_bajo to "Bajo"
+        R.drawable.foto_bateria to "Batería",
+        R.drawable.foto_neon to "Calle de neón",
+        R.drawable.foto_vinilo to "Vinilo",
+        R.drawable.foto_guitarra to "Guitarra acústica"
     )
 
     internal val photoFile get() = File(filesDir, "fondo.jpg")
@@ -406,7 +406,7 @@ class MainActivity : AppCompatActivity() {
         // Enlace prisma://galeria/<id> (desde la galería web): abre ese escenario
         intent?.data?.takeIf { it.scheme == "prisma" && it.host == "galeria" }?.let { d ->
             intent.data = null
-            Gallery.ALL.firstOrNull { it.id == d.lastPathSegment }?.let { openLook(it) }
+            Gallery.find(d.lastPathSegment)?.let { openLook(it) }
         }
         if (intent?.getBooleanExtra("poster", false) == true) {
             intent.removeExtra("poster")

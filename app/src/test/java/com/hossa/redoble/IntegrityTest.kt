@@ -85,15 +85,20 @@ class IntegrityTest {
         assertEquals("Ids repetidos", VideoScenes.ALL.size, VideoScenes.ALL.map { it.id }.toSet().size)
     }
 
-    /** «Concierto» (destellos fuertes) no se ofrece, y lo guardado por versiones viejas pasa a «Reflectores». */
-    @Test fun flashingSceneIsRetired() {
+    /** Las escenas retiradas no se ofrecen, y lo guardado por versiones viejas pasa a una que sí existe. */
+    @Test fun retiredScenesMoveOn() {
         val sp = ctx.getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE)
-        assertTrue(VideoScenes.ALL.none { it.id == "concierto" } && !VideoStore.SHA256.containsKey("vid_concierto"))
-        sp.edit().putString("liveScene", "concierto").putString("stageScene", "concierto").putStringSet("favScenes", setOf("concierto")).commit()
-        assertEquals("escenario", Prefs.liveScene(ctx)); assertEquals("escenario", Prefs.stageScene(ctx))
-        assertEquals(setOf("escenario"), Prefs.favScenes(ctx))
-        assertEquals("escenario", VideoScenes.find(Prefs.liveScene(ctx)).id)
+        val ids = VideoScenes.ALL.map { it.id }.toSet()
+        for (old in listOf("concierto", "fogata", "brasero", "chispas", "brasas", "ciudad", "ventana", "cafe", "neon", "bateria", "escenario", "cristal", "oro", "luces",
+            "estallido", "ambar", "ondas", "agua", "aurora", "nieve", "hojas", "nieve_luces", "ventana_oro", "agua_copos")) {
+            assertTrue("$old sigue en la lista", old !in ids && "vid_$old" !in VideoStore.knownNames())
+            sp.edit().putString("liveScene", old).putString("stageScene", old).putStringSet("favScenes", setOf(old)).commit()
+            assertTrue("$old -> ${Prefs.liveScene(ctx)}", Prefs.liveScene(ctx) in ids && Prefs.stageScene(ctx) in ids && Prefs.favScenes(ctx).all { it in ids })
+        }
         sp.edit().remove("liveScene").remove("stageScene").remove("favScenes").commit()
+        assertTrue("Las de fábrica existen", Prefs.liveScene(ctx) in ids && Prefs.stageScene(ctx) in ids)
+        assertTrue("La de fábrica viene dentro de la app", VideoStore.ready(ctx, VideoScenes.find(Prefs.liveScene(ctx))))
+        assertEquals("selva", Gallery.find("bosque")?.id); assertEquals("fogata", Gallery.find("fogata")?.id)
     }
 
     /** Cada escenario apunta a un tema que existe y su id no se repite. */
@@ -102,6 +107,8 @@ class IntegrityTest {
         for (l in Gallery.ALL) {
             assertTrue("Escenario ${l.id} repetido", ids.add(l.id))
             assertTrue("Escenario ${l.id}: tema ${l.theme}", l.theme in Themes.ALL.indices)
+            assertTrue("Escenario ${l.id}: fondo ${l.scene}", VideoScenes.ALL.any { it.id == l.scene })
+            assertEquals("Escenario ${l.id} se confunde con otro", 1, Gallery.ALL.count { it.theme == l.theme && it.scene == l.scene })
         }
     }
 

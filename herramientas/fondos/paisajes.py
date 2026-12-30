@@ -416,9 +416,54 @@ def geoda(d):
 
 
 def ventana(d):
-    s = S(d, 'ventana'); lin = G(s.I, 5); rs = np.random.RandomState(3)
+    s = S(d, 'ventana')
     q = N(8, 51, 60, 40) * TAU; br = ramp(s.lum, .2, .5)
-    s.lights.append(lambda t: 1 + .10 * br * np.sin(q + TAU * 3 * t)); FRb, base = s.go()
+    s.lights.append(lambda t: 1 + .10 * br * np.sin(q + TAU * 3 * t)); _, base = s.go()
+    return FR, glass(base, G(s.I, 5))
+
+
+def lluviacafe(d):
+    """Una taza humeante frente a la ventana: dos imágenes propias (café y calle de neón) en una escena."""
+    q = W / 960.; up = 100                                     # la taza baja un poco para dejarle sitio a la ventana
+    c = cv2.imread(f'{d}/cafe.png').astype(np.float32) / 255; z = cv2.imread(f'{d}/ciudad.png').astype(np.float32) / 255
+    top = 752; k = np.clip((np.arange(960, dtype=np.float32) - 150) / 670, 0, 1)[None, :, None]
+    bg = G(c[:top, 60:240].mean(1, keepdims=True), 3).reshape(top, 1, 3) * (1 - k) + G(c[:top, 730:910].mean(1, keepdims=True), 3).reshape(top, 1, 3) * k
+    m = np.zeros((2048, 960), np.float32); m[225:top, 270:680] = 1; m = G(m, 14)[:top, :, None]
+    st = np.zeros((2048, 960), np.float32); st[:top] = np.clip((c[:top] - bg).mean(2) - .006, 0, 1) * m[..., 0]
+    c[:top] = c[:top] * (1 - m) + bg * m
+    fit = lambda a: cv2.resize(cv2.copyMakeBorder(a, up, 0, 0, 0, cv2.BORDER_REPLICATE)[:1707], (W, H), interpolation=cv2.INTER_CUBIC)
+    cup, st = np.clip(fit(c), 0, 1), np.clip(fit(st), 0, 1); hz = int((680 + up) * q)
+    # La calle, muy desenfocada, detrás del vidrio
+    zz = cv2.resize(z[560:1560], (W, hz + 60), interpolation=cv2.INTER_AREA) ** 2.2; rr = int(20 * q); disc = np.zeros((2 * rr + 1,) * 2, np.float32); cv2.circle(disc, (rr, rr), rr, 1, -1, cv2.LINE_AA)
+    street = np.zeros((H, W, 3), np.float32); street[:hz + 60] = (cv2.filter2D(G(zz, 5), -1, disc / disc.sum()) * 1.9) ** (1 / 2.2)
+    street = np.clip(street + np.array([.045, .030, .026], np.float32), 0, 1)
+    wall = 1 - ramp(Y, hz - 26 * q, hz - 18 * q)               # alféizar oscuro bajo el vidrio
+    bar = np.clip(1.5 - np.abs(X - 838 * q) / (13 * q), 0, 1); edge = np.exp(-((X - 822 * q) / (2.2 * q)) ** 2) * wall
+    win = (wall * (1 - np.clip(bar * 1.5, 0, 1)))[..., None]
+    sill = np.exp(-((Y - (hz - 14 * q)) / (3 * q)) ** 2)
+    glow = np.zeros((H, W, 3), np.float32); h2 = min(H - hz, hz); glow[hz:hz + h2] = street[hz - h2:hz][::-1]
+    glow = G(glow, 34 * q) * (ramp(Y, hz - 4, hz + 30 * q) * (1 - ramp(Y, hz, hz + 620 * q)))[..., None]
+    table = (Y >= hz).astype(np.float32)[..., None]
+    room = np.zeros_like(cup) + np.array([.030, .024, .022], np.float32); room = room + col(sill, [.10, .07, .06]) + street * edge[..., None] * .35
+    room = room * (1 - table) + (cup * .80 + glow * (.09 + cup * .55)) * table
+    ph = noise(tile(8, 51), 80 * q, 60 * q) * TAU; br = ramp(street.max(2), .25, .6)
+    rain = glass(lambda t: street * (1 + .14 * br * np.sin(ph + TAU * 2 * t))[..., None], cv2.resize(street[:hz - int(30 * q)], (W, H), interpolation=cv2.INTER_LINEAR))
+    N1, N2 = tile(4, 3), tile(6, 4); x0, y0 = 480 * q, (760 + up) * q; rise = np.clip((y0 - Y) / (540 * q), 0, 1); tint = G(street, 60 * q)
+
+    def f(t):
+        o = rain(t) * win + room * (1 - win); a = 0
+        bx = ((noise(N1, 210 * q, 260 * q, 0, t * 4) - .5) * 120 + (noise(N2, 90 * q, 130 * q, 0, t * 6) - .5) * 34) * rise * q
+        for j in range(3):
+            p = (t * 2 + j / 3) % 1; g = .82 + .36 * p
+            a = a + cv2.remap(st, ((X - x0) / g + x0 + bx).astype(np.float32), (y0 - (y0 - Y) / g + (p - .5) * 190 * q * np.clip(rise * 3, 0, 1)).astype(np.float32), cv2.INTER_LINEAR) * np.sin(np.pi * p) ** 2 * .9
+        a = np.clip(a * ramp(Y, 140 * q, 420 * q), 0, 1)[..., None]
+        return o * (1 - a * .5) + a * (.75 + tint * 1.4)
+    return FR, f
+
+
+def glass(base, lin):
+    """Gotas quietas y gotas que resbalan sobre [base], con la escena [lin] vista al revés dentro de cada una."""
+    rs = np.random.RandomState(3)
     small = cv2.flip(cv2.resize(lin, (W // 4, H // 4), interpolation=cv2.INTER_AREA), -1)     # en la gota, la calle se ve al revés
     fixed = [(rs.uniform(0, 756), rs.uniform(0, 1344), rs.uniform(1.3, 6.5) * (1 if rs.rand() < .85 else 1.5)) for _ in range(620)]
     run = [(rs.uniform(20, 736), rs.rand(), rs.uniform(5.5, 9.5), rs.randint(1, 3), rs.rand()) for _ in range(16)]
@@ -446,7 +491,7 @@ def ventana(d):
         rim = np.clip(-gy * .8 - gx * .35, 0, 1.4) ** 3; lit = ref * 1.35 + col(rim * .10, (1, .92, .86)) + .012
         lit = lit * (1 - .30 * np.clip(gy, 0, 1))[..., None]
         o = base(t); return o * (1 - al) + lit * al
-    return FRb, f
+    return f
 
 
 CY = (1., .85, .45)          # turquesa
@@ -634,7 +679,7 @@ def lobo(d):
 
 
 ALL = dict(vagon=vagon, niebla=niebla, cabana=cabana, molino=molino, torii=torii, locomotora=locomotora, lago=lago, muelle=muelle, jardin=jardin,
-           luna=luna, bote=bote, bicicleta=bicicleta, puente=puente, faro=faro, brasas=brasas, geoda=geoda, ventana=ventana,
+           luna=luna, bote=bote, bicicleta=bicicleta, puente=puente, faro=faro, brasas=brasas, geoda=geoda, ventana=ventana, lluviacafe=lluviacafe,
            faro2=faro2, pozo=pozo, tren=tren, ancla=ancla, ballena=ballena, leon=leon, tigre=tigre, pantera=pantera, castillo=castillo, playa=playa, buho=buho, gato=gato, olivo=olivo,
            artico=artico, ciervo=ciervo, zorro=zorro, lobo=lobo)
 

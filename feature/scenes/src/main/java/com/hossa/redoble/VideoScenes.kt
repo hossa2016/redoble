@@ -10,26 +10,6 @@ object VideoScenes {
         val remote get() = thumbFile != null || cat != null
     }
     val ALL = listOf(
-        Info("fogata", "Fogata", "Fogata real con chispas por delante y la luz del fuego", "vid_fogata", "vid_chispas", true),
-        Info("brasero", "Brasero", "Fuego intenso con chispas al frente y resplandor cálido", "vid_brasero", "vid_chispas", true),
-        Info("chispas", "Chispas", "Brasas volando en la oscuridad", "vid_chispas", null, true),
-        Info("ciudad", "Lluvia y ciudad", "Gotas en el vidrio y luces de ciudad desenfocadas", "vid_ciudad"),
-        Info("cafe", "Lluvia y café", "Ventana con lluvia, neón y el vapor de un café", "vid_cafe"),
-        Info("ventana", "Ventana gris", "Lluvia fuerte resbalando por el vidrio", "vid_ventana"),
-        Info("bateria", "Tambores", "Tambores entre humo y luz de fuego, con chispas", "vid_bateria", "vid_chispas", true),
-        Info("neon", "Neón y lluvia", "Gotas en el vidrio con reflejos de neón y luces flotando", "vid_neon", "vid_luces"),
-        Info("cristal", "Iridiscente", "Vidrio iridiscente que fluye con reflejos de arcoíris", "vid_cristal"),
-        Info("oro", "Polvo de oro", "Partículas doradas que suben sobre negro", "vid_oro"),
-        Info("luces", "Luces flotantes", "Puntos de luz azul y ámbar flotando en la oscuridad", "vid_luces"),
-        Info("aurora", "Aurora boreal", "Aurora verde y magenta sobre los pinos, con copos al frente", "vid_aurora", "vid_copos"),
-        Info("nieve", "Nieve", "Copos cayendo sobre un claro del bosque", "vid_nieve"),
-        Info("hojas", "Hojas y gotas", "Hojas verdes con gotas de lluvia", "vid_hojas"),
-        Info("estallido", "Estallido", "Vidrio que estalla y cambia de color", "vid_estallido"),
-        Info("ambar", "Vidrio ámbar", "Vidrio quebrado con luces cálidas y brasas al frente", "vid_ambar", "vid_brasas", true),
-        Info("escenario", "Reflectores", "Luces sobre el público en un concierto de noche", "vid_escenario"),
-        Info("ondas", "Ondas de luz", "Ondas de luz turquesa con polvo brillante al frente", "vid_ondas", "vid_copos"),
-        Info("agua", "Agua", "Superficie del mar moviéndose en calma", "vid_agua"),
-        Info("brasas", "Brasas", "Chispas naranjas saltando en la oscuridad", "vid_brasas", null, true),
         // Cristal: hechos para Prisma con herramientas/fondos/cristal.py (por fórmula, sin material de terceros)
         Info("acanalado", "Vidrio acanalado", "Luces de amanecer que se quiebran en un vidrio con estrías", "vid_acanalado"),
         Info("gotas", "Gotas de vidrio", "Gotas transparentes que flotan, se juntan y se separan", "vid_gotas"),
@@ -43,6 +23,7 @@ object VideoScenes {
         Info("r_lago", "Fogata del lago", "Fuego bajito a la orilla, con el lago al anochecer", "vid_real_lago"),
         Info("r_brasas", "Carbón encendido", "Brasas que laten y chispas que suben", "vid_real_brasas"),
         Info("r_ciudad", "Calle de neón", "Lluvia sobre el asfalto con luces azules, rojas y rosa", "vid_real_ciudad"),
+        Info("r_lluviacafe", "Lluvia y café", "Una taza humeante frente a la ventana, con neón y gotas", "vid_real_lluviacafe"),
         Info("r_ventana", "Gotas en la ventana", "Gotas que resbalan por el vidrio frente a la ciudad", "vid_real_ventana"),
         Info("r_vinilo", "Vinilo", "Un disco girando con luz cálida en los surcos", "vid_real_vinilo"),
         Info("r_bateria", "Batería en escena", "Batería entre humo y luces azul y roja", "vid_real_bateria"),
@@ -83,16 +64,11 @@ object VideoScenes {
         Info("r_cafe", "Café humeante", "Vapor que sube de una taza de café", "vid_real_cafe"),
     )
     /** Categorías del catálogo (clave, nombre visible). */
-    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "lugares" to "Lugares", "naturaleza" to "Naturaleza", "luz" to "Luz")
+    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "lugares" to "Lugares", "naturaleza" to "Naturaleza")
     private val CAT_OF = mapOf(
-        "fogata" to "fuego", "brasero" to "fuego", "chispas" to "fuego", "brasas" to "fuego",
-        "ciudad" to "lluvia", "cafe" to "lluvia", "ventana" to "lluvia", "neon" to "lluvia",
         "acanalado" to "cristal", "gotas" to "cristal", "pliegues" to "cristal", "seda_lila" to "cristal", "facetas" to "cristal", "anillos" to "cristal",
-        "bateria" to "musica", "escenario" to "musica",
-        "cristal" to "luz", "oro" to "luz", "luces" to "luz", "estallido" to "luz", "ambar" to "luz", "ondas" to "luz",
-        "aurora" to "naturaleza", "nieve" to "naturaleza", "hojas" to "naturaleza", "agua" to "naturaleza",
         "r_fogata" to "fuego", "r_lago" to "fuego", "r_brasas" to "fuego",
-        "r_ciudad" to "lluvia", "r_ventana" to "lluvia",
+        "r_ciudad" to "lluvia", "r_ventana" to "lluvia", "r_lluviacafe" to "lluvia",
         "r_vinilo" to "musica", "r_bateria" to "musica", "r_guitarra" to "musica",
         "r_cuarzo" to "cristal", "r_geoda" to "cristal",
         "r_leon" to "animales", "r_tigre" to "animales", "r_pantera" to "animales", "r_lobo" to "animales", "r_buho" to "animales", "r_gato" to "animales", "r_artico" to "animales", "r_zorro" to "animales", "r_ciervo" to "animales", "r_ballena" to "animales",
@@ -112,26 +88,6 @@ object VideoScenes {
     fun find(id: String) = if (id == "propio") PROPIO else ALL.firstOrNull { it.id == id } ?: remote.firstOrNull { it.id == id } ?: ALL[0]
     /** Miniatura (un cuadro del video, con su capa delantera) para elegir la escena. */
     private val THUMBS = mapOf(
-        "fogata" to R.drawable.thumb_fogata,
-        "brasero" to R.drawable.thumb_brasero,
-        "chispas" to R.drawable.thumb_chispas,
-        "ciudad" to R.drawable.thumb_ciudad,
-        "cafe" to R.drawable.thumb_cafe,
-        "ventana" to R.drawable.thumb_ventana,
-        "bateria" to R.drawable.thumb_bateria,
-        "neon" to R.drawable.thumb_neon,
-        "cristal" to R.drawable.thumb_cristal,
-        "oro" to R.drawable.thumb_oro,
-        "luces" to R.drawable.thumb_luces,
-        "aurora" to R.drawable.thumb_aurora,
-        "nieve" to R.drawable.thumb_nieve,
-        "hojas" to R.drawable.thumb_hojas,
-        "estallido" to R.drawable.thumb_estallido,
-        "ambar" to R.drawable.thumb_ambar,
-        "brasas" to R.drawable.thumb_brasas,
-        "escenario" to R.drawable.thumb_escenario,
-        "ondas" to R.drawable.thumb_ondas,
-        "agua" to R.drawable.thumb_agua,
         "acanalado" to R.drawable.thumb_acanalado,
         "gotas" to R.drawable.thumb_gotas,
         "pliegues" to R.drawable.thumb_pliegues,
@@ -142,6 +98,7 @@ object VideoScenes {
         "r_lago" to R.drawable.thumb_r_lago,
         "r_brasas" to R.drawable.thumb_r_brasas,
         "r_ciudad" to R.drawable.thumb_r_ciudad,
+        "r_lluviacafe" to R.drawable.thumb_r_lluviacafe,
         "r_ventana" to R.drawable.thumb_r_ventana,
         "r_vinilo" to R.drawable.thumb_r_vinilo,
         "r_bateria" to R.drawable.thumb_r_bateria,

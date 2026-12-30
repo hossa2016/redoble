@@ -206,7 +206,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null, stillId: Strin
                 addView(ui.primary("Aplicar").apply {
                     setOnClickListener { if (anim) chooseScene(scenes[index]) { close() }
                         else applyStillSheet({ w, h -> crystal?.let { c -> Stills.render(this@openFullPreview, c, w, h) } ?: stillWallpaper(w, h) }) {
-                            crystal?.let { Prefs.setStillWall(this@openFullPreview, it.id); Prefs.setWallStyle(this@openFullPreview, "cristal"); WidgetUpdates.updateAll(this@openFullPreview) }
+                            crystal?.let { c -> stillApplied(c.id, it) }
                             close()
                         } }
                 }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(10) })
@@ -321,7 +321,7 @@ internal fun MainActivity.stillWallpaper(w: Int, h: Int): Bitmap? {
             Graphics.makeWallpaper(it, w, h, Prefs.dim(this), Prefs.wpMode(this), Prefs.wpPos(this), Prefs.wpZoom(this))
         }
         th.family == "rock" && style == "orig" -> {
-            val src = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.fondo_bateria)
+            val src = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.foto_bateria)
             Graphics.makeWallpaper(src, w, h, Prefs.dim(this), Prefs.wpMode(this), Prefs.wpPos(this), Prefs.wpZoom(this))
         }
         else -> Themes.styledWallpaper(this, th, w, h)

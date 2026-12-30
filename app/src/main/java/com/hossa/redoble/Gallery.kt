@@ -15,24 +15,28 @@ import android.widget.LinearLayout
  */
 object Gallery {
     class Look(val id: String, val name: String, val desc: String, val theme: Int, val scene: String,
-               val preset: String, val accent: Int, val skin: String, val icons: Int = -1)
+               val preset: String, val accent: Int, val skin: String, val icons: Int = -1, val own: Boolean = false)
 
     val ALL = listOf(
-        Look("garaje", "Garaje", "Rock crudo: batería entre humo, letra marcada y vinilo.", 0, "bateria", "completo", 0, "vinilo"),
-        Look("lluvia", "Noche de lluvia", "Neón y lluvia en la ventana, reproductor grande.", 5, "neon", "musica", 7, "normal"),
-        Look("fogata", "Fogata", "Tonos ámbar y fuego para la noche.", 2, "fogata", "completo", 3, "casete"),
-        Look("estadio", "Estadio", "Reflectores sobre el público y carátula en todo.", 0, "escenario", "musica", 1, "normal"),
-        Look("glaciar", "Glaciar", "Frío y limpio: aurora y vidrio azul.", 1, "aurora", "minimal", 8, "normal"),
-        Look("bosque", "Bosque", "Esmeralda con hojas y gotas.", 3, "hojas", "completo", 5, "normal"),
-        Look("gala", "Gala", "Lujo dorado con polvo de oro.", 6, "oro", "minimal", 3, "vinilo"),
-        Look("cafe", "Café y lluvia", "Ventana con café humeante, apps a la mano.", 1, "cafe", "completo", 8, "casete"),
-        Look("aqua", "Aqua", "Ámbar y vidrio, íconos de vidrio: para el Titular.", 2, "estallido", "minimal", 3, "normal", 3),
-        Look("liquido", "Líquido", "Vidrio líquido sobre ondas azules e índigo.", Themes.LIQUIDO, "cristal", "completo", 8, "normal"),
-        Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "neon", "completo", 7, "normal", 4),
+        Look("liquido", "Cristal", "Vidrio líquido y luces de amanecer detrás.", Themes.LIQUIDO, "acanalado", "completo", 8, "normal"),
+        Look("fogata", "Fogata", "Tonos ámbar y fuego para la noche.", 2, "r_fogata", "completo", 3, "casete"),
+        Look("oceano", "Océano", "Azul profundo con una ballena que flota despacio.", 1, "r_ballena", "minimal", 8, "normal"),
+        Look("selva", "Selva", "Esmeralda y una pantera que te mira en la noche.", 3, "r_pantera", "completo", 5, "normal"),
+        Look("japon", "Noche japonesa", "Faroles cálidos y pétalos de cerezo.", 2, "r_casa", "completo", 4, "normal"),
+        Look("tren", "Tren nocturno", "Lujo dorado y una locomotora bajo las estrellas.", 6, "r_tren", "minimal", 4, "vinilo"),
+        Look("vinilo", "Vinilo", "Un disco girando y tu música en grande.", 0, "r_vinilo", "musica", 0, "vinilo"),
+        Look("cafe", "Café y lluvia", "Ventana con café humeante, apps a la mano.", 1, "r_lluviacafe", "completo", 8, "casete"),
+        Look("lila", "Lila", "Seda lila y rosa, con todo en ese tono.", Themes.LIQUIDO, "seda_lila", "completo", 11, "normal", own = true),
+        Look("garaje", "Garaje", "Rock crudo: batería entre humo, letra marcada y vinilo.", 0, "r_bateria", "completo", 0, "vinilo"),
+        Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "r_ciudad", "completo", 7, "normal", icons = 4),
     )
 
+    /** Temas que ya no están (enlaces guardados de la galería web) y el que más se les parece. */
+    private val OLD = mapOf("lluvia" to "neon_pixel", "estadio" to "garaje", "glaciar" to "oceano", "bosque" to "selva", "gala" to "tren", "aqua" to "liquido")
+    fun find(id: String?): Look? = ALL.firstOrNull { it.id == (OLD[id] ?: id) }
+
     /** Escenarios donde la escena y los colores siguen a la música. */
-    val MUSICAL = setOf("garaje", "estadio", "lluvia", "neon_pixel")
+    val MUSICAL = setOf("garaje", "vinilo", "neon_pixel")
 
     /** El tema que está puesto (mismo estilo y misma escena), o null si se cambió algo de eso. */
     fun current(ctx: android.content.Context): Look? = if (Prefs.wallStyle(ctx) != "anim") null
@@ -53,14 +57,14 @@ object Gallery {
         }
         Prefs.applyPreset(ctx, l.preset)
         Prefs.setTheme(ctx, l.theme.coerceIn(0, Themes.ALL.size - 1))
-        Prefs.setOwnAccent(ctx, Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].id, false)
+        Prefs.setOwnAccent(ctx, Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].id, l.own)
         Prefs.setWallStyle(ctx, "anim"); Prefs.setLiveScene(ctx, l.scene)
         Prefs.setAccentIndex(ctx, l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)); Prefs.setBgAccent(ctx, 0)
         Prefs.setPlayerSkin(ctx, l.skin)
         if (l.icons >= 0) { Prefs.setIconMode(ctx, l.icons); Graphics.clearIcons() }
         // Los escenarios musicales encienden lo que hace distinta a Prisma: el fondo sigue la canción
         if (l.id in MUSICAL) Prefs.setLiveStage(ctx, true)
-        if (l.id == "estadio") Prefs.setCoverAll(ctx, true)
+        if (l.id == "vinilo") Prefs.setCoverAll(ctx, true)
         return undo
     }
 

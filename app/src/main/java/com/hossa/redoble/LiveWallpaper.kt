@@ -122,7 +122,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
                 val own = java.io.File(ctx.filesDir, "video_propio.mp4")
                 setMediaItem(androidx.media3.common.MediaItem.fromUri(
                     if (name == "propio" && own.exists()) android.net.Uri.fromFile(own)
-                    else VideoStore.uri(ctx, name) ?: VideoStore.uri(ctx, "vid_fogata")!!))
+                    else VideoStore.uri(ctx, name) ?: VideoStore.uri(ctx, "vid_real_fogata")!!))
                 prepare()
             }
         } catch (e: Exception) { return }
@@ -264,7 +264,7 @@ class PrismaWallpaper : WallpaperService() {
             val s = VideoScenes.find(id)
             if (id == "propio" || VideoStore.ready(c, s)) return id
             VideoStore.fetch(c, s)   // al terminar, onStage cambia la escena sola
-            return "fogata"
+            return "r_fogata"
         }
         private fun applyTint() {
             val c = this@PrismaWallpaper

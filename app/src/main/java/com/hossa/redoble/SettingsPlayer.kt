@@ -240,7 +240,7 @@ internal fun MainActivity.stagePlate(): View {
         refreshCard(card)
     })
     card.addView(ui.note("Con música, tu fondo animado pasa a una escena de concierto con el color de la carátula. Al pausar, vuelve."))
-    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("escenario" to "Reflectores", "bateria" to "Tambores"),
+    if (Prefs.liveStage(this)) card.addView(ui.segmented(listOf("r_bateria" to "Batería", "r_vinilo" to "Vinilo", "r_guitarra" to "Guitarra"),
         Prefs.stageScene(this)) { s -> Prefs.setStageScene(this, s); Stage.changed(this); refreshCard(card) },
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     // Android 12+: los colores del sistema (Material You / HyperOS) toman el color de la carátula

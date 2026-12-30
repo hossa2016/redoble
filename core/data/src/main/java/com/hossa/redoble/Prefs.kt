@@ -189,11 +189,16 @@ object Prefs {
     fun sceneFilter(ctx: Context) = p(ctx).getString("sceneFilter", "") ?: ""
     fun setSceneFilter(ctx: Context, v: String) = p(ctx).edit().putString("sceneFilter", v).apply()
 
-    /** Escenas retiradas y la que ocupa su lugar: «Concierto» parpadeaba demasiado (19.33.0). */
-    private val RETIRED_SCENES = mapOf("concierto" to "escenario")
+    /** Escenas retiradas y la que ocupa su lugar (19.33.0 y 19.41.0). */
+    private val RETIRED_SCENES = mapOf(
+        "concierto" to "r_bateria", "fogata" to "r_fogata", "brasero" to "r_fogata", "chispas" to "r_brasas", "brasas" to "r_brasas",
+        "ciudad" to "r_ventana", "ventana" to "r_ventana", "cafe" to "r_lluviacafe", "neon" to "r_ciudad", "bateria" to "r_bateria",
+        "escenario" to "r_bateria", "cristal" to "pliegues", "oro" to "r_casa", "luces" to "anillos", "estallido" to "facetas",
+        "ambar" to "facetas", "ondas" to "r_playa", "agua" to "r_playa", "aurora" to "r_ciervo", "nieve" to "r_artico",
+        "hojas" to "r_jardin", "nieve_luces" to "r_artico", "ventana_oro" to "r_ventana", "agua_copos" to "r_playa")
     /** La escena vigente para un id guardado (ajustes, copias o códigos compartidos de versiones viejas). */
     fun currentScene(id: String): String = RETIRED_SCENES[id] ?: id
-    fun liveScene(ctx: Context) = currentScene(p(ctx).getString("liveScene", "fogata") ?: "fogata")
+    fun liveScene(ctx: Context) = currentScene(p(ctx).getString("liveScene", "r_fogata") ?: "r_fogata")
 
     fun setOnboarded(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("onboarded", v).apply()
 
@@ -374,7 +379,7 @@ object Prefs {
     /** Los colores del sistema siguen la carátula (a través del fondo animado). */
     fun systemFollowsSong(ctx: Context) = p(ctx).getBoolean("systemFollowsSong", false)
     fun setSystemFollowsSong(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("systemFollowsSong", v).apply()
-    fun stageScene(ctx: Context) = currentScene(p(ctx).getString("stageScene", "escenario") ?: "escenario")
+    fun stageScene(ctx: Context) = currentScene(p(ctx).getString("stageScene", "r_bateria") ?: "r_bateria")
     fun setStageScene(ctx: Context, v: String) = p(ctx).edit().putString("stageScene", v).apply()
     /** El color de la carátula pinta todo el widget mientras suena música. */
     fun coverAll(ctx: Context) = p(ctx).getBoolean("coverAll", false)

@@ -82,7 +82,7 @@ class DeviceTest {
 
     /** Un fondo realista se baja de internet, su huella coincide y Android lo puede reproducir. */
     @Test fun realisticSceneDownloadsAndPlays() {
-        for (id in listOf("r_leon", "r_casa")) {
+        for (id in listOf("r_leon", "r_lluviacafe")) {
             val s = VideoScenes.find(id); assertTrue(s.id == id)
             val done = java.util.concurrent.CountDownLatch(1); var ok = false
             VideoStore.fetch(ctx, s, done = { ok = it; done.countDown() })
@@ -91,6 +91,8 @@ class DeviceTest {
             val r = android.media.MediaMetadataRetriever()
             r.setDataSource(ctx, VideoStore.uri(ctx, s.base)!!)
             assertTrue("$id sin cuadros", r.getFrameAtTime(2_000_000L) != null); r.release()
+            // Y se puede poner quieto, a buen tamaño
+            val b = Stills.load(ctx, Stills.quiet(ctx, s), 1080); assertTrue("$id quieto: ${b?.width}", b != null && b.width >= 900)
         }
     }
 

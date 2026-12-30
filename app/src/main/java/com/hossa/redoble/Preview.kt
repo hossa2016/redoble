@@ -110,7 +110,7 @@ internal fun MainActivity.updatePreview() {
                     style == "photo" && photo != null -> smallPhoto()?.let {
                         Graphics.makeWallpaper(it, w, h, Prefs.dim(this), Prefs.wpMode(this), Prefs.wpPos(this), Prefs.wpZoom(this))
                     }
-                    th.family == "rock" && style != "fade" && style != "solid" && style != "cristal" -> thumb(R.drawable.fondo_bateria)
+                    th.family == "rock" && style != "fade" && style != "solid" && style != "cristal" -> thumb(R.drawable.foto_bateria)
                     else -> Themes.styledWallpaper(this, th, w, h)
                 }
             } catch (e: Throwable) { null }

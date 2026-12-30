@@ -722,7 +722,7 @@ internal fun MainActivity.rulesPlate(): View {
     rule("Con audífonos", "ruleHeadphones", Prefs.ruleHeadphones(this), "Reproductor grande en el widget Completo.")
     rule("Fin de semana", "ruleWeekend", Prefs.ruleWeekend(this), "Sábado y domingo: fondo Escenario.")
     rule("Concierto en tu agenda", "ruleGig", Prefs.ruleGig(this),
-        if (Extras.hasCalendar(this)) "Si hoy hay un concierto o festival en tu calendario: fondo Reflectores."
+        if (Extras.hasCalendar(this)) "Si hoy hay un concierto o festival en tu calendario: fondo Batería en escena."
         else "Necesita leer tu agenda.")
     if (Prefs.ruleGig(this) && !Extras.hasCalendar(this)) card.addView(ui.secondary("Dar permiso de la agenda").apply {
         setOnClickListener { askCalendar() }
