@@ -30,4 +30,21 @@ class SoftenTest {
         ctx.sendStickyBroadcast(Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_LEVEL, 91).putExtra(BatteryManager.EXTRA_SCALE, 100))
         assertEquals(91, BatteryMonitor.level(ctx))
     }
+
+    /** El pronóstico de Ámbar sobre una llama blanca: alrededor de las letras claras queda sombra que las separa del fondo. */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun forecastReadsOverFlames() {
+        val th = Themes.ALL[2]; val d = ctx.resources.displayMetrics.density
+        val ink = androidx.core.graphics.ColorUtils.blendARGB(th.dim, th.head, 0.9f)
+        val max = (260 * d).toInt()
+        val img = TextArt.weather(ctx, 3, 22, "Nublado", "Mañana 18°–29° · llovizna · Alarma 6:30", TextArt.spec("cristal"), true, th.head, ink, th.accent(ctx), max)
+        org.junit.Assert.assertTrue("Se sale: ${img.width} de $max", img.width <= max + 2)
+        val flame = android.graphics.Color.rgb(214, 204, 194)
+        val b = android.graphics.Bitmap.createBitmap(img.width, img.height, android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(b).apply { drawColor(flame); drawBitmap(img, 0f, 0f, null) }
+        java.io.File("build/widget-shots").apply { mkdirs() }.let { java.io.File(it, "pronostico-ambar.png") }.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        var dark = 0
+        for (y in b.height / 2 until b.height) for (x in b.width / 2 until b.width) if (android.graphics.Color.red(b.getPixel(x, y)) < 120) dark++
+        org.junit.Assert.assertTrue("Sin sombra tras la letra pequeña: $dark", dark > b.width * b.height / 100)
+    }
 }
