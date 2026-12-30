@@ -10,4 +10,4 @@
   se escribe su commit en `pin`.
 - `videos`: solo los videos que no trae la app (`name`, `sha256`, `mb`, `pin`).
 - `minVersionCode`: versiones más viejas ignoran el catálogo.
-- Categorías válidas: fuego, lluvia, musica, luz, naturaleza.
+- Categorías válidas: fuego, lluvia, musica, animales, lugares, naturaleza, luz.

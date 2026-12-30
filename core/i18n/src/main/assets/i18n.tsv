@@ -1569,7 +1569,7 @@ Quitar de favoritos	Remove from favorites	Remover dos favoritos
 Guardar en favoritos	Save to favorites	Salvar nos favoritos
 Poner este fondo	Set this wallpaper	Usar este fundo
 Fijo: eliges inicio, bloqueo o ambas.	Still: you choose home, lock or both.	Fixo: você escolhe início, bloqueio ou ambas.
-Animado: se descarga al ponerlo ({} MB). Android te pide confirmarlo.	Animated: downloads when you set it ({} MB). Android asks you to confirm.	Animado: baixa ao aplicar ({} MB). O Android pede para confirmar.
+Animado ({} MB): toca la muestra para bajarlo y verlo moverse.	Animated ({} MB): tap the preview to download it and see it move.	Animado ({} MB): toque na amostra para baixar e ver em movimento.
 Animado: Android te pide confirmarlo.	Animated: Android asks you to confirm.	Animado: o Android pede para confirmar.
 Fondo {}	{} wallpaper	Fundo {}
 Tu foto o un color	Your photo or a color	Sua foto ou uma cor
@@ -1611,3 +1611,88 @@ Pliegues de vidrio lila y rosa que se mueven despacio	Slow-moving folds of lilac
 Ciruela	Plum	Ameixa
 Índigo	Indigo	Índigo
 Lavanda	Lavender	Lavanda
+Fogata de luna	Moonlit campfire	Fogueira ao luar
+Llamas vivas, chispas y su reflejo en el agua	Live flames, sparks and their reflection in the water	Chamas vivas, faíscas e o reflexo na água
+Fogata del lago	Lakeside campfire	Fogueira no lago
+Fuego bajito a la orilla, con el lago al anochecer	A low fire by the shore, with the lake at dusk	Fogo baixo na margem, com o lago ao anoitecer
+Carbón encendido	Glowing coals	Carvão em brasa
+Brasas que laten y chispas que suben	Embers that pulse and sparks that rise	Brasas que pulsam e faíscas que sobem
+Calle de neón	Neon street	Rua de neon
+Lluvia sobre el asfalto con luces azules, rojas y rosa	Rain on asphalt with blue, red and pink lights	Chuva no asfalto com luzes azuis, vermelhas e rosa
+Gotas en la ventana	Drops on the window	Gotas na janela
+Gotas que resbalan por el vidrio frente a la ciudad	Drops sliding down the glass in front of the city	Gotas que escorrem no vidro diante da cidade
+Un disco girando con luz cálida en los surcos	A record spinning with warm light on the grooves	Um disco girando com luz quente nos sulcos
+Batería en escena	Drums on stage	Bateria no palco
+Batería entre humo y luces azul y roja	Drum kit in smoke with blue and red lights	Bateria entre fumaça e luzes azul e vermelha
+Guitarra acústica	Acoustic guitar	Violão
+Una luz tibia que recorre la madera	A warm light moving across the wood	Uma luz morna que percorre a madeira
+Cuarzo	Quartz	Quartzo
+Cristales sobre roca negra con luz por dentro	Crystals on black rock, lit from within	Cristais sobre rocha negra com luz por dentro
+Geoda	Geode	Geodo
+Cristales azules que se encienden y se reflejan en el agua	Blue crystals that light up and reflect in the water	Cristais azuis que se acendem e refletem na água
+León	Lion	Leão
+Un león que respira tranquilo bajo las estrellas	A lion breathing calmly under the stars	Um leão que respira calmo sob as estrelas
+Tigre	Tiger	Tigre
+Un tigre descansando junto al agua	A tiger resting by the water	Um tigre descansando junto à água
+Pantera	Panther	Pantera
+Ojos encendidos en la selva de noche	Bright eyes in the jungle at night	Olhos acesos na selva à noite
+Lobo y luna	Wolf and moon	Lobo e lua
+Un lobo aullando, niebla azul y una cascada	A howling wolf, blue mist and a waterfall	Um lobo uivando, névoa azul e uma cascata
+Búho	Owl	Coruja
+Un búho despierto en el bosque con niebla	A wide-awake owl in the misty forest	Uma coruja desperta na floresta com névoa
+Gato negro	Black cat	Gato preto
+Un gato junto a un farol que parpadea	A cat beside a flickering lantern	Um gato ao lado de um lampião que tremula
+Zorro ártico	Arctic fox	Raposa-do-ártico
+Un zorro blanco dormido mientras nieva	A white fox asleep while it snows	Uma raposa branca dormindo enquanto neva
+Zorro dormido	Sleeping fox	Raposa dormindo
+Un zorro durmiendo entre hongos y luciérnagas	A fox sleeping among mushrooms and fireflies	Uma raposa dormindo entre cogumelos e vaga-lumes
+Ciervo	Deer	Cervo
+Un ciervo en la montaña con luna y niebla	A deer in the mountains with moon and mist	Um cervo na montanha com lua e névoa
+Ballena	Whale	Baleia
+Una ballena que flota entre rayos de luz y corales	A whale floating among light rays and corals	Uma baleia flutuando entre raios de luz e corais
+Mar luminoso	Glowing sea	Mar luminoso
+Olas que brillan en azul sobre la arena oscura	Waves glowing blue on dark sand	Ondas que brilham em azul na areia escura
+Olivo y estrellas	Olive tree and stars	Oliveira e estrelas
+Un árbol viejo frente al mar con el cielo estrellado	An old tree by the sea under a starry sky	Uma árvore antiga diante do mar com céu estrelado
+Ancla hundida	Sunken anchor	Âncora afundada
+Fondo del mar con medusas, peces y burbujas	The sea floor with jellyfish, fish and bubbles	Fundo do mar com medusas, peixes e bolhas
+Bote en el lago	Boat on the lake	Barco no lago
+Agua transparente que mece un bote de madera	Clear water rocking a wooden boat	Água transparente que balança um barco de madeira
+Muelle con niebla	Misty pier	Píer com névoa
+Un farol encendido y la niebla sobre el lago	A lit lantern and mist over the lake	Um lampião aceso e a névoa sobre o lago
+Muelle al anochecer	Pier at dusk	Píer ao anoitecer
+El mar moviéndose bajo un muelle viejo	The sea moving under an old pier	O mar se movendo sob um píer antigo
+Puente de piedra	Stone bridge	Ponte de pedra
+Un río que corre bajo el puente al amanecer	A river running under the bridge at dawn	Um rio que corre sob a ponte ao amanhecer
+Suelo lunar	Lunar surface	Solo lunar
+La superficie de la Luna, estrellas y un meteoro	The Moon's surface, stars and a meteor	A superfície da Lua, estrelas e um meteoro
+Casa japonesa	Japanese house	Casa japonesa
+Pétalos de cerezo cayendo frente a los faroles	Cherry petals falling in front of the lanterns	Pétalas de cerejeira caindo diante das lanternas
+Torii y Vía Láctea	Torii and Milky Way	Torii e Via Láctea
+Un arco frente al mar, estrellas y luciérnagas	A gate by the sea, stars and fireflies	Um portal diante do mar, estrelas e vaga-lumes
+Tren nocturno	Night train	Trem noturno
+Una locomotora de vapor cruzando el puente	A steam engine crossing the bridge	Uma locomotiva a vapor cruzando a ponte
+Pozo encantado	Enchanted well	Poço encantado
+Un pozo que brilla en el bosque con luciérnagas	A glowing well in the forest with fireflies	Um poço que brilha na floresta com vaga-lumes
+Faro y estrellas	Lighthouse and stars	Farol e estrelas
+El haz del faro sobre el mar y la Vía Láctea	The lighthouse beam over the sea and the Milky Way	O facho do farol sobre o mar e a Via Láctea
+Faro en la tormenta	Lighthouse in the storm	Farol na tempestade
+Olas rompiendo en las rocas y luz entre las nubes	Waves breaking on the rocks and light through the clouds	Ondas quebrando nas rochas e luz entre as nuvens
+Castillo en ruinas	Ruined castle	Castelo em ruínas
+Una torre antigua con un farol y el cielo estrellado	An old tower with a lantern and a starry sky	Uma torre antiga com um lampião e céu estrelado
+Molino de agua	Watermill	Moinho de água
+Un arroyo entre piedras junto al molino	A stream among rocks beside the mill	Um riacho entre pedras junto ao moinho
+Cabaña de piedra	Stone cottage	Cabana de pedra
+Humo en la chimenea y luz en la ventana	Smoke from the chimney and light in the window	Fumaça na chaminé e luz na janela
+Vagón olvidado	Forgotten carriage	Vagão esquecido
+Un vagón viejo en el bosque con un farol	An old carriage in the forest with a lantern	Um vagão antigo na floresta com um lampião
+Jardín secreto	Secret garden	Jardim secreto
+Hortensias lilas, faroles y luciérnagas	Lilac hydrangeas, lanterns and fireflies	Hortênsias lilases, lanternas e vaga-lumes
+Bicicleta y rosas	Bicycle and roses	Bicicleta e rosas
+Pétalos que caen junto a un muro de piedra	Petals falling beside a stone wall	Pétalas que caem junto a um muro de pedra
+Locomotora	Steam engine	Locomotiva
+Una máquina de vapor echando humo en la montaña	A steam engine puffing in the mountains	Uma máquina a vapor soltando fumaça na montanha
+Café humeante	Steaming coffee	Café fumegante
+Vapor que sube de una taza de café	Steam rising from a cup of coffee	Vapor que sobe de uma xícara de café
+Animales	Animals	Animais
+Lugares	Places	Lugares

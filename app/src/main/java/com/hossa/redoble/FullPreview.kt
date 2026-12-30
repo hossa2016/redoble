@@ -49,6 +49,25 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null, stillId: Strin
     val video = if (anim) VideoSurfaceView(this).apply { scene = scenes[index] } else null
     val still = if (anim) null else ImageView(this).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO; scaleType = ImageView.ScaleType.CENTER_CROP }
     root.addView(video ?: still!!, FrameLayout.LayoutParams(-1, -1))
+    // Un fondo que todavía no está en el teléfono: su foto y el avance de la descarga, y al terminar se mueve
+    val cover = ImageView(this).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; scaleType = ImageView.ScaleType.CENTER_CROP; visibility = View.GONE }
+    val loading = ui.text("", ui.cond, 15f, Color.WHITE).apply { gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 2f, Color.BLACK); visibility = View.GONE }
+    if (video != null) {
+        root.addView(cover, FrameLayout.LayoutParams(-1, -1))
+        root.addView(loading, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+    }
+    fun coverFor(s: VideoScenes.Info) {
+        if (video == null) return
+        if (s.id == "propio" || VideoStore.ready(this, s)) { cover.visibility = View.GONE; loading.visibility = View.GONE; return }
+        VideoScenes.setThumb(cover, s.id); cover.visibility = View.VISIBLE; loading.visibility = View.VISIBLE
+        loading.text = I18n.tr(this, "Descargando el video…")
+        VideoStore.fetch(this, s, progress = { p -> onUi { if (scenes[index].id == s.id) loading.text = I18n.tr(this, "Descargando el video… {} %").replace("{}", p.toString()) } },
+            done = { ok -> onUi {
+                if (scenes[index].id != s.id || !fullPreviewOpen) return@onUi
+                if (ok) { video.reload(); coverFor(s) } else loading.text = I18n.tr(this, "Sin internet: el video se descarga cuando haya conexión")
+            } })
+    }
+    coverFor(scenes[index.coerceIn(scenes.indices)])
 
     var rendering = false; var pending = false
     fun renderStill(scale: Float) {
@@ -196,7 +215,7 @@ internal fun MainActivity.openFullPreview(animIndex: Int? = null, stillId: Strin
     }
     fun show() {
         if (anim) {
-            video?.scene = scenes[index]
+            video?.scene = scenes[index]; coverFor(scenes[index])
             counter.text = "${index + 1}/${scenes.size}"
         }
         fill()

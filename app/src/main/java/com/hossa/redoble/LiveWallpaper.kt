@@ -506,6 +506,9 @@ class VideoSurfaceView(ctx: Context) : android.view.SurfaceView(ctx), SurfaceHol
             if (surfaceOk) gl.post { rebuild() }
         }
 
+    /** Vuelve a abrir la escena (su video acaba de llegar). */
+    fun reload() { if (surfaceOk) gl.post { rebuild() } }
+
     private val tick = object : Runnable {
         override fun run() {
             tilt.smooth()

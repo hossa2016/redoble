@@ -50,13 +50,61 @@ object VideoStore {
         "vid_ventana" to "4cd678aecb6b4e64c75d71bce348bd5319b9cc14d756330b0a7e6fbb271efcd1",
     )
 
+    /** Fondos realistas (3-5 MB cada uno): commit fijo donde están guardados, huella y tamaño. */
+    private const val PIN_REAL = "3dbd719c01d5855c4608ac1076a7c010a5d71be1"
+    private val REAL: Map<String, Meta> by lazy { listOf(
+        Triple("fogata", "02ca5038b23a02e901267c9d8de4d3ff3e887fc698ce3ca8a8ffb904f72e9f99", 3.2),
+        Triple("lago", "62940e18bd8c282e1d9e378cd092779848d09b4aeb03def14efd3316765bb7c0", 3.2),
+        Triple("brasas", "0f949f894cb480d4ccffcee6585d262b67ef6e01773e4c063328bbfa4c76da27", 3.1),
+        Triple("ciudad", "c347800f7a4ef47fed9c0422673e80e8e40476e032b031499a00a6852763fa49", 2.6),
+        Triple("ventana", "12f577b7b5d10ce59cd51ab565faab73b0344b4d4578a49066a3b2f865e65fbc", 3.2),
+        Triple("vinilo", "5626f491edd8b3b958f893b6b69493960ce7503aa8b745c1559564ac8d82c268", 2.8),
+        Triple("bateria", "3d99f3c72991912794e9b62a5a333a37b8dd0cfa88ad67ce4a79edb22f324744", 3.2),
+        Triple("guitarra", "5592cd15c30adbaf469306c68546f73c02ac81cffdbab93409d2fd77cb3636a2", 3.8),
+        Triple("cuarzo", "127301d76d360dd83b4ae9eee8182683d22093b8b3830d9c81b4b4c568e731a0", 3.2),
+        Triple("geoda", "b7567693654d26a79213b0e626d8d7366202e37c0a23c9a79006da50f276d9e5", 3.1),
+        Triple("leon", "b6f23ebcf7edfd68bdc6b1be32f6d4f8727fa4cb4bb7b3146e25c0bc634c23a7", 3.1),
+        Triple("tigre", "917689aa04476eebc9cca7767a7e04e8291b25a52f524e3c32b7e9297a626044", 3.1),
+        Triple("pantera", "a19af1cade06bd3703b1dc707ff3a6c8f3c2ada5eee286c7f4e8823854874267", 3.0),
+        Triple("lobo", "a3cde29ddd479b6b49e34feea83b31f597cc472bcb919739a089f95940af4292", 3.3),
+        Triple("buho", "0e8c5076dad708372b4a5dd775bd3dc93f940259ce1429550388ee350aef1fda", 3.1),
+        Triple("gato", "a5bf7df55ce0bcf1eeeaed0a7c38db9f529b25d6105733f88c6e08c7e64e5c6a", 3.0),
+        Triple("artico", "3ba08a322d7494851d55248555f3efc156dd683d180569b523062c784dda9842", 3.1),
+        Triple("zorro", "08836749ccaad926efa572300f18fbc2de8beb31c34d4a2ce2f706233dfca26d", 3.1),
+        Triple("ciervo", "f33f8e57382723c4ebb7167ac3aa6e7e36b4fc31876365cf954ba83156ae81c4", 3.2),
+        Triple("ballena", "0b59e716dfd55e78bbb90f7227793461f247b39958af8b29fdaf2399543d9cf6", 3.2),
+        Triple("playa", "4e0863f8036c1f6748425ec4b02f435742266ed463aac6a729e467a503b334bc", 3.3),
+        Triple("olivo", "1827ac237321250f0b8977438a03bf937a4b8580aca9bf187d94148e5532e09e", 3.2),
+        Triple("ancla", "2940892d7ab8c861c5317cc00bf1e95cba6d59e7d20e1c09df32b62d55c708bf", 3.2),
+        Triple("bote", "90e67128929ea61d08a0cea57b2ab4c53b5de5d9f4f996ecfa8672c9cb15009b", 3.3),
+        Triple("niebla", "e6a892e82a4a49e5c3aa7f332446a61d802b6d9781121e3cc128979670d374d8", 3.2),
+        Triple("muelle", "47409ef21162c141cfcadcabcba83349116c05e4164550e84100844e9624e201", 3.3),
+        Triple("puente", "706d4100784875fe499bd2b620461672daaf559289d0c4c1ea93f27b9f4dfeb9", 3.3),
+        Triple("luna", "9f840298a974e2fe29034c439cbdcd850b9d15f764441a5218efee6634811608", 3.0),
+        Triple("casa", "d3aa3e8ccaed12cf5e806270b723ebc3fc98c69614f427b99de1bc42fc3f08c7", 3.6),
+        Triple("torii", "f5228cde7518fe95525fca7a8e4216876db961fb8824e334386398dd4b988dfb", 3.2),
+        Triple("tren", "b83c022f4613caf962212c3992020513f6e0d2cfff28c7c0adbbe90600e2a97a", 3.2),
+        Triple("pozo", "865905d026bdde099df63f8940f4e6046b403cb7a1cbd7ca4bbdf89c1c471226", 3.1),
+        Triple("faro2", "683eab1056e064c6c246ad2e49896e09583d765439dcbb746fa784cae058bdb4", 3.2),
+        Triple("faro", "3e41ff1747afb8bc559daa84c96639f21e6e3f4b43c822f4333ae27833a05183", 3.3),
+        Triple("castillo", "966669e7ac5d84114abaa30bc388025b1ecadab5b6df2545f0bed43a41b66419", 3.1),
+        Triple("molino", "eec15012a56188870ca92bd91d855639793166d43fbef68757119a3c1117711b", 3.3),
+        Triple("cabana", "a52a2b384e59f78f5d7a2ac09590cee55885f34226687f6ae6afbde82e122df2", 3.2),
+        Triple("vagon", "4b37e61f85318d92a574b541f422190b24daad1c54d6c8368c677ccce082100e", 3.1),
+        Triple("jardin", "c2f30615de7ef9195663e08cf507f9969af0753a2d18c7cd63fc054edec68630", 3.2),
+        Triple("bicicleta", "6bf5c2aa1aeff1c9d349505decb55f01f1e8b90bd4c6b2c3ef4d593aea54d91c", 3.2),
+        Triple("locomotora", "05c52cc6f44584ff2a77f47275151326653d390e701e73df281d494621191d78", 3.1),
+        Triple("cafe", "395db6e2397b497cb9ae06a4273ea8af2c5ec25da887df6138b6d12817774dc2", 3.0),
+    ).associate { (n, sha, mb) -> "vid_real_$n" to Meta(sha, mb, PIN_REAL) } }
+    private fun meta(name: String) = REAL[name] ?: extra[name]
+
     /** Video que no trae la app, anunciado por el catálogo: huella, tamaño y commit fijo. */
     class Meta(val sha: String, val mb: Double, val pin: String)
     @Volatile internal var extra: Map<String, Meta> = emptyMap()
     /** Nombres de video que la app ya conoce (incluidos o con huella propia). */
-    fun knownNames(): Set<String> = BUNDLED.keys + SHA256.keys
-    private fun shaOf(name: String) = SHA256[name] ?: extra[name]?.sha
-    private fun mbOf(name: String) = SIZE_MB[name] ?: extra[name]?.mb
+    fun knownNames(): Set<String> = BUNDLED.keys + SHA256.keys + REAL.keys
+    private fun shaOf(name: String) = SHA256[name] ?: meta(name)?.sha
+    private fun mbOf(name: String) = SIZE_MB[name] ?: meta(name)?.mb
 
     private fun sha256(f: File): String {
         val md = java.security.MessageDigest.getInstance("SHA-256")
@@ -147,7 +195,7 @@ object VideoStore {
     private fun get(ctx: Context, name: String, progress: (Int) -> Unit): Boolean {
         val out = file(ctx, name); val tmp = File(out.path + ".part")
         // Un video del catálogo se pide fijado a su propio commit
-        val mirrors = extra[name]?.let { m -> listOf("https://raw.githubusercontent.com/hossa2016/redoble/${m.pin}/videos/",
+        val mirrors = meta(name)?.let { m -> listOf("https://raw.githubusercontent.com/hossa2016/redoble/${m.pin}/videos/",
             "https://cdn.jsdelivr.net/gh/hossa2016/redoble@${m.pin}/videos/") } ?: MIRRORS
         // Sin huella conocida no se baja nada (así ningún catálogo puede pedir un archivo sin comprobar)
         if (shaOf(name) == null) return false

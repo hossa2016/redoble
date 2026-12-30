@@ -72,6 +72,19 @@ class IntegrityTest {
         assertTrue(!Prefs.toggleFavScene(ctx, id)); assertTrue(id !in Prefs.favScenes(ctx))
     }
 
+    /** Fondos realistas: cada uno con miniatura, grupo, huella para comprobarlo, tamaño y textos en los tres idiomas. */
+    @Test fun realisticScenesComplete() {
+        val real = VideoScenes.ALL.filter { VideoScenes.real(it.id) }
+        assertTrue("Hay ${real.size}", real.size >= 40)
+        val i18n = ctx.assets.open("i18n.tsv").bufferedReader().readLines().map { it.substringBefore('\t') }.toSet()
+        for (r in real) {
+            assertTrue("${r.id} sin miniatura", VideoScenes.thumb(r.id) != null)
+            assertTrue("${r.id} sin huella", r.base in VideoStore.knownNames() && VideoStore.sizeMb(r) in 0.5..8.0)
+            assertTrue("${r.id} sin traducir", r.name in i18n && r.desc in i18n)
+        }
+        assertEquals("Ids repetidos", VideoScenes.ALL.size, VideoScenes.ALL.map { it.id }.toSet().size)
+    }
+
     /** «Concierto» (destellos fuertes) no se ofrece, y lo guardado por versiones viejas pasa a «Reflectores». */
     @Test fun flashingSceneIsRetired() {
         val sp = ctx.getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE)

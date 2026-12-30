@@ -31,7 +31,7 @@ internal fun MainActivity.wallsIn(group: String): List<Wall> {
     return when (group) {
         "cristal" -> scenes.filter { VideoScenes.category(it.key) == group } + stills
         "fav" -> Prefs.favScenes(this).let { f -> (scenes + stills).filter { it.key in f } }
-        else -> scenes.filter { VideoScenes.category(it.key) == group }
+        else -> scenes.filter { VideoScenes.category(it.key) == group }.sortedByDescending { VideoScenes.real(it.key) }
     }
 }
 
@@ -128,7 +128,7 @@ private fun MainActivity.wallShow(col: LinearLayout, walls: List<Wall>) {
         val line = when {
             live -> "En uso"
             s == null -> "Fijo: eliges inicio, bloqueo o ambas."
-            !VideoStore.ready(this, s) -> I18n.tr(this, "Animado: se descarga al ponerlo ({} MB). Android te pide confirmarlo.").replace("{}", Math.round(VideoStore.sizeMb(s)).coerceAtLeast(1).toString())
+            !VideoStore.ready(this, s) -> I18n.tr(this, "Animado ({} MB): toca la muestra para bajarlo y verlo moverse.").replace("{}", Math.round(VideoStore.sizeMb(s)).coerceAtLeast(1).toString())
             else -> "Animado: Android te pide confirmarlo."
         }
         foot.addView(ui.text(line, ui.cond, 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
