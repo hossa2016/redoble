@@ -48,6 +48,9 @@ internal fun MainActivity.layersPlate(): View {
             "cover" -> I18n.tr(this, if (l.shape == "circle") "Círculo" else "Redondeada")
             "progress" -> I18n.tr(this, if (l.color == "ice") "Plateado hielo" else "Color de la carátula")
             "buttons" -> I18n.tr(this, if (l.style == "icons") "Solo íconos" else "Píldoras")
+            "shape" -> I18n.tr(this, Layers.SHAPES[l.shape] ?: "Círculo") + ", " + I18n.tr(this, Layers.COLORS[l.color] ?: "Blanco")
+            "analog", "ring" -> I18n.tr(this, Layers.COLORS[l.color] ?: "Blanco")
+            "apps" -> CustomWidget.myApps(this).joinToString(", ") { Prefs.displayName(this, it.first) }.ifBlank { I18n.tr(this, "Sin apps elegidas") }
             "image" -> I18n.tr(this, if (LayerImages.load(this, l.text) == null) "Sin imagen" else if (l.shape == "cover") "En lugar de la carátula" else "Fondo")
             else -> I18n.tr(this, "Adorno")
         }
@@ -118,11 +121,17 @@ internal fun MainActivity.layersPlate(): View {
         if (on) card.addView(layerSettings(l, doc) { save(it) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4); bottomMargin = ui.dp(6) })
     }
 
+    // El próximo evento necesita permiso para leer la agenda
+    if (doc.any { it.visible && it.kind == "text" && it.data == "event" } && !Extras.hasCalendar(this)) {
+        card.addView(ui.note("Para mostrar tu próximo evento, Prisma necesita leer tu agenda. No sale de tu teléfono."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+        card.addView(ui.primary("Permitir la agenda").apply { setOnClickListener { askCalendar { previewCache.remove("custom") } } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    }
+
     // Agregar
     if (doc.size < Layers.MAX_LAYERS) card.addView(ui.secondary("+ Agregar capa").apply {
         setOnClickListener {
-            val opts = listOf("time", "date", "battery", "weather", "song", "artist", "free")
-            val missing = listOf("image", "cover", "progress", "buttons", "drop", "glass").filter { k -> doc.none { it.kind == k } }
+            val opts = listOf("time", "date", "battery", "weather", "event", "song", "artist", "free")
+            val missing = listOf("analog", "ring", "apps", "shape", "image", "cover", "progress", "buttons", "drop", "glass").filter { k -> k == "shape" || doc.none { it.kind == k } }
             val labels = opts.map { I18n.tr(this@layersPlate, Layers.DATA_NAME.getValue(it)) } + missing.map { I18n.tr(this@layersPlate, Layers.KIND_NAME.getValue(it)) }
             ui.sheet("Agregar capa", items = labels, onItem = { idx ->
                 val n = doc.toMutableList()
@@ -134,6 +143,10 @@ internal fun MainActivity.layersPlate(): View {
                     // Primero se elige la foto; la capa se agrega debajo del vidrio (se dibuja de fondo)
                     pickLayerImage { name -> n.add(minOf(1, n.size), Layer(id, "image", text = name, shape = "back", level = 1)); layerSel = id; save(n) }
                     return@sheet
+                } else if (missing[idx - opts.size] in Layers.ALWAYS_FREE) {
+                    val k = missing[idx - opts.size]
+                    n += Layer(id, k, size = when (k) { "analog" -> 80; "ring" -> 50; "apps" -> 34; else -> 60 },
+                        color = when (k) { "ring" -> "verde"; "shape" -> "lila"; else -> "ice" }, shape = if (k == "shape") "circle" else "round", x = 0.5f, y = 0.5f)
                 } else n += Layers.template().first { it.kind == missing[idx - opts.size] }
                 layerSel = n.last().id; save(n)
             })
@@ -142,19 +155,43 @@ internal fun MainActivity.layersPlate(): View {
     // Partir de un diseño hecho
     card.addView(ui.secondary("Elegir una plantilla").apply {
         setOnClickListener {
-            ui.sheet("Plantillas", message = I18n.tr(this@layersPlate, "Reemplaza las capas por las de la plantilla; después puedes cambiar cada una."),
-                items = Layers.PRESETS.map { I18n.tr(this@layersPlate, it.first) }, onItem = { idx ->
+            templateSheet { idx ->
                     val n = Layers.PRESETS[idx].second()
                     // La foto propia, si había, se conserva
                     doc.firstOrNull { it.kind == "image" }?.let { n.add(minOf(1, n.size), it) }
                     layerSel = null; save(n)
-                })
+                }
         }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     if (Layers.custom(this, c)) card.addView(ui.secondary(if (c != null) "Igual que las demás" else "Volver a la plantilla").apply {
         setOnClickListener { Layers.reset(this@layersPlate, c); layerSel = null; previewCache.remove("custom"); try { CustomWidget.updateAll(this@layersPlate) } catch (e: Exception) { ErrorLog.quiet(e, "LayersEditor.reset") }; build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
+}
+
+/** Las plantillas dibujadas de verdad, con tus datos: se ve cómo queda antes de elegir. */
+private fun MainActivity.templateSheet(pick: (Int) -> Unit) {
+    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    var dialog: android.app.Dialog? = null
+    val size = Kit.Size(290, 140, ui.dp(290), ui.dp(140)); val ctx = this
+    Layers.PRESETS.forEachIndexed { i, (name, make) ->
+        val img = android.widget.ImageView(this).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
+        list.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; isClickable = true; isFocusable = true; contentDescription = I18n.tr(ctx, name)
+            addView(android.widget.FrameLayout(ctx).apply {
+                rounded(18); background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFF23324F.toInt(), 0xFF4A3A63.toInt(), 0xFF1C2A3C.toInt()))
+                addView(img, android.widget.FrameLayout.LayoutParams(-1, ui.dp(146), Gravity.CENTER))
+            }, LinearLayout.LayoutParams(-1, ui.dp(158)))
+            addView(ui.text(name, ui.condSemi, 16f, Ui.HEAD).apply { setPadding(ui.dp(4), ui.dp(6), 0, ui.dp(14)) })
+            setOnClickListener { tick(); dialog?.dismiss(); pick(i) }
+        }, LinearLayout.LayoutParams(-1, -2))
+        io.execute {
+            val b = try { CustomWidget.draw(this, size, make(), Player.nowTrack(this), Player.playingNow(this)) } catch (e: Throwable) { ErrorLog.quiet(e, "templateSheet"); null }
+            onUi { b?.let { img.setImageBitmap(it) } }
+        }
+    }
+    dialog = ui.sheet("Plantillas", message = I18n.tr(this, "Reemplaza las capas por las de la plantilla; después puedes cambiar cada una."), content = list)
 }
 
 /** Ajustes de una capa: chips por opción y tamaño con − y +. */
@@ -174,7 +211,20 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
         // Una fila que se desliza de lado si no cabe (los datos son 7)
         box.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
     }
+    fun colors() = group("COLOR", Layers.COLORS.map { it.value to (l.color == it.key) }) { l.color = Layers.COLORS.keys.elementAt(it) }
     when (l.kind) {
+        "analog", "ring" -> { colors(); sizeRow(box, l.size, 30, 95, 5) { l.size = it; save(doc) } }
+        "shape" -> {
+            group("FORMA", Layers.SHAPES.map { it.value to (l.shape == it.key) }) { l.shape = Layers.SHAPES.keys.elementAt(it) }
+            colors()
+            group("INTENSIDAD", listOf("Suave", "Media", "Fuerte").mapIndexed { i, n -> n to (l.level == i) }) { l.level = it }
+            sizeRow(box, l.size, 15, 160, 5) { l.size = it; save(doc) }
+        }
+        "apps" -> {
+            box.addView(ui.note("Muestra hasta 4 de las apps de tus widgets. Toca un ícono en el widget para abrirla."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+            box.addView(ui.secondary("Elegir las apps").apply { setOnClickListener { openFicha("apps") } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+            sizeRow(box, l.size, 20, 56, 2) { l.size = it; save(doc) }
+        }
         "text" -> {
             group("DATO", Layers.DATA.map { Layers.DATA_NAME.getValue(it) to (l.data == it) }) { l.data = Layers.DATA[it] }
             if (l.data == "free") box.addView(ui.secondary(I18n.tr(this, "Escribir el texto")).apply {
@@ -189,7 +239,7 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
             group("PESO", listOf("Normal" to !l.bold, "Negrita" to l.bold)) { l.bold = it == 1 }
             group("ALINEACIÓN", listOf("Automática", "Izquierda", "Centro", "Derecha").mapIndexed { i, n -> n to (l.align == Layers.ALIGNS[i]) }) { l.align = Layers.ALIGNS[it] }
-            group("COLOR", listOf("Blanco" to (l.color == "white"), "Hielo" to (l.color == "ice"), "Carátula" to (l.color == "cover"))) { l.color = listOf("white", "ice", "cover")[it] }
+            colors()
             sizeRow(box, l.size, 8, 34) { l.size = it; save(doc) }
         }
         "glass" -> group("INTENSIDAD", listOf("Sutil", "Marcado", "Extremo").mapIndexed { i, n -> n to (l.level == i) }) { l.level = it }
@@ -208,14 +258,17 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
         }
     }
     // Posición: automática (en la columna) o libre (arrastrando un punto sobre la vista previa)
-    if (l.kind in Layers.MOVABLE) {
+    if (l.kind in Layers.ALWAYS_FREE) {
+        box.addView(ui.label("POSICIÓN"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(4) })
+        box.addView(posPad(l, doc, save), LinearLayout.LayoutParams(-1, -2))
+    } else if (l.kind in Layers.MOVABLE) {
         group("POSICIÓN", listOf("Automática" to !l.free, "Libre" to l.free)) {
             if (it == 1 && !l.free) { l.x = 0.5f; l.y = 0.5f } else if (it == 0) { l.x = -1f; l.y = -1f }
         }
         if (l.free) box.addView(posPad(l, doc, save), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     }
     // Los textos agregados se pueden quitar; las capas base solo se ocultan
-    if (l.kind == "text" || l.id.startsWith("x")) box.addView(ui.secondary("Quitar esta capa").apply {
+    if (l.kind == "text" || l.kind in Layers.ALWAYS_FREE || l.id.startsWith("x")) box.addView(ui.secondary("Quitar esta capa").apply {
         setOnClickListener {
             doc.remove(l); layerSel = null; save(doc)
             if (l.kind == "image" && !Layers.inUse(this@layerSettings, l.text)) LayerImages.delete(this@layerSettings, l.text)
@@ -224,14 +277,14 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
     return box
 }
 
-private fun MainActivity.sizeRow(box: LinearLayout, value: Int, min: Int, max: Int, set: (Int) -> Unit) {
+private fun MainActivity.sizeRow(box: LinearLayout, value: Int, min: Int, max: Int, step: Int = 1, set: (Int) -> Unit) {
     box.addView(ui.label("TAMAÑO"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(10); bottomMargin = ui.dp(4) })
     box.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        addView(ui.secondary("−").apply { contentDescription = I18n.tr(this@sizeRow, "Más pequeño"); setOnClickListener { set((value - 1).coerceAtLeast(min)) } },
+        addView(ui.secondary("−").apply { contentDescription = I18n.tr(this@sizeRow, "Más pequeño"); setOnClickListener { set((value - step).coerceAtLeast(min)) } },
             LinearLayout.LayoutParams(ui.dp(56), ui.dp(48)))
         addView(ui.text("$value", ui.condSemi, 17f, Ui.HEAD).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(ui.secondary("+").apply { contentDescription = I18n.tr(this@sizeRow, "Más grande"); setOnClickListener { set((value + 1).coerceAtMost(max)) } },
+        addView(ui.secondary("+").apply { contentDescription = I18n.tr(this@sizeRow, "Más grande"); setOnClickListener { set((value + step).coerceAtMost(max)) } },
             LinearLayout.LayoutParams(ui.dp(56), ui.dp(48)))
     })
 }

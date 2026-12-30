@@ -64,6 +64,8 @@ object Backup {
     ) + Prefs.ELEMENTS.associate { "el_$it" to "b" } +
         Prefs.EDIT_PARTS.flatMap { listOf("es_$it" to "f", "ec_$it" to "i", "ef_$it" to "s") }
     private val SHAREABLE = SHARE_TYPES.keys
+    /** Lo que guarda un tema propio: el aspecto. Ni las reglas automáticas, ni los grados, ni «Mi widget». */
+    private val THEME_KEYS = SHAREABLE.filterNot { it.startsWith("rule") || it == "tempF" }.toSet()
     /** Nunca viajan en una copia (ni se restauran): claves y estados propios de este teléfono. */
     val PRIVATE = setOf("autoToken", "automation", "livePaused", "lastDraw", "recentThemes")
 
@@ -95,6 +97,7 @@ object Backup {
         if (!share) {
             val photo = File(ctx.filesDir, "fondo.jpg")
             if (photo.exists() && photo.length() < 8_000_000) root.put("photo", Base64.encodeToString(photo.readBytes(), Base64.NO_WRAP))
+            MyThemes.export(ctx)?.let { root.put("misTemas", it) }
         }
         return root
     }
@@ -149,15 +152,16 @@ object Backup {
         if (only == null) root.optString("photo").takeIf { it.isNotBlank() }?.let {
             File(ctx.filesDir, "fondo.jpg").writeBytes(Base64.decode(it, Base64.NO_WRAP))
         }
+        if (only == null) root.optJSONObject("misTemas")?.let { MyThemes.import(ctx, it) }
         return n
     }
 
     fun import(ctx: Context, uri: Uri): Int {
-        // Máximo 15 MB (una copia normal pesa mucho menos)
+        // Máximo 24 MB (una copia normal pesa mucho menos)
         val text = ctx.contentResolver.openInputStream(uri)?.use { input ->
             val bytes = java.io.ByteArrayOutputStream(); val buf = ByteArray(64 * 1024); var total = 0
             while (true) { val r = input.read(buf); if (r < 0) break; total += r
-                if (total > 15 * 1024 * 1024) throw java.io.IOException("Archivo muy grande"); bytes.write(buf, 0, r) }
+                if (total > 24 * 1024 * 1024) throw java.io.IOException("Archivo muy grande"); bytes.write(buf, 0, r) }
             bytes.toString("UTF-8")
         } ?: throw java.io.IOException("No se pudo leer")
         return apply(ctx, JSONObject(text))
@@ -165,7 +169,12 @@ object Backup {
 
     /** Código corto para compartir un setup (sin datos personales): texto en Base64 comprimido. */
     fun shareCode(ctx: Context): String {
-        val bytes = toJson(ctx, share = true).toString().toByteArray()
+        return pack(toJson(ctx, share = true).toString())
+    }
+
+    /** Un JSON de aspecto como código PRISMA: para compartir. */
+    fun pack(json: String): String {
+        val bytes = json.toByteArray()
         val bos = java.io.ByteArrayOutputStream()
         java.util.zip.GZIPOutputStream(bos).use { it.write(bytes) }
         return "PRISMA:" + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP or Base64.URL_SAFE)
@@ -176,6 +185,23 @@ object Backup {
         val gz = Base64.decode(raw, Base64.NO_WRAP or Base64.URL_SAFE)
         val text = java.util.zip.GZIPInputStream(gz.inputStream()).use { it.readBytes().toString(Charsets.UTF_8) }
         return apply(ctx, JSONObject(text), SHAREABLE)
+    }
+
+    /** El aspecto de ahora como tema (mismo formato que un diseño compartido, pero sin «Mi widget»). Igual aspecto = mismo texto. */
+    fun themeJson(ctx: Context): String {
+        val all = toJson(ctx, share = true).getJSONObject("prefs")
+        val prefs = JSONObject(); all.keys().asSequence().filter { it in THEME_KEYS }.sorted().forEach { prefs.put(it, all.get(it)) }
+        val looks = JSONObject(); WidgetLook.exportTypes(ctx).toSortedMap().forEach { (k, v) -> looks.put(k, v) }
+        return JSONObject().put("app", "prisma-widgets").put("version", 1).put("prefs", prefs).put("looks", looks).toString()
+    }
+
+    /** Pone un tema guardado con [themeJson]: lo que el tema no trae vuelve a lo de fábrica; lo demás no se toca. */
+    fun applyTheme(ctx: Context, json: String) {
+        val root = JSONObject(json); root.remove("layers"); root.getJSONObject("prefs")
+        val e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        THEME_KEYS.forEach { e.remove(it) }
+        e.commit()
+        apply(ctx, root, THEME_KEYS)
     }
 
     /** Vuelve el aspecto a una foto tomada con [shareCode] (para «Deshacer cambios»). */

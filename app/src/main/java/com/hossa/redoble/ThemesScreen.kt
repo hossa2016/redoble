@@ -20,7 +20,8 @@ import androidx.core.graphics.ColorUtils
 
 internal fun MainActivity.themesView(col: LinearLayout) {
     val inUse = Gallery.current(this)
-    var sel = Gallery.ALL.firstOrNull { it.id == themeSel } ?: inUse ?: Gallery.ALL.first()
+    val looks = Gallery.looks(this)
+    var sel = looks.firstOrNull { it.id == themeSel } ?: inUse ?: Gallery.ALL.first()
 
     val stage = FrameLayout(this)
     val screenDp = resources.displayMetrics.heightPixels / resources.displayMetrics.density
@@ -51,7 +52,7 @@ internal fun MainActivity.themesView(col: LinearLayout) {
         info.addView(ui.bodyText(l.desc, Ui.MUTED, 16f))
 
         for (i in 0 until strip.childCount) strip.getChildAt(i).let { v ->
-            val on = Gallery.ALL[i].id == l.id
+            val on = looks[i].id == l.id
             v.isSelected = on
             (v as FrameLayout).getChildAt(0).foreground = ui.rect(Color.TRANSPARENT, 14f, if (on) Ui.HEAD else Ui.veil(0x2E), if (on) 2.5f else 1f)
             if (on) scroller.post { scroller.smoothScrollTo((v.left - (scroller.width - v.width) / 2).coerceAtLeast(0), 0) }
@@ -60,9 +61,13 @@ internal fun MainActivity.themesView(col: LinearLayout) {
         foot.removeAllViews()
         foot.addView(when {
             l.id != inUse?.id -> ui.primary("Usar este tema").apply { setOnClickListener { tick(); applyLook(l) } }
-            !ourWallpaper() -> ui.primary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } }
+            Prefs.wallStyle(this) == "anim" && !ourWallpaper() -> ui.primary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } }
             else -> ui.secondary("En uso").apply { isEnabled = false }
         }, LinearLayout.LayoutParams(-1, -2))
+        // Los propios se pueden renombrar, compartir y borrar; y el estilo de ahora, guardar como uno más
+        foot.addView((if (l.code != null) ui.secondary("Opciones de este tema").apply { setOnClickListener { tick(); themeOptions(l) } }
+            else ui.secondary("Guardar mi estilo como tema").apply { setOnClickListener { tick(); askSaveTheme() } }),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         val snap = styleSnap
         if (snap != null && snap != Backup.shareCode(this)) foot.addView(ui.textButton("Deshacer cambios").apply {
             setOnClickListener {
@@ -74,7 +79,7 @@ internal fun MainActivity.themesView(col: LinearLayout) {
         I18n.translateTree(this, foot)
     }
 
-    Gallery.ALL.forEach { l ->
+    looks.forEach { l ->
         strip.addView(FrameLayout(this).apply {
             isClickable = true; isFocusable = true
             contentDescription = I18n.tr(this@themesView, "Tema {}").replace("{}", I18n.tr(this@themesView, l.name)) +
@@ -82,14 +87,14 @@ internal fun MainActivity.themesView(col: LinearLayout) {
             addView(ImageView(this@themesView).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 scaleType = ImageView.ScaleType.CENTER_CROP; rounded(14)
-                VideoScenes.thumb(l.scene)?.let { setImageResource(it) }
+                lookThumb(this, l)
             }, FrameLayout.LayoutParams(ui.dp(48), ui.dp(48), Gravity.CENTER))
             setOnClickListener { if (l.id != sel.id) { tick(); show(l, true) } }
         }, LinearLayout.LayoutParams(ui.dp(58), ui.dp(56)))
     }
     show(sel, false)
 
-    swipeStage(stage) { step -> val n = Gallery.ALL.size; show(Gallery.ALL[(Gallery.ALL.indexOfFirst { it.id == sel.id } + step + n) % n], true) }
+    swipeStage(stage) { step -> val n = looks.size; show(looks[(looks.indexOfFirst { it.id == sel.id } + step + n) % n], true) }
 
     col.addView(plate { themePlate("tema") })
 }
@@ -136,9 +141,9 @@ internal fun MainActivity.sceneImage(img: ImageView, s: VideoScenes.Info) {
  * Muestra de un tema: su escena con hora, clima, batería y reproductor en los colores y la letra del tema.
  * Es una muestra, no el widget: la letra no crece con la del teléfono para que se vea igual con la letra grande.
  */
-private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).apply {
+internal fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).apply {
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-    rounded(28); background = ui.rect(Color.BLACK, 28f)
+    tag = "muestra"; rounded(28); background = ui.rect(Color.BLACK, 28f)
     val a = this@themeStage
     val t = Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)]
     val acc = if (t.usesUserAccent || l.own) Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)] else t.accentFixed()
@@ -146,7 +151,7 @@ private fun MainActivity.themeStage(l: Gallery.Look): View = FrameLayout(this).a
 
     val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     addView(img, FrameLayout.LayoutParams(-1, -1))
-    sceneImage(img, VideoScenes.find(l.scene))
+    if (l.pic != null) lookThumb(img, l) else sceneImage(img, VideoScenes.find(l.scene))
     addView(View(a).apply {
         background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.argb(0x59, 5, 7, 12), Color.argb(0x1A, 5, 7, 12), Color.argb(0x73, 5, 7, 12)))
     }, FrameLayout.LayoutParams(-1, -1))
@@ -218,7 +223,7 @@ internal fun sampleBg(t: Theme): Int = if (t.family == "neon") t.bg else Themes.
 private fun MainActivity.font(id: Int) = ui.font(id)
 
 /** Un cuadro del video de la escena, a un ancho cómodo para la muestra. */
-private fun MainActivity.sceneFrame(base: String): Bitmap? {
+internal fun MainActivity.sceneFrame(base: String): Bitmap? {
     val uri = VideoStore.uri(this, base) ?: return null
     val r = android.media.MediaMetadataRetriever()
     try {

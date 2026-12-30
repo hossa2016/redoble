@@ -140,6 +140,7 @@ internal fun MainActivity.backLabel(): String {
     val p = navStack.lastOrNull() ?: return "Inicio"
     return when {
         p.screen == "ready" -> "Revisión"
+        p.screen == "crear" -> "Crear un tema"
         p.screen.startsWith("w:") -> WidgetCatalog.byId(p.screen.removePrefix("w:"))?.name ?: "Widgets"
         p.screen.startsWith("p:") -> PAGES.firstOrNull { it.key == p.screen.removePrefix("p:") }?.title ?: "Ajustes"
         else -> NAV.firstOrNull { it.first == p.tab }?.second ?: "Inicio"
@@ -167,26 +168,11 @@ internal fun MainActivity.homeView(col: LinearLayout) {
     if (!hasWidget) col.addView(plate { widgetPlate() })
     placedCarousel()?.let { col.addView(it) }
     // Atajos
-    col.addView(LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(14))
-        listOf(Triple("Temas", R.drawable.ic_palette) { styleTab = "estilo"; goTab(2) },
-            if (Widgets.has(this@homeView, Widgets.FULL)) Triple("Ver widgets", R.drawable.ic_grid) { goTab(1) }
-            else Triple("Agregar el Completo", R.drawable.ic_add) { addWidget(RockWidget::class.java) },
-            Triple("Fondos", R.drawable.ic_image) { styleTab = "fondo"; goTab(2) })
-            .forEachIndexed { n, (label, icon, act) ->
-                addView(LinearLayout(this@homeView).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                    background = ui.plate(); isClickable = true; minimumHeight = ui.dp(78)
-                    setPadding(ui.dp(4), ui.dp(10), ui.dp(4), ui.dp(10))
-                    contentDescription = I18n.tr(this@homeView, label)
-                    addView(ImageView(this@homeView).apply { setImageResource(icon); imageTintList = ColorStateList.valueOf(ui.accentText)
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)))
-                    addView(ui.text(label, ui.condSemi, 15f, Ui.HEAD).apply { gravity = Gravity.CENTER; maxLines = 2; setPadding(0, ui.dp(6), 0, 0) })
-                    setOnClickListener { act() }
-                }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (n > 0) marginStart = ui.dp(8) })
-            }
-    })
+    col.addView(tileRow(listOf(Triple("Temas", R.drawable.ic_palette) { styleTab = "estilo"; goTab(2) },
+        if (Widgets.has(this, Widgets.FULL)) Triple("Ver widgets", R.drawable.ic_grid) { goTab(1) }
+        else Triple("Agregar el Completo", R.drawable.ic_add) { addWidget(RockWidget::class.java) },
+        Triple("Fondos", R.drawable.ic_image) { styleTab = "fondo"; goTab(2) })).apply { setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(14)) })
+    col.addView(createRow())
     musicPulse()?.let { col.addView(it) }
     hyperOsCard()?.let { col.addView(it) }
     col.addView(galleryPlate().apply { tag = "galeria" })

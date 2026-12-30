@@ -670,7 +670,7 @@ internal fun MainActivity.screenSize(): Pair<Int, Int> {
     }
 }
 
-internal fun MainActivity.loadPhoto(uri: Uri) {
+internal fun MainActivity.loadPhoto(uri: Uri, then: (() -> Unit)? = null) {
     val (w, h) = screenSize()
     io.execute {
         val bmp = try { decodeSampled(uri, w, h) } catch (e: Throwable) { null }  // incluye falta de memoria
@@ -688,7 +688,7 @@ internal fun MainActivity.loadPhoto(uri: Uri) {
             if (bmp == null) toast("No pudimos abrir esa foto") else {
                 photo = bmp; photoSmall = null
                 Prefs.setWpPos(this, 50); Prefs.setWpZoom(this, 0)
-                build()
+                build(); then?.invoke()
             }
         }
     }

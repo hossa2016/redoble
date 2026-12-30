@@ -6,5 +6,7 @@
     <!-- «Mi widget» (capas y sus imágenes) y el aspecto propio de cada widget -->
     <include domain="sharedpref" path="layers.xml" />
     <include domain="sharedpref" path="look.xml" />
+    <include domain="sharedpref" path="temas.xml" />
+    <include domain="file" path="temas/" />
     <include domain="file" path="layers/" />
 </full-backup-content>

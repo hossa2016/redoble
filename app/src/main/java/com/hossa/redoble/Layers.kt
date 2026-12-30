@@ -10,7 +10,8 @@ import org.json.JSONObject
  * igual que el aspecto), así se puede copiar, compartir y volver a la plantilla.
  *
  * Tipos: glass (vidrio de fondo), cover (carátula), text (un dato o un texto propio),
- * progress (barra de la canción), buttons (anterior/pausa/siguiente), drop (gota) e image (una foto
+ * progress (barra de la canción), buttons (anterior/pausa/siguiente), drop (gota), analog (reloj de agujas),
+ * ring (anillo de batería), apps (accesos a tus apps), shape (forma de color) e image (una foto
  * propia: de fondo o en lugar de la carátula; el archivo queda en el teléfono, ver [LayerImages]).
  */
 data class Layer(
@@ -33,19 +34,33 @@ data class Layer(
 }
 
 object Layers {
-    val DATA = listOf("song", "artist", "time", "date", "battery", "weather", "free")
+    val DATA = listOf("song", "artist", "time", "date", "battery", "weather", "event", "free")
     /** Nombre visible de cada dato (se traduce al mostrarlo). */
     val DATA_NAME = mapOf("song" to "Canción", "artist" to "Artista", "time" to "Hora", "date" to "Fecha",
-        "battery" to "Batería", "weather" to "Clima", "free" to "Texto propio")
+        "battery" to "Batería", "weather" to "Clima", "event" to "Próximo evento", "free" to "Texto propio")
     val KIND_NAME = mapOf("glass" to "Vidrio", "cover" to "Carátula", "text" to "Texto", "progress" to "Barra de progreso",
-        "buttons" to "Botones", "drop" to "Gota", "image" to "Imagen propia")
+        "buttons" to "Botones", "drop" to "Gota", "image" to "Imagen propia",
+        "analog" to "Reloj de agujas", "ring" to "Anillo de batería", "apps" to "Mis apps", "shape" to "Forma de color")
     /** Los tipos que solo pueden estar una vez (los textos pueden repetirse). */
-    val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop", "image")
+    val SINGLE = setOf("glass", "cover", "progress", "buttons", "drop", "image", "analog", "ring", "apps")
     private val IMG_NAME = Regex("^img_[a-z0-9]{1,14}\\.jpg$")
     const val MAX_LAYERS = 14
     val ALIGNS = listOf("auto", "left", "center", "right")
     /** Las capas que se pueden poner en una posición libre (botones y vidrio tienen su sitio fijo). */
-    val MOVABLE = setOf("text", "cover", "progress", "drop")
+    val MOVABLE = setOf("text", "cover", "progress", "drop", "analog", "ring", "apps", "shape")
+    /** Las que no tienen sitio en la columna: siempre van donde se pongan. */
+    val ALWAYS_FREE = setOf("analog", "ring", "apps", "shape")
+    /** Las que se miden en porcentaje del lado corto del widget (no en tamaño de letra). */
+    val BIG = setOf("analog", "ring", "shape")
+    /** Colores que se pueden elegir (además del de la carátula). */
+    val COLORS = linkedMapOf("white" to "Blanco", "ice" to "Hielo", "cover" to "Carátula", "lila" to "Lila", "azul" to "Azul", "turquesa" to "Turquesa",
+        "verde" to "Verde", "ambar" to "Ámbar", "rojo" to "Rojo", "rosa" to "Rosa")
+    fun color(name: String, cover: Int): Int = when (name) {
+        "ice" -> 0xFFB9D4EC.toInt(); "cover" -> androidx.core.graphics.ColorUtils.blendARGB(cover, android.graphics.Color.WHITE, 0.25f)
+        "lila" -> 0xFFB79CFF.toInt(); "azul" -> 0xFF5AA9FF.toInt(); "turquesa" -> 0xFF48D6C8.toInt(); "verde" -> 0xFF6FE08A.toInt()
+        "ambar" -> 0xFFFFB84D.toInt(); "rojo" -> 0xFFFF6B5E.toInt(); "rosa" -> 0xFFFF8FB4.toInt(); else -> android.graphics.Color.WHITE
+    }
+    val SHAPES = linkedMapOf("circle" to "Círculo", "round" to "Redondeada", "pill" to "Píldora", "halo" to "Aro", "heart" to "Corazón", "star" to "Estrella")
     private fun pos(v: Double): Float = if (v.isNaN() || v < 0.0) -1f else v.coerceIn(0.0, 1.0).toFloat()
 
     /** Mueve la capa de [from] a [to] (para arrastrar en la lista). */
@@ -98,6 +113,41 @@ object Layers {
             Layer("hello", "text", data = "free", text = "", size = 24, bold = true, align = "center"),
             Layer("date", "text", data = "date", size = 13, color = "ice", align = "center"),
             Layer("weather", "text", data = "weather", size = 13, color = "cover", align = "center")) },
+        "Reloj de agujas" to { mutableListOf(
+            Layer("glass", "glass", level = 1),
+            Layer("analog", "analog", size = 80, color = "ice", x = 0.25f, y = 0.5f),
+            Layer("date", "text", data = "date", size = 18, bold = true, align = "center", x = 0.73f, y = 0.3f),
+            Layer("weather", "text", data = "weather", size = 13, color = "ice", align = "center", x = 0.73f, y = 0.52f),
+            Layer("battery", "text", data = "battery", size = 13, color = "ice", align = "center", x = 0.73f, y = 0.72f)) },
+        "Panel del día" to { mutableListOf(
+            Layer("glass", "glass", level = 1),
+            Layer("time", "text", data = "time", size = 38, bold = true, align = "center", x = 0.3f, y = 0.3f),
+            Layer("date", "text", data = "date", size = 14, color = "ice", align = "center", x = 0.3f, y = 0.56f),
+            Layer("ring", "ring", size = 56, color = "verde", x = 0.8f, y = 0.38f),
+            Layer("event", "text", data = "event", size = 13, align = "center", x = 0.5f, y = 0.83f)) },
+        "Mis apps" to { mutableListOf(
+            Layer("glass", "glass", level = 0),
+            Layer("time", "text", data = "time", size = 30, bold = true, align = "center", x = 0.5f, y = 0.24f),
+            Layer("date", "text", data = "date", size = 13, color = "ice", align = "center", x = 0.5f, y = 0.45f),
+            Layer("apps", "apps", size = 34, x = 0.5f, y = 0.74f)) },
+        "Océano" to { mutableListOf(
+            Layer("glass", "glass", level = 0),
+            Layer("s1", "shape", shape = "circle", color = "azul", size = 90, level = 1, x = 0.86f, y = 0.24f),
+            Layer("s2", "shape", shape = "circle", color = "turquesa", size = 46, level = 1, x = 0.66f, y = 0.82f),
+            Layer("time", "text", data = "time", size = 40, bold = true, align = "center", x = 0.31f, y = 0.36f),
+            Layer("weather", "text", data = "weather", size = 14, color = "ice", align = "center", x = 0.31f, y = 0.68f)) },
+        "Noche lila" to { mutableListOf(
+            Layer("glass", "glass", level = 0),
+            Layer("s1", "shape", shape = "circle", color = "lila", size = 100, level = 1, x = 0.14f, y = 0.3f),
+            Layer("s2", "shape", shape = "halo", color = "rosa", size = 60, level = 2, x = 0.88f, y = 0.72f),
+            Layer("time", "text", data = "time", size = 40, bold = true, align = "center", x = 0.5f, y = 0.4f),
+            Layer("date", "text", data = "date", size = 14, color = "lila", align = "center", x = 0.5f, y = 0.7f)) },
+        "Agenda y música" to { mutableListOf(
+            Layer("glass", "glass", level = 1),
+            Layer("s1", "shape", shape = "pill", color = "ambar", size = 44, level = 0, x = 0.5f, y = 0.24f),
+            Layer("event", "text", data = "event", size = 16, bold = true, align = "center", x = 0.5f, y = 0.24f),
+            Layer("title", "text", data = "song", size = 14, bold = true, align = "center", x = 0.5f, y = 0.5f),
+            Layer("buttons", "buttons", style = "icons")) },
     )
 
     fun name(ctx: Context, l: Layer): String = I18n.tr(ctx, if (l.kind == "text") DATA_NAME[l.data] ?: "Texto" else KIND_NAME[l.kind] ?: l.kind)
@@ -128,14 +178,16 @@ object Layers {
                     o.optString("data").takeIf { it in DATA } ?: if (kind == "text") "free" else "",
                     // Una imagen solo puede nombrar un archivo propio de la carpeta (nada de rutas)
                     o.optString("text").take(40).let { if (img) it.takeIf { n -> IMG_NAME.matches(n) } ?: "" else it },
-                    o.optInt("size", 14).coerceIn(6, 40), o.optBoolean("bold"),
-                    o.optString("color", "white").takeIf { it in setOf("white", "ice", "cover") } ?: "white",
+                    if (kind in BIG) o.optInt("size", 60).coerceIn(15, 160) else o.optInt("size", 14).coerceIn(6, if (kind == "apps") 60 else 40), o.optBoolean("bold"),
+                    o.optString("color", "white").takeIf { it in COLORS } ?: "white",
                     o.optInt("level", 1).coerceIn(0, 2),
                     if (img) o.optString("shape").takeIf { it in setOf("back", "cover") } ?: "back"
+                    else if (kind == "shape") o.optString("shape").takeIf { it in SHAPES } ?: "circle"
                     else o.optString("shape", "round").takeIf { it in setOf("round", "circle") } ?: "round",
                     o.optString("style", "pills").takeIf { it in setOf("pills", "icons") } ?: "pills",
                     o.optString("align", "auto").takeIf { it in ALIGNS } ?: "auto",
-                    pos(o.optDouble("x", -1.0)), pos(o.optDouble("y", -1.0)))
+                    pos(o.optDouble("x", if (kind in ALWAYS_FREE) 0.5 else -1.0)), pos(o.optDouble("y", if (kind in ALWAYS_FREE) 0.5 else -1.0)))
+                    .let { if (kind in ALWAYS_FREE && !it.free) it.copy(x = 0.5f, y = 0.5f) else it }
             }
             out
         } catch (e: Exception) { null }
@@ -175,7 +227,7 @@ object Layers {
 
     /** ¿Alguna copia muestra este dato? (para redibujar solo cuando hace falta) */
     fun shows(ctx: Context, data: String, ids: IntArray): Boolean =
-        (ids.map { load(ctx, it) } + listOf(load(ctx))).any { doc -> doc.any { it.visible && it.kind == "text" && it.data == data } }
+        (ids.map { load(ctx, it) } + listOf(load(ctx))).any { doc -> doc.any { it.visible && (it.kind == "text" && it.data == data || data == "battery" && it.kind == "ring") } }
 
     /** El texto que muestra una capa de texto ahora. */
     fun value(ctx: Context, l: Layer, track: Pair<String, String>?): String = when (l.data) {
@@ -187,6 +239,7 @@ object Layers {
         "battery" -> BatteryMonitor.level(ctx).let { if (it < 0) "— %" else "$it %" }
         "weather" -> if (Prefs.weatherFresh(ctx)) "${Prefs.weatherTemp(ctx)}°" + Prefs.weatherDesc(ctx).takeIf { it.isNotBlank() }?.let { " · ${I18n.tr(ctx, it)}" }.orEmpty()
             else I18n.tr(ctx, "Sin clima")
+        "event" -> if (!Extras.hasCalendar(ctx)) I18n.tr(ctx, "Sin permiso de la agenda") else Extras.nextEvent(ctx).ifBlank { I18n.tr(ctx, "Sin eventos pronto") }
         else -> l.text.ifBlank { I18n.tr(ctx, "Buen día") }
     }
 }

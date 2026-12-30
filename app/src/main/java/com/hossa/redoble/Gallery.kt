@@ -14,8 +14,10 @@ import android.widget.LinearLayout
  * reproductor) que se aplican con un toque. Se puede deshacer.
  */
 object Gallery {
-    class Look(val id: String, val name: String, val desc: String, val theme: Int, val scene: String,
-               val preset: String, val accent: Int, val skin: String, val icons: Int = -1, val own: Boolean = false)
+    data class Look(val id: String, val name: String, val desc: String, val theme: Int, val scene: String,
+               val preset: String, val accent: Int, val skin: String, val icons: Int = -1, val own: Boolean = false,
+               /** Solo los temas propios: su aspecto guardado, la imagen de su fondo (si no es una escena) y su foto. */
+               val code: String? = null, val pic: java.io.File? = null, val sign: Long = 0L)
 
     val ALL = listOf(
         Look("liquido", "Cristal", "Vidrio líquido y luces de amanecer detrás.", Themes.LIQUIDO, "acanalado", "completo", 8, "normal"),
@@ -35,26 +37,28 @@ object Gallery {
     private val OLD = mapOf("lluvia" to "neon_pixel", "estadio" to "garaje", "glaciar" to "oceano", "bosque" to "selva", "gala" to "tren", "aqua" to "liquido")
     fun find(id: String?): Look? = ALL.firstOrNull { it.id == (OLD[id] ?: id) }
 
+    /** Los tuyos primero y después los de Prisma. */
+    fun looks(ctx: android.content.Context): List<Look> = MyThemes.all(ctx) + ALL
+
     /** Escenarios donde la escena y los colores siguen a la música. */
     val MUSICAL = setOf("garaje", "vinilo", "neon_pixel")
 
     /** El tema que está puesto (mismo estilo y misma escena), o null si se cambió algo de eso. */
-    fun current(ctx: android.content.Context): Look? = if (Prefs.wallStyle(ctx) != "anim") null
+    fun current(ctx: android.content.Context): Look? = MyThemes.current(ctx) ?: if (Prefs.wallStyle(ctx) != "anim") null
         else ALL.firstOrNull { it.theme == Prefs.theme(ctx) && it.scene == Prefs.liveScene(ctx) }
 
     /** Aplica un escenario y devuelve cómo deshacerlo (todo lo que toca, aunque estuviera de fábrica). */
     fun apply(ctx: android.content.Context, l: Look): () -> Unit {
-        val code = Backup.shareCode(ctx)
-        val ws = Prefs.wallStyle(ctx); val sc = Prefs.liveScene(ctx); val ac = Prefs.accentIndex(ctx)
-        val bg = Prefs.bgAccent(ctx); val sk = Prefs.playerSkin(ctx); val im = Prefs.iconMode(ctx)
-        val stage = Prefs.liveStage(ctx); val cover = Prefs.coverAll(ctx)
-        val undo = {
-            Prefs.setLiveStage(ctx, stage); Prefs.setCoverAll(ctx, cover)
-            Prefs.setIconMode(ctx, im); Graphics.clearIcons()
-            try { Backup.applyCode(ctx, code) } catch (e: Exception) { ErrorLog.quiet(e, "Gallery:46") }
-            Prefs.setWallStyle(ctx, ws); Prefs.setLiveScene(ctx, sc); Prefs.setAccentIndex(ctx, ac)
-            Prefs.setBgAccent(ctx, bg); Prefs.setPlayerSkin(ctx, sk)
+        val before = Backup.themeJson(ctx)
+        val photo = java.io.File(ctx.filesDir, "fondo.jpg"); val old = java.io.File(ctx.cacheDir, "fondo_antes.jpg")
+        val mine = l.code?.let { MyThemes.photo(ctx, l.id).takeIf { f -> f.exists() } }
+        if (mine != null) { old.delete(); if (photo.exists()) photo.copyTo(old, overwrite = true); mine.copyTo(photo, overwrite = true) }
+        val undo: () -> Unit = {
+            Backup.applyTheme(ctx, before); Graphics.clearIcons()
+            if (mine != null && old.exists()) old.copyTo(photo, overwrite = true)
         }
+        // Un tema propio trae todo su aspecto guardado
+        if (l.code != null) { Backup.applyTheme(ctx, l.code); Prefs.setTheme(ctx, Prefs.theme(ctx)); Graphics.clearIcons(); return undo }
         Prefs.applyPreset(ctx, l.preset)
         Prefs.setTheme(ctx, l.theme.coerceIn(0, Themes.ALL.size - 1))
         Prefs.setOwnAccent(ctx, Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].id, l.own)
@@ -83,7 +87,7 @@ internal fun MainActivity.galleryPlate(): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Temas", "Tema, fondo y diseño en un toque"))
     val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-    Gallery.ALL.forEach { l ->
+    Gallery.looks(this).forEach { l ->
         strip.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -95,8 +99,8 @@ internal fun MainActivity.galleryPlate(): View {
                 outlineProvider = object : android.view.ViewOutlineProvider() {
                     override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, ui.dp(14).toFloat()) }
                 }
-                VideoScenes.thumb(l.scene)?.let { addView(ImageView(this@galleryPlate).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO;
-                    setImageResource(it); scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1)) }
+                addView(ImageView(this@galleryPlate).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    scaleType = ImageView.ScaleType.CENTER_CROP; lookThumb(this, l) }, FrameLayout.LayoutParams(-1, -1))
                 addView(View(this@galleryPlate).apply {
                     background = android.graphics.drawable.GradientDrawable().apply {
                         cornerRadius = ui.dp(2).toFloat(); setColor(Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)]) }
@@ -121,13 +125,33 @@ internal fun MainActivity.openLook(l: Gallery.Look) { themeSel = l.id; styleTab 
 /** Aplica el tema, ofrece poner el fondo animado si falta y deja «Deshacer» a mano. */
 internal fun MainActivity.applyLook(l: Gallery.Look) {
     val undo = Gallery.apply(this, l)
+    val ownPhoto = l.code != null && Prefs.wallStyle(this) == "photo"
+    if (ownPhoto) reloadPhoto()
     WidgetUpdates.updateAll(this)
     build()
-    if (!ourWallpaper()) ui.sheet("Tema aplicado", "Para ver el fondo animado, ponlo como fondo de pantalla.",
+    // Un tema propio con fondo fijo: ese fondo se pone aparte (Android pide elegir dónde)
+    if (Prefs.wallStyle(this) != "anim") {
+        if (Prefs.wallStyle(this) != "depth") ui.sheet("Tema aplicado", "¿Poner también su fondo de pantalla?",
+            actions = listOf("Poner su fondo" to { applyStillSheet({ w, h -> stillWallpaper(w, h) }) { build() } }), dismissLabel = "Ahora no")
+    } else if (!ourWallpaper()) ui.sheet("Tema aplicado", "Para ver el fondo animado, ponlo como fondo de pantalla.",
         actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
     undoBar(I18n.tr(this, "«{}» aplicado").replace("{}", I18n.tr(this, l.name))) {
-        undo(); Graphics.clearIcons(); WidgetUpdates.updateAll(this); build()
+        undo(); if (ownPhoto) reloadPhoto(); Graphics.clearIcons(); WidgetUpdates.updateAll(this); build()
     }
+}
+
+/** La foto del fondo cambió en el disco (al poner o quitar un tema con foto): se vuelve a leer. */
+internal fun MainActivity.reloadPhoto() {
+    photo = try { android.graphics.BitmapFactory.decodeFile(photoFile.path) } catch (e: Throwable) { ErrorLog.quiet(e, "reloadPhoto"); null }
+    photoSmall = null
+}
+
+/** Miniatura de un tema: su escena o, en los propios con otro fondo, su imagen guardada. */
+internal fun MainActivity.lookThumb(v: ImageView, l: Gallery.Look) {
+    val key = "tema_" + l.id
+    if (l.pic == null) { VideoScenes.setThumb(v, l.scene); return }
+    val b = stageFrames.get(key) ?: try { android.graphics.BitmapFactory.decodeFile(l.pic.path)?.also { stageFrames.put(key, it) } } catch (e: Throwable) { null }
+    v.setImageBitmap(b)
 }
 
 /** Lee un código PRISMA: de una foto o captura con QR (sin cámara ni permisos). */

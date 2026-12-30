@@ -93,6 +93,7 @@ class A11yTest {
         }
 
         for (t in 0..4) audit("Destino $t") { a.goTab(t) }
+        audit("Crear un tema") { a.openMaker() }
         audit("Estilo › Íconos") { a.styleTab = "iconos"; a.goTab(2) }
         a.styleTab = "estilo"
         WidgetCatalog.ALL.forEach { k -> audit("Ficha ${k.id}") { a.goTab(1); a.screen = "w:${k.id}"; a.build() } }

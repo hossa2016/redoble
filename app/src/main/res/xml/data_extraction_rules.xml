@@ -7,6 +7,8 @@
         <!-- «Mi widget» (capas y sus imágenes) y el aspecto propio de cada widget -->
         <include domain="sharedpref" path="layers.xml" />
         <include domain="sharedpref" path="look.xml" />
+        <include domain="sharedpref" path="temas.xml" />
+        <include domain="file" path="temas/" />
         <include domain="file" path="layers/" />
     </cloud-backup>
     <device-transfer>
@@ -15,6 +17,8 @@
         <!-- «Mi widget» (capas y sus imágenes) y el aspecto propio de cada widget -->
         <include domain="sharedpref" path="layers.xml" />
         <include domain="sharedpref" path="look.xml" />
+        <include domain="sharedpref" path="temas.xml" />
+        <include domain="file" path="temas/" />
         <include domain="file" path="layers/" />
         <!-- Al pasar a un teléfono nuevo (cable o Wi-Fi directo) también viajan los fondos descargados -->
         <include domain="file" path="videos/" />

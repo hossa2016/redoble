@@ -63,7 +63,7 @@ class LayersTest {
             val x = ctx.resources.getXml(res); val paths = ArrayList<String>()
             while (x.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT)
                 if (x.eventType == org.xmlpull.v1.XmlPullParser.START_TAG && x.name == "include") paths += x.getAttributeValue(null, "path")
-            for (p in listOf("redoble.xml", "layers.xml", "look.xml", "layers/")) assertTrue("Falta $p", p in paths)
+            for (p in listOf("redoble.xml", "layers.xml", "look.xml", "layers/", "temas.xml", "temas/")) assertTrue("Falta $p", p in paths)
         }
     }
 

@@ -33,9 +33,11 @@ class CustomWidget : CanvasWidget() {
         val track = NowPlaying.currentTrack(ctx)
         val playing = NowPlaying.currentPlaying(ctx)
         val v = RemoteViews(ctx.packageName, R.layout.widget_custom)
-        val clocks = ArrayList<ClockSpot>()
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing, clocks))
+        val clocks = ArrayList<ClockSpot>(); val hands = ArrayList<RectF>(); val apps = ArrayList<AppSpot>()
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing, clocks, hands, apps))
         placeClocks(ctx, v, sz, clocks)
+        placeHands(ctx, v, sz, hands)
+        placeApps(ctx, v, sz, apps)
         val withButtons = doc.any { it.kind == "buttons" && it.visible }
         Kit.hot(v, Kit.musicApp(ctx, 760), if (withButtons) listOf(
             Kit.action(ctx, 761, Player.ACTION_PREV), Kit.action(ctx, 762, Player.ACTION_PLAY_PAUSE), Kit.action(ctx, 763, Player.ACTION_NEXT)) else emptyList())
@@ -83,9 +85,99 @@ class CustomWidget : CanvasWidget() {
             v.setViewVisibility(R.id.clock_layer, if (clocks.isEmpty()) View.GONE else View.VISIBLE)
         }
 
+        /** Un cuadro del dibujo [r] como márgenes de una vista del tamaño del widget. */
+        private fun boxIn(ctx: Context, c: RemoteViews, id: Int, sz: Kit.Size, r: RectF) {
+            val k = ctx.resources.displayMetrics.density * sz.wDp / sz.w
+            c.setViewPadding(id, (r.left * k).toInt().coerceAtLeast(0), (r.top * k).toInt().coerceAtLeast(0),
+                ((sz.w - r.right) * k).toInt().coerceAtLeast(0), ((sz.h - r.bottom) * k).toInt().coerceAtLeast(0))
+        }
+
+        /** Las agujas las mueve el reloj del sistema (AnalogClock): avanzan solas, sin que Prisma redibuje. */
+        private fun placeHands(ctx: Context, v: RemoteViews, sz: Kit.Size, hands: List<RectF>) {
+            for (r in hands) v.addView(R.id.clock_layer, RemoteViews(ctx.packageName, R.layout.custom_hands).apply { boxIn(ctx, this, R.id.hands_box, sz, r) })
+            if (hands.isNotEmpty()) v.setViewVisibility(R.id.clock_layer, View.VISIBLE)
+        }
+
+        /** Una app con su ícono y el cuadro donde va. */
+        class AppSpot(val slot: Int, val pkg: String, val rect: RectF)
+        /** Las primeras apps elegidas en «Mis apps» que siguen instaladas. */
+        fun myApps(ctx: Context, max: Int = 4): List<Pair<Int, String>> = (0 until Prefs.usedSlots(ctx)).map { it to Prefs.app(ctx, it) }
+            .filter { (_, pkg) -> pkg.isNotBlank() && ctx.packageManager.getLaunchIntentForPackage(pkg) != null }.take(max)
+
+        private fun placeApps(ctx: Context, v: RemoteViews, sz: Kit.Size, apps: List<AppSpot>) {
+            v.removeAllViews(R.id.app_layer)
+            for (a in apps) {
+                val go = ctx.packageManager.getLaunchIntentForPackage(a.pkg)?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) ?: continue
+                v.addView(R.id.app_layer, RemoteViews(ctx.packageName, R.layout.custom_app).apply {
+                    boxIn(ctx, this, R.id.app_box, sz, a.rect)
+                    Graphics.appIcon(ctx, a.pkg, mono = Color.WHITE)?.let { setImageViewBitmap(R.id.app_icon, it) }
+                    setContentDescription(R.id.app_icon, Prefs.displayName(ctx, a.slot))
+                    setOnClickPendingIntent(R.id.app_icon, android.app.PendingIntent.getActivity(ctx, 780 + a.slot, go,
+                        android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
+                })
+            }
+            v.setViewVisibility(R.id.app_layer, if (apps.isEmpty()) View.GONE else View.VISIBLE)
+        }
+
+        /** Una forma de color: suave y con luz arriba, como vidrio teñido. */
+        private fun shape(c: Canvas, l: Layer, r: RectF, acc: Int) {
+            val col = Layers.color(l.color, acc); val a = listOf(80, 150, 235)[l.level.coerceIn(0, 2)]
+            val p = Paint(Paint.ANTI_ALIAS_FLAG); val d = r.height(); val cx = r.centerX(); val cy = r.centerY()
+            p.shader = LinearGradient(0f, r.top, 0f, r.bottom, ColorUtils.setAlphaComponent(ColorUtils.blendARGB(col, Color.WHITE, 0.25f), a),
+                ColorUtils.setAlphaComponent(ColorUtils.blendARGB(col, Color.BLACK, 0.25f), a), Shader.TileMode.CLAMP)
+            when (l.shape) {
+                "round" -> c.drawRoundRect(r, d * 0.26f, d * 0.26f, p)
+                "pill" -> c.drawRoundRect(RectF(cx - d * 1.6f, r.top, cx + d * 1.6f, r.bottom), d / 2, d / 2, p)
+                "halo" -> { p.style = Paint.Style.STROKE; p.strokeWidth = d * 0.13f; c.drawCircle(cx, cy, d / 2 - d * 0.065f, p) }
+                "heart" -> c.drawPath(Path().apply {
+                    moveTo(cx, r.bottom - d * 0.06f)
+                    cubicTo(cx - d * 0.95f, cy, cx - d * 0.42f, r.top - d * 0.14f, cx, r.top + d * 0.26f)
+                    cubicTo(cx + d * 0.42f, r.top - d * 0.14f, cx + d * 0.95f, cy, cx, r.bottom - d * 0.06f); close() }, p)
+                "star" -> c.drawPath(Path().apply {
+                    for (i in 0 until 10) { val rad = d / 2 * (if (i % 2 == 0) 1f else 0.46f); val an = Math.PI * i / 5 - Math.PI / 2
+                        val x = cx + (rad * Math.cos(an)).toFloat(); val y = cy + (rad * Math.sin(an)).toFloat(); if (i == 0) moveTo(x, y) else lineTo(x, y) }
+                    close() }, p.apply { pathEffect = android.graphics.CornerPathEffect(d * 0.06f) })
+                else -> c.drawCircle(cx, cy, d / 2, p)
+            }
+        }
+
+        /** La esfera del reloj de agujas: aro, marcas y centro. Las agujas las pone el sistema (o [time], en las vistas previas). */
+        private fun dial(c: Canvas, r: RectF, col: Int, time: Boolean) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG); val d = r.width(); val cx = r.centerX(); val cy = r.centerY()
+            p.color = Color.argb(70, 0, 4, 18); c.drawCircle(cx, cy, d / 2, p)
+            p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
+            p.strokeWidth = d * 0.014f; p.color = ColorUtils.setAlphaComponent(col, 150); c.drawCircle(cx, cy, d / 2 - d * 0.01f, p)
+            for (i in 0 until 12) {
+                val an = Math.PI * i / 6; val big = i % 3 == 0; val r0 = d * (if (big) 0.37f else 0.41f); val r1 = d * 0.44f
+                p.strokeWidth = d * (if (big) 0.024f else 0.012f); p.color = if (big) Color.WHITE else ColorUtils.setAlphaComponent(col, 200)
+                c.drawLine(cx + (r0 * Math.sin(an)).toFloat(), cy - (r0 * Math.cos(an)).toFloat(), cx + (r1 * Math.sin(an)).toFloat(), cy - (r1 * Math.cos(an)).toFloat(), p)
+            }
+            if (time) {
+                val m = Now.cal().get(java.util.Calendar.MINUTE); val h = Now.cal().get(java.util.Calendar.HOUR) + m / 60f
+                fun hand(deg: Float, len: Float, w: Float) { val a = Math.toRadians(deg.toDouble()); p.strokeWidth = d * w; p.color = Color.WHITE
+                    c.drawLine(cx, cy, cx + (d * len * Math.sin(a)).toFloat(), cy - (d * len * Math.cos(a)).toFloat(), p) }
+                hand(h * 30f, 0.23f, 0.04f); hand(m * 6f, 0.34f, 0.026f)
+            }
+            p.style = Paint.Style.FILL; p.color = col; c.drawCircle(cx, cy, d * 0.034f, p)
+        }
+
+        private fun ring(ctx: Context, c: Canvas, r: RectF, col: Int) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG); val d = r.width(); val lv = BatteryMonitor.level(ctx); val w = d * 0.105f
+            val o = RectF(r.left + w / 2, r.top + w / 2, r.right - w / 2, r.bottom - w / 2)
+            p.style = Paint.Style.STROKE; p.strokeWidth = w; p.strokeCap = Paint.Cap.ROUND
+            p.color = Color.argb(60, 255, 255, 255); c.drawOval(o, p)
+            // Con poca batería avisa en rojo, sea cual sea el color elegido
+            p.color = if (lv in 0..15) 0xFFFF5A4E.toInt() else col
+            if (lv > 0) c.drawArc(o, -90f, 360f * lv / 100f, false, p)
+            val tp = font(ctx, true, d * 0.27f, Color.WHITE).apply { textAlign = Paint.Align.CENTER }
+            c.drawText(if (lv < 0) "—" else "$lv%", r.centerX(), r.centerY() + d * 0.095f, tp)
+        }
+
         /** Al cambiar el día, si alguna copia muestra la fecha (la hora avanza sola). */
         fun minute(ctx: Context) {
             val ids = Kit.ids(ctx, CustomWidget::class.java); if (ids.isEmpty()) return
+            // El próximo evento se mira cada cuarto de hora
+            if (Now.cal().get(java.util.Calendar.MINUTE) % 15 == 0 && Layers.shows(ctx, "event", ids)) { updateAll(ctx); return }
             val midnight = Now.cal().let { it.get(java.util.Calendar.HOUR_OF_DAY) == 0 && it.get(java.util.Calendar.MINUTE) == 0 }
             if (midnight && Layers.shows(ctx, "date", ids)) updateAll(ctx)
         }
@@ -120,9 +212,9 @@ class CustomWidget : CanvasWidget() {
             c.drawRoundRect(tube, th, th, p); p.style = Paint.Style.FILL
         }
 
-        /** [clocks]: si se da, la hora no se dibuja; se anota ahí su lugar para el reloj del sistema. */
+        /** [clocks], [hands] y [apps]: si se dan, eso no se dibuja; se anota su lugar para las vistas del sistema (hora, agujas e íconos que se tocan). */
         fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean,
-                 clocks: MutableList<ClockSpot>? = null): Bitmap {
+                 clocks: MutableList<ClockSpot>? = null, hands: MutableList<RectF>? = null, apps: MutableList<AppSpot>? = null): Bitmap {
             val glass = doc.firstOrNull { it.kind == "glass" && it.visible }
             val lv = LiquidGlass.LEVELS[(glass?.level ?: 1).coerceIn(0, 2)]
             val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, sz.w.toFloat() / sz.wDp, minInk = 0xA6, lvl = lv)
@@ -157,6 +249,21 @@ class CustomWidget : CanvasWidget() {
             val third = rect.width() / 3f
             val ph = if (compact) minOf(rect.height() * 0.19f, third * 0.78f) else minOf(rect.height() * 0.27f, third * 0.7f)
             val buttonsTop = if (buttons != null) (if (compact) rect.bottom - pad - ph else rect.top + rect.height() * 0.77f - ph / 2) else rect.bottom - pad
+
+            // Formas de color: detrás de todo lo demás, recortadas a la tarjeta
+            val short = minOf(rect.width(), rect.height())
+            fun square(l: Layer, d: Float, inside: Boolean): RectF {
+                var cx = rect.left + l.x * rect.width(); var cy = rect.top + l.y * rect.height()
+                if (inside) { val m = d / 2 + short * 0.03f
+                    if (rect.width() > m * 2) cx = cx.coerceIn(rect.left + m, rect.right - m); if (rect.height() > m * 2) cy = cy.coerceIn(rect.top + m, rect.bottom - m) }
+                return RectF(cx - d / 2, cy - d / 2, cx + d / 2, cy + d / 2)
+            }
+            doc.filter { it.kind == "shape" && it.visible && it.free }.takeIf { it.isNotEmpty() }?.let { shapes ->
+                val rr = if (glass != null) LiquidGlass.radius(rect.width(), rect.height(), sz.w.toFloat() / sz.wDp) else 0f
+                c.save(); c.clipPath(Path().apply { addRoundRect(rect, rr, rr, Path.Direction.CW) })
+                shapes.forEach { shape(c, it, square(it, short * it.size / 100f, inside = false), acc) }
+                c.restore()
+            }
 
             // Carátula
             val coverL = doc.firstOrNull { it.kind == "cover" && it.visible }
@@ -208,7 +315,7 @@ class CustomWidget : CanvasWidget() {
                     "text" -> {
                         val fs = l.size * k
                         if (y + fs > limit + fs * 0.2f) continue   // no cabe: no se monta sobre los botones
-                        val col = when (l.color) { "ice" -> 0xFFB9D4EC.toInt(); "cover" -> ColorUtils.blendARGB(acc, Color.WHITE, 0.25f); else -> Color.WHITE }
+                        val col = Layers.color(l.color, acc)
                         val tp = font(ctx, l.bold, fs, col)
                         // Alineación: «auto» centra en los tamaños altos y alinea a la izquierda en los anchos
                         val colLeft = if (compact) rect.left + pad else tx
@@ -245,7 +352,7 @@ class CustomWidget : CanvasWidget() {
                 val px = rect.left + l.x * rect.width(); val py = rect.top + l.y * rect.height()
                 when (l.kind) {
                     "text" -> {
-                        val col = when (l.color) { "ice" -> 0xFFB9D4EC.toInt(); "cover" -> ColorUtils.blendARGB(acc, Color.WHITE, 0.25f); else -> Color.WHITE }
+                        val col = Layers.color(l.color, acc)
                         val fs = l.size * k
                         val tp = font(ctx, l.bold, fs, col)
                         val al = when (l.align) { "left" -> Paint.Align.LEFT; "right" -> Paint.Align.RIGHT; else -> Paint.Align.CENTER }
@@ -263,6 +370,23 @@ class CustomWidget : CanvasWidget() {
                         val th = rect.height() * 0.054f; val w = rect.width() * 0.6f
                         val cx = px.coerceIn(rect.left + pad + w / 2, rect.right - pad - w / 2)
                         tubeAt(c, p, RectF(cx - w / 2, py - th / 2, cx + w / 2, py + th / 2), th, l, acc, ctx)
+                    }
+                    "analog" -> square(l, minOf(short * l.size / 100f, short * 0.94f), inside = true).let { r -> dial(c, r, Layers.color(l.color, acc), time = hands == null); hands?.add(r) }
+                    "ring" -> ring(ctx, c, square(l, minOf(short * l.size / 100f, short * 0.94f), inside = true), Layers.color(l.color, acc))
+                    "apps" -> {
+                        val mine = myApps(ctx); val n = mine.size.coerceAtLeast(1)
+                        // Que se puedan tocar: nunca tan chicos que se confundan, ni más anchos que el widget
+                        val s = minOf(l.size * k, (rect.width() - pad) / (n * 1.35f)); val step = s * 1.35f
+                        val x0 = px.coerceIn(rect.left + step * n / 2, rect.right - step * n / 2) - step * n / 2
+                        val cy = py.coerceIn(rect.top + step / 2, rect.bottom - step / 2)
+                        if (mine.isEmpty()) font(ctx, false, 13 * k, Color.WHITE).let { tp -> tp.textAlign = Paint.Align.CENTER
+                            c.drawText(Kit.ellipsize(tp, I18n.tr(ctx, "Elige tus apps en Prisma"), rect.width() - pad * 2), px, cy, tp) }
+                        mine.forEachIndexed { i, (slot, pkg) ->
+                            val r = RectF(x0 + step * i, cy - step / 2, x0 + step * (i + 1), cy + step / 2)
+                            if (apps != null) apps += AppSpot(slot, pkg, r)
+                            else Graphics.appIcon(ctx, pkg, mono = Color.WHITE)?.let { b -> val g = (step - s) / 2
+                                c.drawBitmap(b, null, RectF(r.left + g, r.top + g, r.right - g, r.bottom - g), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
+                        }
                     }
                 }
             }

@@ -97,6 +97,8 @@ class MainActivity : AppCompatActivity() {
     private var backdropOf: AppLook? = null
     /** Tema a la vista en la pantalla Temas (id de [Gallery.Look]); null = el que está en uso. */
     internal var themeSel: String? = null
+    /** El tema que se está armando en «Crear un tema» (nada de esto está aplicado). */
+    internal var draftLook: Gallery.Look? = null
     /** Fondo a la vista en la pantalla Fondos (clave de [Wall]); null = el que está en uso. */
     internal var wallSel: String? = null
     /** El video que se mueve en la muestra de Fondos (uno a la vez). */
@@ -452,6 +454,7 @@ class MainActivity : AppCompatActivity() {
         }
         when {
             screen == "ready" -> readyView(col)
+            screen == "crear" -> makerView(col)
             screen.startsWith("w:") -> fichaView(screen.removePrefix("w:"), col)
             screen.startsWith("p:") -> pageView(screen.removePrefix("p:"), col)
             tab == 0 -> homeView(col)
