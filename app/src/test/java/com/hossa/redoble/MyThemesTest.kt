@@ -114,6 +114,13 @@ class MyThemesTest {
         a.themeSel = MyThemes.save(ctx, "Quieto", a.stillWallpaper(450, 1000)); a.goTab(2); shot(root, "mis-temas-fijo")
         assertNotNull(MyThemes.all(ctx).first().pic)
         a.goTab(0); a.openFicha("custom"); ShadowLooper.idleMainLooper(); shot(root, "ficha-mi-widget")
+        click("Elegir una plantilla"); Thread.sleep(2500); ShadowLooper.idleMainLooper()
+        val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView; shot(sheet, "plantillas")
+        all(sheet).first { it.contentDescription?.toString() == "Reloj de agujas" }.performClick(); ShadowLooper.idleMainLooper()
+        assertTrue(Layers.load(ctx).any { it.kind == "analog" }); shot(root, "ficha-plantilla")
+        a.layerSel = "analog"; a.build(); ShadowLooper.idleMainLooper()
+        all(root).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, 2600); shot(root, "ficha-capa")
+        click("Deshacer"); assertTrue("Vuelve lo de antes", Layers.load(ctx).none { it.kind == "analog" })
     }
 
     /** Las plantillas nuevas, como quedan en el inicio (con las agujas y las apps del sistema). */

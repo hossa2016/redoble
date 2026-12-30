@@ -38,6 +38,22 @@ internal fun MainActivity.layersPlate(): View {
         build()   // la ficha entera: así también se redibuja la vista previa de arriba
     }
 
+    // Partir de un diseño hecho: lo primero, para no armar todo desde cero
+    card.addView(ui.primary("Elegir una plantilla").apply {
+        setOnClickListener {
+            templateSheet { n ->
+                val old = if (Layers.custom(this@layersPlate, c)) Layers.load(this@layersPlate, c) else null
+                // La foto propia, si había, se conserva
+                doc.firstOrNull { it.kind == "image" }?.let { n.add(minOf(1, n.size), it) }
+                layerSel = null; save(n)
+                undoBar(I18n.tr(this@layersPlate, "Plantilla aplicada")) {
+                    layerSel = null
+                    if (old != null) save(old) else { Layers.reset(this@layersPlate, c); previewCache.remove("custom"); CustomWidget.updateAll(this@layersPlate); build() }
+                }
+            }
+        }
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
+
     // La lista (las filas se guardan para saber adónde cae una capa arrastrada)
     val rows = ArrayList<View>()
     doc.forEachIndexed { i, l ->
@@ -152,16 +168,6 @@ internal fun MainActivity.layersPlate(): View {
             })
         }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-    // Partir de un diseño hecho
-    card.addView(ui.secondary("Elegir una plantilla").apply {
-        setOnClickListener {
-            templateSheet { n ->
-                    // La foto propia, si había, se conserva
-                    doc.firstOrNull { it.kind == "image" }?.let { n.add(minOf(1, n.size), it) }
-                    layerSel = null; save(n)
-                }
-        }
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     if (Layers.custom(this, c)) card.addView(ui.secondary(if (c != null) "Igual que las demás" else "Volver a la plantilla").apply {
         setOnClickListener { Layers.reset(this@layersPlate, c); layerSel = null; previewCache.remove("custom"); try { CustomWidget.updateAll(this@layersPlate) } catch (e: Exception) { ErrorLog.quiet(e, "LayersEditor.reset") }; build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
