@@ -4,17 +4,17 @@ import android.opengl.GLES20
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** Un cristal en la pantalla: rectángulo de la tarjeta y radio de sus esquinas, en píxeles (origen arriba a la izquierda). */
-class FrostZone(val l: Float, val t: Float, val r: Float, val b: Float, val radius: Float)
-
 /**
- * Vidrio esmerilado del fondo animado (en prueba): la escena se dibuja otra vez en pequeño, se desenfoca
- * ahí (barato) y se pega solo dentro de cada [FrostZone], con el borde curvado como una lente.
- * Todo se llama desde el hilo de dibujo, con el contexto de GL activo.
+ * Suaviza el fondo animado: la escena se dibuja en pequeño, se desenfoca ahí (barato) y se estira a toda
+ * la pantalla. Todo se llama desde el hilo de dibujo, con el contexto de GL activo.
  */
-internal class FrostGl {
-    companion object { private const val DOWN = 6 }   // la copia pequeña mide 1/6 de la pantalla
-    private var blur = 0; private var glass = 0
+internal class SoftenGl {
+    companion object {
+        private const val DOWN = 4   // la copia pequeña mide 1/4 de la pantalla
+        /** Vueltas de desenfoque de cada intensidad, cada vez más anchas. */
+        private val ROUNDS = arrayOf(floatArrayOf(), floatArrayOf(1f, 1.5f), floatArrayOf(1f, 2f, 3f), floatArrayOf(1f, 2f, 3.2f, 4.6f))
+    }
+    private var blur = 0; private var full = 0
     private val tex = IntArray(2); private val fbo = IntArray(2)
     private var w = 0; private var h = 0; private var sw = 0; private var sh = 0
     private val quad = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
@@ -28,15 +28,12 @@ internal class FrostGl {
          c+=(texture2D(tex,v+dir*1.3846154).rgb+texture2D(tex,v-dir*1.3846154).rgb)*.3162162;
          c+=(texture2D(tex,v+dir*3.2307692).rgb+texture2D(tex,v-dir*3.2307692).rgb)*.0702703;
          gl_FragColor=vec4(c,1.);}"""
-    private val glassFs = prec + """uniform sampler2D tex;uniform vec2 res;uniform vec4 box;uniform float rad;uniform float k;uniform float edge;
-        void main(){vec2 p=gl_FragCoord.xy-box.xy;vec2 q=abs(p)-box.zw+rad;
-         float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;
-         float m=clamp(.5-d,0.,1.)*k;if(m<=0.)discard;
-         vec2 n=(q.x>0.&&q.y>0.)?normalize(q):(q.x>q.y?vec2(1.,0.):vec2(0.,1.));n*=vec2(p.x<0.?-1.:1.,p.y<0.?-1.:1.);
-         float e=clamp(1.+d/edge,0.,1.);vec2 uv=(gl_FragCoord.xy-n*e*e*edge*1.6)/res;
-         gl_FragColor=vec4(texture2D(tex,clamp(uv,0.,1.)).rgb,m);}"""
+    // Un poco de ruido al estirar: sin él, los degradados oscuros se ven a franjas
+    private val fullFs = prec + """varying vec2 v;uniform sampler2D tex;uniform float k;
+        void main(){float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+         gl_FragColor=vec4(texture2D(tex,v).rgb+n/255.,k);}"""
 
-    fun init(): Boolean { blur = link(blurFs); glass = link(glassFs); return blur != 0 && glass != 0 }
+    fun init(): Boolean { blur = link(blurFs); full = link(fullFs); return blur != 0 && full != 0 }
 
     fun size(width: Int, height: Int): Boolean {
         if (width == w && height == h && fbo[0] != 0) return true
@@ -60,40 +57,28 @@ internal class FrostGl {
     }
 
     /**
-     * Pega los cristales sobre lo ya dibujado en pantalla. [scene] dibuja la escena en el destino activo,
-     * al tamaño que recibe. [k]: cuánto se nota (0 a 1). [dx]: corrimiento por la página del inicio, en píxeles.
+     * Pinta la escena suavizada sobre la pantalla. [scene] dibuja la escena en el destino activo, al tamaño
+     * que recibe. [level]: intensidad ([Soften]). [k]: cuánto tapa a lo ya dibujado (0 a 1); con 1 lo tapa todo.
      */
-    fun draw(zones: List<FrostZone>, k: Float, dx: Float, dp: Float, scene: (Int, Int) -> Unit) {
-        val seen = zones.filter { it.r + dx > 0 && it.l + dx < w }
-        if (seen.isEmpty() || k <= 0f || fbo[0] == 0) return
+    fun draw(level: Int, k: Float, scene: (Int, Int) -> Unit) {
+        if (level <= 0 || k <= 0f || fbo[0] == 0) return
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo[0]); scene(sw, sh)
         GLES20.glDisable(GLES20.GL_BLEND)
         GLES20.glUseProgram(blur); bindQuad(blur)
         GLES20.glUniform1i(GLES20.glGetUniformLocation(blur, "tex"), 0)
         val dir = GLES20.glGetUniformLocation(blur, "dir")
-        // Tres vueltas cada vez más anchas: desenfoque suave sin muestrear mucho
-        for (spread in floatArrayOf(1f, 1.6f, 2.2f)) {
+        for (spread in ROUNDS[level.coerceAtMost(ROUNDS.size - 1)]) {
             pass(0, 1) { GLES20.glUniform2f(dir, spread / sw, 0f) }
             pass(1, 0) { GLES20.glUniform2f(dir, 0f, spread / sh) }
         }
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glViewport(0, 0, w, h)
-        GLES20.glUseProgram(glass); bindQuad(glass)
+        GLES20.glUseProgram(full); bindQuad(full)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0])
-        fun u(n: String) = GLES20.glGetUniformLocation(glass, n)
-        GLES20.glUniform1i(u("tex"), 0); GLES20.glUniform2f(u("res"), w.toFloat(), h.toFloat())
-        GLES20.glUniform1f(u("k"), k.coerceIn(0f, 1f)); GLES20.glUniform1f(u("edge"), 14f * dp)
-        GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
-        val box = u("box"); val rad = u("rad")
-        for (z in seen) {
-            val x0 = z.l + dx; val x1 = z.r + dx; val y0 = h - z.b; val y1 = h - z.t   // en GL la y crece hacia arriba
-            val l = x0.toInt().coerceIn(0, w); val b = y0.toInt().coerceIn(0, h)
-            GLES20.glScissor(l, b, (x1.toInt() + 1).coerceIn(0, w) - l, (y1.toInt() + 1).coerceIn(0, h) - b)
-            GLES20.glUniform4f(box, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2)
-            GLES20.glUniform1f(rad, z.radius)
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
-        }
-        GLES20.glDisable(GLES20.GL_SCISSOR_TEST); GLES20.glDisable(GLES20.GL_BLEND)
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(full, "tex"), 0)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(full, "k"), k.coerceIn(0f, 1f))
+        if (k < 1f) { GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA) }
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisable(GLES20.GL_BLEND)
     }
 
     private inline fun pass(from: Int, to: Int, set: () -> Unit) {

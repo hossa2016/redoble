@@ -37,8 +37,8 @@ class DeviceTest {
         assertTrue("Widgets que el launcher no podría inflar:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
-    /** El desenfoque del fondo con una GPU de verdad: dentro del cristal las rayas se funden; fuera quedan intactas. */
-    @Test fun frostBlursOnlyInsideTheGlass() {
+    /** «Suavizar el fondo» con una GPU de verdad: más intensidad, menos contraste, parejo en toda la pantalla y sin cambiar el brillo. */
+    @Test fun softenBlursTheWholeWallpaper() {
         val w = 600; val h = 900
         val dpy = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY); val ver = IntArray(2); EGL14.eglInitialize(dpy, ver, 0, ver, 1)
         val cfg = arrayOfNulls<android.opengl.EGLConfig>(1)
@@ -56,19 +56,24 @@ class DeviceTest {
                 for (i in 0 until 30 step 2) { GLES20.glScissor(0, ph * i / 30, pw, ph / 30); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT) }
                 GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
             }
-            val f = FrostGl()
+            val f = SoftenGl()
             assertTrue("Los programas no compilaron", f.init()); assertTrue("Destino incompleto", f.size(w, h))
-            stripes(w, h)
-            f.draw(listOf(FrostZone(100f, 150f, 500f, 450f, 60f)), 1f, 0f, 2f, stripes)
-            assertTrue("Error de GL", GLES20.glGetError() == GLES20.GL_NO_ERROR)
-            val px = java.nio.ByteBuffer.allocateDirect(w * h * 4); GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, px)
+            val px = java.nio.ByteBuffer.allocateDirect(w * h * 4)
             fun at(x: Int, yTop: Int) = px.get(((h - 1 - yTop) * w + x) * 4).toInt() and 0xFF
+            fun shot(level: Int, k: Float) { stripes(w, h); f.draw(level, k, stripes); px.clear(); GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, px) }
             fun contrast(x: Int, from: Int, to: Int) = (from..to).map { at(x, it) }.let { it.max() - it.min() }
-            assertTrue("Dentro: contraste ${contrast(300, 230, 370)}", contrast(300, 230, 370) < 150)
-            assertTrue("Fuera (abajo): contraste ${contrast(300, 560, 700)}", contrast(300, 560, 700) > 240)
-            assertTrue("Fuera (al lado): contraste ${contrast(50, 230, 370)}", contrast(50, 230, 370) > 240)
-            // La esquina del rectángulo queda fuera de la curva: sin tocar
-            assertTrue("Esquina: ${at(103, 153)}", at(103, 153) < 10 || at(103, 153) > 245)
+            shot(Soften.OFF, 1f); assertTrue("Nítido: ${contrast(300, 300, 440)}", contrast(300, 300, 440) > 240)
+            val seen = listOf(Soften.LOW, Soften.MID, Soften.HIGH).map { l ->
+                shot(l, 1f)
+                assertTrue("Error de GL", GLES20.glGetError() == GLES20.GL_NO_ERROR)
+                val mean = (300 until 420).map { at(300, it) }.average()   // dos rayas blancas y dos negras
+                assertTrue("Brillo con $l: $mean", mean in 115.0..140.0)
+                assertTrue("Parejo de lado a lado con $l", kotlin.math.abs(contrast(5, 300, 440) - contrast(300, 300, 440)) < 12)
+                contrast(300, 300, 440)
+            }
+            assertTrue("Contrastes: $seen", seen[0] < 245 && seen[1] < seen[0] - 20 && seen[2] < seen[1] && seen[2] < 90)
+            shot(Soften.HIGH, 0.5f); val half = contrast(300, 300, 440)
+            assertTrue("A medias: $half", half in 90..220)
         } finally {
             EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             EGL14.eglDestroySurface(dpy, s); EGL14.eglDestroyContext(dpy, c)

@@ -539,7 +539,7 @@ class RockWidget : PrismaProvider() {
             val tomInline = wxIcon && manana && tomorrow.isNotBlank()
             twin(v, R.id.wx_now, R.id.wx_now_bmp, clima, fonts || custom("clima")) {
                 if (wxIcon) TextArt.scaled(TextArt.weather(ctx, Prefs.weatherCode(ctx), Prefs.weatherTemp(ctx), Prefs.weatherDesc(ctx),
-                    if (tomInline) tomorrow else "", ws, th.family == "cristal", wInk, th.dim, accent, (colW / wk).toInt()), wk)
+                    if (tomInline) tomorrow else "", ws, th.family == "cristal", wInk, tomInk, accent, (colW / wk).toInt()), wk)
                 else TextArt.render(ctx, nowTxt, if (th.family == "lujo") ws.body else ws.med, S.wsize * wk, wInk,
                     caps = th.family == "neon", shadow = S.shadow, maxWidthPx = colW)
             }

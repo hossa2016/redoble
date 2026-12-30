@@ -86,7 +86,7 @@ object TextArt {
     fun render(
         ctx: Context, text: String, font: Int, sp: Float, color: Int,
         spacing: Float = 0f, caps: Boolean = false, shadow: Boolean = false, glow: Int = 0,
-        maxWidthPx: Int = 0, translate: Boolean = true,
+        maxWidthPx: Int = 0, translate: Boolean = true, firm: Boolean = false,
     ): Bitmap {
         val text = if (translate) I18n.tr(ctx, text) else text
         var t: CharSequence = if (caps) text.uppercase(I18n.locale(ctx)) else text
@@ -110,7 +110,9 @@ object TextArt {
         val w = ceil(p.measureText(t.toString())).toInt() + pad * 2
         val h = (bottom - top) + pt + pb
         val bmp = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        Canvas(bmp).drawText(t.toString(), pad.toFloat(), (pt - top).toFloat(), p)
+        // [firm]: sombra doble, para letra pequeña sobre un fondo que puede ser blanco (llamas, luces)
+        val c = Canvas(bmp)
+        repeat(if (firm && shadow) 2 else 1) { c.drawText(t.toString(), pad.toFloat(), (pt - top).toFloat(), p) }
         return bmp
     }
 
@@ -166,12 +168,14 @@ object TextArt {
         val iconPx = ((if (big) 30f else if (extra.isNotBlank()) 24f else 18f) * d).toInt()
         val icon = icon(code, iconPx, color, accent)
         val gap = (if (big) 10f else 7f) * d
+        // La sombra agranda el margen de cada texto: se descuenta para que todo quede donde estaba
+        val ex = if (big) (pad(ctx, true, 0) - pad(ctx, false, 0)).toFloat() else 0f
         val parts = ArrayList<Bitmap>()
         if (big) {
-            parts += render(ctx, "$temp°", s.time, 34f, color, -0.02f)
+            parts += render(ctx, "$temp°", s.time, 34f, color, -0.02f, shadow = true)
             val sub = if (extra.isBlank()) desc else "$desc\n$extra"
             parts += twoLines(ctx, sub, s.med, s.body, 13f, 11f, color, dim,
-                (maxWidthPx - iconPx - gap * 2 - parts[0].width).toInt().coerceAtLeast(40))
+                (maxWidthPx - iconPx - gap * 2 + ex * 3 - parts[0].width).toInt().coerceAtLeast(40), shadow = true)
         } else {
             val avail = (maxWidthPx - iconPx - gap).toInt().coerceAtLeast(40)
             val one = if (extra.isBlank()) "$desc, $temp°" else "$desc, $temp° · ${extra.replace(":", "")}"
@@ -179,23 +183,26 @@ object TextArt {
             parts += if (extra.isBlank() || fits) render(ctx, one, s.med, s.wsize, color, maxWidthPx = avail)
                 else twoLines(ctx, "$desc, $temp°\n$extra", s.med, s.body, s.wsize, s.tomsize, color, dim, avail)
         }
-        val w = (iconPx + gap * parts.size + parts.sumOf { it.width }).toInt()
+        val w = (iconPx + gap * parts.size - ex * (2 * parts.size - 1) + parts.sumOf { it.width }).toInt()
         val h = maxOf(iconPx, parts.maxOf { it.height })
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawBitmap(icon, 0f, (h - iconPx) / 2f, null)
-        var x = iconPx + gap
-        for (b in parts) { c.drawBitmap(b, x, (h - b.height) / 2f, null); x += b.width + gap }
+        var x = iconPx + gap - ex
+        for (b in parts) { c.drawBitmap(b, x, (h - b.height) / 2f, null); x += b.width + gap - ex * 2 }
         return out
     }
 
-    private fun twoLines(ctx: Context, text: String, f1: Int, f2: Int, s1: Float, s2: Float, c1: Int, c2: Int, maxW: Int): Bitmap {
+    private fun twoLines(ctx: Context, text: String, f1: Int, f2: Int, s1: Float, s2: Float, c1: Int, c2: Int, maxW: Int,
+                         shadow: Boolean = false): Bitmap {
         val lines = text.split("\n")
-        val a = render(ctx, lines[0], f1, s1, c1, maxWidthPx = maxW)
+        val a = render(ctx, lines[0], f1, s1, c1, shadow = shadow, maxWidthPx = maxW, firm = shadow)
         if (lines.size < 2) return a
-        val b = render(ctx, lines[1], f2, s2, c2, maxWidthPx = maxW)
-        val out = Bitmap.createBitmap(maxOf(a.width, b.width), a.height + b.height, Bitmap.Config.ARGB_8888)
-        Canvas(out).apply { drawBitmap(a, 0f, 0f, null); drawBitmap(b, 0f, a.height.toFloat(), null) }
+        val b = render(ctx, lines[1], f2, s2, c2, shadow = shadow, maxWidthPx = maxW, firm = shadow)
+        // Con sombra, los márgenes de las dos líneas se montan: la separación de las letras no cambia
+        val y = a.height - if (shadow) vPad(ctx, true, 0).let { it.first + it.second } - vPad(ctx, false, 0).let { it.first + it.second } else 0
+        val out = Bitmap.createBitmap(maxOf(a.width, b.width), y + b.height, Bitmap.Config.ARGB_8888)
+        Canvas(out).apply { drawBitmap(a, 0f, 0f, null); drawBitmap(b, 0f, y.toFloat(), null) }
         return out
     }
 

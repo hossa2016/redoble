@@ -463,10 +463,6 @@
         <receiver
             android:name=".SleepReceiver"
             android:exported="false" />
-        <!-- «Tócame»: aprende dónde está un widget de vidrio (Frost) -->
-        <receiver
-            android:name=".FrostReceiver"
-            android:exported="false" />
 
         <receiver
             android:name=".AlarmChangeReceiver"

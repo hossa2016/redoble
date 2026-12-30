@@ -38,18 +38,30 @@ object BatteryMonitor {
         return bm.isCharging
     }
 
+    /**
+     * Porcentaje de batería, el mismo de la barra de estado. Si cambió desde la última lectura, se ponen al
+     * día todos los widgets: antes, el que se redibujaba por otro motivo marcaba 91 % y los demás seguían en 92 %.
+     */
     fun level(ctx: Context): Int {
-        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        // Si el teléfono no informa la carga (valor fuera de rango) es -1, no 0 %: si no, todo creería que está vacía
-        val v = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        if (v in 0..100) return v
-        // Plan B: el aviso fijo del sistema (algunos teléfonos no informan la propiedad)
-        return try {
-            val i = ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        val v = read(ctx)
+        val before = lastRead.getAndSet(v)
+        if (before != NONE && before != v) Draw.handler.post { Draw.coalesce(ctx.applicationContext, "batería") { refresh(ctx.applicationContext) } }
+        return v
+    }
+    private const val NONE = -2
+    private val lastRead = java.util.concurrent.atomic.AtomicInteger(NONE)
+
+    private fun read(ctx: Context): Int {
+        // Primero el aviso fijo del sistema: es el número que muestra la barra de estado
+        try {
+            val i = ctx.applicationContext.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
             val l = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val sc = (i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100).coerceAtLeast(1)
-            if (l >= 0) (l * 100 / sc).coerceIn(0, 100) else -1
-        } catch (e: Exception) { -1 }
+            if (l >= 0) return (l * 100 / sc).coerceIn(0, 100)
+        } catch (e: Exception) { ErrorLog.quiet(e, "BatteryMonitor:level") }
+        // Plan B: la propiedad. Si tampoco informa (valor fuera de rango) es -1, no 0 %: si no, todo creería que está vacía
+        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 } ?: -1
     }
 
     /** Programa la revisión periódica y, si no está cargando, el aviso de cargador. */
@@ -62,6 +74,7 @@ object BatteryMonitor {
     fun refresh(ctx: Context) {
         // Nunca con el candado del dibujo desde el hilo principal: va al hilo de dibujo
         if (!Draw.onThread()) { Draw.coalesce(ctx, "batería") { refresh(ctx) }; return }
+        lastRead.set(read(ctx))   // ya se están poniendo al día: que las lecturas de aquí no pidan otra vuelta
         synchronized(RockWidget) { refreshLocked(ctx) }
     }
 
