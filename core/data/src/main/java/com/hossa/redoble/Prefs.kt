@@ -348,6 +348,9 @@ object Prefs {
     /** Intensidad del vidrio líquido: 0 Sutil, 1 Marcado (de fábrica), 2 Extremo. */
     fun glassLevel(ctx: Context) = p(ctx).getInt("glassLevel", 1)
     fun setGlassLevel(ctx: Context, v: Int) = p(ctx).edit().putInt("glassLevel", v.coerceIn(0, 2)).apply()
+    /** Color del vidrio líquido: "fondo" (de fábrica), "neutro" o "azul" (GlassTint). */
+    fun glassTint(ctx: Context): String = p(ctx).getString("glassTint", "fondo") ?: "fondo"
+    fun setGlassTint(ctx: Context, v: String) = p(ctx).edit().putString("glassTint", v).apply()
     /** Modo de batería: "ahorro" (fondo quieto, sin inclinación ni hora en vivo), "equilibrado" (24 cuadros) o "todo". */
     fun batteryMode(ctx: Context): String = p(ctx).getString("batteryMode", "equilibrado") ?: "equilibrado"
     fun setBatteryMode(ctx: Context, v: String) = p(ctx).edit().putString("batteryMode", v).apply()

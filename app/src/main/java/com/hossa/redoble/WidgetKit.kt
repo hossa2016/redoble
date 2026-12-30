@@ -190,7 +190,9 @@ object Kit {
      */
     fun glass(ctx: Context, c: Canvas, rect: RectF, r: Float, base: Int) {
         val lv = LiquidGlass.level(ctx)
-        LiquidGlass.body(c, rect, r, base, lv)
+        // Con un color elegido para el widget (o en «Azulado») manda ese; si no, el color del vidrio
+        val ink = if (Prefs.widgetColor(ctx) != 0 || Prefs.glassTint(ctx) == GlassTint.AZUL) base else LiquidGlass.ink(ctx)
+        LiquidGlass.body(c, rect, r, ink, lv)
         LiquidGlass.drops(c, rect, lv)
     }
 

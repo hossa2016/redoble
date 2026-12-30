@@ -84,14 +84,14 @@ class CustomWidget : CanvasWidget() {
         fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean): Bitmap {
             val glass = doc.firstOrNull { it.kind == "glass" && it.visible }
             val lv = LiquidGlass.LEVELS[(glass?.level ?: 1).coerceIn(0, 2)]
-            val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6, lvl = lv)
+            val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, sz.w.toFloat() / sz.wDp, minInk = 0xA6, lvl = lv)
                 else Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888).let { b -> Triple(b, Canvas(b), RectF(0f, 0f, sz.w.toFloat(), sz.h.toFloat())) }
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val imgL = doc.firstOrNull { it.kind == "image" && it.visible }
             val photo = imgL?.let { LayerImages.load(ctx, it.text) }
             // Imagen propia de fondo: recortada a la tarjeta, oscurecida para que se lean los textos
             if (photo != null && imgL.shape == "back") {
-                val rr = if (glass != null) minOf(rect.width(), rect.height()) * 0.14f else 0f
+                val rr = if (glass != null) LiquidGlass.radius(rect.width(), rect.height(), sz.w.toFloat() / sz.wDp) else 0f
                 val clip = Path().apply { addRoundRect(rect, rr, rr, Path.Direction.CW) }
                 c.save(); c.clipPath(clip)
                 val kk = maxOf(rect.width() / photo.width, rect.height() / photo.height); val dw = photo.width * kk; val dh = photo.height * kk
@@ -228,7 +228,7 @@ class CustomWidget : CanvasWidget() {
                 for (i in 0..2) {
                     val bx = rect.left + rect.width() * (i + 0.5f) / 3f
                     val pw = minOf(if (i == 1) ph * 1.6f else ph * 1.2f, third * (if (i == 1) 0.9f else 0.82f))
-                    if (buttons.style == "pills") LiquidGlass.body(c, RectF(bx - pw / 2, cyB - ph / 2, bx + pw / 2, cyB + ph / 2), ph / 2, LiquidGlass.INK_BASE, lv)
+                    if (buttons.style == "pills") LiquidGlass.body(c, RectF(bx - pw / 2, cyB - ph / 2, bx + pw / 2, cyB + ph / 2), ph / 2, LiquidGlass.ink(ctx), lv)
                     p.color = Color.WHITE
                     val s = ph * (if (buttons.style == "pills") 0.22f else 0.3f)
                     when (i) {

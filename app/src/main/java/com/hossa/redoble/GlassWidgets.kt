@@ -59,21 +59,25 @@ class LensClockWidget : CanvasWidget() {
         v.setTextColor(R.id.glass_tc_m, ColorUtils.setAlphaComponent(LiquidGlass.MAGENTA, minOf(255, (lv.chroma * 1.25f).toInt())))
         v.setTextColor(R.id.glass_tc_c, ColorUtils.setAlphaComponent(LiquidGlass.CYAN, minOf(255, (lv.chroma * 1.25f).toInt())))
         v.removeAllViews(R.id.glass_orb)
+        v.setViewVisibility(R.id.glass_orb, View.GONE); v.setViewVisibility(R.id.glass_orb_still, View.GONE)
         if (showOrb) {
-            v.setViewVisibility(R.id.glass_orb, View.VISIBLE)
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                v.setViewLayoutWidth(R.id.glass_orb, orbDp, TypedValue.COMPLEX_UNIT_DIP)
-                v.setViewLayoutHeight(R.id.glass_orb, orbDp, TypedValue.COMPLEX_UNIT_DIP)
-            }
             val px = ((if (android.os.Build.VERSION.SDK_INT >= 31) orbDp else 96f) * d).toInt().coerceAtLeast(32)
             val still = Prefs.batteryMode(ctx) != "todo" || !Ui.motionOn(ctx)   // la gota solo se mueve en Máximo
-            val n = if (still) 1 else FRAMES
-            for (k in 0 until n) {
+            // Quieta: una imagen fija. Con un solo cuadro, el ViewFlipper lo fundía desde cero cada 1,6 s
+            // y la gota se veía apagada y parpadeando
+            val target = if (still) R.id.glass_orb_still else R.id.glass_orb
+            v.setViewVisibility(target, View.VISIBLE)
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                v.setViewLayoutWidth(target, orbDp, TypedValue.COMPLEX_UNIT_DIP)
+                v.setViewLayoutHeight(target, orbDp, TypedValue.COMPLEX_UNIT_DIP)
+            }
+            if (still) v.setImageViewBitmap(R.id.glass_orb_still, orbFrame(px, 0, 1, lv))
+            else for (k in 0 until FRAMES) {
                 val f = RemoteViews(ctx.packageName, R.layout.glass_orb_frame)
-                f.setImageViewBitmap(R.id.orb_img, orbFrame(px, k, n, lv))
+                f.setImageViewBitmap(R.id.orb_img, orbFrame(px, k, FRAMES, lv))
                 v.addView(R.id.glass_orb, f)
             }
-        } else v.setViewVisibility(R.id.glass_orb, View.GONE)
+        }
         v.setContentDescription(R.id.glass_root, Kit.hm(ctx) + ", " + dateLine(ctx))
         v.setOnClickPendingIntent(R.id.glass_root, Kit.alarms(ctx, 720))
         Kit.push(mgr, id, v)
@@ -94,7 +98,7 @@ class LensClockWidget : CanvasWidget() {
 
         /** Vidrio y la línea de fecha y clima (la hora es el reloj del sistema, encima). */
         private fun background(ctx: Context, sz: Kit.Size, timePx: Float): Bitmap {
-            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h)
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz))
             val d = dpx(sz)
             val small = textPaint(ctx, DsR.font.inter_medium, 13.5f * d)
             val line = dateLine(ctx)
@@ -174,14 +178,14 @@ class VialBatteryWidget : CanvasWidget() {
         @Volatile private var lastKey = ""
         /** Desde el monitor de batería: redibuja solo si cambió el porcentaje, la carga o la intensidad. */
         fun refreshIfChanged(ctx: Context) {
-            val key = "${BatteryMonitor.level(ctx)}|${BatteryMonitor.isCharging(ctx)}|${Prefs.glassLevel(ctx)}"
+            val key = "${BatteryMonitor.level(ctx)}|${BatteryMonitor.isCharging(ctx)}|${Prefs.glassLevel(ctx)}|${LiquidGlass.ink(ctx)}"
             if (key == lastKey) return
             lastKey = key
             updateAll(ctx)
         }
 
         private fun draw(ctx: Context, sz: Kit.Size, level: Int, charging: Boolean): Bitmap {
-            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz))
             val lv = LiquidGlass.level(ctx)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val vw = minOf(rect.width() * 0.32f, rect.height() * 0.36f)
@@ -271,7 +275,7 @@ class BubbleWeatherWidget : CanvasWidget() {
         fun updateAll(ctx: Context) = Kit.update(ctx, BubbleWeatherWidget::class.java)
 
         private fun draw(ctx: Context, sz: Kit.Size): Bitmap {
-            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz))
             val lv = LiquidGlass.level(ctx)
             val has = Prefs.weatherAt(ctx) > 0L
             val rad = minOf(rect.width(), rect.height()) * 0.31f
@@ -361,7 +365,7 @@ class GlassPlayerWidget : CanvasWidget() {
 
         private fun draw(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean): Bitmap {
             // Vidrio más oscuro: el título tiene que leerse aunque detrás se mueva un fondo con luces
-            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, minInk = 0xA6)
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz), minInk = 0xA6)
             val lv = LiquidGlass.level(ctx)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             // Compacto (2×2 o casi cuadrado): carátula arriba, texto debajo a todo el ancho y botones abajo.
@@ -455,7 +459,7 @@ class GlassPlayerWidget : CanvasWidget() {
                 // Nunca más anchos que su tercio: en el tamaño chico no se montan unos sobre otros
                 val pw = minOf(if (i == 1) ph * 1.6f else ph * 1.2f, third * (if (i == 1) 0.9f else 0.82f))
                 val pr = RectF(bx - pw / 2, cyB - ph / 2, bx + pw / 2, cyB + ph / 2)
-                LiquidGlass.body(c, pr, ph / 2, LiquidGlass.INK_BASE, lv)
+                LiquidGlass.body(c, pr, ph / 2, LiquidGlass.ink(ctx), lv)
                 p.color = Color.WHITE; p.style = Paint.Style.FILL
                 val s = ph * 0.22f
                 when (i) {
@@ -527,8 +531,7 @@ class DropsDockWidget : CanvasWidget() {
         }
 
         private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>, cols: Int, rows: Int): Bitmap {
-            // Una fila: cápsula. Varias: placa de vidrio con esquinas redondeadas
-            val (out, c, rect) = if (rows == 1) LiquidGlass.card(ctx, sz.w, sz.h, round = true) else LiquidGlass.card(ctx, sz.w, sz.h, 0.2f)
+            val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dpx(sz))
             val lv = LiquidGlass.level(ctx)
             val cw = rect.width() / cols; val ch = rect.height() / rows
             val rad = minOf(cw * 0.36f, ch * 0.36f)

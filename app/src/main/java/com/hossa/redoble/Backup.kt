@@ -19,6 +19,7 @@ class PrismaApp : Application() {
         super.onCreate()
         ErrorLog.app = applicationContext
         LiquidGlass.levelIndex = { Prefs.glassLevel(it) }   // el motor de vidrio vive en :core:common
+        GlassTint.start(this)                               // color del vidrio según el fondo
         I18n.langPref = { Prefs.lang(it) }                  // las traducciones viven en :core:i18n
         // Lo que suena vive en :feature:media; la app le dice cuál es su servicio y qué redibujar
         NowPlaying.listener = MediaListener::class.java

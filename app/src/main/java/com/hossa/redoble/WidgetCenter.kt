@@ -63,7 +63,7 @@ object WidgetCatalog {
         // Vidrio líquido (19.11): siguen Ajustes › Vidrio líquido (Sutil, Marcado o Extremo)
         Kind("lens", "Reloj lente", "La hora con una gota de vidrio que se mueve.", "4×2", setOf("hora"),
             LensClockWidget::class.java, R.layout.preview_lens, listOf("ciudad"),
-            "La gota de la derecha se mueve como líquido mientras ves la pantalla de inicio. En modo Ligero o con «Quitar animaciones» queda quieta. La hora es el reloj del sistema: avanza sola y no gasta."),
+            "En modo Máximo (Ajustes › Batería), la gota de la derecha se mueve como líquido mientras ves la pantalla de inicio; en los demás modos queda quieta. La hora es el reloj del sistema: avanza sola y no gasta."),
         Kind("vial", "Batería en frasco", "La batería como líquido en un frasco de vidrio.", "2×2", setOf("util"),
             VialBatteryWidget::class.java, R.layout.preview_vial, emptyList(),
             "Verde con carga, ámbar en la mitad y rojo con poca. Al cargar aparecen el rayo y más burbujas."),
@@ -111,7 +111,7 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     val (wDp, hWDp) = previewSize(k, this)
     val app = applicationContext
     io.execute {
-        val key = k.id + "|" + Backup.shareCode(app).hashCode() + "|" + (Now.ms() / (if (k.id in setOf("mini", "pixel", "headline", "golden", "clock")) 60_000 else 300_000))
+        val key = k.id + "|" + (Backup.shareCode(app) + Prefs.glassLevel(app) + LiquidGlass.ink(app)).hashCode() + "|" + (Now.ms() / (if (k.id in setOf("mini", "pixel", "headline", "golden", "clock")) 60_000 else 300_000))
         val rv = previewCache[k.id]?.takeIf { it.first == key }?.second
             ?: Kit.previewViews(app, k.id, wDp, hWDp)?.also { previewCache[k.id] = key to it }
         // Solo se guarda lo del estilo de ahora: lo viejo se suelta

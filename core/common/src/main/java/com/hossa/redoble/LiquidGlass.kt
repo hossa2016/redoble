@@ -41,16 +41,36 @@ object LiquidGlass {
     @Volatile var levelIndex: (Context) -> Int = { 1 }
     fun level(ctx: Context): Level = LEVELS[levelIndex(ctx).coerceIn(0, 2)]
 
-    /** Color de la capa que hace legible el texto blanco sobre cualquier fondo. */
+    /** Color de la capa que hace legible el texto blanco sobre cualquier fondo («Azulado», el original). */
     const val INK_BASE = 0xFF0E1230.toInt()
+    /** «Neutro»: gris casi negro, sin color. */
+    const val INK_NEUTRAL = 0xFF111214.toInt()
+    /** El color de vidrio que toca ahora (Ajustes › Vidrio líquido). La app lo conecta al arrancar (GlassTint). */
+    @Volatile var ink: (Context) -> Int = { INK_NEUTRAL }
+
+    /** El tono de un color, oscurecido para usarlo de vidrio: el texto blanco se lee igual con cualquiera. */
+    fun inkFrom(color: Int): Int {
+        val hsl = FloatArray(3); ColorUtils.colorToHSL(color, hsl)
+        // Casi gris: neutro de verdad (un gris con una pizca de color no debe teñir el vidrio)
+        if (hsl[1] < 0.08f) return INK_NEUTRAL
+        hsl[1] = hsl[1].coerceAtMost(0.5f); hsl[2] = 0.10f
+        return ColorUtils.HSLToColor(hsl)
+    }
+
+    /** Esquinas, margen y canto iguales en todas las tarjetas de vidrio, midan lo que midan (en dp). */
+    private const val RADIUS_DP = 28f
+    private const val MARGIN_DP = 5f
+    private const val EDGE_REF_DP = 150f
+    /** Radio de una tarjeta; en las muy bajas se limita para no pasar de una cápsula. [dp]: píxeles por dp. */
+    fun radius(w: Float, h: Float, dp: Float) = minOf(RADIUS_DP * dp, minOf(w, h) / 2f)
 
     private fun minSide(r: RectF) = minOf(r.width(), r.height())
     private fun rr(rect: RectF, r: Float) = Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) }
 
-    /** La tarjeta de vidrio completa (capas 1 a 4). [base]: color de la capa de legibilidad. */
-    fun body(c: Canvas, rect: RectF, r: Float, base: Int, lv: Level) {
+    /** La tarjeta de vidrio completa (capas 1 a 4). [base]: color de la capa de legibilidad. [edge]: lado que fija el grosor del canto. */
+    fun body(c: Canvas, rect: RectF, r: Float, base: Int, lv: Level, edge: Float = 0f) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val m = minSide(rect)
+        val m = if (edge > 0f) edge else minSide(rect)
         val sw = maxOf(1.5f, m / 110f)
         val clip = rr(rect, r)
         // 1 · Cuerpo: capa de legibilidad + vidrio blanco en diagonal
@@ -180,24 +200,24 @@ object LiquidGlass {
         p.clearShadowLayer()
     }
 
-    /** Lienzo con la tarjeta de vidrio ya dibujada (margen para la sombra exterior). */
-    fun card(ctx: Context, w: Int, h: Int, radiusFrac: Float = 0.14f, round: Boolean = false, minInk: Int = 0, lvl: Level? = null): Triple<Bitmap, Canvas, RectF> {
+    /** Lienzo con la tarjeta de vidrio ya dibujada (margen para la sombra exterior). [dp]: píxeles por dp de este lienzo. */
+    fun card(ctx: Context, w: Int, h: Int, dp: Float, minInk: Int = 0, lvl: Level? = null): Triple<Bitmap, Canvas, RectF> {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         // [lvl]: una intensidad propia (la capa de vidrio de «Mi widget»); si no, la de Ajustes
         val base = lvl ?: level(ctx)
         // minInk: más oscuridad detrás del texto donde importa leer (el reproductor sobre un fondo animado)
         val lv = if (minInk > base.legib) Level(base.fill, base.rim, base.chroma, base.cx, base.spec, base.drops, minInk) else base
-        val m = minOf(w, h) * 0.035f
+        val m = minOf(MARGIN_DP * dp, minOf(w, h) * 0.06f)
         val rect = RectF(m, m * 0.6f, w - m, h - m * 1.4f)
-        val r = if (round) rect.height() / 2f else minOf(rect.width(), rect.height()) * radiusFrac
+        val r = radius(rect.width(), rect.height(), dp)
         // Sombra suave debajo (el vidrio «flota» sobre el fondo)
         val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(70, 4, 6, 30)
             maskFilter = android.graphics.BlurMaskFilter(m * 0.9f, android.graphics.BlurMaskFilter.Blur.NORMAL)
         }
         c.drawRoundRect(RectF(rect.left + m * 0.3f, rect.top + m * 0.7f, rect.right - m * 0.3f, rect.bottom + m * 0.6f), r, r, sp)
-        body(c, rect, r, INK_BASE, lv)
+        body(c, rect, r, ink(ctx), lv, EDGE_REF_DP * dp)
         return Triple(out, c, rect)
     }
 

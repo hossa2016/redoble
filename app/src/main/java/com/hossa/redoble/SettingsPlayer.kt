@@ -528,6 +528,15 @@ internal fun MainActivity.glassPlate(): View {
         2 -> "Vidrio a fondo: canto grueso, reflejo rosa y cian bien marcado, brillo fuerte y gotas."
         else -> "Canto brillante, un toque suave de color en los bordes, brillo de luz y gotas."
     }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    card.addView(ui.sectionTitle("Color del vidrio"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(18) })
+    card.addView(ui.segmented(listOf(GlassTint.FONDO to "Del fondo", GlassTint.NEUTRO to "Neutro", GlassTint.AZUL to "Azulado"), Prefs.glassTint(this)) { v ->
+        Prefs.setGlassTint(this, v); WidgetUpdates.updateAll(this); refreshCard(card)
+    })
+    card.addView(ui.note(when (Prefs.glassTint(this)) {
+        GlassTint.NEUTRO -> "Vidrio oscuro sin color: combina con todo."
+        GlassTint.AZUL -> "El tinte azul de siempre."
+        else -> "Toma el tono de tu fondo de pantalla y cambia con él."
+    }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
     card.addView(ui.note("Se aplica a Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas, y a los widgets dibujados cuando el estilo es Líquido. Android no deja a un widget desenfocar lo que tiene detrás: el vidrio deja ver tu fondo nítido."),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     card.addView(ui.secondary("Ver los widgets de vidrio").apply { setOnClickListener { pushNav(); screen = "w:lens"; Prefs.setNavTab(this@glassPlate, 1); build() } },
