@@ -44,8 +44,8 @@ class LiquidGlassTest {
     /** Todas las tarjetas de vidrio llevan las mismas esquinas, midan lo que midan. */
     @Test fun cardsShareTheirCorners() {
         val d = 3f
-        assertTrue(listOf(300f to 140f, 300f to 230f, 140f to 140f).map { (w, h) -> LiquidGlass.radius(w * d, h * d, d) }.distinct().size == 1)
-        assertTrue("En una fila muy baja no pasa de cápsula", LiquidGlass.radius(300f * d, 40f * d, d) == 20f * d)
+        assertTrue(listOf(300f to 100f, 300f to 230f, 140f to 140f).map { (w, h) -> LiquidGlass.radius(w * d, h * d, d) }.distinct().size == 1)
+        assertTrue("En una fila muy baja son menores", LiquidGlass.radius(300f * d, 40f * d, d) < 14f * d)
     }
 
     /** Sin el modo Máximo, la gota del reloj es una imagen fija y no un ViewFlipper que la funde sin parar. */

@@ -116,7 +116,7 @@ class LensClockWidget : CanvasWidget() {
             val out = Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888)
             if (lv.drops) {
                 val m = minOf(sz.w, sz.h).toFloat()
-                LiquidGlass.drop(Canvas(out), sz.w - m * 0.09f, sz.h - m * 0.17f, m * 0.028f)
+                LiquidGlass.drop(Canvas(out), sz.w - m * 0.15f, sz.h - m * 0.21f, m * 0.028f)
             }
             return out
         }

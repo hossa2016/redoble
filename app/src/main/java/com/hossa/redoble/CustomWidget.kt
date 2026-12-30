@@ -249,7 +249,11 @@ class CustomWidget : CanvasWidget() {
                 val rad = minOf(d.size * k / 2f, minOf(rect.width(), rect.height()) * 0.045f)
                 if (d.free) LiquidGlass.drop(c, (rect.left + d.x * rect.width()).coerceIn(rect.left + rad, rect.right - rad),
                     (rect.top + d.y * rect.height()).coerceIn(rect.top + rad, rect.bottom - rad), rad)
-                else LiquidGlass.drop(c, rect.right - pad * 0.6f - rad, rect.top + pad * 0.6f + rad, rad)
+                else {
+                    // Por dentro de la curva de la esquina (24 dp), también en tarjetas bajas
+                    val inset = maxOf(pad * 0.6f, 9f * sz.w / sz.wDp)
+                    LiquidGlass.drop(c, rect.right - inset - rad, rect.top + inset + rad, rad)
+                }
             }
             return out
         }

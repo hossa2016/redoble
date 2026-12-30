@@ -58,11 +58,11 @@ object LiquidGlass {
     }
 
     /** Esquinas, margen y canto iguales en todas las tarjetas de vidrio, midan lo que midan (en dp). */
-    private const val RADIUS_DP = 28f
+    private const val RADIUS_DP = 24f
     private const val MARGIN_DP = 5f
     private const val EDGE_REF_DP = 150f
-    /** Radio de una tarjeta; en las muy bajas se limita para no pasar de una cápsula. [dp]: píxeles por dp. */
-    fun radius(w: Float, h: Float, dp: Float) = minOf(RADIUS_DP * dp, minOf(w, h) / 2f)
+    /** Radio de una tarjeta; en las muy bajas (1 fila) se reduce para no morder el contenido. [dp]: píxeles por dp. */
+    fun radius(w: Float, h: Float, dp: Float) = minOf(RADIUS_DP * dp, minOf(w, h) * 0.3f)
 
     private fun minSide(r: RectF) = minOf(r.width(), r.height())
     private fun rr(rect: RectF, r: Float) = Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) }
