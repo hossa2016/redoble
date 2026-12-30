@@ -46,18 +46,18 @@ class CatalogTest {
                     {"name":"../x","sha256":"${"a".repeat(64)}","mb":2,"pin":"${"b".repeat(40)}"},
                     {"name":"vid_gigante","sha256":"${"a".repeat(64)}","mb":900,"pin":"${"b".repeat(40)}"}],
           "scenes":[
-            {"id":"ok_uno","name":{"es":"Uno","en":"One"},"category":"luz","base":"vid_nuevo","over":"vid_luces"},
-            {"id":"fogata","name":{"es":"Choca"},"category":"fuego","base":"vid_fogata"},
-            {"id":"Mal Id","name":{"es":"X"},"category":"luz","base":"vid_oro"},
-            {"id":"sin_video","name":{"es":"X"},"category":"luz","base":"vid_inexistente"},
-            {"id":"sin_cat","name":{"es":"X"},"category":"rara","base":"vid_oro"},
-            {"id":"sin_nombre","category":"luz","base":"vid_oro"},
-            {"id":"miniatura_mala","name":{"es":"M"},"category":"luz","base":"vid_oro","thumb":{"file":"../../x","sha256":"zz","pin":"1"}}
+            {"id":"ok_uno","name":{"es":"Uno","en":"One"},"category":"cristal","base":"vid_nuevo","over":"vid_anillos"},
+            {"id":"r_fogata","name":{"es":"Choca"},"category":"fuego","base":"vid_real_fogata"},
+            {"id":"Mal Id","name":{"es":"X"},"category":"cristal","base":"vid_gotas"},
+            {"id":"sin_video","name":{"es":"X"},"category":"cristal","base":"vid_inexistente"},
+            {"id":"sin_cat","name":{"es":"X"},"category":"rara","base":"vid_gotas"},
+            {"id":"sin_nombre","category":"cristal","base":"vid_gotas"},
+            {"id":"miniatura_mala","name":{"es":"M"},"category":"cristal","base":"vid_gotas","thumb":{"file":"../../x","sha256":"zz","pin":"1"}}
           ]}"""
         val p = Catalog.parse(text, "en", 999, builtin, known)!!
         assertEquals(listOf("ok_uno", "miniatura_mala"), p.scenes.map { it.id })
         assertEquals("One", p.scenes[0].name)
-        assertEquals("luz", p.scenes[0].cat)
+        assertEquals("cristal", p.scenes[0].cat)
         assertEquals(setOf("vid_nuevo"), p.videos.keys)
         assertNull("Miniatura con nombre inválido se ignora", p.scenes[1].thumbFile)
     }
@@ -76,7 +76,7 @@ class CatalogTest {
     }
 
     @Test fun remoteScenesJoinTheList() {
-        val p = Catalog.parse(File("../../catalog/scenes.json").readText(), "es", 10_000, builtin, known)!!
+        val p = Catalog.parse("""{"format":1,"scenes":[{"id":"nueva","name":{"es":"Nueva"},"category":"lugares","base":"vid_gotas"}]}""", "es", 10_000, builtin, known)!!
         VideoScenes.remote = p.scenes
         try {
             val first = p.scenes.first()
