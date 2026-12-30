@@ -76,7 +76,7 @@ object WidgetCatalog {
             "Elige qué capas lleva (carátula, canción, artista, hora, fecha, batería, clima o un texto tuyo), en qué orden y cómo se ven."),
         Kind("vinyl", "Vinilo", "Tu canción en un tocadiscos de cristal.", "4×2", setOf("musica"),
             VinylWidget::class.java, R.layout.preview_vinyl, listOf("musica"),
-            "La carátula es la etiqueta del disco y el brazo avanza con la canción. El disco no gira, para no gastar batería."),
+            "La carátula es la etiqueta del disco y el brazo avanza con la canción. Mientras suena, el disco gira; puedes dejarlo quieto si prefieres ahorrar batería."),
         Kind("habit", "Hábitos", "Tu racha y el mapa de tus días.", "4×2", setOf("util"),
             HabitWidget::class.java, R.layout.preview_habit, emptyList(),
             "Marca el día con un toque en el botón, sin abrir la app; otro toque lo quita. Puedes poner uno por cada hábito."),
@@ -379,6 +379,11 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         "notes" -> col.addView(plate { notesPlate() })
         "clocks" -> col.addView(plate { worldPlate() })
         "folders" -> col.addView(plate { foldersPlate() })
+        "vinyl" -> col.addView(ui.plateCard().apply {
+            addView(ui.sectionTitle("El disco"))
+            addView(switchRow("Girar mientras suena la música", VinylWidget.spinOn(this@fichaView)) { VinylWidget.setSpin(this@fichaView, it); after(VinylWidget::class.java, "vinyl") })
+            addView(ui.note("Gasta un poco más de batería mientras ves la pantalla de inicio. Con el ahorro de batería se queda quieto."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+        })
         "drops", "star" -> col.addView(plate { stateCard("apps", appSetPlate(k.id)) })
         else -> {}
     }

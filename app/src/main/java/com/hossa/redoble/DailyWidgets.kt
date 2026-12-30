@@ -165,26 +165,75 @@ class CountWidget : CanvasWidget() {
 
 /** La canción en un tocadiscos: la carátula es la etiqueta del disco y el brazo avanza con ella. */
 class VinylWidget : CanvasWidget() {
+    override fun onDeleted(ctx: Context, ids: IntArray) { super.onDeleted(ctx, ids); ids.forEach { sent.remove(it) } }
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { ids.forEach { sent.remove(it) }; super.onUpdate(ctx, mgr, ids) }
+
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 290, 140); val track = NowPlaying.currentTrack(ctx); val playing = NowPlaying.currentPlaying(ctx)
-        val v = RemoteViews(ctx.packageName, R.layout.widget_star); v.removeAllViews(R.id.app_layer); val spots = ArrayList<RectF>()
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, track, playing, NowPlaying.currentProgress(ctx), if (track != null) NowPlaying.currentArt(ctx) else null, spots))
-        v.setContentDescription(R.id.canvas_root, track?.let { "${it.first}, ${it.second}" } ?: Player.idleText(ctx).first)
-        v.setOnClickPendingIntent(R.id.canvas_root, Kit.musicApp(ctx, 770))
-        listOf(Player.ACTION_PREV to "Anterior", Player.ACTION_PLAY_PAUSE to if (playing) "Pausa" else "Reproducir", Player.ACTION_NEXT to "Siguiente").forEachIndexed { i, (act, name) -> v.tapAt(ctx, sz, spots[i], Kit.action(ctx, 771 + i, act), I18n.tr(ctx, name)) }
-        Kit.push(mgr, id, v)
+        val art = if (track != null) NowPlaying.currentArt(ctx) else null; val prog = NowPlaying.currentProgress(ctx)
+        val px = if (track != null && playing && id >= 0 && !Kit.capturing() && spins(ctx)) labelPx(ctx, sz) else 0
+        // Solo avanzó la canción: se cambian el dibujo y el brazo, y el disco sigue girando sin saltos
+        val sig = listOf(track, playing, sz.w, sz.h, art?.generationId, px, Player.enabled(ctx), I18n.lang(ctx)).joinToString("|")
+        if (px > 0 && sent[id] == sig) { mgr.partiallyUpdateAppWidget(id, RemoteViews(ctx.packageName, R.layout.widget_vinyl).also { pictures(ctx, it, sz, track, true, prog, art, true) }); return }
+        Kit.push(mgr, id, views(ctx, sz, track, playing, prog, art, px)); if (!Kit.capturing()) sent[id] = sig
     }
 
     companion object {
         fun updateAll(ctx: Context) = Kit.update(ctx, VinylWidget::class.java)
+        /** Lo último que se mandó completo a cada copia. */
+        private val sent = java.util.concurrent.ConcurrentHashMap<Int, String>()
 
-        fun draw(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean, prog: Float, art0: Bitmap?, spots: MutableList<RectF> = ArrayList()): Bitmap {
+        /** Cuadros de una vuelta: a 60 ms cada uno, unas 28 vueltas por minuto. */
+        const val FRAMES = 36
+        fun spinOn(ctx: Context) = Prefs.p(ctx).getBoolean("vinylSpin", true)
+        fun setSpin(ctx: Context, on: Boolean) = Prefs.p(ctx).edit().putBoolean("vinylSpin", on).commit()
+        /** ¿Gira? Igual que el fondo animado, se queda quieto si el teléfono ahorra batería o pidió «Quitar animaciones». */
+        fun spins(ctx: Context) = spinOn(ctx) && Prefs.batteryMode(ctx) != "ahorro" && Ui.motionOn(ctx) && ctx.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode != true
+        /** Lado de cada cuadro, dentro de lo que Android deja a un widget (6 bytes por píxel de pantalla); 0 = no cabe. */
+        fun labelPx(ctx: Context, sz: Kit.Size): Int {
+            val m = ctx.resources.displayMetrics; val left = m.widthPixels.toLong() * m.heightPixels * 6 - sz.w.toLong() * sz.h * 8; val r = label(sz)
+            return minOf(r.width().toInt(), 200, Math.sqrt(left * 0.7 / (4 * FRAMES)).takeIf { !it.isNaN() }?.toInt() ?: 0).let { if (it < 48) 0 else it }
+        }
+
+        fun views(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean, prog: Float, art: Bitmap?, px: Int): RemoteViews {
+            val v = RemoteViews(ctx.packageName, R.layout.widget_vinyl); v.removeAllViews(R.id.app_layer); v.removeAllViews(R.id.spin)
+            val spots = pictures(ctx, v, sz, track, playing, prog, art, px > 0); v.setViewVisibility(R.id.spin_box, if (px > 0) android.view.View.VISIBLE else android.view.View.GONE)
+            if (px > 0) {
+                CustomWidget.boxIn(ctx, v, R.id.spin_box, sz, label(sz))
+                for (i in 0 until FRAMES) v.addView(R.id.spin, RemoteViews(ctx.packageName, R.layout.vinyl_frame).apply { setImageViewBitmap(R.id.frame_img, frame(px, art, 360f * i / FRAMES)) })
+            }
+            v.setContentDescription(R.id.canvas_root, track?.let { "${it.first}, ${it.second}" } ?: Player.idleText(ctx).first)
+            v.setOnClickPendingIntent(R.id.canvas_root, Kit.musicApp(ctx, 770))
+            listOf(Player.ACTION_PREV to "Anterior", Player.ACTION_PLAY_PAUSE to if (playing) "Pausa" else "Reproducir", Player.ACTION_NEXT to "Siguiente").forEachIndexed { i, (act, name) -> v.tapAt(ctx, sz, spots[i], Kit.action(ctx, 771 + i, act), I18n.tr(ctx, name)) }
+            return v
+        }
+        private fun pictures(ctx: Context, v: RemoteViews, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean, prog: Float, art: Bitmap?, spin: Boolean): List<RectF> {
+            val spots = ArrayList<RectF>(); v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, track, playing, prog, art, spots, spin))
+            if (spin) v.setImageViewBitmap(R.id.arm_img, Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888).also { b -> val (x, y, r) = place(sz); arm(Canvas(b), x, y, r, prog) })
+            v.setViewVisibility(R.id.arm_img, if (spin) android.view.View.VISIBLE else android.view.View.GONE); return spots
+        }
+
+        /** Centro y radio del disco. */
+        private fun place(sz: Kit.Size): Triple<Float, Float, Float> {
+            val dp = sz.w.toFloat() / sz.wDp; val rect = LiquidGlass.cardRect(sz.w.toFloat(), sz.h.toFloat(), dp); val w = rect.width(); val h = rect.height(); val wide = w > h * 1.5f; val pad = minOf(w, h) * 0.08f
+            val fs = if (wide) minOf(h * 0.145f, 21 * dp) else minOf(h * 0.075f, w * 0.1f, 24 * dp); val ph = if (wide) minOf(h * 0.27f, 46 * dp) else minOf(h * 0.17f, w * 0.22f, 58 * dp)
+            val rad = if (wide) h / 2 - pad else minOf(w * 0.33f, h * 0.29f, (h - pad * 2.6f - fs * 3.9f - ph) / 2)
+            return Triple(if (wide) rect.left + pad + rad else rect.centerX() - rad * 0.12f, if (wide) rect.centerY() else rect.top + pad + rad, rad)
+        }
+        private const val LABEL = 0.44f
+        /** El cuadro de la etiqueta, la parte que gira. */
+        fun label(sz: Kit.Size): RectF { val (x, y, r) = place(sz); val l = r * LABEL; return RectF(x - l, y - l, x + l, y + l) }
+        private fun frame(px: Int, art: Bitmap?, deg: Float): Bitmap {
+            val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888); val c = Canvas(b); val h = px / 2f; c.rotate(deg, h, h); sticker(c, h, h, h / LABEL, art?.takeIf { !it.isRecycled }); return b
+        }
+
+        fun draw(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean, prog: Float, art0: Bitmap?, spots: MutableList<RectF> = ArrayList(), spin: Boolean = false): Bitmap {
             val dp = sz.w.toFloat() / sz.wDp; val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dp, minInk = 0xA6); val art = art0?.takeIf { !it.isRecycled }
             val w = rect.width(); val h = rect.height(); val wide = w > h * 1.5f; val pad = minOf(w, h) * 0.08f; val acc = art?.let { Player.coverAccent(it, false) } ?: 0xFFFF9A5A.toInt()
             val fs = if (wide) minOf(h * 0.145f, 21 * dp) else minOf(h * 0.075f, w * 0.1f, 24 * dp); val ph = if (wide) minOf(h * 0.27f, 46 * dp) else minOf(h * 0.17f, w * 0.22f, 58 * dp)
             // Cuadrado o alto: el disco deja sitio al texto, a la onda (si cabe) y a los botones
-            val rad = if (wide) h / 2 - pad else minOf(w * 0.33f, h * 0.29f, (h - pad * 2.6f - fs * 3.9f - ph) / 2); val cx = if (wide) rect.left + pad + rad else rect.centerX() - rad * 0.12f; val cy = if (wide) rect.centerY() else rect.top + pad + rad
-            disc(c, cx, cy, rad, art, acc); arm(c, cx, cy, rad, if (track != null) prog else -1f)
+            val (cx, cy, rad) = place(sz)
+            disc(c, cx, cy, rad, art, acc); if (!spin) arm(c, cx, cy, rad, if (track != null) prog else -1f)
             // Textos
             val tl = if (wide) cx + rad * 1.42f else rect.left + pad; val tr = rect.right - pad * 1.2f; val tw = tr - tl; val al = if (wide) Paint.Align.LEFT else Paint.Align.CENTER; val tx = if (wide) tl else rect.centerX()
             val t1 = track?.first ?: Player.idleText(ctx).first; val t2 = track?.second ?: Player.idleText(ctx).second
@@ -214,10 +263,15 @@ class VinylWidget : CanvasWidget() {
             p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(0.8f, r * 0.006f); var q = r * 0.5f; var i = 0
             while (q < r * 0.96f) { p.color = if (i % 6 == 5) Color.argb(120, 0, 0, 0) else Color.argb(24, 255, 255, 255); c.drawCircle(cx, cy, q, p); q += r * 0.024f; i++ }
             p.strokeWidth = maxOf(1.2f, r * 0.016f); p.color = Color.argb(120, 255, 255, 255); c.drawCircle(cx, cy, r - p.strokeWidth / 2, p); p.style = Paint.Style.FILL
-            val lr = r * 0.44f; c.save(); c.clipPath(Path().apply { addCircle(cx, cy, lr, Path.Direction.CW) })
+            sticker(c, cx, cy, r, art, acc)
+        }
+        /** La etiqueta: la carátula en círculo, con su borde y el agujero del centro. */
+        private fun sticker(c: Canvas, cx: Float, cy: Float, r: Float, art: Bitmap?, acc: Int = 0xFFFF9A5A.toInt()) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val lr = r * LABEL; c.save(); c.clipPath(Path().apply { addCircle(cx, cy, lr, Path.Direction.CW) })
             if (art != null) { val k = maxOf(lr * 2 / art.width, lr * 2 / art.height); val dw = art.width * k; val dh = art.height * k; c.drawBitmap(art, null, RectF(cx - dw / 2, cy - dh / 2, cx + dw / 2, cy + dh / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
             else { p.shader = RadialGradient(cx + lr * 0.3f, cy - lr * 0.4f, lr * 1.8f, intArrayOf(ColorUtils.blendARGB(acc, Color.WHITE, 0.35f), 0xFFE0455F.toInt(), 0xFF4A1F6B.toInt()), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP); c.drawCircle(cx, cy, lr, p); p.shader = null }
-            c.restore(); p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.2f, r * 0.014f); p.color = Color.argb(150, 255, 255, 255); c.drawCircle(cx, cy, lr, p); p.style = Paint.Style.FILL
+            c.restore(); p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.2f, r * 0.014f); p.color = Color.argb(150, 255, 255, 255); c.drawCircle(cx, cy, lr - p.strokeWidth / 2, p); p.style = Paint.Style.FILL
             p.color = 0xFF0B0C10.toInt(); c.drawCircle(cx, cy, r * 0.05f, p); p.color = Color.argb(210, 230, 235, 245); c.drawCircle(cx, cy, r * 0.026f, p)
         }
 

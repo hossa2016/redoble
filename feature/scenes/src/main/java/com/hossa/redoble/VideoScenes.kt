@@ -26,7 +26,7 @@ object VideoScenes {
         Info("r_lluviacafe", "Lluvia y café", "Una taza humeante frente a la ventana, con neón y gotas", "vid_real_lluviacafe"),
         Info("r_ventana", "Gotas en la ventana", "Gotas que resbalan por el vidrio frente a la ciudad", "vid_real_ventana"),
         Info("r_vinilo", "Vinilo", "Un disco girando con luz cálida en los surcos", "vid_real_vinilo"),
-        Info("r_bateria", "Batería en escena", "Batería entre humo y luces azul y roja", "vid_real_bateria"),
+        Info("r_bateria", "Batería en escena", "Luces de concierto que barren el escenario entre el humo", "vid_real_bateria2"),
         Info("r_guitarra", "Guitarra acústica", "Una luz tibia que recorre la madera", "vid_real_guitarra"),
         Info("r_cuarzo", "Cuarzo", "Cristales sobre roca negra con luz por dentro", "vid_real_cuarzo"),
         Info("r_geoda", "Geoda", "Cristales azules que se encienden y se reflejan en el agua", "vid_real_geoda"),

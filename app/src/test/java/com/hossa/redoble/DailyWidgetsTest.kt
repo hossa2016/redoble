@@ -84,6 +84,19 @@ class DailyWidgetsTest {
         save(CountWidget.draw(ctx, Kit.Size(320, 150, 960, 450), Count(1, "Mi cumpleaños", t, true, "ambar", ""), t), "cuenta-hoy"); save(HabitWidget.draw(ctx, Kit.Size(320, 150, 960, 450), null, t), "habito-vacio"); LayerImages.delete(ctx, img)
     }
 
+    /** El disco gira solo (lo pasa el sistema), cabe en la memoria de un widget y se queda quieto cuando toca. */
+    @Test fun recordSpins() {
+        val d = ctx.resources.displayMetrics; val limit = d.widthPixels.toLong() * d.heightPixels * 6
+        for ((w, h) in listOf(320 to 150, 170 to 170, 350 to 320, 640 to 560)) {
+            val sz = Kit.Size(w, h, minOf(w * 3, 1100), minOf(w * 3, 1100) * h / w); val px = VinylWidget.labelPx(ctx, sz); assertTrue("$w: $px", px in 48..200)
+            assertTrue("Memoria $w×$h", sz.w.toLong() * sz.h * 8 + 4L * px * px * VinylWidget.FRAMES < limit)
+            val host = android.widget.FrameLayout(ctx); val v = VinylWidget.views(ctx, sz, "Midnight Groove" to "The Funk Lords", true, 0.45f, photo(), px).apply(ctx, host); val pw = (w * d.density).toInt(); val ph = (h * d.density).toInt()
+            host.setBackgroundColor(0xFF39424F.toInt()); host.addView(v, android.widget.FrameLayout.LayoutParams(pw, ph)); fun lay() { host.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); host.layout(0, 0, pw, ph) }
+            val f = v.findViewById<android.widget.ViewFlipper>(R.id.spin); assertEquals(VinylWidget.FRAMES, f.childCount); assertTrue(f.isAutoStart); lay(); if (w <= 350) { shot(host, "gira-$w-a"); f.displayedChild = 6; lay(); shot(host, "gira-$w-b") }
+        }
+        assertTrue(VinylWidget.spins(ctx)); VinylWidget.setSpin(ctx, false); assertTrue(!VinylWidget.spins(ctx)); VinylWidget.setSpin(ctx, true); Prefs.setBatteryMode(ctx, "ahorro"); assertTrue("En Ligero, quieto", !VinylWidget.spins(ctx)); Prefs.setBatteryMode(ctx, "equilibrado")
+    }
+
     @Test fun widgetsAreTappable() {
         for (cls in listOf(VinylWidget::class.java, HabitWidget::class.java, CountWidget::class.java)) for ((w, h) in listOf(320 to 150, 250 to 110)) {
             val host = android.widget.FrameLayout(ctx); val v = Kit.renderAt(ctx, cls, w, h)!!.apply(ctx, host); val d = ctx.resources.displayMetrics.density; host.addView(v, android.widget.FrameLayout.LayoutParams((w * d).toInt(), (h * d).toInt()))

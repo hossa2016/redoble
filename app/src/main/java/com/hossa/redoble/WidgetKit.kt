@@ -82,6 +82,7 @@ object Kit {
 
     /** Para las vistas previas: si hay una captura activa, el widget dibujado se entrega aquí y no al inicio. */
     private val capture = ThreadLocal<((android.widget.RemoteViews) -> Unit)?>()
+    fun capturing() = capture.get() != null
     fun push(mgr: AppWidgetManager, id: Int, v: android.widget.RemoteViews) {
         val cap = capture.get()
         if (cap != null) cap(v) else mgr.updateAppWidget(id, v)

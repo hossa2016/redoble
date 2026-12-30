@@ -186,6 +186,47 @@ def bateria(d):
     return 300, f
 
 
+def bateria2(d):
+    """La batería con luces de concierto que barren el escenario y humo más denso."""
+    I = load(d, 'bateria')
+    u8 = (I * 255).astype(np.uint8); m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [np.array([(631, 898), (668, 902), (668, 924), (633, 921)])], 255)
+    cv2.fillPoly(m, [np.array([(465, 1428), (502, 1428), (500, 1446), (465, 1446)])], 255)
+    I = cv2.inpaint(u8, m, 5, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    lum = I.max(2); N1, N2, N3, N4 = tile(4, 6), tile(5, 7), tile(4, 8), tile(9, 9)
+    kit = np.zeros((H, W), np.uint8)
+    for e in (((485, 1265), (205, 208), 0), ((228, 1088), (138, 128), 0), ((601, 920), (104, 88), 0), ((622, 1030), (110, 52), 0), ((231, 828), (178, 46), 12), ((791, 751), (134, 22), -7), ((821, 898), (116, 14), 0)):
+        cv2.ellipse(kit, tuple(int(v) for v in e[0]), e[1], e[2], 0, 360, 255, -1)
+    kit = G(kit.astype(np.float32) / 255, 5); back = (1 - kit) * (1 - ramp(G(lum, 2), .16, .42) * .8)
+    floor = ramp(Y, 1185, 1240); air = 1 - ramp(Y, 1130, 1215)
+    B, C, R_ = (1., .38, .08), (.95, .80, .20), (.16, .10, 1.)
+    M, A = (.85, .15, .85), (.20, .55, 1.)
+    # origen x, ángulo, barrido, vueltas, fase, ancho, color, fuerza
+    beams = [(60, .22, .30, 1, .00, .050, B, .75), (250, .02, .34, 2, .30, .034, C, .50), (480, .00, .40, 1, .55, .042, M, .55), (710, -.02, .34, 2, .80, .034, A, .50), (900, -.22, .30, 1, .45, .050, R_, .85)]
+    metal = ramp(lum, .30, .75)
+
+    def f(t):
+        wx = noise(N3, 260, 260, 0, t * 4) * 1.3
+        s = noise(N1, 300, 230, t * 4 + wx, 0) * .6 + noise(N2, 150, 130, -t * 5 + wx, 0) * .4
+        s = np.clip((s - .24) * 1.75, 0, 1) ** 1.25
+        dust = .55 + .75 * (noise(N4, 120, 170, t * 9, -t * 9) * .5 + s * .6)
+        out = I * (1 + metal * .10 * np.sin(TAU * 2 * t + X / 90))[..., None]
+        for x0, a0, sw, n, ph, wd, c, k in beams:
+            an = a0 + sw * np.sin(TAU * (n * t + ph)); y = Y + 130.; dx = X - x0 - y * np.tan(an); w = 14 + y * wd * 1.7
+            q = np.exp(-(dx / w) ** 2); core = np.exp(-(dx / (w * .38)) ** 2)
+            fall = np.exp(-Y / 1500.)
+            out += col((q * .34 + core * .20) * dust * fall * air * back * k, c)
+            # Donde pega la luz: el instrumento y el piso toman su color
+            out += out * col(q * k * 1.5 * fall, c) * (kit * 1.0 + .25)[..., None]
+            fx = x0 + 1580. * np.tan(an); spot = np.exp(-((X - fx) / 170) ** 2 - ((Y - 1450) / 110) ** 2) * floor
+            out += col(spot * k * (.10 + lum * 1.6) * (1 - kit), c)
+        low = ramp(Y, 1200, 1450) * (1 - ramp(Y, 1800, 2048) * .5)
+        out += col(s * low * .16 * (1 - kit), [.85, .62, .72]) + col(s * air * back * .05, [1., .75, .80])
+        # Lo que se pasa de luz se dobla en vez de quemarse
+        return np.where(out > .8, .8 + .2 * np.tanh((out - .8) / .2), out)
+    return 300, f
+
+
 def ciudad(d):
     I = load(d, 'ciudad')
     # Enfoque en el asfalto: lo del fondo queda en luces suaves (y sin letreros)
@@ -293,7 +334,7 @@ def guitarra(d):
     return 300, f
 
 
-ALL = dict(fogata=fogata, cafe=cafe, vinilo=vinilo, bateria=bateria, ciudad=ciudad, cuarzo=cuarzo, guitarra=guitarra)
+ALL = dict(fogata=fogata, cafe=cafe, vinilo=vinilo, bateria=bateria, bateria2=bateria2, ciudad=ciudad, cuarzo=cuarzo, guitarra=guitarra)
 
 
 def main():

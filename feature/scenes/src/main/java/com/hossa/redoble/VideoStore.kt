@@ -22,7 +22,7 @@ object VideoStore {
     )
 
     /** Fondos realistas (3-5 MB cada uno): commit fijo donde están guardados, huella y tamaño. */
-    private const val PIN_REAL = "71563c8eac4082c8bf1eede81ba1b294bd613452"
+    private const val PIN_REAL = "bad82a603ad67b25b763a60e263343852d01e383"
     private val REAL: Map<String, Meta> by lazy { listOf(
         Triple("fogata", "02ca5038b23a02e901267c9d8de4d3ff3e887fc698ce3ca8a8ffb904f72e9f99", 3.2),
         Triple("lago", "62940e18bd8c282e1d9e378cd092779848d09b4aeb03def14efd3316765bb7c0", 3.2),
@@ -31,7 +31,7 @@ object VideoStore {
         Triple("lluviacafe", "0f54b0c3dc722a518763092b8f3b829edfca0243c35be9d312e450f54013ffe3", 3.2),
         Triple("ventana", "12f577b7b5d10ce59cd51ab565faab73b0344b4d4578a49066a3b2f865e65fbc", 3.2),
         Triple("vinilo", "5626f491edd8b3b958f893b6b69493960ce7503aa8b745c1559564ac8d82c268", 2.8),
-        Triple("bateria", "3d99f3c72991912794e9b62a5a333a37b8dd0cfa88ad67ce4a79edb22f324744", 3.2),
+        Triple("bateria2", "ffa6e5283957a38bf30ba078feb6f28307d0783b159b8b71f27e892284fcee6f", 3.2),
         Triple("guitarra", "5592cd15c30adbaf469306c68546f73c02ac81cffdbab93409d2fd77cb3636a2", 3.8),
         Triple("cuarzo", "127301d76d360dd83b4ae9eee8182683d22093b8b3830d9c81b4b4c568e731a0", 3.2),
         Triple("geoda", "b7567693654d26a79213b0e626d8d7366202e37c0a23c9a79006da50f276d9e5", 3.1),
@@ -153,7 +153,9 @@ object VideoStore {
 
     /** Dirección para reproducir el video, o null si todavía no está en el teléfono. */
     fun uri(ctx: Context, name: String): Uri? = BUNDLED[name]?.let { Uri.parse("android.resource://${ctx.packageName}/$it") }
-        ?: file(ctx, name).takeIf { it.exists() && it.length() > 10_000 }?.let { Uri.fromFile(it) }
+        ?: file(ctx, name).takeIf { it.exists() && it.length() > 10_000 }?.let { Uri.fromFile(it) } ?: OLDER[name]?.let { uri(ctx, it) }
+    /** Videos rehechos: mientras baja el nuevo se sigue viendo el anterior, que después se borra. */
+    private val OLDER = mapOf("vid_real_bateria2" to "vid_real_bateria")
 
     /** El fondo animado escucha aquí para cambiar de escena cuando termina una descarga. */
     fun listen(l: () -> Unit) = synchronized(listeners) { listeners += l }
@@ -207,6 +209,7 @@ object VideoStore {
                 c.disconnect()
                 val expected = shaOf(name)
                 if (tmp.length() > 10_000 && expected != null && sha256(tmp) == expected && tmp.renameTo(out)) {
+                    OLDER[name]?.let { old -> file(ctx, old).delete(); mark(file(ctx, old)).delete() }
                     try { mark(out).createNewFile() } catch (e: Exception) { ErrorLog.quiet(e, "VideoStore:138") }
                     return true
                 }

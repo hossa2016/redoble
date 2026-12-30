@@ -10,7 +10,7 @@
     android:maxResizeHeight="560dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_star"
+    android:initialLayout="@layout/widget_vinyl"
     android:previewLayout="@layout/preview_vinyl"
     android:description="@string/w_vinyl_desc"
     android:widgetCategory="home_screen" />
