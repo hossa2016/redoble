@@ -94,6 +94,7 @@ class DailyWidgetsTest {
             host.setBackgroundColor(0xFF39424F.toInt()); host.addView(v, android.widget.FrameLayout.LayoutParams(pw, ph)); fun lay() { host.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); host.layout(0, 0, pw, ph) }
             val f = v.findViewById<android.widget.ViewFlipper>(R.id.spin); assertEquals(VinylWidget.FRAMES, f.childCount); assertTrue(f.isAutoStart); lay(); if (w <= 350) { shot(host, "gira-$w-a"); f.displayedChild = 6; lay(); shot(host, "gira-$w-b") }
         }
+        val still = VinylWidget.views(ctx, Kit.Size(320, 150, 960, 450), null, false, -1f, null, 0).apply(ctx, android.widget.FrameLayout(ctx)); assertNull("Quieto, sin animador", still.findViewById<View>(R.id.spin))
         assertTrue(VinylWidget.spins(ctx)); VinylWidget.setSpin(ctx, false); assertTrue(!VinylWidget.spins(ctx)); VinylWidget.setSpin(ctx, true); Prefs.setBatteryMode(ctx, "ahorro"); assertTrue("En Ligero, quieto", !VinylWidget.spins(ctx)); Prefs.setBatteryMode(ctx, "equilibrado")
     }
 

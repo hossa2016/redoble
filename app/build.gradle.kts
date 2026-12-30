@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions { unitTests.isIncludeAndroidResources = true; unitTests.all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } }
     namespace = "com.hossa.redoble"
     compileSdk = 37
 

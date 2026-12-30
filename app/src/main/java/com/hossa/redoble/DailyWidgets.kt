@@ -196,11 +196,13 @@ class VinylWidget : CanvasWidget() {
         }
 
         fun views(ctx: Context, sz: Kit.Size, track: Pair<String, String>?, playing: Boolean, prog: Float, art: Bitmap?, px: Int): RemoteViews {
-            val v = RemoteViews(ctx.packageName, R.layout.widget_vinyl); v.removeAllViews(R.id.app_layer); v.removeAllViews(R.id.spin)
+            val v = RemoteViews(ctx.packageName, R.layout.widget_vinyl); v.removeAllViews(R.id.app_layer); v.removeAllViews(R.id.spin_box)
             val spots = pictures(ctx, v, sz, track, playing, prog, art, px > 0); v.setViewVisibility(R.id.spin_box, if (px > 0) android.view.View.VISIBLE else android.view.View.GONE)
             if (px > 0) {
                 CustomWidget.boxIn(ctx, v, R.id.spin_box, sz, label(sz))
-                for (i in 0 until FRAMES) v.addView(R.id.spin, RemoteViews(ctx.packageName, R.layout.vinyl_frame).apply { setImageViewBitmap(R.id.frame_img, frame(px, art, 360f * i / FRAMES)) })
+                val turn = RemoteViews(ctx.packageName, R.layout.vinyl_spin)
+                for (i in 0 until FRAMES) turn.addView(R.id.spin, RemoteViews(ctx.packageName, R.layout.vinyl_frame).apply { setImageViewBitmap(R.id.frame_img, frame(px, art, 360f * i / FRAMES)) })
+                v.addView(R.id.spin_box, turn)
             }
             v.setContentDescription(R.id.canvas_root, track?.let { "${it.first}, ${it.second}" } ?: Player.idleText(ctx).first)
             v.setOnClickPendingIntent(R.id.canvas_root, Kit.musicApp(ctx, 770))

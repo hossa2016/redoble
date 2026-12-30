@@ -14,15 +14,7 @@
         android:id="@+id/spin_box"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone">
-        <ViewFlipper
-            android:id="@+id/spin"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:autoStart="true"
-            android:flipInterval="60"
-            android:importantForAccessibility="noHideDescendants" />
-    </FrameLayout>
+        android:visibility="gone" />
     <ImageView
         android:id="@+id/arm_img"
         android:layout_width="match_parent"
