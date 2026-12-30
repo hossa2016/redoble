@@ -487,11 +487,14 @@ class GlassPlayerWidget : CanvasWidget() {
  */
 class DropsDockWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        MyWidgets.claim(ctx, "drops", id)
         val sz = Kit.size(ctx, mgr, id, 280, 80)
         val v = RemoteViews(ctx.packageName, R.layout.widget_glass_grid)
         val pm = ctx.packageManager
         val (cols, rows) = grid(sz)
-        val apps = (0 until cols * rows).map { s -> Prefs.app(ctx, s, 0).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
+        // Con apps propias, esas; si no, las de «Mis apps» en su lugar de siempre
+        val own = AppSets.own(ctx, "drops", id)?.apps
+        val apps = (0 until cols * rows).map { s -> (if (own != null) own.getOrNull(s).orEmpty() else Prefs.app(ctx, s, 0)).takeIf { it.isNotBlank() && pm.getLaunchIntentForPackage(it) != null } }
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, apps, cols, rows))
         for (r in 0 until 4) v.setViewVisibility(ROWS[r], if (r < rows) View.VISIBLE else View.GONE)
         for (k in 0 until 24) {
@@ -503,7 +506,7 @@ class DropsDockWidget : CanvasWidget() {
             val pkg = apps[i]
             val pi = pkg?.let { pm.getLaunchIntentForPackage(it)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                 ?.let { PendingIntent.getActivity(ctx, 2000 + i + (id % 50) * 20, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
-                ?: Kit.openApp(ctx, 3000 + i + (id % 50) * 20) { putExtra("pickApp", i) }
+                ?: Kit.openApp(ctx, 3000 + i + (id % 50) * 20) { if (own != null) putExtra("ficha", "drops").putExtra("lookCopy", id) else putExtra("pickApp", i) }
             v.setOnClickPendingIntent(CELLS[k], pi)
             v.setContentDescription(CELLS[k], pkg?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
         }
@@ -528,6 +531,11 @@ class DropsDockWidget : CanvasWidget() {
             var rows = kotlin.math.round((sz.hDp - 8) / 74f).toInt().coerceIn(1, 4)
             while (cols * rows > Prefs.GROUP_SLOTS) rows--
             return cols to rows
+        }
+
+        /** Cómo queda con esas apps, para las vistas previas. */
+        fun picture(ctx: Context, sz: Kit.Size, apps: List<String>): Bitmap {
+            val (cols, rows) = grid(sz); return draw(ctx, sz, List(cols * rows) { apps.getOrNull(it) }, cols, rows)
         }
 
         private fun draw(ctx: Context, sz: Kit.Size, apps: List<String?>, cols: Int, rows: Int): Bitmap {

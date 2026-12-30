@@ -7,6 +7,8 @@
     <include domain="sharedpref" path="layers.xml" />
     <include domain="sharedpref" path="look.xml" />
     <include domain="sharedpref" path="temas.xml" />
+    <include domain="sharedpref" path="mis_widgets.xml" />
+    <include domain="sharedpref" path="appsets.xml" />
     <include domain="file" path="temas/" />
     <include domain="file" path="layers/" />
 </full-backup-content>

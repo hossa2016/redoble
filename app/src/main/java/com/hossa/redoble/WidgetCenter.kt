@@ -74,9 +74,12 @@ object WidgetCatalog {
         Kind("custom", "Mi widget", "Tu propio widget, armado por capas.", "4×2", setOf("musica", "hora", "util"),
             CustomWidget::class.java, R.layout.preview_custom, listOf("musica"),
             "Elige qué capas lleva (carátula, canción, artista, hora, fecha, batería, clima o un texto tuyo), en qué orden y cómo se ven."),
+        Kind("star", "Apps destacadas", "Unas apps grandes y otras pequeñas, en cristal.", "4×2", setOf("util"),
+            StarAppsWidget::class.java, R.layout.preview_star, emptyList(),
+            "Tres diseños: una protagonista, dos grandes o mosaico. Tú eliges qué app va en grande, o que crezcan solas las que más abres."),
         Kind("drops", "Accesos en gotas", "Tus apps, cada una en una gota de vidrio.", "4×1", setOf("util"),
             DropsDockWidget::class.java, R.layout.preview_drops, emptyList(),
-            "Muestra las primeras apps de tu lista de Apps (Widgets › Apps). Estíralo para que quepan más: hasta 6 por fila y 4 filas (20 apps); angosto, van 2 por fila. Toca una gota con «+» para elegir su app."))
+            "Muestra tus apps, o las que elijas solo para él. Estíralo para que quepan más: hasta 6 por fila y 4 filas (20 apps); angosto, van 2 por fila. Toca una gota con «+» para elegir su app."))
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
     fun placedCount(ctx: Context) = ALL.count { it.placed(ctx) }
@@ -202,6 +205,13 @@ internal fun MainActivity.widgetCenter(col: LinearLayout) {
         addView(ui.primary("Dar el permiso").apply { setOnClickListener { openMiuiPermissions() } },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
+    // Armar uno propio, o seguir con los guardados
+    MyWidgets.purge(this)
+    col.addView(ui.plateCard().apply {
+        val n = MyWidgets.all(this@widgetCenter).size
+        addView(ui.actionRow("Crear un widget", R.drawable.ic_add, if (n == 0) I18n.tr(this@widgetCenter, "Con plantillas, tus apps o desde cero")
+            else I18n.tr(this@widgetCenter, "Mis widgets: {}").replace("{}", n.toString())).apply { setOnClickListener { openNewWidget() } })
+    })
     // Filtros y lista: una sola tarjeta que se rehace sola al filtrar (N-6)
     col.addView(plate { stateCard("list", widgetList()) })
 
@@ -241,7 +251,7 @@ private fun MainActivity.widgetList(): View {
 }
 
 /** Tarjeta compacta de un widget (media columna). */
-private fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
+internal fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
     val card = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; background = ui.plate(); setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10))
     }
@@ -254,7 +264,7 @@ private fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
     card.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
     if (!on || k.id == "apps") card.addView(ui.primary(if (on) "Otra copia" else "Agregar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Agregar") + " " + I18n.tr(this@widgetCard, k.name)
-        setOnClickListener { addWidget(k.cls) }
+        setOnClickListener { MyWidgets.clearExpected(this@widgetCard); addWidget(k.cls) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     else card.addView(ui.secondary("Ajustar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Ajustar") + " " + I18n.tr(this@widgetCard, k.name)
@@ -292,6 +302,7 @@ internal val TAP_OPENS_FICHA = setOf("full", "clock", "mini", "week", "agenda", 
 
 internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
     val k = WidgetCatalog.byId(id) ?: run { screen = "main"; col.post { build() }; return }
+    if (MyWidgets.isDesign(lookCopy)) lookCopy = -1
     val on = k.placed(this)
     col.addView(backHeader(k.name, backLabel()), 0)
     // Vista previa: el Completo en vivo (si ya estaba puesta, se queda donde está); los demás, su diseño
@@ -305,10 +316,10 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         })
         addView(ui.text(k.desc, ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         if (k.more.isNotBlank()) addView(ui.bodyText(k.more, Ui.MUTED, 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
-        if (!on || k.id == "apps") addView(ui.primary(if (on) "Agregar otra copia" else "Agregar a mi pantalla").apply {
-            setOnClickListener { addWidget(k.cls) }
+        addView((if (on) ui.secondary("Agregar otra copia") else ui.primary("Agregar a mi pantalla")).apply {
+            setOnClickListener { MyWidgets.clearExpected(this@fichaView); addWidget(k.cls) }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-        else addView(ui.note(if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."
+        if (on && k.id != "apps") addView(ui.note(if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."
             else "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Sus botones controlan la música o el temporizador."),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
     })
@@ -317,14 +328,19 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         addView(ui.sectionTitle("Lo que usa"))
         k.uses.forEach { u -> addView(needRow(u), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) }) }
     })
+    // Los diseños guardados de este tipo, y si todo lo puesto sale de ellos, solo ellos
+    if (k.id in MyWidgets.KINDS) designsPlate(k.id)?.let { col.addView(it) }
+    val copies = Kit.ids(this, k.cls)
+    val allDesigns = copies.isNotEmpty() && copies.all { MyWidgets.linkOf(this, it) != null }
     // Sus ajustes
-    when (k.id) {
+    if (!allDesigns) when (k.id) {
         "full" -> { col.addView(plate { designPlate() }); col.addView(plate { headerExtrasPlate() }); col.addView(plate { setlistPlate() }) }
         "clock" -> col.addView(plate { clockWidgetPlate() })
         "apps" -> { if (on) col.addView(plate { appsWidgetsPlate() }); col.addView(plate { setlistPlate() }); col.addView(plate { iconStylePlate() }) }
         "player" -> { col.addView(plate { playerWidgetPlate() }); col.addView(plate { playerPlate() }) }
         "week" -> col.addView(plate { weekPlate() })
         "custom" -> col.addView(plate { stateCard("layers", layersPlate()) })
+        "drops", "star" -> col.addView(plate { stateCard("apps", appSetPlate(k.id)) })
         else -> {}
     }
     // Su aspecto (opacidad y esquinas) para los widgets que lo admiten

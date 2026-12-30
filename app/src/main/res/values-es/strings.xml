@@ -49,6 +49,8 @@
     <string name="w_glassplayer_desc">La canción con su carátula bajo un cristal y botones de vidrio.</string>
     <string name="w_custom">Prisma · Mi widget</string>
     <string name="w_custom_desc">Tu propio widget, armado por capas: carátula, canción, hora, batería, clima y más.</string>
+    <string name="w_star">Prisma · Apps destacadas</string>
+    <string name="w_star_desc">Unas apps grandes y otras pequeñas, en cristal. Tú eliges cuáles resaltan.</string>
     <string name="w_drops">Prisma · Accesos en gotas</string>
     <string name="w_drops_desc">Cuatro apps, cada una dentro de una gota de vidrio.</string>
     <!-- Vistas previas del selector de widgets -->

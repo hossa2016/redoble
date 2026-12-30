@@ -188,6 +188,17 @@
                 android:resource="@xml/widget_drops_info" />
         </receiver>
         <receiver
+            android:name=".StarAppsWidget"
+            android:exported="true"
+            android:label="@string/w_star">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_star_info" />
+        </receiver>
+        <receiver
             android:name=".PixelWidget"
             android:exported="true"
             android:label="@string/w_pixel">
@@ -326,6 +337,13 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".OpenApp"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
         <receiver
             android:name=".AutomationReceiver"

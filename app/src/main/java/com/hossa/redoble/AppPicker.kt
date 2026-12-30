@@ -28,6 +28,10 @@ class AppPicker(
     private val ui: Ui,
     private val slot: Int,
     private val group: Int = 0,
+    /** Elegir varias a la vez: las que ya están (en su orden), cuántas caben y qué hacer con la lista final. */
+    multi: List<String>? = null,
+    private val max: Int = 0,
+    private val onMulti: ((List<String>) -> Unit)? = null,
     private val onDone: () -> Unit
 ) {
     private sealed class Item {
@@ -36,8 +40,9 @@ class AppPicker(
     }
 
     private val all = Apps.launchable(activity)
-    private val current = Prefs.app(activity, slot, group)
-    private val usedIn: Map<String, Int> = (0 until Prefs.GROUP_SLOTS)
+    private val chosen = multi?.toMutableList()
+    private val current = if (chosen != null) "" else Prefs.app(activity, slot, group)
+    private val usedIn: Map<String, Int> = if (chosen != null) emptyMap() else (0 until Prefs.GROUP_SLOTS)
         .filter { it != slot }
         .associateBy { Prefs.app(activity, it, group) }
         .filterKeys { it.isNotBlank() }
@@ -89,12 +94,12 @@ class AppPicker(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(ui.dp(20), 0, ui.dp(8), 0)
-            addView(ui.text(title, ui.anton, 26f, Ui.HEAD, 0.03f),
+            addView(ui.text(if (chosen != null) "Elige tus apps" else title, ui.anton, 26f, Ui.HEAD, 0.03f),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.textButton("Cerrar").apply { setOnClickListener { dialog.dismiss() } })
         }
         sheet.addView(head)
-        sheet.addView(ui.bodyText("Elige la app que se abrirá desde este acceso.").apply {
+        sheet.addView(ui.bodyText(if (chosen != null) I18n.tr(ctx, "Toca hasta {}. El orden en que las toques es su lugar.").replace("{}", max.toString()) else "Elige la app que se abrirá desde este acceso.").apply {
             setPadding(ui.dp(20), ui.dp(6), ui.dp(20), ui.dp(14))
         })
 
@@ -129,7 +134,10 @@ class AppPicker(
             this.adapter = adapter
             setOnItemClickListener { _, _, pos, _ ->
                 val it = items[pos]
-                if (it is Item.App) choose(it.entry.pkg)
+                if (it is Item.App) {
+                    if (chosen == null) choose(it.entry.pkg)
+                    else { if (!chosen.remove(it.entry.pkg) && chosen.size < max) chosen += it.entry.pkg; (adapter as BaseAdapter).notifyDataSetChanged() }
+                }
             }
         }
         sheet.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -144,11 +152,13 @@ class AppPicker(
         })
 
         // Pie
-        sheet.addView(ui.secondary("Dejar espacio libre").apply { setOnClickListener { choose("") } },
+        sheet.addView(if (chosen != null) ui.primary("Listo").apply { setOnClickListener { dialog.dismiss(); onMulti?.invoke(chosen); onDone() } }
+            else ui.secondary("Dejar espacio libre").apply { setOnClickListener { choose("") } },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, ui.dp(48)).apply {
                 setMargins(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(20))
             })
 
+        I18n.translateTree(ctx, sheet)
         dialog.setContentView(sheet)
         // Android 15+: la hoja llega hasta abajo; se deja espacio para la barra de navegación y el teclado
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(sheet) { v, insets ->
@@ -199,7 +209,7 @@ class AppPicker(
 
     private fun appRow(a: AppEntry): View {
         val ctx = activity
-        val selected = a.pkg == current
+        val place = chosen?.indexOf(a.pkg) ?: -1; val selected = a.pkg == current || place >= 0
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -207,6 +217,7 @@ class AppPicker(
             setPadding(ui.dp(10), 0, ui.dp(10), 0)
             minimumHeight = ui.dp(56)
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(56))
+            contentDescription = a.label + if (selected) ", " + I18n.tr(activity, "Elegido") else ""
             addView(ui.appHolder(a.pkg, 38, 19, selected))
             addView(ui.ellipsize(ui.text(a.label, ui.cond, 19f, Ui.HEAD)),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.dp(14) })
@@ -218,7 +229,7 @@ class AppPicker(
             if (selected) {
                 val check = FrameLayout(ctx).apply {
                     background = ui.oval(ui.accent)
-                    addView(ui.text("✓", ui.condSemi, 14f, ui.onAccent).apply { gravity = Gravity.CENTER },
+                    addView(ui.text(if (place >= 0) "${place + 1}" else "✓", ui.condSemi, 14f, ui.onAccent).apply { gravity = Gravity.CENTER },
                         FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
                 }
                 addView(check, LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)).apply { marginStart = ui.dp(10) })

@@ -29,12 +29,13 @@ class CustomWidget : CanvasWidget() {
 
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 280, 150)
+        MyWidgets.claim(ctx, "custom", id)
         val doc = Layers.load(ctx, id)
         val track = NowPlaying.currentTrack(ctx)
         val playing = NowPlaying.currentPlaying(ctx)
         val v = RemoteViews(ctx.packageName, R.layout.widget_custom)
         val clocks = ArrayList<ClockSpot>(); val hands = ArrayList<RectF>(); val apps = ArrayList<AppSpot>()
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing, clocks, hands, apps))
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, doc, track, playing, clocks, hands, apps, myApps(ctx, id)))
         placeClocks(ctx, v, sz, clocks)
         placeHands(ctx, v, sz, hands)
         placeApps(ctx, v, sz, apps)
@@ -86,7 +87,7 @@ class CustomWidget : CanvasWidget() {
         }
 
         /** Un cuadro del dibujo [r] como márgenes de una vista del tamaño del widget. */
-        private fun boxIn(ctx: Context, c: RemoteViews, id: Int, sz: Kit.Size, r: RectF) {
+        internal fun boxIn(ctx: Context, c: RemoteViews, id: Int, sz: Kit.Size, r: RectF) {
             val k = ctx.resources.displayMetrics.density * sz.wDp / sz.w
             c.setViewPadding(id, (r.left * k).toInt().coerceAtLeast(0), (r.top * k).toInt().coerceAtLeast(0),
                 ((sz.w - r.right) * k).toInt().coerceAtLeast(0), ((sz.h - r.bottom) * k).toInt().coerceAtLeast(0))
@@ -100,9 +101,10 @@ class CustomWidget : CanvasWidget() {
 
         /** Una app con su ícono y el cuadro donde va. */
         class AppSpot(val slot: Int, val pkg: String, val rect: RectF)
-        /** Las primeras apps elegidas en «Mis apps» que siguen instaladas. */
-        fun myApps(ctx: Context, max: Int = 4): List<Pair<Int, String>> = (0 until Prefs.usedSlots(ctx)).map { it to Prefs.app(ctx, it) }
-            .filter { (_, pkg) -> pkg.isNotBlank() && ctx.packageManager.getLaunchIntentForPackage(pkg) != null }.take(max)
+        /** Las apps de la copia o diseño [id] (o las primeras de «Mis apps») que siguen instaladas. */
+        fun myApps(ctx: Context, id: Int? = null, max: Int = 4): List<Pair<Int, String>> =
+            (AppSets.own(ctx, "custom", id)?.apps?.mapIndexed { i, p -> i to p } ?: (0 until Prefs.usedSlots(ctx)).map { it to Prefs.app(ctx, it) })
+                .filter { (_, pkg) -> AppSets.installed(ctx, pkg) }.take(max)
 
         private fun placeApps(ctx: Context, v: RemoteViews, sz: Kit.Size, apps: List<AppSpot>) {
             v.removeAllViews(R.id.app_layer)
@@ -111,7 +113,7 @@ class CustomWidget : CanvasWidget() {
                 v.addView(R.id.app_layer, RemoteViews(ctx.packageName, R.layout.custom_app).apply {
                     boxIn(ctx, this, R.id.app_box, sz, a.rect)
                     Graphics.appIcon(ctx, a.pkg, mono = Color.WHITE)?.let { setImageViewBitmap(R.id.app_icon, it) }
-                    setContentDescription(R.id.app_icon, Prefs.displayName(ctx, a.slot))
+                    setContentDescription(R.id.app_icon, Apps.label(ctx, a.pkg))
                     setOnClickPendingIntent(R.id.app_icon, android.app.PendingIntent.getActivity(ctx, 780 + a.slot, go,
                         android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
                 })
@@ -214,7 +216,8 @@ class CustomWidget : CanvasWidget() {
 
         /** [clocks], [hands] y [apps]: si se dan, eso no se dibuja; se anota su lugar para las vistas del sistema (hora, agujas e íconos que se tocan). */
         fun draw(ctx: Context, sz: Kit.Size, doc: List<Layer>, track: Pair<String, String>?, playing: Boolean,
-                 clocks: MutableList<ClockSpot>? = null, hands: MutableList<RectF>? = null, apps: MutableList<AppSpot>? = null): Bitmap {
+                 clocks: MutableList<ClockSpot>? = null, hands: MutableList<RectF>? = null, apps: MutableList<AppSpot>? = null,
+                 mine: List<Pair<Int, String>> = myApps(ctx)): Bitmap {
             val glass = doc.firstOrNull { it.kind == "glass" && it.visible }
             val lv = LiquidGlass.LEVELS[(glass?.level ?: 1).coerceIn(0, 2)]
             val (out, c, rect) = if (glass != null) LiquidGlass.card(ctx, sz.w, sz.h, sz.w.toFloat() / sz.wDp, minInk = 0xA6, lvl = lv)
@@ -374,7 +377,7 @@ class CustomWidget : CanvasWidget() {
                     "analog" -> square(l, minOf(short * l.size / 100f, short * 0.94f), inside = true).let { r -> dial(c, r, Layers.color(l.color, acc), time = hands == null); hands?.add(r) }
                     "ring" -> ring(ctx, c, square(l, minOf(short * l.size / 100f, short * 0.94f), inside = true), Layers.color(l.color, acc))
                     "apps" -> {
-                        val mine = myApps(ctx); val n = mine.size.coerceAtLeast(1)
+                        val n = mine.size.coerceAtLeast(1)
                         // Que se puedan tocar: nunca tan chicos que se confundan, ni más anchos que el widget
                         val s = minOf(l.size * k, (rect.width() - pad) / (n * 1.35f)); val step = s * 1.35f
                         val x0 = px.coerceIn(rect.left + step * n / 2, rect.right - step * n / 2) - step * n / 2

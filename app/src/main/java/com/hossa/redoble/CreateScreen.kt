@@ -35,7 +35,7 @@ internal fun MainActivity.createRow(): View = LinearLayout(this).apply {
     setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(16))
     addView(ui.text("Crear", ui.condSemi, 19f, Ui.HEAD).apply { isAccessibilityHeading = true; setPadding(ui.dp(4), ui.dp(2), 0, ui.dp(8)) })
     addView(tileRow(listOf(
-        Triple("Un widget", R.drawable.ic_grid) { openFicha("custom") },
+        Triple("Un widget", R.drawable.ic_grid) { openNewWidget() },
         Triple("Un tema", R.drawable.ic_palette) { openMaker() },
         Triple("Un fondo", R.drawable.ic_image) { createWallpaper() })))
 }

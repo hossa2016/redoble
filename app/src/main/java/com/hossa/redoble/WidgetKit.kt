@@ -28,9 +28,11 @@ abstract class CanvasWidget : PrismaProvider() {
     abstract fun render(ctx: Context, mgr: AppWidgetManager, id: Int)
 
     /** Al quitar una copia, se borra su aspecto propio. */
-    override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it) }
-    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) =
+    override fun onDeleted(ctx: Context, ids: IntArray) = ids.forEach { WidgetLook.forget(ctx, it); AppSets.forget(ctx, it); MyWidgets.forgetCopy(ctx, it) }
+    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) {
         WidgetLook.restored(ctx, WidgetLook.kindOf(javaClass), oldIds, newIds)
+        AppSets.restored(ctx, oldIds, newIds); MyWidgets.restored(ctx, oldIds, newIds)
+    }
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         val kind = WidgetLook.kindOf(javaClass)
@@ -50,7 +52,7 @@ object Kit {
         BandWidget::class.java, GoldenWidget::class.java, SleepWidget::class.java,
         // Vidrio líquido (19.11)
         LensClockWidget::class.java, VialBatteryWidget::class.java, BubbleWeatherWidget::class.java,
-        GlassPlayerWidget::class.java, DropsDockWidget::class.java,
+        GlassPlayerWidget::class.java, DropsDockWidget::class.java, StarAppsWidget::class.java,
         // Por capas (19.12)
         CustomWidget::class.java)
 

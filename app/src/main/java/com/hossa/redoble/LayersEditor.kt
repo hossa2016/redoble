@@ -12,27 +12,18 @@ import android.widget.LinearLayout
 internal fun MainActivity.layersPlate(): View {
     val card = ui.plateCard()
     val copies = Kit.ids(this, CustomWidget::class.java).toList()
-    if (lookCopy !in copies) lookCopy = -1
-    val c: Int? = lookCopy.takeIf { it >= 0 }
+    val design = MyWidgets.isDesign(lookCopy)   // se está armando un diseño de «Mis widgets»
+    if (lookCopy !in copies && !design) lookCopy = -1
+    val c: Int? = lookCopy.takeIf { it >= 0 || design }
     val doc = Layers.load(this, c)
     card.addView(ui.sectionTitle("Capas", if (Layers.custom(this, c)) "A tu gusto" else "Plantilla"))
     card.addView(ui.note("Toca el nombre de una capa para abrir sus ajustes: posición, tamaño, color y más. Arrástrala desde ≡ para cambiar el orden. El ojo la oculta."))
 
     // Varias copias: a cuál aplicar
-    if (copies.size > 1) {
-        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        (listOf(-1 to I18n.tr(this, "Todas")) + copies.mapIndexed { i, id -> id to I18n.tr(this, "Copia {}").replace("{}", (i + 1).toString()) }).forEach { (id, label) ->
-            chips.addView((if (id == lookCopy) ui.primary(label) else ui.secondary(label)).apply {
-                isSelected = id == lookCopy
-                setOnClickListener { lookCopy = id }
-            }, LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
-        }
-        card.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
-    }
+    if (copies.size > 1 && !design) card.addView(copyChips(copies), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
 
     fun save(list: List<Layer>) {
-        Layers.save(this, list, c)
+        Layers.save(this, list, c); MyWidgets.touched(this, c)
         previewCache.remove("custom")
         try { CustomWidget.updateAll(this) } catch (e: Exception) { ErrorLog.quiet(e, "LayersEditor.save") }
         build()   // la ficha entera: así también se redibuja la vista previa de arriba
@@ -66,7 +57,7 @@ internal fun MainActivity.layersPlate(): View {
             "buttons" -> I18n.tr(this, if (l.style == "icons") "Solo íconos" else "Píldoras")
             "shape" -> I18n.tr(this, Layers.SHAPES[l.shape] ?: "Círculo") + ", " + I18n.tr(this, Layers.COLORS[l.color] ?: "Blanco")
             "analog", "ring" -> I18n.tr(this, Layers.COLORS[l.color] ?: "Blanco")
-            "apps" -> CustomWidget.myApps(this).joinToString(", ") { Prefs.displayName(this, it.first) }.ifBlank { I18n.tr(this, "Sin apps elegidas") }
+            "apps" -> CustomWidget.myApps(this, c).joinToString(", ") { Apps.label(this, it.second) }.ifBlank { I18n.tr(this, "Sin apps elegidas") }
             "image" -> I18n.tr(this, if (LayerImages.load(this, l.text) == null) "Sin imagen" else if (l.shape == "cover") "En lugar de la carátula" else "Fondo")
             else -> I18n.tr(this, "Adorno")
         }
@@ -168,10 +159,30 @@ internal fun MainActivity.layersPlate(): View {
             })
         }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
-    if (Layers.custom(this, c)) card.addView(ui.secondary(if (c != null) "Igual que las demás" else "Volver a la plantilla").apply {
+    if (Layers.custom(this, c) && !design) card.addView(ui.secondary(if (c != null) "Igual que las demás" else "Volver a la plantilla").apply {
         setOnClickListener { Layers.reset(this@layersPlate, c); layerSel = null; previewCache.remove("custom"); try { CustomWidget.updateAll(this@layersPlate) } catch (e: Exception) { ErrorLog.quiet(e, "LayersEditor.reset") }; build() }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     return card
+}
+
+/** La copia puesta que da la forma a las muestras: la elegida, una del diseño abierto o la primera. */
+internal fun MainActivity.refCopy(ids: IntArray): Int? = when {
+    lookCopy >= 0 -> lookCopy
+    MyWidgets.isDesign(lookCopy) -> MyWidgets.copies(this, lookCopy).firstOrNull { it in ids }
+    else -> ids.firstOrNull()
+}
+
+/** Con varias copias puestas: a cuál se le aplica. Las hechas desde «Mis widgets» llevan su nombre y abren su diseño. */
+internal fun MainActivity.copyChips(copies: List<Int>): View {
+    val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    (listOf(-1 to I18n.tr(this, "Todas")) + copies.mapIndexed { i, id ->
+        id to (MyWidgets.linkOf(this, id)?.let { MyWidgets.get(this, it)?.name } ?: I18n.tr(this, "Copia {}").replace("{}", (i + 1).toString())) }).forEach { (id, label) ->
+        chips.addView((if (id == lookCopy) ui.primary(label) else ui.secondary(label)).apply {
+            isSelected = id == lookCopy
+            setOnClickListener { val d = MyWidgets.linkOf(this@copyChips, id); if (d != null) openDesign(d) else lookCopy = id }
+        }, LinearLayout.LayoutParams(-2, ui.dp(40)).apply { marginEnd = ui.dp(8) })
+    }
+    return android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
 }
 
 /** Las plantillas dibujadas de verdad, con tus datos: se ve cómo queda antes de elegir. */
@@ -180,7 +191,7 @@ private fun MainActivity.templateSheet(pick: (MutableList<Layer>) -> Unit) {
     var dialog: android.app.Dialog? = null
     val ctx = this
     // Con la forma del widget que está puesto (una plantilla ancha no es igual en uno cuadrado)
-    val ref = (lookCopy.takeIf { it >= 0 } ?: Kit.ids(this, CustomWidget::class.java).firstOrNull())?.let { Kit.size(this, android.appwidget.AppWidgetManager.getInstance(this), it, 290, 140) }
+    val ref = refCopy(Kit.ids(this, CustomWidget::class.java))?.let { Kit.size(this, android.appwidget.AppWidgetManager.getInstance(this), it, 290, 140) }
     val wDp = ref?.wDp ?: 290; val hDp = ref?.hDp ?: 140
     val size = Kit.Size(wDp, hDp, ui.dp(wDp), ui.dp(hDp))
     Layers.PRESETS.forEachIndexed { i, (name, _) ->
@@ -230,8 +241,8 @@ private fun MainActivity.layerSettings(l: Layer, doc: MutableList<Layer>, save: 
             sizeRow(box, l.size, 15, 160, 5) { l.size = it; save(doc) }
         }
         "apps" -> {
-            box.addView(ui.note("Muestra hasta 4 de las apps de tus widgets. Toca un ícono en el widget para abrirla."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-            box.addView(ui.secondary("Elegir las apps").apply { setOnClickListener { openFicha("apps") } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+            box.addView(ui.note("Elige hasta 4 apps solo para este widget. Toca un ícono en el widget para abrirla."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+            box.addView(ui.secondary("Elegir las apps").apply { setOnClickListener { pickAppSet("custom", lookCopy.takeIf { it >= 0 || MyWidgets.isDesign(it) }) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
             sizeRow(box, l.size, 20, 56, 2) { l.size = it; save(doc) }
         }
         "text" -> {
@@ -315,10 +326,10 @@ private fun MainActivity.posPad(l: Layer, doc: MutableList<Layer>, save: (Mutabl
     val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val mgr = android.appwidget.AppWidgetManager.getInstance(this)
     val ids = Kit.ids(this, CustomWidget::class.java)
-    val ref = (lookCopy.takeIf { it >= 0 } ?: ids.firstOrNull())?.let { Kit.size(this, mgr, it, 290, 140) }
+    val ref = refCopy(ids)?.let { Kit.size(this, mgr, it, 290, 140) }
     val wDp = ref?.wDp ?: 290; val hDp = ref?.hDp ?: 140
     val bw = ui.dp(300); val bh = (bw * hDp / wDp.toFloat()).toInt().coerceIn(ui.dp(90), ui.dp(340))
-    val bg = try { CustomWidget.draw(this, Kit.Size(wDp, hDp, bw, bh), doc, Player.nowTrack(this), Player.playingNow(this)) }
+    val bg = try { CustomWidget.draw(this, Kit.Size(wDp, hDp, bw, bh), doc, Player.nowTrack(this), Player.playingNow(this), mine = CustomWidget.myApps(this, lookCopy)) }
         catch (e: Exception) { ErrorLog.quiet(e, "posPad"); null }
     val pad = PosPad(this, bg, l.x, l.y, Layers.name(this, l)) { fx, fy -> l.x = fx; l.y = fy; save(doc) }
     col.addView(pad, LinearLayout.LayoutParams(-1, -2))

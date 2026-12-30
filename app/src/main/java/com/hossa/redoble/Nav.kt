@@ -141,6 +141,8 @@ internal fun MainActivity.backLabel(): String {
     return when {
         p.screen == "ready" -> "Revisión"
         p.screen == "crear" -> "Crear un tema"
+        p.screen == "nuevo" -> "Crear un widget"
+        p.screen.startsWith("d:") -> p.screen.removePrefix("d:").toIntOrNull()?.let { MyWidgets.get(this, it)?.name } ?: "Widgets"
         p.screen.startsWith("w:") -> WidgetCatalog.byId(p.screen.removePrefix("w:"))?.name ?: "Widgets"
         p.screen.startsWith("p:") -> PAGES.firstOrNull { it.key == p.screen.removePrefix("p:") }?.title ?: "Ajustes"
         else -> NAV.firstOrNull { it.first == p.tab }?.second ?: "Inicio"
@@ -163,6 +165,7 @@ internal fun MainActivity.goBack() {
 // ------------------------------------------------------------------ Inicio
 
 internal fun MainActivity.homeView(col: LinearLayout) {
+    MyWidgets.purge(this)
     col.addView(topBar())
     val hasWidget = WidgetCatalog.placedCount(this) > 0
     if (!hasWidget) col.addView(plate { widgetPlate() })
@@ -661,7 +664,7 @@ internal fun MainActivity.observeWidgetsState() {
             var prev = widgets.state.value
             widgets.state.collect { s ->
                 val keys = buildList {
-                    if (s.copy != prev.copy) { add("look"); add("layers") }
+                    if (s.copy != prev.copy) { add("look"); add("layers"); add("apps") }
                     else if (s.layer != prev.layer) add("layers")
                     if (s.filter != prev.filter) add("list")
                 }

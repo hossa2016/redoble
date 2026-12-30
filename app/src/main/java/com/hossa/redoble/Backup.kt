@@ -98,6 +98,7 @@ object Backup {
             val photo = File(ctx.filesDir, "fondo.jpg")
             if (photo.exists() && photo.length() < 8_000_000) root.put("photo", Base64.encodeToString(photo.readBytes(), Base64.NO_WRAP))
             MyThemes.export(ctx)?.let { root.put("misTemas", it) }
+            MyWidgets.export(ctx)?.let { root.put("misWidgets", it) }
         }
         return root
     }
@@ -152,6 +153,7 @@ object Backup {
         if (only == null) root.optString("photo").takeIf { it.isNotBlank() }?.let {
             File(ctx.filesDir, "fondo.jpg").writeBytes(Base64.decode(it, Base64.NO_WRAP))
         }
+        if (only == null) root.optJSONArray("misWidgets")?.let { MyWidgets.import(ctx, it) }
         if (only == null) root.optJSONObject("misTemas")?.let { MyThemes.import(ctx, it) }
         return n
     }

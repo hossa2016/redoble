@@ -93,6 +93,8 @@ class A11yTest {
         }
 
         for (t in 0..4) audit("Destino $t") { a.goTab(t) }
+        audit("Crear un widget") { a.openNewWidget() }
+        audit("Diseño de widget") { a.openDesign(MyWidgets.create(a, "star", "Prueba")!!) }
         audit("Crear un tema") { a.openMaker() }
         audit("Estilo › Íconos") { a.styleTab = "iconos"; a.goTab(2) }
         a.styleTab = "estilo"

@@ -384,7 +384,9 @@ class MainActivity : AppCompatActivity() {
         // Tocar un widget abre su ficha (WG-7)
         intent?.getStringExtra("ficha")?.let { id -> intent.removeExtra("ficha"); screen = "w:$id"; Prefs.setNavTab(this, 1)
             // Desde «Editar» del widget en el inicio: su aspecto, de esa copia
-            lookCopy = intent.getIntExtra("lookCopy", -1); intent.removeExtra("lookCopy") }
+            lookCopy = intent.getIntExtra("lookCopy", -1); intent.removeExtra("lookCopy")
+            // Una copia hecha desde «Mis widgets»: se abre su diseño
+            MyWidgets.linkOf(this, lookCopy)?.let { d -> screen = "d:$d"; lookCopy = d } }
         // Desde una gota vacía de «Accesos en gotas»: elegir la app de ese lugar sin pasos intermedios
         intent?.getIntExtra("pickApp", -1)?.takeIf { it >= 0 }?.let { slot ->
             intent.removeExtra("pickApp")
@@ -455,6 +457,8 @@ class MainActivity : AppCompatActivity() {
         when {
             screen == "ready" -> readyView(col)
             screen == "crear" -> makerView(col)
+            screen == "nuevo" -> newWidgetView(col)
+            screen.startsWith("d:") -> designView(screen.removePrefix("d:").toIntOrNull() ?: 0, col)
             screen.startsWith("w:") -> fichaView(screen.removePrefix("w:"), col)
             screen.startsWith("p:") -> pageView(screen.removePrefix("p:"), col)
             tab == 0 -> homeView(col)

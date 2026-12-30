@@ -212,16 +212,22 @@ object Layers {
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences("layers", Context.MODE_PRIVATE)
 
+    /** ¿Este número tiene sus propias capas? Las copias puestas (0 o más) y los diseños de «Mis widgets» (-100 o menos). */
+    fun keyed(copy: Int?) = copy != null && (copy >= 0 || MyWidgets.isDesign(copy))
+
     /** Las capas de la copia [copy] (si tiene las suyas), si no las de todas, si no la plantilla. */
     fun load(ctx: Context, copy: Int? = null): MutableList<Layer> {
         val p = sp(ctx)
-        if (copy != null && copy >= 0) fromJson(p.getString("doc@$copy", null))?.let { return it }
+        if (keyed(copy)) {
+            fromJson(p.getString("doc@$copy", null))?.let { return it }
+            MyWidgets.linkOf(ctx, copy!!)?.let { d -> fromJson(p.getString("doc@$d", null))?.let { return it } }
+        }
         return fromJson(p.getString("doc", null)) ?: template()
     }
     fun save(ctx: Context, list: List<Layer>, copy: Int? = null) =
-        sp(ctx).edit().putString(if (copy != null && copy >= 0) "doc@$copy" else "doc", toJson(list)).apply()
-    fun custom(ctx: Context, copy: Int? = null) = sp(ctx).contains(if (copy != null && copy >= 0) "doc@$copy" else "doc")
-    fun reset(ctx: Context, copy: Int? = null) = sp(ctx).edit().remove(if (copy != null && copy >= 0) "doc@$copy" else "doc").apply()
+        sp(ctx).edit().putString(if (keyed(copy)) "doc@$copy" else "doc", toJson(list)).apply()
+    fun custom(ctx: Context, copy: Int? = null) = sp(ctx).contains(if (keyed(copy)) "doc@$copy" else "doc")
+    fun reset(ctx: Context, copy: Int? = null) = sp(ctx).edit().remove(if (keyed(copy)) "doc@$copy" else "doc").apply()
     /** Tras restaurar en otro teléfono, Android da números nuevos a las copias: se leen todas y luego se escriben. */
     fun restored(ctx: Context, old: IntArray, new: IntArray) {
         val p = sp(ctx); val e = p.edit()
