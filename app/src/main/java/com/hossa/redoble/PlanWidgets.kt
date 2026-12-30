@@ -45,7 +45,7 @@ class MonthWidget : CanvasWidget() {
             val w = rect.width(); val h = rect.height(); val pad = minOf(w, h) * 0.075f; val wide = w > h * 1.5f; val date = LocalDate.ofEpochDay(today); val p = Paint(Paint.ANTI_ALIAS_FLAG)
             var gl = rect.left + pad
             if (wide) {   // A la izquierda, hoy en grande
-                val lw = w * 0.31f; val x = rect.left + pad * 1.6f; val room = lw - pad * 1.2f; val fs = minOf(h * 0.115f, 17 * dp)
+                val lw = w * 0.31f; val x = rect.left + pad * 1.6f; val room = lw - pad * 2f; val fs = minOf(h * 0.115f, 17 * dp)
                 c.line(pen(ctx, fs, ColorUtils.blendARGB(acc, Color.WHITE, 0.35f)), date.format(DateTimeFormatter.ofPattern("EEEE", loc)).replaceFirstChar { it.uppercase(loc) }, x, rect.top + pad * 1.4f + fs * 0.85f, fs, room)
                 val big = minOf(h * 0.42f, room * 0.78f); val np = pen(ctx, big); val ny = rect.top + pad * 1.4f + fs * 1.1f + big * 0.86f; c.drawText("${date.dayOfMonth}", x - big * 0.04f, ny, np)
                 val s = fs * 0.78f; val sp = pen(ctx, s, Color.argb(225, 255, 255, 255), false); val text = next.ifBlank { date.format(DateTimeFormatter.ofPattern("MMMM yyyy", loc)).replaceFirstChar { it.uppercase(loc) } }
@@ -91,7 +91,7 @@ class NotesWidget : CanvasWidget() {
         v.setOnClickPendingIntent(R.id.canvas_root, Kit.openApp(ctx, 8800 + id % 500) { putExtra("ficha", "notes").putExtra("lookCopy", id).putExtra("note", m?.id ?: 0) })
         if (m != null) {
             for ((t, r) in spots) v.tapAt(ctx, sz, r, PendingIntent.getBroadcast(ctx, 200_000 + m.id * 1000 + t.id % 1000, RockWidget.internal(ctx, Memos.ACTION).putExtra("note", m.id).putExtra("task", t.id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
-                t.text + ", " + I18n.tr(ctx, if (t.done) "Hecho" else "Sin marcar"), 36f)
+                t.text + ", " + I18n.tr(ctx, if (t.done) "Hecho" else "Sin marcar"), 34f)
             if (m.list) v.tapAt(ctx, sz, plus, Kit.openApp(ctx, 9400 + id % 500) { putExtra("ficha", "notes").putExtra("lookCopy", id).putExtra("note", m.id).putExtra("addTask", true) }, I18n.tr(ctx, "Agregar tareas"))
         }
         Kit.push(mgr, id, v)
@@ -110,7 +110,11 @@ class NotesWidget : CanvasWidget() {
             // Título con su raya de color y, en las listas, el «+»
             val fs = minOf(h * 0.13f, w * 0.1f, 18 * dp).coerceAtLeast(12 * dp); val ty = rect.top + padY + fs * 0.9f; val pr = fs * 0.78f
             p.color = col; c.drawRoundRect(RectF(L, ty - fs * 0.78f, L + fs * 0.24f, ty + fs * 0.12f), fs * 0.12f, fs * 0.12f, p)
-            val right = if (m.list) R - pr * 2.3f else R; c.line(pen(ctx, fs), m.title, L + fs * 0.55f, ty, fs, right - L - fs * 0.55f)
+            var right = if (m.list) R - pr * 2.3f else R
+            // En las listas, cuántas faltan (también las que no caben), junto al «+»
+            val left = m.tasks.count { !it.done }
+            if (m.list && m.tasks.isNotEmpty() && w > 200 * dp) { val np = pen(ctx, fs * 0.8f, Color.argb(205, 255, 255, 255), false, Paint.Align.RIGHT); val t = if (left == 0) I18n.tr(ctx, "Todo hecho") else I18n.tr(ctx, "Faltan {}").replace("{}", "$left"); c.drawText(t, right - fs * 0.3f, ty, np); right -= np.measureText(t) + fs * 0.8f }
+            c.line(pen(ctx, fs), m.title, L + fs * 0.55f, ty, fs, right - L - fs * 0.55f)
             if (m.list) { val x = R - pr; val y = ty - fs * 0.33f; plus.set(x - pr, y - pr, x + pr, y + pr); p.color = ColorUtils.setAlphaComponent(col, 60); c.drawCircle(x, y, pr, p); p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = maxOf(1.6f, 1.5f * dp); p.color = ColorUtils.blendARGB(col, Color.WHITE, 0.4f)
                 c.drawLine(x - pr * 0.42f, y, x + pr * 0.42f, y, p); c.drawLine(x, y - pr * 0.42f, x, y + pr * 0.42f, p); p.style = Paint.Style.FILL }
             val top = ty + fs * 0.55f; val bot = rect.bottom - padY * 0.8f; val ts = minOf(15.5f * dp, w * 0.085f)
@@ -120,18 +124,18 @@ class NotesWidget : CanvasWidget() {
                 lines.forEachIndexed { i, t -> c.drawText(Kit.ellipsize(tp, t, R - L), L, top + ts * 1.1f + i * ts * 1.32f, tp) }; return out
             }
             if (m.tasks.isEmpty()) { c.line(pen(ctx, ts, Color.argb(215, 255, 255, 255), false), I18n.tr(ctx, "Toca + para agregar"), L, (top + bot) / 2 + ts * 0.36f, ts, R - L); return out }
-            val all = m.sorted; val base = 36 * dp; var n = ((bot - top) / base).toInt().coerceAtLeast(1); val more = all.size > n
-            // Si no caben todas, abajo queda sitio para decir cuántas faltan
-            val foot = if (more) ts * 0.95f else 0f; if (more) n = ((bot - top - foot) / base).toInt().coerceAtLeast(1); n = minOf(n, all.size); val rh = minOf((bot - top - foot) / n, 44 * dp)
+            // A lo ancho, dos columnas si no caben en una
+            val all = m.sorted; val rows = ((bot - top) / (30 * dp)).toInt().coerceAtLeast(1); val cols = if (all.size > rows && w > 230 * dp) 2 else 1; val room = rows * cols
+            val more = all.size > room && w <= 200 * dp; val n = minOf(if (more && rows > 1) room - 1 else room, all.size); val used = minOf(rows, if (cols == 2) rows else n + if (more) 1 else 0); val rh = minOf((bot - top) / used, 42 * dp); val gap = 10 * dp; val cwid = (R - L - gap * (cols - 1)) / cols
             all.take(n).forEachIndexed { i, t ->
-                val r = RectF(L, top + rh * i, R, top + rh * (i + 1)); spots += t to r; val cr = minOf(rh * 0.27f, 10 * dp); val x = L + cr; val y = r.centerY()
+                val x0 = L + (i / rows) * (cwid + gap); val R = x0 + cwid; val r = RectF(x0, top + rh * (i % rows), R, top + rh * (i % rows + 1)); spots += t to r; val cr = minOf(rh * 0.27f, 10 * dp); val x = x0 + cr; val y = r.centerY()
                 if (t.done) { p.color = col; c.drawCircle(x, y, cr, p); p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.strokeWidth = cr * 0.26f; p.color = 0xFF10141C.toInt()
                     c.drawPath(Path().apply { moveTo(x - cr * 0.42f, y + cr * 0.02f); lineTo(x - cr * 0.1f, y + cr * 0.34f); lineTo(x + cr * 0.45f, y - cr * 0.32f) }, p); p.style = Paint.Style.FILL }
                 else { p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.6f, 1.5f * dp); p.color = ColorUtils.blendARGB(col, Color.WHITE, 0.25f); c.drawCircle(x, y, cr - p.strokeWidth / 2, p); p.style = Paint.Style.FILL }
                 val tp = pen(ctx, ts, if (t.done) Color.argb(150, 255, 255, 255) else Color.WHITE, false); val tx = x + cr * 1.9f; Kit.fit(tp, t.text, ts, R - tx, ts * 0.85f); val s = Kit.ellipsize(tp, t.text, R - tx); c.drawText(s, tx, y + tp.textSize * 0.36f, tp)
                 if (t.done) { p.color = Color.argb(150, 255, 255, 255); val sw = maxOf(1.2f, dp); c.drawRect(tx, y - sw / 2, tx + tp.measureText(s), y + sw / 2, p) }
             }
-            if (more) c.line(pen(ctx, ts * 0.8f, Color.argb(200, 255, 255, 255), false), I18n.tr(ctx, "y {} más").replace("{}", (all.size - n).toString()), L, bot, ts * 0.8f, R - L)
+            if (more && rows > 1) c.line(pen(ctx, ts * 0.86f, Color.argb(205, 255, 255, 255), false), I18n.tr(ctx, "y {} más").replace("{}", (all.size - n).toString()), L + 2 * dp, top + rh * (n + 0.5f) + ts * 0.3f, ts * 0.86f, R - L)
             return out
         }
     }
@@ -172,7 +176,7 @@ class ClocksWidget : CanvasWidget() {
                 val ds = fs * 0.82f; val dy = r.bottom - ip; val df = if (i == 1) World.diff(ctx, b, a) else ""; val dp2 = pen(ctx, ds, Color.argb(235, 255, 255, 255), false, Paint.Align.RIGHT); val dw = if (df.isBlank()) 0f else dp2.measureText(df)
                 if (dw > 0 && dw < room * 0.55f) c.drawText(df, r.right - ip, dy, dp2)
                 // La hora, tan grande como quepa entre la ciudad y la fecha
-                val t0 = r.top + ip + fs * 1.15f; val t1 = dy - ds * 1.15f; val tp = pen(ctx, minOf((t1 - t0) * 1.12f, 60 * dp)); Kit.fit(tp, "88:88", tp.textSize, room, 10 * dp); val base = (t0 + t1) / 2 + tp.textSize * 0.36f
+                val t0 = r.top + ip + fs * 1.15f; val t1 = dy - ds * 1.15f; val tp = pen(ctx, minOf((t1 - t0) * 1.12f, 60 * dp)); Kit.fit(tp, "88:88", tp.textSize, room - sr * 2.1f, 10 * dp); val base = (t0 + t1) / 2 + tp.textSize * 0.36f
                 val fm = tp.fontMetrics.ascent; clocks += CustomWidget.Companion.ClockSpot(x, base, tp.textSize, fm, Paint.Align.LEFT, Color.WHITE, true, zone = World.tz(z).id)
                 val sp = pen(ctx, ds, bold = false); clocks += CustomWidget.Companion.ClockSpot(x, dy, ds, sp.fontMetrics.ascent, Paint.Align.LEFT, Color.argb(235, 255, 255, 255), false, zone = World.tz(z).id, f12 = "a · EEE d", f24 = "EEE d")
             }
