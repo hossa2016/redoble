@@ -93,6 +93,10 @@ class MainActivity : AppCompatActivity() {
     internal var stickyBox: android.widget.FrameLayout? = null
     internal var navBar: View? = null
     internal var rootView: LinearLayout? = null
+    /** Aspecto que ya tiene pintado el fondo de la pantalla. */
+    private var backdropOf: AppLook? = null
+    /** Tema a la vista en la pantalla Temas (id de [Gallery.Look]); null = el que está en uso. */
+    internal var themeSel: String? = null
     internal var lastBottomInset = 0
     /** Trabajos largos en curso y errores, por tarjeta (Profundidad, .mtz, videos…). */
     internal val busy = HashMap<String, String>()
@@ -451,7 +455,7 @@ class MainActivity : AppCompatActivity() {
             tab == 3 -> musicView(col)
             else -> settingsView(col)
         }
-        col.addView(ui.text("Prisma Widgets " + BuildConfig.VERSION_NAME, ui.cond, 14f, Ui.DIM).apply { gravity = Gravity.CENTER },
+        col.addView(ui.text("Prisma Widgets " + BuildConfig.VERSION_NAME, ui.cond, 14f, Ui.MUTED).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = ui.dp(6)
             })
@@ -481,12 +485,10 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:451") }
     }
 
-    /** Aplica el modo claro u oscuro de la configuración (y los íconos de la barra de estado). */
+    /** Aplica el aspecto elegido de la app (y los íconos de la barra de estado). */
     internal fun applyUiMode() {
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val light = when (Prefs.uiMode(this)) { "light" -> true; "system" -> !night; else -> false }
-        Ui.setLight(light)
+        Ui.setLook(AppLook.current(this))
+        val light = Ui.light
         window.decorView.setBackgroundColor(Ui.INK)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = light
@@ -502,7 +504,7 @@ class MainActivity : AppCompatActivity() {
         val onb = !Prefs.onboarded(this)
         scroll?.let { sv ->
             if (sv.parent != null) {
-                sv.setBackgroundColor(Ui.INK); rootView?.setBackgroundColor(Ui.INK)
+                if (backdropOf != Ui.look) { rootView?.background = Ui.look.backdrop(); backdropOf = Ui.look }
                 navBar?.visibility = if (onb) View.GONE else View.VISIBLE
                 if (sv.getChildAt(0) === content) return
                 sv.removeAllViews()
@@ -520,7 +522,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val sv = ScrollView(this).apply {
-            setBackgroundColor(Ui.INK)
             isFillViewport = true
             clipToPadding = true
             addView(content)
@@ -529,7 +530,7 @@ class MainActivity : AppCompatActivity() {
         val nav = View(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Ui.INK)
+            background = Ui.look.backdrop(); backdropOf = Ui.look
             addView(sticky, LinearLayout.LayoutParams(-1, -2))
             addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(nav, LinearLayout.LayoutParams(-1, -2))

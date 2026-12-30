@@ -348,9 +348,7 @@ class AppsWidgetConfig : AppCompatActivity() {
             auto = Prefs.awAuto(this, widgetId); cols = Prefs.awCols(this, widgetId); rows = Prefs.awRows(this, widgetId)
             loaded = true
         }
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-        Ui.setLight(when (Prefs.uiMode(this)) { "light" -> true; "system" -> !night; else -> false })
+        Ui.setLook(AppLook.current(this))
         val th = Themes.saved(this)
         val ui = Ui(this, if (th.light) android.graphics.Color.parseColor(if (Ui.light) "#A8443A" else "#E58272") else th.accent(this))
         val col = LinearLayout(this).apply {
@@ -367,7 +365,7 @@ class AppsWidgetConfig : AppCompatActivity() {
         val maxW = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 40
         val shown = minOf(pw, maxW)
         val frame = android.widget.FrameLayout(this).apply {
-            background = ui.rect(android.graphics.Color.parseColor("#141110"), 18f, Ui.veil(0x14), 1f)
+            background = ui.rect(android.graphics.Color.parseColor("#11141E"), 18f, Ui.veil(0x14), 1f)
             setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6))
         }
         try {
@@ -412,7 +410,7 @@ class AppsWidgetConfig : AppCompatActivity() {
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(28) })
 
-        val sv = ScrollView(this).apply { setBackgroundColor(Ui.INK); addView(col) }
+        val sv = ScrollView(this).apply { background = Ui.look.backdrop(); addView(col) }
         scroll = sv
         setContentView(sv)
         sv.post { sv.scrollTo(0, keepY) }

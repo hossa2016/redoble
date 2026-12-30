@@ -144,11 +144,11 @@ internal fun MainActivity.pinWidget(cls: Class<*>): Boolean = addWidget(cls)
 internal fun MainActivity.appearancePlate(hasWidget: Boolean): View {
     val card = ui.plateCard()
     card.addView(ui.sectionTitle("Apariencia e idioma"))
-    card.addView(ui.note("Modo de esta app (no cambia el widget)."))
-    card.addView(ui.segmented(listOf("system" to "Sistema", "dark" to "Oscuro", "light" to "Claro"), Prefs.uiMode(this)) {
-        Prefs.setUiMode(this, it)
-        build()
-    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+    card.addView(ui.note("Cambia los colores de esta app. Tus widgets siguen igual."))
+    card.addView(lookGrid(112), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(14) })
+    card.addView(switchRow("Claro de día, oscuro de noche", Prefs.appLookAuto(this)) { on -> Prefs.setAppLookAuto(this, on); build() },
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    if (Prefs.appLookAuto(this)) card.addView(ui.note("Sigue el modo de tu teléfono. Si eliges un aspecto arriba, deja de cambiar solo."))
 
     // Idioma de la app y del widget
     card.addView(ui.text("Idioma", ui.cond, 15f, Ui.MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(16); bottomMargin = ui.dp(6) })

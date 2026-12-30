@@ -170,10 +170,10 @@ internal fun MainActivity.homeView(col: LinearLayout) {
     col.addView(LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(14))
-        listOf(Triple("Cambiar estilo", R.drawable.ic_palette) { goTab(2) },
+        listOf(Triple("Temas", R.drawable.ic_palette) { styleTab = "estilo"; goTab(2) },
             if (Widgets.has(this@homeView, Widgets.FULL)) Triple("Ver widgets", R.drawable.ic_grid) { goTab(1) }
             else Triple("Agregar el Completo", R.drawable.ic_add) { addWidget(RockWidget::class.java) },
-            Triple("Escenarios", R.drawable.ic_image) { scroll?.let { sv -> col.findViewWithTag<View>("galeria")?.let { g -> sv.smoothScrollTo(0, g.top) } } })
+            Triple("Fondos", R.drawable.ic_image) { styleTab = "fondo"; goTab(2) })
             .forEachIndexed { n, (label, icon, act) ->
                 addView(LinearLayout(this@homeView).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
@@ -256,11 +256,21 @@ private fun MainActivity.hyperOsCard(): View? {
 
 // ------------------------------------------------------------------ Estilo (editor unificado)
 
-internal val STYLE_TABS = listOf("estilo" to "Tema", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
+internal val STYLE_TABS = listOf("estilo" to "Temas", "acento" to "Acento", "fondo" to "Fondo", "iconos" to "Íconos", "letra" to "Letra", "auto" to "Automático")
 
 /** Parte fija de arriba en Estilo: vista previa, «Deshacer» y las pestañas cortas.
  *  La vista previa se deja puesta entre un toque y otro (sacarla reinicia el video). */
 internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
+    // «Temas» trae su propia vista previa grande: aquí solo van las pestañas
+    if (styleTab == "estilo") {
+        sb.removeAllViews()
+        sb.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(0, ui.dp(6), 0, 0)
+            addView(styleChips())
+            addView(View(this@styleSticky).apply { setBackgroundColor(Ui.veil(0x12)) }, LinearLayout.LayoutParams(-1, ui.dp(1)))
+        })
+        return
+    }
     val pv = previewPlate(compact = true)
     var box = sb.getChildAt(0) as? LinearLayout
     var top = box?.getChildAt(0) as? LinearLayout
@@ -273,13 +283,12 @@ internal fun MainActivity.styleSticky(sb: android.widget.FrameLayout) {
         box.addView(top)
         sb.addView(box)
     }
-    box.setBackgroundColor(Ui.INK)
     // Al bajar, la vista previa se pliega y deja más espacio a los controles; al volver arriba, reaparece.
     // Solo se pliega si sobra contenido, y se compensa el desplazamiento para que nada salte bajo el dedo (A2).
     val topRow = top
     val boxRef = box
     scroll?.setOnScrollChangeListener { v, _, y, _, _ ->
-        if (screen != "main" || Prefs.navTab(this) != 2) return@setOnScrollChangeListener
+        if (screen != "main" || Prefs.navTab(this) != 2 || styleTab == "estilo") return@setOnScrollChangeListener
         val sv = v as android.widget.ScrollView
         val h = topRow.height
         val spare = (sv.getChildAt(0)?.height ?: 0) - sv.height
@@ -365,7 +374,7 @@ internal fun MainActivity.fillStyleTab(col: LinearLayout) {
         "iconos" -> { col.addView(plate { iconStylePlate() }); if (Prefs.labOn(this)) col.addView(plate { phoneIconsPlate() }) }
         "letra" -> col.addView(plate { themePlate("letra") })
         "auto" -> col.addView(plate { rulesPlate() })
-        else -> col.addView(plate { themePlate("tema") })
+        else -> themesView(col)
     }
     I18n.translateTree(this, col)
 }
@@ -398,15 +407,11 @@ internal fun MainActivity.observeStyleState() {
                 if (s.tab == prev.tab) return@collect
                 prev = s
                 val box = stateCards["styleTab"]?.get() as? LinearLayout
-                val chips = stateCards["styleChips"]?.get()
                 if (screen != "main" || Prefs.navTab(this@observeStyleState) != 2 || box?.isAttachedToWindow != true) return@collect
                 if (box.tag == s.tab) return@collect   // ya la armó una construcción completa (p. ej. al llegar desde otra pantalla)
                 fillStyleTab(box)
-                (chips?.parent as? android.view.ViewGroup)?.let { p ->
-                    val i = p.indexOfChild(chips); val lp = chips.layoutParams
-                    p.removeViewAt(i); val fresh = styleChips(); I18n.translateTree(this@observeStyleState, fresh)
-                    if (lp != null) p.addView(fresh, i, lp) else p.addView(fresh, i)
-                }
+                // La parte fija cambia con la pestaña: «Temas» no lleva la vista previa pequeña
+                stickyBox?.let { sb -> styleSticky(sb); I18n.translateTree(this@observeStyleState, sb) }
                 scroll?.post { scroll?.scrollTo(0, 0) }
             }
         }
@@ -466,7 +471,7 @@ internal val PAGES: List<Page> = listOf(
     Page("conciertos", 3, "Conciertos", R.drawable.ic_ticket, { a -> I18n.tr(a, "Tus artistas en tu ciudad") }, { it.concertsPlate() }),
     Page("plus", 4, "Prisma Plus", R.drawable.ic_key, { a -> plusStatus(a) }, { it.plusPlate() }),
     Page("apariencia", 4, "Apariencia e idioma", R.drawable.ic_palette,
-        { a -> I18n.tr(a, when (Prefs.uiMode(a)) { "system" -> "Sistema"; "light" -> "Claro"; else -> "Oscuro" }) }, { it.appearancePlate(true) }),
+        { a -> I18n.tr(a, if (Prefs.appLookAuto(a)) "Automático" else AppLook.of(Prefs.appLook(a)).label) }, { it.appearancePlate(true) }),
     // Batería: el modo (Ahorro / Equilibrado / Todo), lo que gasta ahora y la hora en vivo
     Page("vidrio", 4, "Vidrio líquido", R.drawable.ic_tile_liquido,
         { a -> I18n.tr(a, glassLevelLabel(Prefs.glassLevel(a))) }, { it.glassPage() }),

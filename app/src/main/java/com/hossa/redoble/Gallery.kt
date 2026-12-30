@@ -34,6 +34,10 @@ object Gallery {
     /** Escenarios donde la escena y los colores siguen a la música. */
     val MUSICAL = setOf("garaje", "estadio", "lluvia", "neon_pixel")
 
+    /** El tema que está puesto (mismo estilo y misma escena), o null si se cambió algo de eso. */
+    fun current(ctx: android.content.Context): Look? = if (Prefs.wallStyle(ctx) != "anim") null
+        else ALL.firstOrNull { it.theme == Prefs.theme(ctx) && it.scene == Prefs.liveScene(ctx) }
+
     /** Aplica un escenario y devuelve cómo deshacerlo (todo lo que toca, aunque estuviera de fábrica). */
     fun apply(ctx: android.content.Context, l: Look): () -> Unit {
         val code = Backup.shareCode(ctx)
@@ -70,10 +74,10 @@ object Gallery {
     } catch (e: Throwable) { null }
 }
 
-/** Escenarios listos: tarjetas con la escena; al tocar, se ven los detalles y se aplica. */
+/** Temas en Inicio: tarjetas con la escena; al tocar una, se abre en la pantalla Temas. */
 internal fun MainActivity.galleryPlate(): View {
     val card = ui.plateCard()
-    card.addView(ui.sectionTitle("Escenarios listos", "Tema, fondo y diseño en un toque"))
+    card.addView(ui.sectionTitle("Temas", "Tema, fondo y diseño en un toque"))
     val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     Gallery.ALL.forEach { l ->
         strip.addView(LinearLayout(this).apply {
@@ -107,40 +111,19 @@ internal fun MainActivity.galleryPlate(): View {
     return card
 }
 
-/** Abre la hoja de un escenario (desde la galería o desde un enlace prisma://galeria/<id>). */
-internal fun MainActivity.openLook(l: Gallery.Look) {
-    // Vista de cómo queda antes de aplicar (PE-7): la escena con el acento y el estilo
-    val th = Themes.ALL.firstOrNull { it.id == l.theme } ?: Themes.saved(this)
-    val look = FrameLayout(this).apply {
-        clipToOutline = true; background = ui.rect(Ui.WELL, 16f)
-        outlineProvider = object : android.view.ViewOutlineProvider() {
-            override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, ui.dp(16).toFloat()) }
-        }
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        VideoScenes.thumb(l.scene)?.let { addView(ImageView(this@openLook).apply { setImageResource(it); scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1)) }
-        addView(LinearLayout(this@openLook).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            addView(ui.text(Kit.hm(this@openLook), ui.condLight, 54f, th.head).apply {
-                setShadowLayer(ui.dp(6).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })
-            addView(View(this@openLook).apply { background = ui.rect(Themes.ALL[l.theme.coerceIn(0, Themes.ALL.size - 1)].let { t -> if (t.usesUserAccent) Prefs.ACCENTS[l.accent.coerceIn(0, Prefs.ACCENTS.size - 1)] else t.accentFixed() }, 2f) },
-                LinearLayout.LayoutParams(ui.dp(40), ui.dp(5)))
-            addView(ui.text(I18n.tr(this@openLook, th.name) + if (l.icons >= 0) " · " + I18n.tr(this@openLook, IconStyles.name(l.icons)) else "", ui.condSemi, 15f, th.head).apply {
-                setPadding(0, ui.dp(8), 0, 0); setShadowLayer(ui.dp(4).toFloat(), 0f, 0f, android.graphics.Color.argb(160, 0, 0, 0)) })
-        }, FrameLayout.LayoutParams(-1, -1))
-        addView(miniCard(th), FrameLayout.LayoutParams(ui.dp(132), ui.dp(48), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, ui.dp(12), ui.dp(12)) })
-        layoutParams = LinearLayout.LayoutParams(-1, ui.dp(220))
+/** Abre un tema en la pantalla Temas (desde Inicio o desde un enlace prisma://galeria/<id>). */
+internal fun MainActivity.openLook(l: Gallery.Look) { themeSel = l.id; styleTab = "estilo"; goTabKeep(2) }
+
+/** Aplica el tema, ofrece poner el fondo animado si falta y deja «Deshacer» a mano. */
+internal fun MainActivity.applyLook(l: Gallery.Look) {
+    val undo = Gallery.apply(this, l)
+    WidgetUpdates.updateAll(this)
+    build()
+    if (!ourWallpaper()) ui.sheet("Tema aplicado", "Para ver el fondo animado, ponlo como fondo de pantalla.",
+        actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
+    undoBar(I18n.tr(this, "«{}» aplicado").replace("{}", I18n.tr(this, l.name))) {
+        undo(); Graphics.clearIcons(); WidgetUpdates.updateAll(this); build()
     }
-    ui.sheet(l.name, l.desc, content = look, actions = listOf("Aplicar" to {
-        val undo = Gallery.apply(this@openLook, l)
-        WidgetUpdates.updateAll(this@openLook)
-        build()
-        val ours = try { android.app.WallpaperManager.getInstance(this@openLook).wallpaperInfo?.packageName == packageName } catch (e: Exception) { true }
-        if (!ours) ui.sheet("Escenario aplicado", I18n.tr(this@openLook, "Para ver el fondo animado, ponlo como fondo de pantalla."),
-            actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
-        undoBar(I18n.tr(this@openLook, "«{}» aplicado").replace("{}", I18n.tr(this@openLook, l.name))) {
-            undo(); Graphics.clearIcons(); WidgetUpdates.updateAll(this@openLook); build()
-        }
-    }))
 }
 
 /** Lee un código PRISMA: de una foto o captura con QR (sin cámara ni permisos). */

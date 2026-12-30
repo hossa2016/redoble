@@ -47,26 +47,21 @@ class Ui(val ctx: Context, val accent: Int) {
         var OK = 0; private set
         var ALERT = 0; private set
 
-        init { setLight(false) }
+        /** Aspecto puesto ([AppLook]). */
+        var look = AppLook.OSCURO; private set
 
-        fun setLight(on: Boolean) {
-            light = on
-            fun c(dark: String, clear: String) = Color.parseColor(if (on) clear else dark)
-            INK = c("#0E0B09", "#ECE6DE")
-            PLATE_TOP = c("#1C1713", "#FFFFFF")
-            PLATE_BOTTOM = c("#141110", "#FBF8F4")
-            PLATE_PRESSED = c("#1F1915", "#E4DDD3")
-            WELL = c("#0A0807", "#EEE9E2")
-            GROOVE = c("#2A231E", "#D9D1C6")
-            HEAD = c("#EDE6DC", "#1C1713")
-            MUTED = c("#9C9187", "#5B524A")
-            DIM = c("#958A80", "#655B52")
-            OK = c("#7FB38A", "#2F7A45")
-            ALERT = c("#E24B4A", "#C42F2D")
+        init { setLook(AppLook.OSCURO) }
+
+        fun setLook(l: AppLook) {
+            look = l; light = l.light
+            INK = l.ink; PLATE_TOP = l.top; PLATE_BOTTOM = l.bottom; PLATE_PRESSED = l.pressed
+            WELL = l.well; GROOVE = l.groove; HEAD = l.head; MUTED = l.muted; DIM = l.dim
+            OK = Color.parseColor(if (l.light) "#2F7A45" else "#7FC79A")
+            ALERT = Color.parseColor(if (l.light) "#C42F2D" else "#F0605E")
         }
 
         /** Velo para bordes y separadores: blanco translúcido en oscuro, negro en claro. */
-        fun veil(alpha: Int) = if (light) Color.argb((alpha * 1.4f).toInt().coerceAtMost(255), 40, 30, 20) else Color.argb(alpha, 255, 255, 255)
+        fun veil(alpha: Int) = if (light) Color.argb((alpha * 1.4f).toInt().coerceAtMost(255), 20, 28, 60) else Color.argb(alpha, 255, 255, 255)
         /** Color de los títulos con transparencia (bordes suaves). */
         fun headA(alpha: Int) = ColorUtils.setAlphaComponent(HEAD, alpha)
     }
@@ -150,7 +145,8 @@ class Ui(val ctx: Context, val accent: Int) {
     }
 
     fun plate(): Drawable = GradientDrawable(
-        GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(PLATE_TOP, PLATE_BOTTOM)
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(ColorUtils.setAlphaComponent(PLATE_TOP, look.plateAlpha), ColorUtils.setAlphaComponent(PLATE_BOTTOM, look.plateAlpha))
     ).apply {
         cornerRadius = dp(18).toFloat()
         setStroke(dp(1), veil(0x12))

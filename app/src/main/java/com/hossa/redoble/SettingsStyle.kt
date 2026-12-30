@@ -544,7 +544,7 @@ internal fun MainActivity.themePlate(part: String = "all"): View {
     val card = ui.plateCard()
     val cur = Themes.saved(this)
     if (part == "letra") return fontSection(card, true)
-    card.addView(ui.sectionTitle("Estilo", cur.name))
+    card.addView(ui.sectionTitle("Solo colores y letra", cur.name))
     val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     Themes.ALL.forEach { t ->
         strip.addView(themeTile(t, t.id == cur.id) {
@@ -560,7 +560,7 @@ internal fun MainActivity.themePlate(part: String = "all"): View {
         post { strip.getChildAt(idx)?.let { c -> scrollTo((c.left - (width - c.width) / 2).coerceAtLeast(0), 0) } }
     })
     if (part == "tema") {
-        card.addView(ui.note(I18n.tr(this, "{} estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado.").replace("{}", Themes.ALL.size.toString())),
+        card.addView(ui.note(I18n.tr(this, "{} estilos para tus widgets. Tu fondo de pantalla no cambia.").replace("{}", Themes.ALL.size.toString())),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
         return card
     }

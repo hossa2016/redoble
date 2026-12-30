@@ -168,9 +168,14 @@ object Prefs {
     /** Pestaña de la configuración: 0 Estilo, 1 Contenido, 2 Widgets, 3 App. */
     fun settingsTab(ctx: Context): Int = p(ctx).getInt("settingsTab", 0).coerceIn(0, 3)
     fun setSettingsTab(ctx: Context, v: Int) = p(ctx).edit().putInt("settingsTab", v).apply()
-    /** Apariencia de la configuración: "system", "dark" o "light". */
-    fun uiMode(ctx: Context) = p(ctx).getString("uiMode", "dark") ?: "dark"
-    fun setUiMode(ctx: Context, v: String) = p(ctx).edit().putString("uiMode", v).apply()
+    /** Aspecto de la app: "negro", "oscuro" (de fábrica), "colorido" o "claro". Lee la elección de versiones anteriores («uiMode»). */
+    fun appLook(ctx: Context): String = p(ctx).getString("appLook", null) ?: if (p(ctx).getString("uiMode", "dark") == "light") "claro" else "oscuro"
+    fun setAppLook(ctx: Context, v: String, light: Boolean) = p(ctx).edit().putString("appLook", v).putBoolean("appLookAuto", false)
+        .apply { if (!light) putString("appLookDark", v) }.apply()
+    /** Claro de día y oscuro de noche, según el teléfono. */
+    fun appLookAuto(ctx: Context): Boolean = p(ctx).getBoolean("appLookAuto", p(ctx).getString("uiMode", "dark") == "system")
+    fun setAppLookAuto(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("appLookAuto", on).apply()
+    fun appLookDark(ctx: Context): String = p(ctx).getString("appLookDark", "oscuro") ?: "oscuro"
     /** Escenas favoritas del fondo animado (ids). */
     fun favScenes(ctx: Context): Set<String> = p(ctx).getStringSet("favScenes", emptySet())?.map { currentScene(it) }?.toSet() ?: emptySet()
     fun toggleFavScene(ctx: Context, id: String): Boolean {

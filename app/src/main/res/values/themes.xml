@@ -4,16 +4,16 @@
     <style name="Theme.Redoble" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#E24B4A</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryDark">#0E0B09</item>
+        <item name="colorPrimaryDark">#090B12</item>
         <item name="colorAccent">#E24B4A</item>
         <item name="colorSecondary">#E58272</item>
-        <item name="colorSurface">#1C1713</item>
-        <item name="colorOnSurface">#F2ECE4</item>
+        <item name="colorSurface">#171B27</item>
+        <item name="colorOnSurface">#F4F6FB</item>
         <!-- Sin el velo rojizo de Material 3 sobre las hojas: el color es el de las tarjetas -->
         <item name="elevationOverlayEnabled">false</item>
-        <item name="android:windowBackground">#FF0E0B09</item>
-        <item name="android:statusBarColor">#FF0E0B09</item>
-        <item name="android:navigationBarColor">#FF0E0B09</item>
+        <item name="android:windowBackground">#FF090B12</item>
+        <item name="android:statusBarColor">#FF090B12</item>
+        <item name="android:navigationBarColor">#FF090B12</item>
         <item name="android:fontFamily">@font/barlow_regular</item>
     </style>
     <style name="Theme.Redoble.Sheet" parent="Theme.AppCompat.Dialog">

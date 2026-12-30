@@ -9,10 +9,10 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.Toast
 
-// Primer uso en 5 pasos (auditoría ON-1…6):
-// 1) estilo → 2) ciudad → 3) agregar widget → 4) música (opcional) → 5) todo listo.
+// Primer uso en 6 pasos (auditoría ON-1…6):
+// 1) aspecto de la app → 2) tema → 3) ciudad → 4) agregar widget → 5) música (opcional) → 6) todo listo.
 
-private const val LAST = 4
+private const val LAST = 5
 
 internal fun MainActivity.onboardingView(): View {
     val col = LinearLayout(this).apply {
@@ -36,10 +36,11 @@ internal fun MainActivity.onboardingView(): View {
         col.postDelayed({ me.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }, 300)
     })
     val (title, body) = when (step) {
-        0 -> "Elige cómo se ve tu pantalla" to I18n.tr(this, "Un escenario pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.").replace("{}", Themes.ALL.size.toString())
-        1 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."
-        2 -> "Agrega tu widget" to I18n.tr(this, "El Completo junta hora, clima, música y apps. Hay {} más para elegir después.").replace("{}", (WidgetCatalog.ALL.size - 1).toString())
-        3 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
+        0 -> "¿Cómo te gusta más?" to "Elige los colores de Prisma. Puedes cambiarlos cuando quieras en Ajustes › Apariencia."
+        1 -> "Elige cómo se ve tu pantalla" to I18n.tr(this, "Un tema pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.").replace("{}", Themes.ALL.size.toString())
+        2 -> "¿Dónde estás?" to "Para el clima, el sol y la frase del día. Puedes saltarlo."
+        3 -> "Agrega tu widget" to I18n.tr(this, "El Completo junta hora, clima, música y apps. Hay {} más para elegir después.").replace("{}", (WidgetCatalog.ALL.size - 1).toString())
+        4 -> "Conecta tu música" to "Para ver la canción y sus botones en tus widgets. Prisma no lee ni guarda tus mensajes."
         else -> "Todo listo" to "Esto es lo que quedó. Lo demás se ajusta en la app cuando quieras."
     }
     col.addView(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.02f).apply {
@@ -50,9 +51,10 @@ internal fun MainActivity.onboardingView(): View {
 
     val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     when (step) {
-        0 -> {
+        0 -> content.addView(lookGrid(148), LinearLayout.LayoutParams(-1, -2))
+        1 -> {
             // Primero los escenarios completos (el resultado «de foto»); al tocar uno se aplica entero
-            content.addView(ui.label("ESCENARIOS"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
+            content.addView(ui.label("TEMAS"), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = ui.dp(8) })
             val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             Gallery.ALL.forEach { l ->
                 val picked = onbLook == l.id
@@ -108,8 +110,8 @@ internal fun MainActivity.onboardingView(): View {
                 content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
             }
         }
-        1 -> content.addView(weatherPlate().apply { (layoutParams as? LinearLayout.LayoutParams)?.setMargins(0, 0, 0, 0) })
-        2 -> {
+        2 -> content.addView(weatherPlate().apply { (layoutParams as? LinearLayout.LayoutParams)?.setMargins(0, 0, 0, 0) })
+        3 -> {
             val has = WidgetUpdates.hasWidgets(this)
             val add = if (has) ui.secondary("Widget agregado ✓") else ui.primary("Agregar el Completo")
             add.setOnClickListener { if (!has) addWidget(RockWidget::class.java) }
@@ -132,7 +134,7 @@ internal fun MainActivity.onboardingView(): View {
                 content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
             }
         }
-        3 -> {
+        4 -> {
             val on = Player.enabled(this)
             val give = if (on) ui.secondary("Música conectada ✓") else ui.primary("Conectar música")
             give.setOnClickListener { if (!on) askNotificationAccess(ui) }
@@ -170,8 +172,8 @@ internal fun MainActivity.onboardingView(): View {
                 if (ok) Ui.HEAD else Ui.MUTED), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
             val look = Gallery.ALL.firstOrNull { it.id == onbLook }
             if (look != null) {
-                done(true, I18n.tr(this, "Escenario: {}").replace("{}", I18n.tr(this, look.name)))
-                if (!ourWallpaper()) done(false, "Fondo animado sin poner (Inicio › Escenarios)")
+                done(true, I18n.tr(this, "Tema: {}").replace("{}", I18n.tr(this, look.name)))
+                if (!ourWallpaper()) done(false, "Fondo animado sin poner (Estilo › Fondo)")
             } else done(true, I18n.tr(this, "Estilo: {}").replace("{}", I18n.tr(this, Themes.saved(this).name)))
             done(Prefs.city(this).isNotBlank(), if (Prefs.city(this).isNotBlank()) I18n.tr(this, "Ciudad: {}").replace("{}", Prefs.city(this).substringBefore(",")) else "Sin ciudad (puedes ponerla en Widgets › Tus datos)")
             done(WidgetUpdates.hasWidgets(this), if (WidgetUpdates.hasWidgets(this)) "Widget en tu pantalla" else "Sin widget todavía")
@@ -202,16 +204,16 @@ internal fun MainActivity.onboardingView(): View {
     // Navegación: los pasos opcionales dicen «Ahora no» (ON-5); «Saltar» lleva a agregar el widget (ON-6)
     val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     nav.addView(ui.textButton(when (step) { 0 -> "Saltar"; else -> "Atrás" }).apply {
-        setOnClickListener { onbStep = if (step == 0) 2 else step - 1; build() }
+        setOnClickListener { onbStep = if (step == 0) 3 else step - 1; build() }
     }, LinearLayout.LayoutParams(0, -2, 1f))
     val nextLabel = when {
         step == LAST -> "Empezar"
-        step == 1 && Prefs.city(this).isBlank() && cityField?.text.isNullOrBlank() -> "Ahora no"
-        step == 3 && !Player.enabled(this) -> "Ahora no"
+        step == 2 && Prefs.city(this).isBlank() && cityField?.text.isNullOrBlank() -> "Ahora no"
+        step == 4 && !Player.enabled(this) -> "Ahora no"
         else -> "Siguiente"
     }
     val nextBtn = ui.primary(nextLabel)
-    if (step == 1) cityField?.addTextChangedListener(object : android.text.TextWatcher {
+    if (step == 2) cityField?.addTextChangedListener(object : android.text.TextWatcher {
         override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
         override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
         override fun afterTextChanged(e: android.text.Editable?) {
@@ -221,13 +223,13 @@ internal fun MainActivity.onboardingView(): View {
     nav.addView(nextBtn.apply {
         setOnClickListener {
             // Paso de la ciudad: lo escrito se guarda aunque no se haya tocado «Guardar» (N-9)
-            if (step == 1) cityField?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != Prefs.city(this@onboardingView) }?.let { citySave?.invoke() }
-            if (step == 0 && onbLook != null && !ourWallpaper()) {
+            if (step == 2) cityField?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != Prefs.city(this@onboardingView) }?.let { citySave?.invoke() }
+            if (step == 1 && onbLook != null && !ourWallpaper()) {
                 // El escenario prometió un fondo animado: Android pide confirmarlo una vez.
                 // La hoja sale sobre el paso del escenario; al cerrarla (con o sin fondo) se avanza.
                 ui.sheet("Falta un toque: pon el fondo animado", I18n.tr(this@onboardingView, "Android te pedirá confirmarlo."),
                     actions = listOf("Poner fondo animado" to { launchLiveWallpaper() }), dismissLabel = "Ahora no")
-                    .setOnDismissListener { if (onbStep == 0) { onbStep = 1; build() } }
+                    .setOnDismissListener { if (onbStep == 1) { onbStep = 2; build() } }
             } else if (step == LAST) finishOnboarding() else { onbStep = step + 1; build() }
         }
     }, LinearLayout.LayoutParams(0, ui.dp(52), 1.4f).apply { marginStart = ui.dp(10) })

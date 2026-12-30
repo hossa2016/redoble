@@ -41,7 +41,7 @@ internal fun MainActivity.openEditor() {
         "apps" to intArrayOf(R.id.setlist))
     var sel: String? = null
 
-    val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.INK) }
+    val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = Ui.look.backdrop() }
     // Capa de arriba para los avisos del editor (el aviso normal quedaba debajo de esta pantalla)
     val shell = FrameLayout(this).apply { addView(root, FrameLayout.LayoutParams(-1, -1)) }
     fun say(msg0: String) {

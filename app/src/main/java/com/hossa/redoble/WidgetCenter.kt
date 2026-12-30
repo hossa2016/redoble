@@ -91,7 +91,7 @@ internal fun inert(v: View) {
 
 internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
     val frame = FrameLayout(this).apply {
-        background = ui.rect(if (Ui.light) Color.parseColor("#2A2521") else Color.parseColor("#0A0807"), 14f, Ui.veil(0x14), 1f)
+        background = ui.rect(if (Ui.light) Color.parseColor("#232A3D") else Ui.WELL, 14f, Ui.veil(0x14), 1f)
         clipToOutline = true
         outlineProvider = object : android.view.ViewOutlineProvider() {
             override fun getOutline(view: View, outline: android.graphics.Outline) { outline.setRoundRect(0, 0, view.width, view.height, ui.dp(14).toFloat()) }

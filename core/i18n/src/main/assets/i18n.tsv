@@ -621,11 +621,9 @@ Aún sin música esta semana	No music yet this week	Ainda sem música nesta sema
 Toca para encender el historial de escucha	Tap to turn on listening history	Toque para ligar o histórico de escuta
 Enciende el historial de escucha en Música	Turn on listening history in Music	Ligue o histórico de escuta em Música
 Semana	Week	Semana
-Escenarios listos	Ready-made looks	Visuais prontos
 Un toque cambia tema, fondo y diseño	One tap changes theme, background and layout	Um toque muda tema, fundo e layout
 {} diseños	{} looks	{} visuais
 Aplicar	Apply	Aplicar
-Escenario aplicado	Scene applied	Cenário aplicado
 Si no te convence, vuelve a como estaba.	If you don't like it, go back to how it was.	Se não gostar, volte ao que era.
 Deshacer	Undo	Desfazer
 Me gusta	I like it	Gostei
@@ -904,8 +902,6 @@ Agregar el Completo	Add Full	Adicionar o Completo
 Ver los 15	See all 15	Ver os 15
 Ver los 15 widgets	See the 15 widgets	Ver os 15 widgets
 {} en tu pantalla · toca uno para ajustarlo	{} on your screen · tap one to adjust it	{} na sua tela · toque em um para ajustar
-Cambiar estilo	Change style	Mudar estilo
-Escenarios	Scenes	Cenários
 Deshacer cambios	Undo changes	Desfazer mudanças
 Estilo como estaba	Style restored	Estilo como estava
 Toca la vista previa para verla en grande	Tap the preview to see it big	Toque na prévia para ver em tamanho grande
@@ -1053,7 +1049,6 @@ Un tema de íconos de Xiaomi con el estilo de arriba. Puede no funcionar en toda
 Quitar el show escrito	Remove the typed show	Remover o show escrito
 La cuenta regresiva del widget Cartel.	The countdown of the Poster widget.	A contagem regressiva do widget Cartaz.
 Estilo: {}	Style: {}	Estilo: {}
-Modo de esta app (no cambia el widget).	This app's mode (doesn't change the widget).	Modo deste app (não muda o widget).
 Leer la política de privacidad	Read the privacy policy	Ler a política de privacidade
 Guarda solo en tu teléfono qué escuchas, para el widget Mi semana, la Banda del día y tus afiches.	Keeps what you listen to only on your phone, for My week, Band of the day and your posters.	Guarda só no seu celular o que você ouve, para Minha semana, a Banda do dia e seus cartazes.
 Pausa la música para dormir. También desde el widget Para dormir, el pedal REVERB o el botón «Dormir» del centro de control.	Pauses music to sleep. Also from the Sleep widget, the REVERB pedal or the “Sleep” button in the control center.	Pausa a música para dormir. Também pelo widget Para dormir, o pedal REVERB ou o botão «Dormir» da central de controle.
@@ -1253,15 +1248,12 @@ Vidrio que estalla y cambia de color	Glass that bursts and changes color	Vidro q
 Ámbar y vidrio, íconos de vidrio: para el Titular.	Amber and glass, glass icons: for Headline.	Âmbar e vidro, ícones de vidro: para o Manchete.
 Vidrio líquido sobre ondas azules e índigo.	Liquid glass over blue and indigo waves.	Vidro líquido sobre ondas azuis e índigo.
 Elige cómo se ve tu pantalla	Choose how your screen looks	Escolha como sua tela fica
-Un escenario pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.	A scene sets style, animated wallpaper and layout in one tap. Or pick just one of the {} styles.	Um cenário põe estilo, fundo animado e layout num toque. Ou escolha só um dos {} estilos.
 El Completo junta hora, clima, música y apps. Hay {} más para elegir después.	The Full widget brings time, weather, music and apps together. There are {} more to pick later.	O Completo junta hora, clima, música e apps. Há mais {} para escolher depois.
-ESCENARIOS	LOOKS	CENÁRIOS
 O SOLO EL ESTILO	OR JUST THE STYLE	OU SÓ O ESTILO
 Elegido	Selected	Escolhido
 Para que la hora nunca se congele en HyperOS:	So the time never freezes on HyperOS:	Para a hora nunca congelar no HyperOS:
 1) Ahorro de batería › Sin restricciones.  2) Inicio automático encendido. Son dos toques y se hacen una sola vez.	1) Battery saver › No restrictions.  2) Autostart on. Two taps, done once.	1) Economia de bateria › Sem restrições.  2) Início automático ligado. São dois toques, feitos uma vez.
 Ver los {} widgets	See the {} widgets	Ver os {} widgets
-{} estilos, cada uno con sus colores y letras. Debajo de la vista previa ves el resultado.	{} styles, each with its own colors and fonts. Below the preview you see the result.	{} estilos, cada um com suas cores e letras. Abaixo da prévia você vê o resultado.
 Tus apps	Your apps	Seus apps
 Escena con música	Music scene	Cena com música
 Fondo del protector	Screensaver background	Fundo do protetor
@@ -1269,8 +1261,6 @@ Tarjeta del widget	Widget card	Cartão do widget
 La hora con esta letra necesita la actualización en vivo (una notificación fija).	The time in this font needs live updates (a persistent notification).	A hora com esta letra precisa da atualização ao vivo (uma notificação fixa).
 Recordar lo que escucho	Remember what I listen to	Lembrar o que eu ouço
 Solo en tu teléfono. Para Mi semana, tu banda del día, conciertos y el afiche del domingo.	Only on your phone. For My week, your band of the day, concerts and the Sunday poster.	Só no seu celular. Para Minha semana, sua banda do dia, shows e o pôster de domingo.
-Escenario: {}	Scene: {}	Cenário: {}
-Fondo animado sin poner (Inicio › Escenarios)	Animated wallpaper not set (Home › Scenes)	Fundo animado não aplicado (Início › Cenários)
 Falta un toque: pon el fondo animado	One more tap: set the animated wallpaper	Falta um toque: aplique o fundo animado
 Android te pedirá confirmarlo.	Android will ask you to confirm.	O Android vai pedir para confirmar.
 Sin límite al cargar	No limit while charging	Sem limite ao carregar
@@ -1561,3 +1551,20 @@ Código PRISMA:…	PRISMA code:…	Código PRISMA:…
 El fondo animado ya está puesto. Puedes cambiarlo ahí mismo o volver a elegir las pantallas.	The animated wallpaper is already set. You can change it right there or choose the screens again.	O fundo animado já está aplicado. Você pode trocá-lo ali mesmo ou escolher as telas de novo.
 Donde ya está	Where it already is	Onde já está
 Elegir inicio, bloqueo o ambas	Choose home, lock or both	Escolher início, bloqueio ou ambas
+Temas	Themes	Temas
+Colorido	Colorful	Colorido
+Aspecto {}	{} look	Aparência {}
+Cambia los colores de esta app. Tus widgets siguen igual.	Changes this app's colors. Your widgets stay the same.	Muda as cores deste app. Seus widgets continuam iguais.
+Claro de día, oscuro de noche	Light by day, dark at night	Claro de dia, escuro à noite
+Sigue el modo de tu teléfono. Si eliges un aspecto arriba, deja de cambiar solo.	Follows your phone's mode. If you pick a look above, it stops changing by itself.	Segue o modo do seu celular. Se escolher uma aparência acima, para de mudar sozinho.
+¿Cómo te gusta más?	Which one do you like best?	Qual você prefere?
+Elige los colores de Prisma. Puedes cambiarlos cuando quieras en Ajustes › Apariencia.	Choose Prisma's colors. You can change them anytime in Settings › Appearance.	Escolha as cores do Prisma. Você pode mudar quando quiser em Ajustes › Aparência.
+Un tema pone estilo, fondo animado y diseño en un toque. O elige solo uno de los {} estilos.	A theme sets style, animated wallpaper and layout in one tap. Or pick just one of the {} styles.	Um tema aplica estilo, fundo animado e layout num toque. Ou escolha só um dos {} estilos.
+Tema: {}	Theme: {}	Tema: {}
+Fondo animado sin poner (Estilo › Fondo)	Animated wallpaper not set (Style › Background)	Fundo animado não aplicado (Estilo › Fundo)
+Usar este tema	Use this theme	Usar este tema
+Tema aplicado	Theme applied	Tema aplicado
+Solo colores y letra	Colors and font only	Só cores e letra
+{} estilos para tus widgets. Tu fondo de pantalla no cambia.	{} styles for your widgets. Your wallpaper doesn't change.	{} estilos para seus widgets. Seu fundo de tela não muda.
+Tu canción	Your song	Sua música
+Tu artista	Your artist	Seu artista
