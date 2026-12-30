@@ -102,14 +102,15 @@ internal fun MainActivity.widgetPreview(k: WidgetCatalog.Kind, hDp: Int): View {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8))
     }
-    // Mientras se dibuja el de verdad: el diseño de la lista del sistema, a escala fija (no crece con la letra grande)
-    try {
-        // Uno para todas: crear uno por widget volvía a leer las letras 22 veces y trababa la pestaña
-        val fixed = fixedFontContext()
-        val v = LayoutInflater.from(fixed).inflate(k.preview, frame, false)
-        val square = k.size == "1×1" || k.size == "2×2"
-        frame.addView(v, FrameLayout.LayoutParams(if (square) ui.dp(hDp - 16) else -1, -1, Gravity.CENTER))
-    } catch (e: Exception) { ErrorLog.quiet(e, "WidgetCenter:99") }
+    // Mientras se dibuja el de verdad: el diseño de la lista del sistema, a escala fija (no crece con la letra grande).
+    // Cada uno en su propio turno: 22 seguidos trababan la pestaña al abrirla
+    frame.post {
+        if (frame.childCount == 0 && alive()) try {
+            val v = LayoutInflater.from(fixedFontContext()).inflate(k.preview, frame, false)
+            val square = k.size == "1×1" || k.size == "2×2"
+            frame.addView(v, FrameLayout.LayoutParams(if (square) ui.dp(hDp - 16) else -1, -1, Gravity.CENTER))
+        } catch (e: Exception) { ErrorLog.quiet(e, "WidgetCenter:99") }
+    }
     frame.layoutParams = LinearLayout.LayoutParams(-1, ui.dp(hDp))
     // El widget real, con tu estilo, tu acento y tus datos (WG: vistas previas que muestran tu personalización)
     val (wDp, hWDp) = previewSize(k, this)
