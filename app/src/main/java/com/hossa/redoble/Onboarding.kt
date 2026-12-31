@@ -22,9 +22,11 @@ internal fun MainActivity.onboardingView(): View {
     val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, ui.dp(24), 0, ui.dp(24)) }
     fun wide(v: View, top: Int = 0) = col.addView(v, LinearLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(20), ui.dp(top), ui.dp(20), 0) })
 
+    // Con algo puesto termina en la pantalla de inicio, que es donde se ve; si no, en la app
+    val home = WidgetUpdates.hasWidgets(this) || ourWallpaper()
     // Al final, primero se ve el resultado
     if (step == LAST) wide(android.widget.FrameLayout(this).apply {
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; addView(smallStage(look, resources.displayMetrics.widthPixels - ui.dp(40), ui.dp(220))) })
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; addView(smallStage(look, ui.dp(230), ui.dp(250)), android.widget.FrameLayout.LayoutParams(ui.dp(230), ui.dp(250), Gravity.CENTER)) })
 
     val stepText = I18n.tr(this, "Paso {} de {}").replaceFirst("{}", (step + 1).toString()).replaceFirst("{}", (LAST + 1).toString())
     wide(ui.text(stepText, ui.cond, 15f, Ui.MUTED).apply {
@@ -36,7 +38,7 @@ internal fun MainActivity.onboardingView(): View {
     val (title, body) = when (step) {
         0 -> "Elige cómo quieres tu inicio" to "Desliza y mira. Se puede cambiar cuando quieras."
         1 -> "Ponlo en tu pantalla" to "Dos toques y queda como lo viste."
-        else -> "¡Listo! Ya es tuyo" to "Si quieres, súmale algo. Nada es obligatorio."
+        else -> if (!home) "Casi listo" to "Falta ponerlo en tu pantalla: vuelve atrás, o hazlo después desde Inicio." else "¡Listo! Ya es tuyo" to "Si quieres, súmale algo. Nada es obligatorio."
     }
     wide(ui.text(title, ui.anton, 30f, Ui.HEAD, 0.01f).apply { isAccessibilityHeading = true }, 4)
     wide(ui.bodyText(body, Ui.MUTED, 16f), 6)
@@ -81,7 +83,7 @@ internal fun MainActivity.onboardingView(): View {
         1 -> {
             val wall = ourWallpaper() && Prefs.wallStyle(this) == "anim"; val has = WidgetUpdates.hasWidgets(this)
             row("El fondo", I18n.tr(this, look.name) + ", " + I18n.tr(this, "animado"), "Poner", wall, true, 24, android.widget.ImageView(this).apply { rounded(12); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; VideoScenes.thumb(look.scene)?.let { setImageResource(it) } }) { b -> putFirstWall(scene, b) }
-            row("El widget", "Hora, clima, música y tus apps", "Poner", has, true, 12, View(this).apply { background = androidx.core.content.ContextCompat.getDrawable(a, R.drawable.bg_liquid_card) }) { addWidget(RockWidget::class.java) }
+            row("El widget", "Hora, clima, música y tus apps", "Poner", has, true, 12, View(this).apply { background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF8A94AB.toInt(), 0xFF2A3146.toInt(), 0xFF5A6480.toInt())).apply { cornerRadius = ui.dp(12).toFloat(); setStroke(ui.dp(1), 0x99FFFFFF.toInt()) } }) { addWidget(RockWidget::class.java) }
             if (!has) wide(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; background = ui.rect(Ui.WELL, 16f, Ui.veil(0x12), 1f); setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(14))
                 addView(ui.text("¿Tu teléfono pregunta algo?", ui.condSemi, 17f, Ui.HEAD))
@@ -99,8 +101,6 @@ internal fun MainActivity.onboardingView(): View {
             if (AddFlow.isXiaomi() && WidgetUpdates.hasWidgets(this)) row("Que la hora no se congele", "Dos permisos de HyperOS, una sola vez", "Revisar", false, false, 10) {
                 ui.sheet("Que la hora no se congele", "1) Ahorro de batería › Sin restricciones.  2) Inicio automático encendido. Son dos toques y se hacen una sola vez.",
                     actions = listOf("Batería" to { toast("Busca «Ahorro de batería» y elige «Sin restricciones»"); openAppInfo() }, "Inicio automático" to { openAutostart() }), dismissLabel = "Listo") }
-            // Con algo puesto, termina en la pantalla de inicio, que es donde se ve; si no, en la app
-            val home = WidgetUpdates.hasWidgets(this) || ourWallpaper()
             wide(ui.primary(if (home) "Ver mi pantalla" else "Empezar").apply { setOnClickListener {
                 finishOnboarding()
                 if (home) try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { ErrorLog.quiet(e, "Onboarding.home") }
