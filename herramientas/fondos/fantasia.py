@@ -93,17 +93,17 @@ class F(S):
             return ((u * c - v * d) - u) * rx * m, ((u * d + v * c) - v) * ry * m
         s.warps.append(w); return s
 
-    def bolts(s, m, spots, seed=91):
+    def bolts(s, m, spots, seed=91, c=CYAN):
         """Rayos: cada uno se enciende y se apaga a su tiempo, sin destellos bruscos en toda la pantalla."""
         rs = np.random.RandomState(seed); g = [(np.exp(-(((U - x) / rx) ** 2 + ((V - y) / ry) ** 2)), rs.rand(), rs.randint(3, 6)) for x, y, rx, ry in spots]
         tot = sum(q[0] for q in g) + 1e-3; q1 = N(20, seed, 26, 26) * TAU * 2
         def lit(t):
             e = 0
-            for h, f0, c in g:
-                q = (t * c + f0) % 1; b = np.exp(-q * 4.2) + .55 * np.exp(-((q - .34) / .05) ** 2); e = e + h * (.50 + 1.05 * b)
+            for h, f0, n in g:
+                q = (t * n + f0) % 1; b = np.exp(-q * 4.2) + .55 * np.exp(-((q - .34) / .05) ** 2); e = e + h * (.50 + 1.05 * b)
             return e / tot
         s.lights.append(lambda t: 1 + m * (lit(t) - 1 + .10 * np.sin(q1 + TAU * 9 * t))); near = G(m, 26 * K)
-        s.adds.append(lambda t: (col(near * .20 * np.clip(lit(t) - .6, 0, 1), CYAN), None)); return s
+        s.adds.append(lambda t: (col(near * .20 * np.clip(lit(t) - .6, 0, 1), c), None)); return s
 
 
 def E(x, y, rx, ry, soft=.35): return 1 - ramp(np.sqrt(((U - x) / rx) ** 2 + ((V - y) / ry) ** 2), 1 - soft, 1.)

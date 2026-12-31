@@ -22,7 +22,7 @@ object VideoStore {
     )
 
     /** Fondos realistas (3-5 MB cada uno): commit fijo donde están guardados, huella y tamaño. */
-    private const val PIN_REAL = "bad82a603ad67b25b763a60e263343852d01e383"
+    private const val PIN_REAL = "24e035e2e53c858953900c9d18c74e82cb64006c"
     private val REAL: Map<String, Meta> by lazy { listOf(
         Triple("fogata", "02ca5038b23a02e901267c9d8de4d3ff3e887fc698ce3ca8a8ffb904f72e9f99", 3.2),
         Triple("lago", "62940e18bd8c282e1d9e378cd092779848d09b4aeb03def14efd3316765bb7c0", 3.2),
@@ -79,6 +79,14 @@ object VideoStore {
         Triple("dragonhielo", "8fb75f1a19c903a600a15bf288325bf033164da0ccdb82ad97a40a2010f6631c", 3.2),
         Triple("dragonrayo", "d91e79683fe2713f6738fba7c2ab63c52550d1823c024b35d697507b42ecd8a3", 3.2),
         Triple("dragonlava", "b1d3481090f4bff97a57528fd0b5b241a839e29324f351d9c065febd9c399b5e", 3.2),
+        Triple("sombra", "c5575e08fb7dcddcaee763ae25c3026665ad5789ceceea0431bfabffe0bf79b6", 3.2),
+        Triple("guardian", "603a47fdbb0cfaeecb1797cb236f3b1b927a08afdc6a7875b2ede67924070c6c", 3.2),
+        Triple("guerrera", "a493c8409a34d0efe6a3561cda0e17b29c2589903218266972a322106c89b4d8", 3.2),
+        Triple("astronauta", "1245ac80bd96965297aa6a2683c4222c501dcf6234cde231fd3c619766318b99", 3.2),
+        Triple("hangar", "73703ad1673519d075c3c76667b0e71e3a87dbe27432b68aa7ef67ae14ce6abb", 3.1),
+        Triple("obelisco", "a574640a9e627c0ce159028eb720410104817ad59212d225531752450da0b651", 3.3),
+        Triple("neonciudad", "9b6df6fe6fac2bfefbc50c856a816728ac49eb7e9988ef1d34067b8c075b3f76", 3.0),
+        Triple("marte", "7620f9e0b816f756ecf47d8e16ced0cf39762576010dd769d9d9f5da6043d09e", 3.2),
     ).associate { (n, sha, mb) -> "vid_real_$n" to Meta(sha, mb, PIN_REAL) } }
     /** Huella SHA-256 de cada video descargable: lo bajado se comprueba antes de usarlo. */
     val SHA256: Map<String, String> get() = REAL.mapValues { it.value.sha }
