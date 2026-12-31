@@ -296,7 +296,7 @@ internal fun MainActivity.widgetCard(k: WidgetCatalog.Kind): View {
     card.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
     if (!on || k.id == "apps") card.addView(ui.primary(if (on) "Otra copia" else "Agregar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Agregar") + " " + I18n.tr(this@widgetCard, k.name)
-        setOnClickListener { MyWidgets.clearExpected(this@widgetCard); Picks.clearExpected(this@widgetCard, "folders"); addWidget(k.cls) }
+        setOnClickListener { MyWidgets.clearExpected(this@widgetCard); Picks.clearExpected(this@widgetCard, "folders"); PlacedWidgets.clearExpected(this@widgetCard); addWidget(k.cls) }
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
     else card.addView(ui.secondary("Ajustar").apply {
         contentDescription = I18n.tr(this@widgetCard, "Ajustar") + " " + I18n.tr(this@widgetCard, k.name)
@@ -349,7 +349,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
         addView(ui.text(k.desc, ui.cond, 17f, Ui.HEAD), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         if (k.more.isNotBlank()) addView(ui.bodyText(k.more, Ui.MUTED, 14f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         addView((if (on) ui.secondary("Agregar otra copia") else ui.primary("Agregar a mi pantalla")).apply {
-            setOnClickListener { MyWidgets.clearExpected(this@fichaView); Picks.clearExpected(this@fichaView, "folders"); addWidget(k.cls) }
+            setOnClickListener { MyWidgets.clearExpected(this@fichaView); Picks.clearExpected(this@fichaView, "folders"); PlacedWidgets.clearExpected(this@fichaView); addWidget(k.cls) }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
         if (on && k.id != "apps") addView(ui.note(if (k.id == "folders") "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tus apps no se tocan."
             else if (k.id in TAP_OPENS_FICHA) "Para quitarlo: mantenlo presionado en tu inicio › Quitar. Tocarlo abre esta ficha."

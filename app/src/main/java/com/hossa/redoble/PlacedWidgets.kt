@@ -103,7 +103,7 @@ object PlacedWidgets {
     /** Se va a poner el [n]: la próxima copia nueva de su tipo será esa (hasta 10 minutos). */
     fun expect(ctx: Context, n: Int, before: IntArray) = sp(ctx).edit().putString("expect",
         JSONObject().put("n", n).put("at", Now.ms()).put("before", JSONArray(before.toList())).toString()).commit()
-    fun expecting(ctx: Context) = sp(ctx).contains("expect")
+    fun expecting(ctx: Context) = try { Now.ms() - JSONObject(sp(ctx).getString("expect", null) ?: "{}").optLong("at") in 0..600_000L } catch (e: Exception) { false }
     fun clearExpected(ctx: Context) { sp(ctx).edit().remove("expect").commit() }
 
     /** Llegó un widget nuevo al inicio: si es el que se esperaba, se arma como estaba y sale de la lista. */

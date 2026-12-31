@@ -94,7 +94,8 @@ class FoldersTest {
 
     /** Cada widget y cada lugar muestran la carpeta que se eligió, no la que sigue en la lista. */
     @Test fun everySpotHasItsOwnFolder() {
-        val l = Folders.all(ctx); fun id(n: String) = l.first { it.name == n }.id; fun names(copy: Int, n: Int) = FoldersWidget.chosen(ctx, copy, Folders.all(ctx), n).map { it?.name }
+        val l = Folders.all(ctx); fun id(n: String) = l.first { it.name == n }.id
+        fun names(copy: Int, n: Int) = FoldersWidget.chosen(ctx, copy, Folders.all(ctx), n).map { it?.name }
         assertEquals("Uno nuevo espera", listOf(null, null), names(70, 2)); Picks.set(ctx, "folders", 71, l[1].id); assertEquals("Los de antes quedan igual", listOf(l[1].name, l[2].name), names(71, 2)); assertEquals("Al estirarlo, los nuevos por elegir", listOf(l[1].name, l[2].name, null, null), names(71, 4))
         Picks.expect(ctx, "folders", id("Juegos")); assertEquals(listOf("Juegos"), names(72, 1)); assertEquals("Lo pedido se usa una vez", listOf(null), names(73, 1))
         Folders.put(ctx, 72, 1, id("Dinero")); assertEquals(listOf("Juegos", "Dinero"), names(72, 2)); Folders.delete(ctx, id("Juegos")); assertEquals("Una borrada deja su lugar vacío", listOf(null, "Dinero"), names(72, 2)); Folders.restored(ctx, intArrayOf(72), intArrayOf(80)); assertEquals(listOf(null, "Dinero"), names(80, 2)); assertTrue(Folders.slots(ctx, 72).isEmpty())
