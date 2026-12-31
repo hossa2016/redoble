@@ -232,7 +232,9 @@ class AppPicker(
             minimumHeight = ui.dp(56)
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(56))
             contentDescription = a.label + if (selected) ", " + I18n.tr(activity, "Elegido") else ""
-            addView(ui.appHolder(a.pkg, 38, 19, selected))
+            // Para una carpeta se ven a color, como quedarán en ella
+            if (adding) addView(android.widget.ImageView(ctx).apply { val app = ctx.applicationContext; val px = ui.dp(38); IconLoad.into(this, "${a.pkg}|$px|true") { Graphics.colorIcon(app, a.pkg, px) } }, LinearLayout.LayoutParams(ui.dp(38), ui.dp(38)))
+            else addView(ui.appHolder(a.pkg, 38, 19, selected))
             addView(ui.ellipsize(ui.text(a.label, ui.cond, 19f, Ui.HEAD)),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.dp(14) })
             usedIn[a.pkg]?.let { other ->

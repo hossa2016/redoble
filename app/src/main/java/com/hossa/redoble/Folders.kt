@@ -230,7 +230,7 @@ class FolderWindow : Activity() {
         super.onCreate(savedInstanceState)
         id = intent?.getIntExtra("folder", 0) ?: 0; edit = savedInstanceState?.getBoolean("edit") == true
         val f = Folders.all(this).firstOrNull { it.id == id }; if (f == null) { toApp(); return }
-        ui = Ui(this, Prefs.accent(this))
+        Ui.setLook(AppLook.current(this)); ui = Ui(this, Prefs.accent(this))
         if (Build.VERSION.SDK_INT >= 31 && windowManager.isCrossWindowBlurEnabled) { blur = true; window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); window.attributes = window.attributes.apply { blurBehindRadius = 60 } }
         window.setLayout(-1, -1); val empty = Folders.live(this, f).isEmpty(); if (empty) edit = true
         val card = show() ?: return
@@ -240,7 +240,6 @@ class FolderWindow : Activity() {
     }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putBoolean("edit", edit) }
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) finish() }
-    @Deprecated("Deprecated in Java") override fun onBackPressed() { if (edit) { edit = false; show() } else finish() }
 
     private fun toApp() { startActivity(Intent(this, MainActivity::class.java).putExtra("ficha", "folders").putExtra("folder", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)); finish() }
     private fun add() = Folders.openAdd(this, ui, id) { changed() }
@@ -335,9 +334,9 @@ internal fun MainActivity.foldersPlate(): View {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(ui.dp(12), 0, ui.dp(4), 0); minimumHeight = ui.dp(56)
                 addView(icon(p, 36), LinearLayout.LayoutParams(ui.dp(36), ui.dp(36)))
                 addView(ui.ellipsize(ui.text(name, ui.cond, 18f, Ui.HEAD)), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(12) })
-                if (n > 0) addView(ui.text("↑", ui.condSemi, 20f, Ui.DIM).apply { gravity = Gravity.CENTER; isClickable = true; contentDescription = I18n.tr(a, "Poner {} de primera").replace("{}", name)
+                if (n > 0) addView(ui.text("↑", ui.condSemi, 22f, Ui.MUTED).apply { gravity = Gravity.CENTER; isClickable = true; contentDescription = I18n.tr(a, "Poner {} de primera").replace("{}", name)
                     setOnClickListener { tick(); Folders.first(a, f.id, p); done() } }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
-                addView(ui.text("×", ui.condSemi, 22f, Ui.DIM).apply { gravity = Gravity.CENTER; isClickable = true; contentDescription = I18n.tr(a, "Quitar {}").replace("{}", name)
+                addView(ui.text("×", ui.condSemi, 26f, Ui.MUTED).apply { gravity = Gravity.CENTER; isClickable = true; contentDescription = I18n.tr(a, "Quitar {}").replace("{}", name)
                     setOnClickListener { tick(); Folders.remove(a, f.id, p); done() } }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
             }, LinearLayout.LayoutParams(-1, -2))
         }
