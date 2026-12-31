@@ -20,11 +20,10 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 
 /** Hoja inferior para elegir la app de una pista. */
 class AppPicker(
-    private val activity: AppCompatActivity,
+    private val activity: android.app.Activity,
     private val ui: Ui,
     private val slot: Int,
     private val group: Int = 0,
@@ -32,6 +31,10 @@ class AppPicker(
     multi: List<String>? = null,
     private val max: Int = 0,
     private val onMulti: ((List<String>) -> Unit)? = null,
+    /** Añadir a una carpeta: las que ya están no salen, y las sugeridas van arriba. */
+    private val without: Set<String> = emptySet(),
+    private val first: Set<String> = emptySet(),
+    private val adding: Boolean = false,
     private val onDone: () -> Unit
 ) {
     private sealed class Item {
@@ -54,10 +57,12 @@ class AppPicker(
 
     private fun build(query: String): List<Item> {
         val q = Apps.normalize(query.trim())
-        val list = if (q.isEmpty()) all else all.filter { Apps.normalize(it.label).contains(q) }
+        val list = all.filter { it.pkg !in without && (q.isEmpty() || Apps.normalize(it.label).contains(q)) }
         val out = ArrayList<Item>()
         var last = ""
+        if (q.isEmpty()) list.filter { it.pkg in first }.takeIf { it.isNotEmpty() }?.let { l -> out.add(Item.Header(I18n.tr(activity, "Sugeridas"))); l.forEach { out.add(Item.App(it)) }; out.add(Item.Header(I18n.tr(activity, "Todas las demás"))) }
         for (a in list) {
+            if (q.isEmpty() && a.pkg in first) continue
             val l = Apps.initial(a.label)
             if (l != last) { out.add(Item.Header(l)); last = l }
             out.add(Item.App(a))
@@ -96,12 +101,12 @@ class AppPicker(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(ui.dp(20), 0, ui.dp(8), 0)
-            addView(ui.text(if (chosen != null) "Elige tus apps" else title, ui.anton, 26f, Ui.HEAD, 0.03f),
+            addView(ui.text(if (adding) "Añadir apps" else if (chosen != null) "Elige tus apps" else title, ui.anton, 26f, Ui.HEAD, 0.03f),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.textButton("Cerrar").apply { setOnClickListener { dialog.dismiss() } })
         }
         sheet.addView(head)
-        sheet.addView(ui.bodyText(if (chosen != null) I18n.tr(ctx, "Toca hasta {}. El orden en que las toques es su lugar.").replace("{}", max.toString()) else "Elige la app que se abrirá desde este acceso.").apply {
+        sheet.addView(ui.bodyText(if (adding) I18n.tr(ctx, "Toca las que quieras sumar y luego Listo.") else if (chosen != null) I18n.tr(ctx, "Toca hasta {}. El orden en que las toques es su lugar.").replace("{}", max.toString()) else "Elige la app que se abrirá desde este acceso.").apply {
             setPadding(ui.dp(20), ui.dp(6), ui.dp(20), ui.dp(14))
         })
 

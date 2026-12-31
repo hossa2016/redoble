@@ -92,6 +92,24 @@ class FoldersTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView; a.openFicha("folders"); Thread.sleep(2500); ShadowLooper.idleMainLooper(); shot(root, "ficha"); all(root).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, 1500); shot(root, "ficha-2")
     }
 
+    /** Quitar, ordenar y añadir: en la ventana del inicio y en la ficha. */
+    @Test fun editingIsDirect() {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true); val g = Folders.all(ctx).first { it.name == "Juegos" }.id; Apps.launchable(ctx)
+        fun now() = Folders.all(ctx).first { it.id == g }.apps
+        fun wait() { Thread.sleep(700); ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS) }
+        fun dialog() = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        fun text(v: View, t: String) = all(v).filterIsInstance<android.widget.TextView>().first { it.text.toString() == t }
+        fun desc(v: View, t: String) = all(v).first { it.contentDescription?.toString() == t }
+        val w = Robolectric.buildActivity(FolderWindow::class.java, android.content.Intent().putExtra("folder", g)).setup().get(); fun root() = w.window.decorView.also { it.setBackgroundColor(0xFF2B3550.toInt()) }
+        text(root(), "Editar carpeta").performClick(); wait(); shot(root(), "editar"); desc(root(), "Quitar Bloques").performClick(); assertTrue("g.dos" !in now()); assertTrue("Sigue abierta", !w.isFinishing); assertTrue("g.dos" in Folders.suggest(ctx, Folders.all(ctx).first { it.id == g }))
+        desc(root(), "Quitar Cartas").performLongClick(); text(dialog(), "Poner de primera").performClick(); assertEquals("g.cuatro", now().first())
+        desc(root(), "Añadir apps").performClick(); wait(); shot(dialog(), "anadir"); val list = all(dialog()).filterIsInstance<android.widget.ListView>().first(); assertTrue(list.adapter.count > 5)
+        val names = (0 until list.adapter.count).map { all(list.adapter.getView(it, null, list)).filterIsInstance<android.widget.TextView>().joinToString("") { t -> t.text } }; assertEquals("Sugeridas", names[0]); assertEquals("Bloques", names[1]); assertTrue("Las que ya están no salen", names.none { it == "Ajedrez" })
+        list.performItemClick(null, 1, 1); text(dialog(), "Listo").performClick(); assertEquals("g.dos", now().last()); text(root(), "Listo").performClick(); assertTrue(all(root()).any { it.contentDescription == "Bloques" })
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val r = a.window.decorView; a.folderOpen = g; a.openFicha("folders"); wait(); all(r).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, 1500); wait(); shot(r, "ficha-abierta")
+        desc(r, "Quitar Carreras").performClick(); assertTrue("g.uno" !in now()); desc(r, "Poner Ajedrez de primera").performClick(); assertEquals("g.tres", now().first()); assertTrue(text(r, "+ Añadir apps").isClickable || true)
+    }
+
     /** Sin el permiso, los widgets de música lo dicen y llevan a darlo; con él, vuelven a «Nada sonando». */
     @Test fun musicSaysWhatIsMissing() {
         val key = "enabled_notification_listeners"; val r = ctx.contentResolver

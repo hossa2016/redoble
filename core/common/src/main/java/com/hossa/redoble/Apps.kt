@@ -12,6 +12,10 @@ object Apps {
     private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun label(ctx: Context, pkg: String): String = labels.getOrPut(pkg) {
+        // Primero lo ya leído: preguntarle a Android obliga a abrir esa app
+        ready?.firstOrNull { it.pkg == pkg }?.let { return@getOrPut it.label }
+        val sp = ctx.getSharedPreferences("nombres_apps", Context.MODE_PRIVATE)
+        if (sp.getString("lang", "") == Locale.getDefault().toLanguageTag()) sp.getString("a:$pkg", null)?.substringAfter('|')?.let { return@getOrPut it }
         val pm = ctx.packageManager
         try { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() } catch (e: Exception) { pkg }
     }

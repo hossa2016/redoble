@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     internal var screen = "main"
     /** La nota o lista abierta en su ficha. */
     internal var noteOpen = 0
+    internal var folderOpen = 0
     internal var addingCls: Class<*>? = null
     internal var addStartedAt = 0L
     internal var addBefore = 0
@@ -396,6 +397,7 @@ class MainActivity : AppCompatActivity() {
             // Una copia hecha desde «Mis widgets»: se abre su diseño
             MyWidgets.linkOf(this, lookCopy)?.let { d -> screen = "d:$d"; lookCopy = d } }
         // Desde «Notas y tareas»: esa lista abierta y, con el «+», lista para escribir
+        intent?.getIntExtra("folder", 0)?.takeIf { it > 0 }?.let { n -> intent.removeExtra("folder"); folderOpen = n }
         intent?.getIntExtra("note", 0)?.takeIf { it > 0 }?.let { n -> intent.removeExtra("note"); noteOpen = n
             if (intent.getBooleanExtra("addTask", false)) { intent.removeExtra("addTask"); onUiDelayed(400) { addTasks(n) } } }
         // Desde un widget de música sin permiso: la explicación y el botón para darlo

@@ -1977,7 +1977,6 @@ Nueva	New	Nova
 Editar carpeta	Edit folder	Editar pasta
 Tus carpetas	Your folders	Suas pastas
 Crea la primera y elige sus apps.	Create the first one and choose its apps.	Crie a primeira e escolha os apps.
-Las armamos según el tipo de cada app. Toca una para cambiarla: las cuatro primeras son las que más se ven.	We made them based on each app's type. Tap one to change it: its first four apps are the ones you see most.	Montamos conforme o tipo de cada app. Toque em uma para mudar: os quatro primeiros são os que mais aparecem.
 Sin apps	No apps	Sem apps
 1 app	1 app	1 app
 Tus apps no se tocan: solo se borra la carpeta.	Your apps stay: only the folder is deleted.	Seus apps ficam: só a pasta é apagada.
@@ -2029,3 +2028,18 @@ El disco	The record	O disco
 Girar mientras suena la música	Spin while music plays	Girar enquanto a música toca
 Gasta un poco más de batería mientras ves la pantalla de inicio. Con el ahorro de batería se queda quieto.	Uses a little more battery while you see the home screen. It stays still in battery saver.	Gasta um pouco mais de bateria enquanto você vê a tela inicial. Com a economia de bateria fica parado.
 Cargando tus apps…	Loading your apps…	Carregando seus apps…
+Añadir apps	Add apps	Adicionar apps
++ Añadir apps	+ Add apps	+ Adicionar apps
+Añadir	Add	Adicionar
+Sugeridas	Suggested	Sugeridos
+Todas las demás	All the others	Todos os outros
+Toca las que quieras sumar y luego Listo.	Tap the ones you want to add, then Done.	Toque nos que quiser somar e depois em Pronto.
+Caben 24 apps por carpeta. Quita alguna para añadir otra.	A folder holds 24 apps. Remove one to add another.	Cabem 24 apps por pasta. Remova um para adicionar outro.
+Más opciones	More options	Mais opções
+Poner de primera	Put first	Pôr em primeiro
+Poner {} de primera	Put {} first	Pôr {} em primeiro
+Quitar de la carpeta	Remove from the folder	Remover da pasta
+Quitar {}	Remove {}	Remover {}
+Toca una app para quitarla. Mantenla presionada para ponerla de primera.	Tap an app to remove it. Press and hold to put it first.	Toque em um app para remover. Segure para pôr em primeiro.
+La flecha pone esa app de primera: las cuatro primeras son las que más se ven. Quitar una app de aquí no la desinstala.	The arrow puts that app first: the first four are the ones you see most. Removing an app here does not uninstall it.	A seta põe esse app em primeiro: os quatro primeiros são os que mais aparecem. Remover um app daqui não o desinstala.
+Las armamos según el tipo de cada app. Toca una para añadir o quitar apps.	We made them based on each app's type. Tap one to add or remove apps.	Montamos conforme o tipo de cada app. Toque em uma para adicionar ou remover apps.

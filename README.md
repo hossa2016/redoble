@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 20.7.0: editar una carpeta de apps es más fácil: se abre ahí mismo para quitar, ordenar y añadir (con sugeridas del mismo tipo), y también desde la ventana de la carpeta en el inicio.
 - 20.6.1: «Elegir las apps» ya no congela la app: los nombres y los íconos se leen en segundo plano y quedan guardados.
 - 20.6.0: en el widget «Vinilo» el disco gira mientras suena la música (se puede apagar) y el fondo «Batería en escena» tiene luces de concierto que barren el escenario y humo más denso.
 - 20.5.0: widget «Carpetas de apps» (carpetas de cristal que se arman solas por tipo de app; estirado muestra dos o cuatro, y con más de cuatro apps se abren en una ventana) y 12 fondos animados nuevos en tres grupos: Autos, Castillos y Dragones, cada uno con su tema. Los widgets de música avisan cuando falta el permiso (y al tocarlos llevan a darlo), se reconectan solos y ▶ despierta la última app de música.
