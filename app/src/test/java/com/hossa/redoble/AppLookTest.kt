@@ -2,6 +2,7 @@ package com.hossa.redoble
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.View
 import androidx.core.graphics.ColorUtils
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
