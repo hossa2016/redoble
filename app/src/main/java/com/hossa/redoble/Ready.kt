@@ -27,7 +27,7 @@ object Ready {
                 (if (ok == null) " " + I18n.tr(a, "HyperOS no dice si está activo: revísalo una vez.") else ""),
                 "Agregar desde la app", when (ok) { true -> "ok"; false -> "falta"; null -> "opcional" }, "Abrir permisos") { it.openMiuiPermissions() }
         }
-        out += Check("Ver la música que suena", "Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.",
+        out += Check("Ver la música que suena", "Acceso a notificaciones: para la canción y, si quieres, contar avisos. No lee tus mensajes.",
             "Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir",
             // Con un widget de música puesto, sin este acceso el widget no puede mostrar la canción: falta de verdad
             when {

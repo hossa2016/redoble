@@ -159,7 +159,7 @@ class FoldersWidget : CanvasWidget() {
                 // Un lugar vacío pregunta ahí mismo qué carpeta va
                 else -> PendingIntent.getActivity(ctx, code, Intent(ctx, FolderWindow::class.java).putExtra("copy", id).putExtra("slot", s.slot).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK), flags)
             }
-            val desc = s.pkg?.let { Apps.label(ctx, it) } ?: s.folder?.takeIf { s.open }?.let { I18n.tr(ctx, "Abrir carpeta {}").replace("{}", it.name) } ?: I18n.tr(ctx, if (s.folder != null) "Elegir las apps" else "Elegir carpeta")
+            val desc = s.pkg?.let { Badges.name(ctx, it) } ?: s.folder?.takeIf { s.open }?.let { Badges.label(ctx, I18n.tr(ctx, "Abrir carpeta {}").replace("{}", it.name), Badges.sum(ctx, it.apps)) } ?: I18n.tr(ctx, if (s.folder != null) "Elegir las apps" else "Elegir carpeta")
             v.tapAt(ctx, sz, s.rect, go, desc, 34f)
         }
         Kit.push(mgr, id, v)
@@ -206,11 +206,17 @@ class FoldersWidget : CanvasWidget() {
                     plus(gc, RectF(r).apply { offset(0f, -r.height() * 0.12f) }, dp); Kit.wrap(tp, I18n.tr(ctx, "Toca para elegir carpeta"), r.width() * 0.86f, 2).forEachIndexed { i, t -> gc.drawText(t, r.centerX(), r.centerY() + r.height() * 0.16f + i * fs * 1.25f, tp) }
                 } else if (item == null || apps.isEmpty()) plus(gc, r, dp)
                 else local.forEachIndexed { i, q ->
-                    if (i == 3 && apps.size > 4) { few(ctx, gc, q, apps.drop(3).take(4), color, fp); spots += Spot(up(q), folder, null, true, k) }
-                    else apps.getOrNull(i)?.let { p -> icon(ctx, gc, q, p, color, fp); spots += Spot(up(q), folder, p, false, k) }
+                    if (i == 3 && apps.size > 4) { few(ctx, gc, q, apps.drop(3).take(4), color, fp); Badges.at(ctx, gc, q, Badges.sum(ctx, apps.drop(3)), dp); spots += Spot(up(q), folder, null, true, k) }
+                    else apps.getOrNull(i)?.let { p -> icon(ctx, gc, q, p, color, fp); Badges.on(ctx, gc, q, p, dp); spots += Spot(up(q), folder, p, false, k) }
                 }
                 c.drawBitmap(b, left, top, null); b.recycle()
-                if (nh > 0) c.line(pen(ctx, ts, align = Paint.Align.CENTER), folder?.name.orEmpty(), x0 + cw / 2, top + tt + ts * 0.86f, ts, cw - 12 * dp)
+                if (nh > 0) {
+                    // El total de la carpeta va junto a su nombre: en la esquina taparía el globito de la segunda app
+                    val total = Badges.sum(ctx, apps); val rr = if (total == 0) 0f else if (Badges.mode(ctx) == Badges.NUM) ts * 0.6f else ts * 0.3f; val room = if (total == 0) 0f else rr * 2 + 6 * dp + if (total > 9 && rr > ts * 0.4f) ts * 0.7f else 0f
+                    val tp = pen(ctx, ts, align = Paint.Align.CENTER); val name = Kit.ellipsize(tp, folder?.name.orEmpty(), cw - 12 * dp - room); val y = top + tt + ts * 0.86f; val mid = x0 + cw / 2 - room / 2
+                    c.line(tp, name, mid, y, ts, cw - 12 * dp - room)
+                    if (total > 0) Badges.pill(ctx, c, mid + tp.measureText(name) / 2 + room - rr, y - ts * 0.34f, rr, if (Badges.mode(ctx) == Badges.NUM) Badges.text(total) else "")
+                }
             }
             return out
         }
@@ -331,11 +337,14 @@ class FolderWindow : Activity() {
         val color = Folders.color(this); val px = ui.dp(56); val app = applicationContext; val name = if (p == null) I18n.tr(this, "Añadir") else Apps.label(this, p)
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; isClickable = true; isFocusable = true; background = ui.rowBg(); setPadding(ui.dp(2), ui.dp(8), ui.dp(2), ui.dp(8))
-            contentDescription = if (p == null) I18n.tr(context, "Añadir apps") else if (edit) I18n.tr(context, "Quitar {}").replace("{}", name) else name
+            contentDescription = if (p == null) I18n.tr(context, "Añadir apps") else if (edit) I18n.tr(context, "Quitar {}").replace("{}", name) else Badges.name(context, p)
             addView(FrameLayout(context).apply {
                 clipChildren = false
                 if (p == null) addView(ui.text("+", ui.cond, 30f, Color.WHITE).apply { gravity = Gravity.CENTER; includeFontPadding = false; background = ui.rect(0x2EFFFFFF, 28f, 0x66FFFFFF, 1f) }, FrameLayout.LayoutParams(px, px, Gravity.CENTER))
                 else addView(ImageView(context).apply { IconLoad.into(this, "$p|$px|$color") { if (color) Graphics.colorIcon(app, p, px) else Graphics.monoIcon(app, p, Color.WHITE, px) } }, FrameLayout.LayoutParams(px, px, Gravity.CENTER))
+                val n = if (p == null || edit) 0 else Badges.of(context, p); val num = Badges.mode(context) == Badges.NUM
+                if (n > 0) addView(ui.text(if (num) Badges.text(n) else "", ui.condSemi, 15f, Color.WHITE).apply { gravity = Gravity.CENTER; includeFontPadding = false; background = ui.rect(0xFFE0322B.toInt(), 12f, Color.WHITE, 1f); if (num) { minWidth = ui.dp(24); setPadding(ui.dp(6), 0, ui.dp(6), 0) } },
+                    FrameLayout.LayoutParams(if (num) -2 else ui.dp(14), ui.dp(if (num) 24 else 14), Gravity.TOP or Gravity.END))
                 if (p != null && edit) addView(ui.text("×", ui.condSemi, 18f, 0xFF10141C.toInt()).apply { gravity = Gravity.CENTER; includeFontPadding = false; background = ui.oval(Color.WHITE) }, FrameLayout.LayoutParams(ui.dp(24), ui.dp(24), Gravity.TOP or Gravity.END))
             }, LinearLayout.LayoutParams(px + ui.dp(12), px + ui.dp(4)))
             addView(ui.ellipsize(ui.text(name, ui.cond, 15f, Color.WHITE)).apply { gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })

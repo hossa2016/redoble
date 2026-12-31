@@ -37,7 +37,7 @@ class StarAppsWidget : CanvasWidget() {
                 else Kit.openApp(ctx, 6000 + code) { putExtra("ficha", "star").putExtra("lookCopy", id) }
             v.addView(R.id.app_layer, RemoteViews(ctx.packageName, R.layout.custom_app).apply {
                 CustomWidget.boxIn(ctx, this, R.id.app_box, sz, r)
-                setContentDescription(R.id.app_icon, pkg?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
+                setContentDescription(R.id.app_icon, pkg?.let { Badges.name(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
                 setOnClickPendingIntent(R.id.app_icon, go)
             })
         }
@@ -117,6 +117,7 @@ class StarAppsWidget : CanvasWidget() {
             val px = s.toInt().coerceIn(24, 220)
             val icon = if (!color) Graphics.monoIcon(ctx, pkg, Color.WHITE, px) else Graphics.colorIcon(ctx, pkg, px)
             icon?.let { c.drawBitmap(it, null, RectF(r.centerX() - s / 2, cy - s / 2, r.centerX() + s / 2, cy + s / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
+            Badges.on(ctx, c, RectF(r.centerX() - s / 2, cy - s / 2, r.centerX() + s / 2, cy + s / 2), pkg, dp)
             if (named) Paint(Paint.ANTI_ALIAS_FLAG).let { tp ->
                 tp.typeface = Kit.font(ctx, DsR.font.inter_semibold); tp.textSize = ts; tp.color = Color.WHITE; tp.textAlign = Paint.Align.CENTER
                 tp.setShadowLayer(ts * 0.25f, 0f, ts * 0.06f, Color.argb(210, 0, 0, 16))

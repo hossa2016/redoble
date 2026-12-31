@@ -106,6 +106,21 @@ class FoldersTest {
         for ((q, n) in listOf(Kit.Size(165, 180, 495, 540) to "vacio", Kit.Size(345, 390, 976, 1100) to "vacio-4")) { val b = FoldersWidget.draw(ctx, q, listOf(null, l.first { it.name == "Dinero" }.let { it to it.apps }, null, null).drop(if (n == "vacio") 2 else 0), true, true); val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).apply { drawColor(0xFF39424F.toInt()); drawBitmap(b, 0f, 0f, null) }; File(out, "carpeta-$n.png").outputStream().use { o.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
 
+    /** Los avisos: qué cuenta, cómo se ve y que apagado no deja rastro. */
+    @Test fun badgesCountAndShow() {
+        fun n(p: String, g: String? = null, sum: Boolean = false, fixed: Boolean = false, shows: Boolean = true, num: Int = 0) = Badges.Note(p, g, sum, fixed, shows, num)
+        assertEquals(mapOf("a" to 3, "b" to 1, "c" to 5), Badges.count(listOf(n("a", "x"), n("a", "x"), n("a", "x", sum = true), n("a"), n("b", "y", sum = true), n("c", num = 5), n("musica", fixed = true), n("callada", shows = false))))
+        Badges.set(mapOf("com.whatsapp" to 3, "com.dialer" to 8, "com.mail" to 120, "g.uno" to 1, "com.nequi" to 2)); val l = Folders.all(ctx); val m = l.first { it.name == "Mensajes" }
+        assertEquals("Apagado de fábrica", 0, Badges.of(ctx, "com.whatsapp")); Badges.setMode(ctx, Badges.OFF); Badges.set(mapOf("com.whatsapp" to 3, "com.dialer" to 8, "com.mail" to 120, "g.uno" to 1, "com.nequi" to 2)); Prefs.p(ctx).edit().putString("globos", Badges.NUM).commit()
+        assertEquals(3, Badges.of(ctx, "com.whatsapp")); assertEquals(131, Badges.sum(ctx, m.apps)); assertEquals("99+", Badges.text(120)); assertEquals("WhatsApp, 3 avisos", Badges.name(ctx, "com.whatsapp"))
+        shot(placed(345, 390), "avisos-4"); shot(placed(165, 180), "avisos"); shot(placed(345, 90), "avisos-bajo")
+        fun save(b: Bitmap, n: String) { val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).apply { drawColor(0xFF39424F.toInt()); drawBitmap(b, 0f, 0f, null) }; File(out, "carpeta-$n.png").outputStream().use { o.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        val some = listOf("com.whatsapp", "com.mail", "com.dialer", "g.uno", "com.nequi"); save(StarAppsWidget.draw(ctx, Kit.Size(345, 180, 976, 509), some, "star"), "avisos-destacadas"); save(DropsDockWidget.picture(ctx, Kit.Size(345, 90, 976, 254), some), "avisos-gotas")
+        val w = Robolectric.buildActivity(FolderWindow::class.java, android.content.Intent().putExtra("folder", m.id)).setup().get(); Thread.sleep(500); ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS); w.window.decorView.setBackgroundColor(0xFF2B3550.toInt()); shot(w.window.decorView, "avisos-ventana"); assertTrue(all(w.window.decorView).any { it.contentDescription == "WhatsApp, 3 avisos" })
+        Prefs.p(ctx).edit().putString("globos", Badges.DOT).commit(); shot(placed(345, 180), "avisos-punto"); Badges.setMuted(ctx, listOf("com.whatsapp")); assertEquals(0, Badges.of(ctx, "com.whatsapp")); assertEquals(8, Badges.of(ctx, "com.dialer"))
+        Badges.setMode(ctx, Badges.OFF); assertEquals(0, Badges.sum(ctx, m.apps)); Badges.setMuted(ctx, emptyList())
+    }
+
     /** Quitar, ordenar y añadir: en la ventana del inicio y en la ficha. */
     @Test fun editingIsDirect() {
         androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true); val g = Folders.all(ctx).first { it.name == "Juegos" }.id; Apps.launchable(ctx)

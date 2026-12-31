@@ -86,7 +86,7 @@ internal object FullApps {
                 TextArt.render(ctx, name, aS.label, labelSp, aInk.takeIf { it != 0 } ?: th.head, S.lls,
                     caps = labelCaps, shadow = S.shadow, maxWidthPx = labelMax, translate = false)
             }
-            Graphics.appIcon(ctx, pkg, mono = iconColor)?.let { v.setImageViewBitmap(ICONS[i], it) }
+            Graphics.appIcon(ctx, pkg, mono = iconColor)?.let { v.setImageViewBitmap(ICONS[i], Badges.over(ctx, it, pkg)) }
             if (Build.VERSION.SDK_INT >= 31) {
                 val big = th.family == "claro" || th.family == "lujo" || th.family == "cristal"
                 val s0 = if (Prefs.originalIcons(ctx)) (if (big) 36f else 32f) else (if (big) 30f else 28f)

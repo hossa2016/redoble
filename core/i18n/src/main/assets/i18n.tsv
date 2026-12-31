@@ -655,8 +655,6 @@ Desliza para moverlo	Slide to move it	Deslize para mover
 Continuar	Continue	Continuar
 Ahora no	Not now	Agora não
 Antes de dar el permiso	Before you allow it	Antes de permitir
-Android lo llama «Acceso a notificaciones», pero Glassbloom solo lo usa para ver la canción que suena: título, artista, carátula y los botones ⏮ ⏯ ⏭.	Android calls it “Notification access”, but Glassbloom only uses it to see the song that's playing: title, artist, cover and the ⏮ ⏯ ⏭ buttons.	O Android chama de “Acesso a notificações”, mas o Glassbloom só usa para ver a música que toca: título, artista, capa e os botões ⏮ ⏯ ⏭.
-No lee, no guarda y no envía tus notificaciones ni tus mensajes. Puedes quitar el permiso cuando quieras.	It doesn't read, store or send your notifications or messages. You can remove the permission any time.	Não lê, não guarda e não envia suas notificações nem mensagens. Você pode tirar a permissão quando quiser.
 Mini 1×1	Mini 1×1	Mini 1×1
 Día, fecha y batería en un cuadrito	Day, date and battery in a small square	Dia, data e bateria num quadradinho
 Lo que más escuchaste esta semana	What you played most this week	O que você mais ouviu esta semana
@@ -1124,7 +1122,6 @@ Día, fecha y batería en un cuadrito.	Day, date and battery in a small square.	
 Cuánto escuchaste y tu artista de la semana.	How much you listened and your artist of the week.	Quanto você ouviu e seu artista da semana.
 Tus eventos de hoy y mañana.	Your events for today and tomorrow.	Seus eventos de hoje e amanhã.
 La usan Agenda, Pila inteligente, Cartel y el Completo. Solo se lee en el teléfono.	Used by Calendar, Smart stack, Poster and Full. It's only read on your phone.	Usada por Agenda, Pilha inteligente, Cartaz e Completo. Só é lida no celular.
-Acceso a notificaciones: solo para la canción y sus botones. No lee tus mensajes.	Notification access: only for the song and its buttons. It doesn't read your messages.	Acesso às notificações: só para a música e seus botões. Não lê suas mensagens.
 Completo, Reproductor, Píxel, Pedalera, Pila, Para dormir	Full, Player, Pixel, Pedalboard, Stack, Sleep	Completo, Player, Pixel, Pedaleira, Pilha, Para dormir
 Para el clima, el sol y la frase del Titular.	For the weather, the sun and the Headline phrase.	Para o clima, o sol e a frase do Manchete.
 Completo, Hora y clima, Titular, Hora dorada	Full, Time and weather, Headline, Golden hour	Completo, Hora e clima, Manchete, Hora dourada
@@ -2081,3 +2078,13 @@ Ver todo	See everything	Ver tudo
 Ver todo lo de Inicio	See everything in Home	Ver tudo do Início
 Casi listo	Almost done	Quase pronto
 Falta ponerlo en tu pantalla: vuelve atrás, o hazlo después desde Inicio.	It still needs to go on your screen: go back, or do it later from Home.	Falta colocar na sua tela: volte, ou faça depois pelo Início.
+Android lo llama «Acceso a notificaciones», pero Glassbloom solo lo usa para ver la canción que suena, con sus botones ⏮ ⏯ ⏭, y para contar cuántos avisos tiene cada app si enciendes «Avisos en los íconos».	Android calls it “Notification access”, but Glassbloom only uses it to see the song that's playing, with its ⏮ ⏯ ⏭ buttons, and to count how many notifications each app has if you turn on “Badges on icons”.	O Android chama de “Acesso a notificações”, mas o Glassbloom só usa para ver a música que toca, com os botões ⏮ ⏯ ⏭, e para contar quantos avisos cada app tem se você ligar “Avisos nos ícones”.
+No lee lo que dicen tus avisos ni tus mensajes, no los guarda y no los envía. Puedes quitar el permiso cuando quieras.	It doesn't read what your notifications or messages say, and it doesn't store or send them. You can remove the permission any time.	Não lê o que dizem seus avisos nem suas mensagens, não guarda e não envia. Você pode tirar a permissão quando quiser.
+Acceso a notificaciones: para la canción y, si quieres, contar avisos. No lee tus mensajes.	Notification access: for the song and, if you want, counting notifications. It doesn't read your messages.	Acesso às notificações: para a música e, se quiser, contar avisos. Não lê suas mensagens.
+Avisos en los íconos	Badges on icons	Avisos nos ícones
+Punto	Dot	Ponto
+Apps sin aviso	Apps without badges	Apps sem aviso
+Marca las que no quieres ver con el globito rojo.	Pick the ones you don't want to see with a red badge.	Marque os que você não quer ver com o balão vermelho.
+Cuenta los avisos pendientes en la barra de tu teléfono. No lee lo que dicen. Puede variar un poco del número que muestra tu inicio.	It counts the pending notifications in your phone's status bar. It doesn't read what they say. It may differ a little from the number your home screen shows.	Conta os avisos pendentes na barra do celular. Não lê o que dizem. Pode variar um pouco do número que sua tela inicial mostra.
+1 aviso	1 notification	1 aviso
+{} avisos	{} notifications	{} avisos

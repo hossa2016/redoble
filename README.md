@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 20.10.0: avisos en los íconos (número, punto o nada) en Carpetas, Apps destacadas, Accesos en gotas, Apps, el Completo y Mi widget, con el total junto al nombre de cada carpeta.
 - 20.9.0: entrada nueva en 3 pasos (elegir una pantalla completa, ponerla y listo) e Inicio con solo lo principal durante los primeros días.
 - 20.8.0: cada widget de carpetas muestra la que tú elijas: se pregunta al agregarlo, se cambia desde su ventana y, en los grandes, cada lugar tiene la suya.
 - 20.7.0: editar una carpeta de apps es más fácil: se abre ahí mismo para quitar, ordenar y añadir (con sugeridas del mismo tipo), y también desde la ventana de la carpeta en el inicio.

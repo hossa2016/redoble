@@ -35,6 +35,8 @@ class AppPicker(
     private val without: Set<String> = emptySet(),
     private val first: Set<String> = emptySet(),
     private val adding: Boolean = false,
+    /** Título y explicación propios, si no sirven los de siempre. */
+    private val heading: Pair<String, String>? = null,
     private val onDone: () -> Unit
 ) {
     private sealed class Item {
@@ -101,12 +103,12 @@ class AppPicker(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(ui.dp(20), 0, ui.dp(8), 0)
-            addView(ui.text(if (adding) "Añadir apps" else if (chosen != null) "Elige tus apps" else title, ui.anton, 26f, Ui.HEAD, 0.03f),
+            addView(ui.text(if (heading != null) heading.first else if (adding) "Añadir apps" else if (chosen != null) "Elige tus apps" else title, ui.anton, 26f, Ui.HEAD, 0.03f),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.textButton("Cerrar").apply { setOnClickListener { dialog.dismiss() } })
         }
         sheet.addView(head)
-        sheet.addView(ui.bodyText(if (adding) I18n.tr(ctx, "Toca las que quieras sumar y luego Listo.") else if (chosen != null) I18n.tr(ctx, "Toca hasta {}. El orden en que las toques es su lugar.").replace("{}", max.toString()) else "Elige la app que se abrirá desde este acceso.").apply {
+        sheet.addView(ui.bodyText(if (heading != null) heading.second else if (adding) I18n.tr(ctx, "Toca las que quieras sumar y luego Listo.") else if (chosen != null) I18n.tr(ctx, "Toca hasta {}. El orden en que las toques es su lugar.").replace("{}", max.toString()) else "Elige la app que se abrirá desde este acceso.").apply {
             setPadding(ui.dp(20), ui.dp(6), ui.dp(20), ui.dp(14))
         })
 

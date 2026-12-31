@@ -413,6 +413,7 @@ internal fun MainActivity.fichaView(id: String, col: LinearLayout) {
                 } }) })
         }
     }
+    if (k.id in Badges.KINDS) col.addView(plate { badgesPlate() })
 }
 
 /** Fila de una dependencia: estado y botón para resolverla ahí mismo. */

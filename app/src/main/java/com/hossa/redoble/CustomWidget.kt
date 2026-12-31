@@ -119,8 +119,8 @@ class CustomWidget : CanvasWidget() {
                 val go = ctx.packageManager.getLaunchIntentForPackage(a.pkg)?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) ?: continue
                 v.addView(R.id.app_layer, RemoteViews(ctx.packageName, R.layout.custom_app).apply {
                     boxIn(ctx, this, R.id.app_box, sz, a.rect)
-                    Graphics.appIcon(ctx, a.pkg, mono = Color.WHITE)?.let { setImageViewBitmap(R.id.app_icon, it) }
-                    setContentDescription(R.id.app_icon, Apps.label(ctx, a.pkg))
+                    Graphics.appIcon(ctx, a.pkg, mono = Color.WHITE)?.let { setImageViewBitmap(R.id.app_icon, Badges.over(ctx, it, a.pkg)) }
+                    setContentDescription(R.id.app_icon, Badges.name(ctx, a.pkg))
                     setOnClickPendingIntent(R.id.app_icon, android.app.PendingIntent.getActivity(ctx, 780 + a.slot, go,
                         android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
                 })

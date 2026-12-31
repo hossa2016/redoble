@@ -664,7 +664,7 @@ class MediaListener : NotificationListenerService() {
     }
 
     companion object {
-        /** El servicio conectado (solo para las sesiones de música; no lee las notificaciones). */
+        /** El servicio conectado: las sesiones de música y, si se enciende, cuántos avisos tiene cada app ([Badges]). */
         @Volatile var instance: MediaListener? = null
     }
 
@@ -679,10 +679,13 @@ class MediaListener : NotificationListenerService() {
             m.addOnActiveSessionsChangedListener(sessions, me, handler)
             attach(m.getActiveSessions(me))
         } catch (e: SecurityException) { }
-        schedule()
+        schedule(); Badges.soon(this)
         // Los que decían «Conecta tu música» se actualizan aunque no suene nada
         WidgetUpdates.updateAll(this)
     }
+
+    override fun onNotificationPosted(sbn: android.service.notification.StatusBarNotification?) = Badges.soon(this)
+    override fun onNotificationRemoved(sbn: android.service.notification.StatusBarNotification?) = Badges.soon(this)
 
     override fun onDestroy() { instance = null; super.onDestroy() }
 
@@ -691,7 +694,7 @@ class MediaListener : NotificationListenerService() {
         try { (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).unregisterAudioDeviceCallback(audioCb) } catch (e: Exception) { ErrorLog.quiet(e, "Player:851") }
         try { msm?.removeOnActiveSessionsChangedListener(sessions) } catch (e: Exception) { ErrorLog.quiet(e, "Player:852") }
         detach()
-        schedule()
+        schedule(); Badges.gone(this)
         super.onListenerDisconnected()
     }
 

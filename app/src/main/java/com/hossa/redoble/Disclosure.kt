@@ -8,8 +8,8 @@ import android.widget.Toast
 /** Aviso claro antes de mandar a «Acceso a notificaciones» (lo pide Google Play). */
 fun Activity.askNotificationAccess(ui: Ui) {
     ui.sheet("Antes de dar el permiso",
-        I18n.tr(this, "Android lo llama «Acceso a notificaciones», pero Glassbloom solo lo usa para ver la canción que suena: título, artista, carátula y los botones ⏮ ⏯ ⏭.") + "\n\n" +
-        I18n.tr(this, "No lee, no guarda y no envía tus notificaciones ni tus mensajes. Puedes quitar el permiso cuando quieras.") +
+        I18n.tr(this, "Android lo llama «Acceso a notificaciones», pero Glassbloom solo lo usa para ver la canción que suena, con sus botones ⏮ ⏯ ⏭, y para contar cuántos avisos tiene cada app si enciendes «Avisos en los íconos».") + "\n\n" +
+        I18n.tr(this, "No lee lo que dicen tus avisos ni tus mensajes, no los guarda y no los envía. Puedes quitar el permiso cuando quieras.") +
         (if (fromStore()) "" else "\n\n" +
         I18n.tr(this, "Si instalaste Glassbloom desde un archivo y Android dice «Ajuste restringido»: abre Ajustes › Apps › Glassbloom, toca ⋮ (arriba a la derecha) › «Permitir ajustes restringidos» y vuelve a intentarlo.")),
         actions = listOf("Continuar" to {

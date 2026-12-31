@@ -508,7 +508,7 @@ class DropsDockWidget : CanvasWidget() {
                 ?.let { PendingIntent.getActivity(ctx, 2000 + i + (id % 50) * 20, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
                 ?: Kit.openApp(ctx, 3000 + i + (id % 50) * 20) { if (own != null) putExtra("ficha", "drops").putExtra("lookCopy", id) else putExtra("pickApp", i) }
             v.setOnClickPendingIntent(CELLS[k], pi)
-            v.setContentDescription(CELLS[k], pkg?.let { Apps.label(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
+            v.setContentDescription(CELLS[k], pkg?.let { Badges.name(ctx, it) } ?: I18n.tr(ctx, "Agregar app"))
         }
         Kit.push(mgr, id, v)
     }
@@ -561,6 +561,7 @@ class DropsDockWidget : CanvasWidget() {
                     p.style = Paint.Style.FILL
                 }
                 LiquidGlass.lens(c, cx, cy, rad, lv, fill = if (icon != null && white == null) 8 else 34)
+                if (pkg != null) Badges.on(ctx, c, RectF(cx - rad, cy - rad, cx + rad, cy + rad), pkg, dpx(sz))
             }
             return out
         }

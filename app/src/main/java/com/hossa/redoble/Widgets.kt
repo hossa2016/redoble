@@ -272,11 +272,11 @@ object Widgets {
                 v.setViewLayoutWidth(ICONS[i], isz, TypedValue.COMPLEX_UNIT_DIP)
                 v.setViewLayoutHeight(ICONS[i], isz, TypedValue.COMPLEX_UNIT_DIP)
             }
-            Graphics.appIcon(ctx, pkg, mono = iconColor)?.let { v.setImageViewBitmap(ICONS[i], it) }
+            Graphics.appIcon(ctx, pkg, mono = iconColor)?.let { v.setImageViewBitmap(ICONS[i], Badges.over(ctx, it, pkg)) }
             val name = Prefs.displayName(ctx, slot, group)
             v.setTextViewText(LABELS[i], name)
             v.setTextColor(LABELS[i], th.head)
-            v.setContentDescription(PADS[i], name)
+            v.setContentDescription(PADS[i], Badges.label(ctx, name, Badges.of(ctx, pkg)))
             RockWidget.twin(v, LABELS[i], LABEL_BMPS[i], g.names, fonts, name) {
                 TextArt.render(ctx, name, S.label, labelSp, th.head, S.lls,
                     caps = th.family == "neon" || th.family == "lujo", shadow = S.shadow, maxWidthPx = labelMax, translate = false)
