@@ -72,8 +72,11 @@ class AppLookTest {
         Prefs.setOnboarded(ctx, false)
         val a = open()
         shot(a, "0-primera-vez")
-        a.onbStep = 1; a.build(); shot(a, "0-primera-vez-temas")
-        Prefs.setOnboarded(ctx, true)
+        fun all(v: View): List<View> = listOf(v) + ((v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).flatMap { all(g.getChildAt(it)) } } ?: emptyList())
+        fun text(t: String) = all(a.window.decorView).filterIsInstance<android.widget.TextView>().first { it.text.toString() == t }
+        assertEquals("cafe", a.onbLook); all(a.window.decorView).filterIsInstance<SnapRow>().first().go(1); assertEquals("fortaleza", a.onbLook); text(I18n.tr(ctx, "Quiero este")).performClick()
+        assertEquals("r_fortaleza", Prefs.liveScene(ctx)); assertEquals(1, a.onbStep); shot(a, "0-primera-vez-poner"); text(I18n.tr(ctx, "Siguiente")).performClick(); shot(a, "0-primera-vez-listo")
+        a.finishOnboarding(); assertTrue(Prefs.onboarded(ctx)); assertTrue("Al principio, solo lo principal", simpleHome(ctx)); shot(a, "0-inicio-sencillo"); text(I18n.tr(ctx, "Ver todo")).performClick(); assertTrue(!simpleHome(ctx)); shot(a, "0-inicio-completo")
         for (l in AppLook.entries) {
             Prefs.setAppLook(ctx, l.id, l.light)
             a.goTab(0); shot(a, "${l.id}-inicio")

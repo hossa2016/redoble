@@ -171,6 +171,19 @@ internal fun MainActivity.homeView(col: LinearLayout) {
     val hasWidget = WidgetCatalog.placedCount(this) > 0
     if (!hasWidget) col.addView(plate { widgetPlate() })
     putBackCard()?.let { col.addView(it) }
+    if (simpleHome(this)) {
+        // Recién llegado: cómo está tu pantalla y las tres cosas que más se buscan
+        val look = Gallery.current(this)
+        if (look != null) col.addView(ui.plateCard().apply {
+            addView(ui.sectionTitle("Tu pantalla", I18n.tr(this@homeView, look.name)))
+            addView(smallStage(look, resources.displayMetrics.widthPixels - ui.dp(64), ui.dp(320)), LinearLayout.LayoutParams(-1, ui.dp(320)).apply { topMargin = ui.dp(8) })
+            if (Prefs.wallStyle(this@homeView) == "anim" && !ourWallpaper()) addView(ui.primary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
+        }) else placedCarousel()?.let { col.addView(it) }
+        col.addView(tileRow(listOf(Triple("Cambiar tema", R.drawable.ic_palette) { styleTab = "estilo"; goTab(2) }, Triple("Agregar widget", R.drawable.ic_add) { goTab(1) },
+            Triple("Cambiar fondo", R.drawable.ic_image) { styleTab = "fondo"; goTab(2) })).apply { setPadding(ui.dp(16), 0, ui.dp(16), ui.dp(14)) })
+        col.addView(ui.textButton("Ver todo").apply { contentDescription = I18n.tr(this@homeView, "Ver todo lo de Inicio"); setOnClickListener { setFullHome(this@homeView, true); build() } }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(16), 0, ui.dp(16), 0) })
+        return
+    }
     placedCarousel()?.let { col.addView(it) }
     // Atajos
     col.addView(tileRow(listOf(Triple("Temas", R.drawable.ic_palette) { styleTab = "estilo"; goTab(2) },

@@ -44,7 +44,6 @@ class MainActivity : AppCompatActivity() {
     /** Escenario elegido en el primer paso de la guía (para marcarlo). */
     internal var onbLook: String? = null
     /** En la guía, los estilos sueltos se muestran solo si se piden. */
-    internal var onbStyles = false
     internal val thumbs = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
     /** Miniaturas de los temas (se dibujan una sola vez, no en cada toque). */
     internal val themeThumbs = HashMap<Int, Bitmap>()
@@ -307,6 +306,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    !Prefs.onboarded(this@MainActivity) && onbStep > 0 -> { onbStep--; build() }
                     screen != "main" || navStack.isNotEmpty() -> goBack()
                     Prefs.onboarded(this@MainActivity) && Prefs.navTab(this@MainActivity) != 0 -> goTab(0)
                     else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
@@ -704,5 +704,4 @@ class MainActivity : AppCompatActivity() {
             "w_player" to 1, "comparte" to 3, "conciertos" to 3,
             "apariencia" to 4, "rendimiento" to 4, "dream" to 4, "siempre" to 4, "reposo" to 4, "botones" to 4, "panel" to 4, "ayuda" to 4, "lab" to 4)
     }
-    internal var permCelebrated = false
 }

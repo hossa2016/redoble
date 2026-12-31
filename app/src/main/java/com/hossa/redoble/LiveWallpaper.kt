@@ -264,6 +264,7 @@ class PrismaWallpaper : WallpaperService() {
             val s = VideoScenes.find(id)
             if (id == "propio" || VideoStore.ready(c, s)) return id
             VideoStore.fetch(c, s)   // al terminar, onStage cambia la escena sola
+            if (VideoStore.uri(c, s.base) != null) return id   // queda la versión anterior del mismo fondo
             return "r_fogata"
         }
         private fun applyTint() {
