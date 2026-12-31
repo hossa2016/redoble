@@ -124,6 +124,10 @@ object Picks {
     /** El próximo widget de ese tipo que se ponga mostrará [item] (hasta 10 minutos). */
     fun expect(ctx: Context, kind: String, item: Int) { sp(ctx).edit().putInt("next@$kind", item).putLong("at@$kind", Now.ms()).commit() }
 
+    /** Lo pedido para el próximo widget de ese tipo (0 = nada). */
+    fun expected(ctx: Context, kind: String): Int = sp(ctx).let { p -> if (Now.ms() - p.getLong("at@$kind", 0) in 0..600_000L) p.getInt("next@$kind", 0) else 0 }
+    fun clearExpected(ctx: Context, kind: String) { sp(ctx).edit().remove("next@$kind").commit() }
+
     /** Lo que muestra la copia [copy]. Una recién puesta toma lo pedido o, si no, lo primero que ninguna otra muestre. */
     @Synchronized fun resolve(ctx: Context, kind: String, copy: Int, items: List<Int>, placed: IntArray): Int? {
         if (items.isEmpty()) return null
@@ -153,8 +157,9 @@ internal fun RemoteViews.tapAt(ctx: Context, sz: Kit.Size, r: RectF, go: Pending
 
 internal fun MainActivity.after(cls: Class<out CanvasWidget>, kind: String) { previewCache.remove(kind); val app = applicationContext; io.execute { Kit.update(app, cls) }; build() }
 
-internal fun MainActivity.askName(title: String, value: String, max: Int, done: (String) -> Unit) {
-    val f = ui.edit().apply { setText(value); setSelection(text?.length ?: 0); textSize = 18f; isSingleLine = true; hint = I18n.tr(this@askName, "Nombre"); filters = arrayOf(android.text.InputFilter.LengthFilter(max)) }
+internal fun MainActivity.askName(title: String, value: String, max: Int, done: (String) -> Unit) = ui.askName(title, value, max, done)
+internal fun Ui.askName(title: String, value: String, max: Int, done: (String) -> Unit) {
+    val ui = this; val f = ui.edit().apply { setText(value); setSelection(text?.length ?: 0); textSize = 18f; isSingleLine = true; hint = I18n.tr(ui.ctx, "Nombre"); filters = arrayOf(android.text.InputFilter.LengthFilter(max)) }
     ui.sheet(title, content = ui.boxed(f, counter = max), actions = listOf("Listo" to { f.text.toString().trim().takeIf { it.isNotBlank() }?.let(done) }))
 }
 internal fun MainActivity.askColor(done: (String) -> Unit) = ui.sheet("Color", items = Habits.COLORS.map { Layers.COLORS.getValue(it) }, onItem = { done(Habits.COLORS[it]) })

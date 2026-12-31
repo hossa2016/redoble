@@ -68,6 +68,8 @@ internal fun MainActivity.widgetName(cls: Class<*>): String =
 
 /** Agrega un widget (el flujo completo). Devuelve false si el teléfono no lo admite desde la app. */
 internal fun MainActivity.addWidget(cls: Class<*>, force: Boolean = false): Boolean {
+    // Una carpeta de apps: primero, cuál
+    if (cls == FoldersWidget::class.java && Picks.expected(this, "folders") == 0 && !PlacedWidgets.expecting(this)) { askFolder { id -> Picks.expect(this, "folders", id); addWidget(cls, force) }; return true }
     if (addingCls != null) return true  // ya hay un intento esperando
     val mgr = AppWidgetManager.getInstance(this)
     if (!mgr.isRequestPinAppWidgetSupported) { showManualSteps(cls, unsupported = true); return false }

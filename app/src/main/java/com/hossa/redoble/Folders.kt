@@ -57,6 +57,13 @@ object Folders {
     private fun kinds(ctx: Context): Map<String, Int> { val t = android.os.SystemClock.elapsedRealtime(); seen?.takeIf { t - it.first in 0..5_000L && it.second.isNotEmpty() }?.let { return it.second }; return Apps.kinds(ctx).also { seen = t to it } }
     private fun here(ctx: Context) = kinds(ctx).keys
 
+    // ---- Qué carpeta va en cada lugar de cada widget puesto (0 = por elegir)
+    fun slots(ctx: Context, copy: Int): List<Int> = sp(ctx).getString("lugares@$copy", null)?.split(",")?.mapNotNull { it.toIntOrNull() }.orEmpty()
+    fun setSlots(ctx: Context, copy: Int, l: List<Int>) { sp(ctx).edit().putString("lugares@$copy", l.joinToString(",")).commit() }
+    fun put(ctx: Context, copy: Int, slot: Int, folder: Int) { if (slot !in 0..15) return; val l = slots(ctx, copy).toMutableList(); while (l.size <= slot) l += 0; l[slot] = folder; setSlots(ctx, copy, l) }
+    fun forget(ctx: Context, copy: Int) { sp(ctx).edit().remove("lugares@$copy").commit() }
+    fun restored(ctx: Context, old: IntArray, new: IntArray) { val v = old.map { sp(ctx).getString("lugares@$it", null) }; val e = sp(ctx).edit(); old.forEach { e.remove("lugares@$it") }; v.forEachIndexed { i, t -> if (t != null && i < new.size) e.putString("lugares@${new[i]}", t) }; e.commit() }
+
     /** Suma apps al final (sin repetir), quita una o la lleva al primer lugar. */
     fun add(ctx: Context, id: Int, apps: List<String>) = change(ctx, id) { it.copy(apps = (it.apps + apps).distinct().take(APPS)) }
     fun remove(ctx: Context, id: Int, pkg: String) = change(ctx, id) { it.copy(apps = it.apps - pkg) }
@@ -136,39 +143,51 @@ object Folders {
 
 /** Una carpeta de cristal con cuatro apps; estirado, varias carpetas (dos a lo ancho, cuatro en grande). */
 class FoldersWidget : CanvasWidget() {
-    override fun onDeleted(ctx: Context, ids: IntArray) { super.onDeleted(ctx, ids); ids.forEach { Picks.forget(ctx, "folders", it) } }
-    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) { super.onRestored(ctx, oldIds, newIds); Picks.restored(ctx, "folders", oldIds, newIds) }
+    override fun onDeleted(ctx: Context, ids: IntArray) { super.onDeleted(ctx, ids); ids.forEach { Picks.forget(ctx, "folders", it); Folders.forget(ctx, it) } }
+    override fun onRestored(ctx: Context, oldIds: IntArray, newIds: IntArray) { super.onRestored(ctx, oldIds, newIds); Picks.restored(ctx, "folders", oldIds, newIds); Folders.restored(ctx, oldIds, newIds) }
 
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 160, 170); val (cols, rows) = grid(sz); val all = Folders.all(ctx)
-        val first = Picks.resolve(ctx, "folders", id, all.map { it.id }, Kit.ids(ctx, FoldersWidget::class.java))
-        val shown = from(all, first, cols * rows).map { it to Folders.live(ctx, it) }; val spots = ArrayList<Spot>()
+        val shown = chosen(ctx, id, all, cols * rows).map { f -> f?.let { it to Folders.live(ctx, it) } }; val spots = ArrayList<Spot>()
         val v = RemoteViews(ctx.packageName, R.layout.widget_star); v.removeAllViews(R.id.app_layer)
         v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, shown, Folders.color(ctx), Folders.names(ctx), spots))
         spots.forEachIndexed { i, s ->
             val code = 300_000 + (id % 1000) * 64 + i; val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             val go = when {
                 s.pkg != null -> PendingIntent.getActivity(ctx, code, Intent(ctx, OpenApp::class.java).putExtra("pkg", s.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
-                s.folder != null -> PendingIntent.getActivity(ctx, code, Intent(ctx, FolderWindow::class.java).putExtra("folder", s.folder.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK), flags)
-                else -> Kit.openApp(ctx, code) { putExtra("ficha", "folders").putExtra("lookCopy", id) }
+                s.folder != null -> PendingIntent.getActivity(ctx, code, Intent(ctx, FolderWindow::class.java).putExtra("folder", s.folder.id).putExtra("copy", id).putExtra("slot", s.slot).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK), flags)
+                // Un lugar vacío pregunta ahí mismo qué carpeta va
+                else -> PendingIntent.getActivity(ctx, code, Intent(ctx, FolderWindow::class.java).putExtra("copy", id).putExtra("slot", s.slot).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK), flags)
             }
-            val desc = s.pkg?.let { Apps.label(ctx, it) } ?: s.folder?.takeIf { s.open }?.let { I18n.tr(ctx, "Abrir carpeta {}").replace("{}", it.name) } ?: I18n.tr(ctx, if (s.folder != null) "Elegir las apps" else "Crear una carpeta")
+            val desc = s.pkg?.let { Apps.label(ctx, it) } ?: s.folder?.takeIf { s.open }?.let { I18n.tr(ctx, "Abrir carpeta {}").replace("{}", it.name) } ?: I18n.tr(ctx, if (s.folder != null) "Elegir las apps" else "Elegir carpeta")
             v.tapAt(ctx, sz, s.rect, go, desc, 34f)
         }
         Kit.push(mgr, id, v)
     }
 
     /** Una zona que se toca: una app, la carpeta entera ([open]) o un lugar por llenar. */
-    class Spot(val rect: RectF, val folder: Folder?, val pkg: String?, val open: Boolean)
+    class Spot(val rect: RectF, val folder: Folder?, val pkg: String?, val open: Boolean, val slot: Int)
 
     companion object {
         fun updateAll(ctx: Context) = Kit.update(ctx, FoldersWidget::class.java)
         /** Cuántas carpetas caben, a lo ancho y a lo alto. */
         fun grid(sz: Kit.Size) = (sz.wDp / 148).coerceIn(1, 4) to (sz.hDp / 150).coerceIn(1, 4)
+        /** La carpeta de cada lugar (null = por elegir). La vista previa muestra las primeras. */
+        fun chosen(ctx: Context, copy: Int, all: List<Folder>, n: Int): List<Folder?> {
+            if (copy < 0) return List(n) { all.getOrNull(it) }
+            if (Folders.slots(ctx, copy).isEmpty()) {
+                val old = Picks.of(ctx, "folders", copy); val asked = Picks.expected(ctx, "folders")
+                // Los puestos antes de la 20.8 se quedan como estaban; uno nuevo trae la pedida o espera a que se elija
+                val l = if (old != 0) from(all, old, n).map { it.id } else if (asked != 0) listOf(asked) else return List(n) { null }
+                if (Kit.capturing()) return List(n) { i -> all.firstOrNull { it.id == l.getOrNull(i) } }
+                Folders.setSlots(ctx, copy, l); if (old == 0) Picks.clearExpected(ctx, "folders")
+            }
+            val l = Folders.slots(ctx, copy); return List(n) { i -> all.firstOrNull { it.id == l.getOrNull(i) } }
+        }
         /** Desde la elegida y las que siguen, sin repetir. */
         fun from(all: List<Folder>, first: Int?, n: Int): List<Folder> { val i = all.indexOfFirst { it.id == first }.coerceAtLeast(0); return (all.drop(i) + all.take(i)).take(n) }
 
-        fun draw(ctx: Context, sz: Kit.Size, folders: List<Pair<Folder, List<String>>>, color: Boolean, names: Boolean, spots: MutableList<Spot> = ArrayList()): Bitmap {
+        fun draw(ctx: Context, sz: Kit.Size, folders: List<Pair<Folder, List<String>>?>, color: Boolean, names: Boolean, spots: MutableList<Spot> = ArrayList()): Bitmap {
             val dp = sz.w.toFloat() / sz.wDp; val (cols, rows) = grid(sz); val out = Bitmap.createBitmap(sz.w, sz.h, Bitmap.Config.ARGB_8888); val c = Canvas(out)
             val cw = sz.w.toFloat() / cols; val ch = sz.h.toFloat() / rows; val ts = minOf(13.5f * dp, ch * 0.13f); val nh = if (names && ch > 84 * dp) ts * 1.5f else 0f
             val fp = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -181,14 +200,17 @@ class FoldersWidget : CanvasWidget() {
                 val folder = item?.first; val apps = item?.second.orEmpty(); val local = places(r, row)
                 fun up(q: RectF) = RectF(q).apply { offset(left, top) }
                 // Tocar el fondo de la carpeta también la abre
-                spots += Spot(up(r), folder, null, apps.isNotEmpty())
-                if (item == null || apps.isEmpty()) plus(gc, r, dp)
+                spots += Spot(up(r), folder, null, apps.isNotEmpty(), k)
+                if (item == null && r.height() > 90 * dp && r.width() > 100 * dp) {
+                    val fs = minOf(14 * dp, r.width() * 0.095f); val tp = pen(ctx, fs, align = Paint.Align.CENTER)
+                    plus(gc, RectF(r).apply { offset(0f, -r.height() * 0.12f) }, dp); Kit.wrap(tp, I18n.tr(ctx, "Toca para elegir carpeta"), r.width() * 0.86f, 2).forEachIndexed { i, t -> gc.drawText(t, r.centerX(), r.centerY() + r.height() * 0.16f + i * fs * 1.25f, tp) }
+                } else if (item == null || apps.isEmpty()) plus(gc, r, dp)
                 else local.forEachIndexed { i, q ->
-                    if (i == 3 && apps.size > 4) { few(ctx, gc, q, apps.drop(3).take(4), color, fp); spots += Spot(up(q), folder, null, true) }
-                    else apps.getOrNull(i)?.let { p -> icon(ctx, gc, q, p, color, fp); spots += Spot(up(q), folder, p, false) }
+                    if (i == 3 && apps.size > 4) { few(ctx, gc, q, apps.drop(3).take(4), color, fp); spots += Spot(up(q), folder, null, true, k) }
+                    else apps.getOrNull(i)?.let { p -> icon(ctx, gc, q, p, color, fp); spots += Spot(up(q), folder, p, false, k) }
                 }
                 c.drawBitmap(b, left, top, null); b.recycle()
-                if (nh > 0) c.line(pen(ctx, ts, align = Paint.Align.CENTER), folder?.name ?: I18n.tr(ctx, "Nueva"), x0 + cw / 2, top + tt + ts * 0.86f, ts, cw - 12 * dp)
+                if (nh > 0) c.line(pen(ctx, ts, align = Paint.Align.CENTER), folder?.name.orEmpty(), x0 + cw / 2, top + tt + ts * 0.86f, ts, cw - 12 * dp)
             }
             return out
         }
@@ -225,20 +247,25 @@ class FolderWindow : Activity() {
     private var id = 0
     private var edit = false
     private var blur = false
+    /** El widget y el lugar desde donde se abrió. */
+    private var copy = -1
+    private var slot = 0
+    private var choosing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         id = intent?.getIntExtra("folder", 0) ?: 0; edit = savedInstanceState?.getBoolean("edit") == true
-        val f = Folders.all(this).firstOrNull { it.id == id }; if (f == null) { toApp(); return }
+        copy = intent?.getIntExtra("copy", -1) ?: -1; slot = intent?.getIntExtra("slot", 0) ?: 0
+        val f = Folders.all(this).firstOrNull { it.id == id }; if (f == null && copy < 0) { toApp(); return }; choosing = f == null || savedInstanceState?.getBoolean("choosing") == true
         Ui.setLook(AppLook.current(this)); ui = Ui(this, Prefs.accent(this))
         if (Build.VERSION.SDK_INT >= 31 && windowManager.isCrossWindowBlurEnabled) { blur = true; window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); window.attributes = window.attributes.apply { blurBehindRadius = 60 } }
-        window.setLayout(-1, -1); val empty = Folders.live(this, f).isEmpty(); if (empty) edit = true
+        window.setLayout(-1, -1); val empty = f != null && Folders.live(this, f).isEmpty(); if (empty) edit = true
         val card = show() ?: return
         if (savedInstanceState != null) return
         if (Ui.motionOn(this)) card.apply { scaleX = 0.86f; scaleY = 0.86f; alpha = 0f; animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(Tokens.Motion.FAST).start() }
         if (empty) add()
     }
-    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putBoolean("edit", edit) }
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putBoolean("edit", edit); o.putBoolean("choosing", choosing) }
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) finish() }
 
     private fun toApp() { startActivity(Intent(this, MainActivity::class.java).putExtra("ficha", "folders").putExtra("folder", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)); finish() }
@@ -247,33 +274,55 @@ class FolderWindow : Activity() {
 
     /** Dibuja la ventana como está ahora la carpeta. */
     private fun show(): View? {
+        if (choosing) return choose()
         val f = Folders.all(this).firstOrNull { it.id == id } ?: run { finish(); return null }; val apps = Folders.live(this, f)
         // Al editar, el último lugar es «+»
         val cells: List<String?> = if (edit) apps + null else apps
         val white = Color.WHITE; val cols = if (cells.size <= 4) 2 else if (cells.size <= 9) 3 else 4; val big = cells.size > cols * 4
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; isClickable = true; setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(12))
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, if (blur) intArrayOf(0xB03A4666.toInt(), 0xB0202739.toInt()) else intArrayOf(0xF22F3A55.toInt(), 0xF21A2030.toInt()))
-                .apply { cornerRadius = ui.dp(28).toFloat(); setStroke(ui.dp(1), 0x66FFFFFF) }
-        }
-        card.addView(ui.text(f.name, ui.condSemi, 24f, white).apply { gravity = Gravity.CENTER; if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(if (edit) 4 else 12) })
+        val card = glass(f.name)
         if (edit) card.addView(ui.text("Toca una app para quitarla. Mantenla presionada para ponerla de primera.", ui.cond, 15f, 0xD9FFFFFF.toInt()).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
+        else (card.getChildAt(0).layoutParams as LinearLayout.LayoutParams).bottomMargin = ui.dp(12)
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         cells.chunked(cols).forEach { l -> body.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             for (i in 0 until cols) addView(if (i < l.size) cell(l[i], f) else View(context), LinearLayout.LayoutParams(0, if (i < l.size) -2 else 1, 1f))
         }, LinearLayout.LayoutParams(-1, -2)) }
         card.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (!big) { height = -2; weight = 0f } })
-        fun link(t: String, go: () -> Unit) = ui.text(t, ui.condSemi, 16f, white).apply { gravity = Gravity.CENTER; minHeight = ui.dp(48); isClickable = true; isFocusable = true; background = ui.rowBg(); setOnClickListener { go() } }
+        if (edit && copy >= 0) card.addView(link("Mostrar otra carpeta") { choosing = true; show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             if (edit) addView(link("Más opciones") { toApp() }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(link(if (edit) "Listo" else "Editar carpeta") { edit = !edit; show() }, LinearLayout.LayoutParams(0, -2, 1f))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-        setContentView(FrameLayout(this).apply {
-            contentDescription = I18n.tr(context, "Cerrar"); setOnClickListener { finish() }
-            addView(card, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels - ui.dp(24) * 2, ui.dp(maxOf(cols, if (edit) 3 else 2) * 96 + 32)), if (big) (resources.displayMetrics.heightPixels * 0.72f).toInt() else -2, Gravity.CENTER))
-        })
+        place(card, maxOf(cols, if (edit) 3 else 2) * 96 + 32, big)
+        return card
+    }
+
+    private fun link(t: String, go: () -> Unit) = ui.text(t, ui.condSemi, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; minHeight = ui.dp(48); isClickable = true; isFocusable = true; background = ui.rowBg(); setOnClickListener { go() } }
+    /** La tarjeta de cristal con su título. */
+    private fun glass(title: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; isClickable = true; setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(12))
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, if (blur) intArrayOf(0xB03A4666.toInt(), 0xB0202739.toInt()) else intArrayOf(0xF22F3A55.toInt(), 0xF21A2030.toInt()))
+            .apply { cornerRadius = ui.dp(28).toFloat(); setStroke(ui.dp(1), 0x66FFFFFF) }
+        addView(ui.text(title, ui.condSemi, 24f, Color.WHITE).apply { gravity = Gravity.CENTER; if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(4) })
+    }
+    private fun place(card: View, wDp: Int, big: Boolean) = setContentView(FrameLayout(this).apply {
+        contentDescription = I18n.tr(context, "Cerrar"); setOnClickListener { finish() }
+        addView(card, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels - ui.dp(24) * 2, ui.dp(wDp)), if (big) (resources.displayMetrics.heightPixels * 0.72f).toInt() else -2, Gravity.CENTER))
+    })
+
+    /** Qué carpeta va en este lugar del widget: solo cambia ese. */
+    private fun choose(): View {
+        val list = Folders.all(this); val now = Folders.slots(this, copy).getOrNull(slot) ?: 0; val card = glass("¿Qué carpeta quieres?"); val big = list.size > 7
+        fun set(n: Int) { Folders.put(this, copy, slot, n); previewCache.remove("folders"); FoldersWidget.updateAll(applicationContext) }
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        list.forEach { f -> body.addView(folderRow(ui, f, f.id == now, Color.WHITE, 0xB3FFFFFF.toInt()) { set(f.id); finish() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) }) }
+        card.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (!big) { height = -2; weight = 0f } })
+        card.addView(link("Crear una carpeta") { ui.askName("Nombre de la carpeta", "", Folders.NAME_MAX) { t ->
+            val f = Folders.create(this, t); if (f == null) android.widget.Toast.makeText(this, I18n.tr(this, "Ya tienes 12 carpetas. Borra alguna para crear otra."), android.widget.Toast.LENGTH_LONG).show()
+            else { set(f.id); id = f.id; choosing = false; edit = true; show(); add() } } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        if (now != 0) card.addView(link("Dejar este lugar vacío") { set(0); finish() }, LinearLayout.LayoutParams(-1, -2))
+        place(card, 340, big)
         return card
     }
 
@@ -301,6 +350,28 @@ class FolderWindow : Activity() {
 }
 
 // ------------------------------------------------------------------ en la app
+
+/** Una carpeta en una lista: nombre, cuántas apps y sus primeros íconos. */
+internal fun folderRow(ui: Ui, f: Folder, on: Boolean, ink: Int, dim: Int, go: () -> Unit): View {
+    val ctx = ui.ctx; val live = Folders.live(ctx, f); val sub = if (live.isEmpty()) I18n.tr(ctx, "Sin apps") else if (live.size == 1) I18n.tr(ctx, "1 app") else I18n.tr(ctx, "{} apps").replace("{}", live.size.toString())
+    return LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = ui.rowBg(on); isClickable = true; isSelected = on; minimumHeight = ui.dp(56); setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6)); contentDescription = "${f.name}, $sub"
+        addView(LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; addView(ui.ellipsize(ui.text(f.name, ui.condSemi, 18f, ink))); addView(ui.text(sub, ui.cond, 15f, dim)) }, LinearLayout.LayoutParams(0, -2, 1f))
+        live.take(4).forEach { p -> addView(ImageView(ctx).apply { val app = ctx.applicationContext; val px = ui.dp(28); IconLoad.into(this, "$p|$px|true") { Graphics.colorIcon(app, p, px) } }, LinearLayout.LayoutParams(ui.dp(28), ui.dp(28)).apply { marginStart = ui.dp(6) }) }
+        setOnClickListener { go() }
+    }
+}
+
+/** «¿Qué carpeta quieres?»: las que hay o una nueva. */
+internal fun MainActivity.askFolder(empty: Boolean = false, done: (Int) -> Unit) {
+    val a = this; val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; var d: android.app.Dialog? = null
+    Folders.all(this).forEach { f -> box.addView(folderRow(ui, f, false, Ui.HEAD, Ui.DIM) { d?.dismiss(); done(f.id) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) }) }
+    val more = ArrayList<Pair<String, () -> Unit>>()
+    more += "Crear una carpeta" to { askName("Nombre de la carpeta", "", Folders.NAME_MAX) { t ->
+        val f = Folders.create(a, t); if (f == null) toast("Ya tienes 12 carpetas. Borra alguna para crear otra.") else { folderOpen = f.id; build(); Folders.openAdd(a, ui, f.id) { after(FoldersWidget::class.java, "folders"); done(f.id) } } } }
+    if (empty) more += "Dejar este lugar vacío" to { done(0) }
+    d = ui.sheet("¿Qué carpeta quieres?", content = box, actions = more)
+}
 
 internal fun MainActivity.foldersPlate(): View {
     val a = this; val card = ui.plateCard(); val list = Folders.all(this); val cls = FoldersWidget::class.java
@@ -349,6 +420,15 @@ internal fun MainActivity.foldersPlate(): View {
     card.addView(ui.label("ÍCONOS"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
     card.addView(ui.segmented(listOf(true to "A color", false to "Sin color"), Folders.color(this)) { Folders.setColor(a, it); done() })
     card.addView(switchRow("Mostrar los nombres", Folders.names(this)) { Folders.setNames(a, it); done() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
-    copiesRows(card, "folders", cls, list.map { it.id to it.name })
+    // Qué muestra cada lugar de cada widget puesto
+    val ids = Kit.ids(this, cls); val mgr = AppWidgetManager.getInstance(this)
+    if (ids.isNotEmpty()) card.addView(ui.label("EN TU PANTALLA"), LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(14); bottomMargin = ui.dp(2) })
+    ids.forEachIndexed { w, id ->
+        val (cols, rows) = FoldersWidget.grid(Kit.size(this, mgr, id, 160, 170)); val n = cols * rows
+        FoldersWidget.chosen(this, id, list, n).forEachIndexed { k, f ->
+            val name = (if (ids.size == 1) I18n.tr(a, "Muestra") else I18n.tr(a, "Widget {}").replace("{}", "${w + 1}")) + if (n > 1) " · " + I18n.tr(a, "lugar {}").replace("{}", "${k + 1}") else ""
+            card.addView(ui.actionRow(name, R.drawable.ic_grid, f?.name ?: I18n.tr(a, "Por elegir")).apply { setOnClickListener { askFolder(empty = f != null) { x -> Folders.put(a, id, k, x); done() } } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(4) })
+        }
+    }
     return card
 }

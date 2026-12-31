@@ -1973,7 +1973,6 @@ Favoritas	Favorites	Favoritas
 Otras apps	Other apps	Outros apps
 Abrir carpeta {}	Open folder {}	Abrir pasta {}
 Crear una carpeta	Create a folder	Criar uma pasta
-Nueva	New	Nova
 Editar carpeta	Edit folder	Editar pasta
 Tus carpetas	Your folders	Suas pastas
 Crea la primera y elige sus apps.	Create the first one and choose its apps.	Crie a primeira e escolha os apps.
@@ -2043,3 +2042,10 @@ Quitar {}	Remove {}	Remover {}
 Toca una app para quitarla. Mantenla presionada para ponerla de primera.	Tap an app to remove it. Press and hold to put it first.	Toque em um app para remover. Segure para pôr em primeiro.
 La flecha pone esa app de primera: las cuatro primeras son las que más se ven. Quitar una app de aquí no la desinstala.	The arrow puts that app first: the first four are the ones you see most. Removing an app here does not uninstall it.	A seta põe esse app em primeiro: os quatro primeiros são os que mais aparecem. Remover um app daqui não o desinstala.
 Las armamos según el tipo de cada app. Toca una para añadir o quitar apps.	We made them based on each app's type. Tap one to add or remove apps.	Montamos conforme o tipo de cada app. Toque em uma para adicionar ou remover apps.
+Elegir carpeta	Choose a folder	Escolher pasta
+Toca para elegir carpeta	Tap to choose a folder	Toque para escolher a pasta
+¿Qué carpeta quieres?	Which folder do you want?	Qual pasta você quer?
+Mostrar otra carpeta	Show another folder	Mostrar outra pasta
+Dejar este lugar vacío	Leave this spot empty	Deixar este lugar vazio
+lugar {}	spot {}	lugar {}
+Por elegir	Not chosen	A escolher

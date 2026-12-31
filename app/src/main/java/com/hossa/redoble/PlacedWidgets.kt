@@ -46,7 +46,7 @@ object PlacedWidgets {
         if (k.id == "habit") Habits.all(ctx).firstOrNull { it.id == Picks.of(ctx, "habit", id) }?.let { o.put("item", it.name) }
         if (k.id == "count") Counts.all(ctx).firstOrNull { it.id == Picks.of(ctx, "count", id) }?.let { o.put("item", it.name) }
         if (k.id == "notes") Memos.all(ctx).firstOrNull { it.id == Picks.of(ctx, "notes", id) }?.let { o.put("item", it.title) }
-        if (k.id == "folders") Folders.all(ctx).firstOrNull { it.id == Picks.of(ctx, "folders", id) }?.let { o.put("item", it.name) }
+        if (k.id == "folders") Folders.all(ctx).let { l -> val names = Folders.slots(ctx, id).map { n -> l.firstOrNull { it.id == n }?.name.orEmpty() }; if (names.any { it.isNotBlank() }) o.put("item", names.first { it.isNotBlank() }).put("items", JSONArray(names)) }
         if (k.id in WidgetLook.KINDS) WidgetLook.ownOf(ctx, k.id, id).forEach { (p, v) -> o.put(p, v) }
         if (k.id == "apps" && Prefs.awExists(ctx, id)) o.put("grupo", JSONObject().put("group", Prefs.awGroup(ctx, id)).put("names", Prefs.awNames(ctx, id))
             .put("auto", Prefs.awAuto(ctx, id)).put("cols", Prefs.awCols(ctx, id)).put("rows", Prefs.awRows(ctx, id)).put("name", Prefs.awName(ctx, id) ?: ""))
@@ -103,6 +103,7 @@ object PlacedWidgets {
     /** Se va a poner el [n]: la próxima copia nueva de su tipo será esa (hasta 10 minutos). */
     fun expect(ctx: Context, n: Int, before: IntArray) = sp(ctx).edit().putString("expect",
         JSONObject().put("n", n).put("at", Now.ms()).put("before", JSONArray(before.toList())).toString()).commit()
+    fun expecting(ctx: Context) = sp(ctx).contains("expect")
     fun clearExpected(ctx: Context) { sp(ctx).edit().remove("expect").commit() }
 
     /** Llegó un widget nuevo al inicio: si es el que se esperaba, se arma como estaba y sale de la lista. */
@@ -122,7 +123,7 @@ object PlacedWidgets {
         if (i.kind == "habit") Habits.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "habit", id, it.id) }
         if (i.kind == "count") Counts.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "count", id, it.id) }
         if (i.kind == "notes") Memos.all(ctx).firstOrNull { it.title == item }?.let { Picks.set(ctx, "notes", id, it.id) }
-        if (i.kind == "folders") Folders.all(ctx).firstOrNull { it.name == item }?.let { Picks.set(ctx, "folders", id, it.id) }
+        if (i.kind == "folders") Folders.all(ctx).let { l -> val a = o.optJSONArray("items"); if (a == null) l.firstOrNull { it.name == item }?.let { Picks.set(ctx, "folders", id, it.id) } else Folders.setSlots(ctx, id, (0 until minOf(a.length(), 16)).map { n -> l.firstOrNull { it.name == a.optString(n) }?.id ?: 0 }) }
         if (i.kind == "apps") o.optJSONObject("grupo")?.let { g ->
             Prefs.setAw(ctx, id, g.optInt("group"), g.optString("names", "auto"), g.optBoolean("auto", true), g.optInt("cols", 4), g.optInt("rows", 2)); Prefs.setAwName(ctx, id, g.optString("name")) }
         sp(ctx).edit().putString("done", (done(ctx) + i.n).joinToString(",")).remove("expect").commit()

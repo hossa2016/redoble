@@ -92,6 +92,19 @@ class FoldersTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); val root = a.window.decorView; a.openFicha("folders"); Thread.sleep(2500); ShadowLooper.idleMainLooper(); shot(root, "ficha"); all(root).filterIsInstance<android.widget.ScrollView>().first().scrollTo(0, 1500); shot(root, "ficha-2")
     }
 
+    /** Cada widget y cada lugar muestran la carpeta que se eligió, no la que sigue en la lista. */
+    @Test fun everySpotHasItsOwnFolder() {
+        val l = Folders.all(ctx); fun id(n: String) = l.first { it.name == n }.id; fun names(copy: Int, n: Int) = FoldersWidget.chosen(ctx, copy, Folders.all(ctx), n).map { it?.name }
+        assertEquals("Uno nuevo espera", listOf(null, null), names(70, 2)); Picks.set(ctx, "folders", 71, l[1].id); assertEquals("Los de antes quedan igual", listOf(l[1].name, l[2].name), names(71, 2)); assertEquals("Al estirarlo, los nuevos por elegir", listOf(l[1].name, l[2].name, null, null), names(71, 4))
+        Picks.expect(ctx, "folders", id("Juegos")); assertEquals(listOf("Juegos"), names(72, 1)); assertEquals("Lo pedido se usa una vez", listOf(null), names(73, 1))
+        Folders.put(ctx, 72, 1, id("Dinero")); assertEquals(listOf("Juegos", "Dinero"), names(72, 2)); Folders.delete(ctx, id("Juegos")); assertEquals("Una borrada deja su lugar vacío", listOf(null, "Dinero"), names(72, 2)); Folders.restored(ctx, intArrayOf(72), intArrayOf(80)); assertEquals(listOf(null, "Dinero"), names(80, 2)); assertTrue(Folders.slots(ctx, 72).isEmpty())
+        fun text(v: View, t: String) = all(v).filterIsInstance<android.widget.TextView>().first { it.text.toString() == t }
+        fun window(vararg e: Pair<String, Int>, n: String): FolderWindow { val i = android.content.Intent(); e.forEach { i.putExtra(it.first, it.second) }; val w = Robolectric.buildActivity(FolderWindow::class.java, i).setup().get(); Thread.sleep(500); ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS); w.window.decorView.setBackgroundColor(0xFF2B3550.toInt()); shot(w.window.decorView, n); return w }
+        var w = window("copy" to 90, "slot" to 2, n = "elegir"); all(w.window.decorView).first { it.contentDescription?.startsWith("Redes") == true }.performClick(); assertEquals(listOf(null, null, "Redes"), names(90, 3)); assertTrue(w.isFinishing)
+        w = window("folder" to id("Redes"), "copy" to 90, "slot" to 2, n = "de-widget"); text(w.window.decorView, "Editar carpeta").performClick(); shot(w.window.decorView, "de-widget-editar"); text(w.window.decorView, "Mostrar otra carpeta").performClick(); shot(w.window.decorView, "otra"); all(w.window.decorView).first { it.contentDescription?.startsWith("Dinero") == true }.performClick(); assertEquals("Dinero", names(90, 3)[2])
+        for ((q, n) in listOf(Kit.Size(165, 180, 495, 540) to "vacio", Kit.Size(345, 390, 976, 1100) to "vacio-4")) { val b = FoldersWidget.draw(ctx, q, listOf(null, l.first { it.name == "Dinero" }.let { it to it.apps }, null, null).drop(if (n == "vacio") 2 else 0), true, true); val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).apply { drawColor(0xFF39424F.toInt()); drawBitmap(b, 0f, 0f, null) }; File(out, "carpeta-$n.png").outputStream().use { o.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
     /** Quitar, ordenar y añadir: en la ventana del inicio y en la ficha. */
     @Test fun editingIsDirect() {
         androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ctx); Prefs.setOnboarded(ctx, true); val g = Folders.all(ctx).first { it.name == "Juegos" }.id; Apps.launchable(ctx)
