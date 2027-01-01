@@ -45,7 +45,8 @@ class FlipClockWidget : CanvasWidget() {
             })
         }
         digits(l.hour, l.size, "hh", "HH", R.layout.flip_digits, ink, DsR.font.anton_regular); digits(l.min, l.size, "mm", "mm", R.layout.flip_digits, ink, DsR.font.anton_regular)
-        if (!l.date.isEmpty) digits(l.date, l.date.height() * 0.62f, "EEE d MMM · a", "EEE d MMM", R.layout.custom_clock_bc, Color.argb(235, 255, 255, 255), DsR.font.inter_semibold)
+        val ds = l.date.height() * 0.62f; val dp1 = pen(ctx, ds); Kit.fit(dp1, "mié 30 sept · a. m.", ds, l.date.width(), ds * 0.5f)
+        if (!l.date.isEmpty) digits(l.date, dp1.textSize, "EEE d MMM · a", "EEE d MMM", R.layout.custom_clock_bc, Color.argb(235, 255, 255, 255), DsR.font.inter_semibold)
         v.setContentDescription(R.id.canvas_root, Kit.hm(ctx)); v.setOnClickPendingIntent(R.id.canvas_root, Kit.alarms(ctx, 793)); Kit.push(mgr, id, v)
     }
 
@@ -190,8 +191,8 @@ class PhotoFrameWidget : CanvasWidget() {
             val g = k * 0.05f; val b = RectF(q).apply { inset(g, g) }; val len = k * 0.11f; p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.5f, k * 0.011f); p.strokeCap = Paint.Cap.ROUND; p.color = Color.argb(215, 255, 255, 255)
             for ((x, y, dx, dy) in listOf(listOf(b.left, b.top, 1f, 1f), listOf(b.right, b.top, -1f, 1f), listOf(b.left, b.bottom, 1f, -1f), listOf(b.right, b.bottom, -1f, -1f))) c.drawPath(Path().apply { moveTo(x + dx * len, y); lineTo(x, y); lineTo(x, y + dy * len) }, p)
             p.style = Paint.Style.FILL; val fs = minOf(k * 0.085f, 17 * dp); val x0 = b.left + g * 0.8f; val x1 = b.right - g * 0.8f; val ty = b.top + g * 0.7f + fs * 0.8f; p.color = 0xFFFF3B30.toInt(); c.drawCircle(x0 + fs * 0.32f, ty - fs * 0.34f, fs * 0.3f, p)
-            fun mono(a: Paint.Align, col: Int = Color.WHITE) = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Kit.font(ctx, DsR.font.doto_black); textSize = fs; color = col; textAlign = a; setShadowLayer(fs * 0.25f, 0f, 0f, Color.argb(220, 0, 0, 0)) }
-            c.drawText("REC", x0 + fs * 0.85f, ty, mono(Paint.Align.LEFT, 0xFFFF6A61.toInt()))
+            fun mono(a: Paint.Align, col: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Kit.font(ctx, DsR.font.doto_black); textSize = fs; color = col; textAlign = a; setShadowLayer(fs * 0.25f, 0f, 0f, Color.argb(220, 0, 0, 0)) }
+            c.drawText("REC", x0 + fs * 0.85f, ty, pen(ctx, fs * 0.95f))
             // Una pila llena
             val bw = fs * 1.35f; val bh = fs * 0.68f; val br = RectF(x1 - bw, ty - bh, x1, ty); p.style = Paint.Style.STROKE; p.strokeWidth = maxOf(1.2f, fs * 0.09f); p.color = Color.WHITE; c.drawRoundRect(br, bh * 0.2f, bh * 0.2f, p); p.style = Paint.Style.FILL; c.drawRect(RectF(br).apply { inset(bh * 0.24f, bh * 0.24f) }, p); c.drawRect(br.right + bh * 0.08f, br.centerY() - bh * 0.18f, br.right + bh * 0.24f, br.centerY() + bh * 0.18f, p)
             val by = b.bottom - g * 0.7f; val date = day.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")); val dp2 = mono(Paint.Align.RIGHT, 0xFFFFB14A.toInt()); val dw = dp2.measureText(date); c.drawText(date, x1, by, dp2)
@@ -256,8 +257,8 @@ class MoonWidget : CanvasWidget() {
         fun draw(ctx: Context, sz: Kit.Size, now: Long, sun: Pair<String, String>, south: Boolean): Pair<Bitmap, String> {
             val dp = sz.w.toFloat() / sz.wDp; val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dp, minInk = 0xA6); val w = rect.width(); val h = rect.height(); val pad = minOf(w, h) * 0.1f; val wide = w > h * 1.5f
             val a = Moon.angle(now); val pct = Math.round(Moon.lit(a) * 100); val ph = Moon.phase(a); val name = I18n.tr(ctx, Moon.NAMES[ph]); val n = Moon.toFull(now)
-            val next = if (ph == 4) I18n.tr(ctx, "Esta noche se ve completa") else if (n <= 1) I18n.tr(ctx, "Llena mañana") else I18n.tr(ctx, "Llena en {} días").replace("{}", n.toString())
-            val rise = mins(sun.first); val set = mins(sun.second); val hasSun = rise != null && set != null && set > rise && h > 92 * dp
+            val next = if (ph == 4) I18n.tr(ctx, "se ve completa") else if (n <= 1) I18n.tr(ctx, "llena mañana") else I18n.tr(ctx, "llena en {} días").replace("{}", n.toString())
+            val rise = mins(sun.first); val set = mins(sun.second); val hasSun = rise != null && set != null && set > rise && h > (if (wide) 92 else 140) * dp
             // A lo ancho: la luna a la izquierda y lo demás a la derecha. Cuadrado: todo en columna
             val sunH = if (!hasSun) 0f else if (wide) h * 0.46f else minOf(h * 0.32f, w * 0.42f)
             val r = if (wide) minOf(h / 2 - pad, w * 0.2f) else if (h < 130 * dp) h * 0.27f else minOf(w * 0.24f, (h - sunH) * 0.27f); val fs = if (wide) minOf(h * 0.15f, 21 * dp) else minOf(w * 0.105f, h * 0.085f, 20 * dp).coerceAtLeast(11 * dp)
@@ -265,8 +266,8 @@ class MoonWidget : CanvasWidget() {
             sky(c, rect, mx, my, r, LiquidGlass.radius(w, h, dp)); c.drawBitmap(moon((r * 2).toInt().coerceAtLeast(16), a, south), null, RectF(mx - r, my - r, mx + r, my + r), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
             val L = if (wide) mx + r + pad * 1.3f else rect.left + pad; val R = rect.right - pad; val al = if (wide) Paint.Align.LEFT else Paint.Align.CENTER; val tx = if (wide) L else rect.centerX()
             val ty = if (wide) (if (hasSun) rect.top + pad + fs * 0.85f else rect.centerY() - fs * 0.35f) else my + r + fs * 1.3f
-            c.line(pen(ctx, fs, align = al), "$name · $pct %", tx, ty, fs, R - L); if (ty + fs * 1.4f < rect.bottom - sunH - pad * 0.2f) c.line(pen(ctx, fs * 0.78f, Color.argb(225, 255, 255, 255), false, al), next, tx, ty + fs * 1.15f, fs * 0.78f, R - L)
-            var text = "$name, $pct %. $next"
+            c.line(pen(ctx, fs, align = al), name, tx, ty, fs, R - L); if (ty + fs * 1.4f < rect.bottom - sunH - pad * 0.2f) c.line(pen(ctx, fs * 0.78f, Color.argb(225, 255, 255, 255), false, al), "$pct % · $next", tx, ty + fs * 1.15f, fs * 0.78f, R - L)
+            var text = "$name, $pct %, $next"
             if (hasSun) { text += ". " + I18n.tr(ctx, "Amanece {}").replace("{}", clock(ctx, rise!!)) + ", " + I18n.tr(ctx, "Atardece {}").replace("{}", clock(ctx, set!!)); val cal = Now.cal().apply { timeInMillis = now }
                 sunPath(ctx, c, RectF(L, rect.bottom - pad * 0.8f - sunH + fs * 0.4f, R, rect.bottom - pad * 0.8f), rise, set, cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE), fs * 0.78f, dp) }
             return out to text
