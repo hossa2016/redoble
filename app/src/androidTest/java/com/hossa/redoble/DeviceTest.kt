@@ -52,8 +52,11 @@ class DeviceTest {
             // La capa del fondo de bloqueo: a medias deja ver lo de atrás; entera, lo tapa y lleva el número
             val layer = ChargeLayer(ctx, Charge.ALL[0]); if (!layer.init()) bad += "capa no compiló" else {
                 fun over(k: Float): Long { GLES20.glClearColor(1f, 1f, 1f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); layer.draw(w, h, 9f, 0.6f, Charge.ALL[0].color, k); return sum() }
-                val half = over(0.5f); val whole = over(1f); layer.words(Charge.words(ctx, Charge.ALL[0], 60, w, h)); val text = over(1f)
-                if (GLES20.glGetError() != GLES20.GL_NO_ERROR || half < whole + 150 || text <= whole) bad += "capa: $half, $whole, $text"
+                val half = over(0.5f); val whole = over(1f); val before = IntArray(w * h) { px.getInt(it * 4) }
+                layer.words(Charge.words(ctx, Charge.ALL[0], 60, w, h)); over(1f); val moved = (0 until w * h).filter { px.getInt(it * 4) != before[it] }
+                // El número cae en el centro y el tiempo que falta, debajo: en GL la fila 0 es la de abajo
+                val rows = moved.map { it / w }; val low = rows.count { it in h / 2 - (0.80f * w).toInt()..h / 2 - (0.64f * w).toInt() }; val mid = rows.count { it in h / 2 - w / 10..h / 2 + w / 8 }
+                if (GLES20.glGetError() != GLES20.GL_NO_ERROR || half < whole + 150 || mid < 150 || low < 60) bad += "capa: $half, $whole, número $mid, abajo $low, total ${moved.size}"
             }
             val p = ChargeProgram(ctx, "pulso"); if (!p.init()) bad += "pulso no compiló" else {
                 p.image(Charge.badge(ctx, 63), 0.40f, 0.125f); GLES20.glClearColor(0f, 0f, 0f, 1f)
