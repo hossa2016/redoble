@@ -82,9 +82,14 @@ object VideoScenes {
         Info("r_obelisco", "Obelisco", "Flota sobre el mar mientras ondea la aurora", "vid_real_obelisco"),
         Info("r_neonciudad", "Ciudad neón", "Naves, letreros y tráfico en la noche", "vid_real_neonciudad"),
         Info("r_marte", "Robot en Marte", "Polvo, rayos de sol y un robot que descansa", "vid_real_marte"),
+        Info("r_mascara", "Máscara rota", "Humo entre las grietas y una luz roja que late", "vid_real_mascara"),
+        Info("r_kraken", "Monstruo del mar", "Tentáculos entre los rayos y un farol en la orilla", "vid_real_kraken"),
+        Info("r_bosque", "Bosque de los ojos", "Ojos que se abren y se cierran entre la niebla", "vid_real_bosque"),
+        Info("r_pasillo", "Pasillo abandonado", "Luces que fallan y alguien al fondo", "vid_real_pasillo"),
+        Info("r_catedral", "Catedral roja", "Velas que tiemblan bajo los vitrales rotos", "vid_real_catedral"),
     )
     /** Categorías del catálogo (clave, nombre visible). */
-    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "autos" to "Autos", "castillos" to "Castillos", "dragones" to "Dragones", "heroes" to "Héroes y sombras", "ficcion" to "Ciencia ficción", "lugares" to "Lugares", "naturaleza" to "Naturaleza")
+    val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "autos" to "Autos", "castillos" to "Castillos", "dragones" to "Dragones", "heroes" to "Héroes y sombras", "ficcion" to "Ciencia ficción", "terror" to "Terror", "lugares" to "Lugares", "naturaleza" to "Naturaleza")
     private val CAT_OF = mapOf(
         "acanalado" to "cristal", "gotas" to "cristal", "pliegues" to "cristal", "seda_lila" to "cristal", "facetas" to "cristal", "anillos" to "cristal",
         "r_fogata" to "fuego", "r_lago" to "fuego", "r_brasas" to "fuego",
@@ -95,6 +100,7 @@ object VideoScenes {
         "r_fortaleza" to "castillos", "r_cascadas" to "castillos", "r_acantilado" to "castillos",
         "r_dragonhielo" to "dragones", "r_dragonrayo" to "dragones", "r_dragonlava" to "dragones",
         "r_sombra" to "heroes", "r_guardian" to "heroes", "r_guerrera" to "heroes",
+        "r_mascara" to "terror", "r_kraken" to "terror", "r_bosque" to "terror", "r_pasillo" to "terror", "r_catedral" to "terror",
         "r_astronauta" to "ficcion", "r_hangar" to "ficcion", "r_obelisco" to "ficcion", "r_neonciudad" to "ficcion", "r_marte" to "ficcion",
         "r_leon" to "animales", "r_tigre" to "animales", "r_pantera" to "animales", "r_lobo" to "animales", "r_buho" to "animales", "r_gato" to "animales", "r_artico" to "animales", "r_zorro" to "animales", "r_ciervo" to "animales", "r_ballena" to "animales",
         "r_playa" to "naturaleza", "r_olivo" to "naturaleza", "r_ancla" to "naturaleza", "r_bote" to "naturaleza", "r_niebla" to "naturaleza", "r_muelle" to "naturaleza", "r_puente" to "naturaleza", "r_luna" to "naturaleza",
@@ -182,6 +188,11 @@ object VideoScenes {
         "r_obelisco" to R.drawable.thumb_r_obelisco,
         "r_neonciudad" to R.drawable.thumb_r_neonciudad,
         "r_marte" to R.drawable.thumb_r_marte,
+        "r_mascara" to R.drawable.thumb_r_mascara,
+        "r_kraken" to R.drawable.thumb_r_kraken,
+        "r_bosque" to R.drawable.thumb_r_bosque,
+        "r_pasillo" to R.drawable.thumb_r_pasillo,
+        "r_catedral" to R.drawable.thumb_r_catedral,
     )
     fun thumb(id: String): Int? = THUMBS[id]
     /** Pone la miniatura de la escena (de la app o del catálogo); false si no hay ninguna todavía. */

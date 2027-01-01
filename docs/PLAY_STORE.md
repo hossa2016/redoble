@@ -118,3 +118,7 @@ Recomendación de las auditorías de producto y mercado (19.8):
 - **Extras:** paquetes de escenarios (COP 3.900–4.900) y «propina a la banda».
 - **Antes de cobrar:** cuenta de comerciante en Play Console (confirmar Colombia), pedir la tarifa del 15 %, revisar las condiciones comerciales de la API de Ticketmaster y conservar a los usuarios del APK de GitHub (código de agradecimiento).
 - **Requisitos de Play:** verificación de identidad del desarrollador (obligatoria en todo el mundo en 2027, también para APK fuera de Play) y Play App Signing con **la misma clave rotada** (docs/FIRMA.md), para que quien tiene el APK de GitHub actualice desde Play sin desinstalar.
+
+## Clasificación por edades
+
+Desde la 20.12.0 hay un grupo de fondos «Terror» (figuras en sombra, máscara rota, monstruo del mar; sin sangre ni violencia). En el cuestionario de contenido hay que responder que la app incluye imágenes que pueden asustar. No usar estos fondos en las capturas ni en el video de la tienda.

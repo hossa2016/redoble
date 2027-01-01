@@ -28,6 +28,7 @@ object Gallery {
         Look("tormenta", "Tormenta", "Un dragón entre rayos y cristal azul.", 1, "r_dragonrayo", "completo", 8, "normal"),
         Look("sombra", "Sombra", "Negro profundo y unos ojos rojos entre el humo.", 0, "r_sombra", "completo", 0, "normal"),
         Look("neon", "Neón", "Una ciudad del futuro en azul y morado.", 5, "r_neonciudad", "completo", 11, "normal", own = true),
+        Look("catedral", "Catedral", "Velas, vitrales rotos y rojo oscuro.", 0, "r_catedral", "completo", 3, "normal"),
         Look("selva", "Selva", "Esmeralda y una pantera que te mira en la noche.", 3, "r_pantera", "completo", 5, "normal"),
         Look("japon", "Noche japonesa", "Faroles cálidos y pétalos de cerezo.", 2, "r_casa", "completo", 4, "normal"),
         Look("tren", "Tren nocturno", "Lujo dorado y una locomotora bajo las estrellas.", 6, "r_tren", "minimal", 4, "vinilo"),

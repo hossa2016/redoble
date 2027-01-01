@@ -11,7 +11,7 @@ import numpy as np
 import reales as R
 from reales import TAU, G, ramp, tile, noise, col
 
-W = int(os.environ.get('ANCHO', 900)); H = W * 16 // 9 // 2 * 2; R.W, R.H = W, H
+W = int(os.environ.get('ANCHO', 900)); H = int(os.environ.get('ALTO', W * 16 // 9)) // 2 * 2; R.W, R.H = W, H
 R.X, R.Y = X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
 K = W / 756
 U, V = X / K, Y / K
