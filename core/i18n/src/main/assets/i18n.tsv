@@ -2179,3 +2179,40 @@ Escríbele una frase y ponle la fecha. Puedes poner uno por cada foto.	Write a c
 Luna y sol	Moon and sun	Lua e sol
 La fase de la luna de hoy, el amanecer y el atardecer.	Today's moon phase, sunrise and sunset.	A fase da lua de hoje, o nascer e o pôr do sol.
 La luna se calcula en tu teléfono, sin internet. El amanecer y el atardecer salen de tu ciudad.	The moon is calculated on your phone, no internet needed. Sunrise and sunset come from your city.	A lua é calculada no seu celular, sem internet. O nascer e o pôr do sol vêm da sua cidade.
+Enfoque	Focus	Foco
+Terminó el descanso	The break is over	A pausa acabou
+¡Tanda cumplida!	Round done!	Rodada concluída!
+Sigue una tanda de {} minutos.	A {}-minute round is next.	Agora vem uma rodada de {} minutos.
+Descansa {} minutos.	Take a {}-minute break.	Descanse {} minutos.
+Empezar a enfocarme	Start focusing	Começar a focar
+Empezar el descanso	Start the break	Começar a pausa
+Enfoque {} de 4	Focus {} of 4	Foco {} de 4
+Descanso largo	Long break	Pausa longa
+Descanso	Break	Pausa
+faltan {} min	{} min left	faltam {} min
+Reiniciar	Reset	Reiniciar
+Pasar a lo siguiente	Skip to next	Pular para a próxima
+Hoy: {}	Today: {}	Hoje: {}
+Tus tandas	Your rounds	Suas rodadas
+Cuatro tandas de enfoque con descansos cortos; después de la cuarta, uno largo. Cambiar el plan empieza de nuevo.	Four focus rounds with short breaks; after the fourth, a long one. Changing the plan starts over.	Quatro rodadas de foco com pausas curtas; depois da quarta, uma longa. Mudar o plano recomeça.
+Permitir el aviso al terminar	Allow the alert when it ends	Permitir o aviso ao terminar
+Sin él, el widget cambia pero no suena	Without it, the widget changes but makes no sound	Sem ele, o widget muda mas não toca
+Avisar a la hora justa	Alert right on time	Avisar na hora certa
+Quita la restricción de batería; si no, puede tardar unos minutos	Remove the battery restriction; otherwise it may take a few minutes	Tire a restrição de bateria; senão, pode demorar alguns minutos
+Último día del año	Last day of the year	Último dia do ano
+Falta 1 día	1 day left	Falta 1 dia
+Faltan {} días	{} days left	Faltam {} dias
+Cómo se ve	How it looks	Como aparece
+Un punto por día	One dot per day	Um ponto por dia
+Espacio	Storage	Espaço
+Memoria	Memory	Memória
+caliente	hot	quente
+Encendido hace {}	On for {}	Ligado há {}
+Estudia o trabaja por tandas, con descansos.	Work or study in rounds, with breaks.	Estude ou trabalhe por rodadas, com pausas.
+Empieza, pausa y reinicia desde el widget. Al terminar cada tanda te avisa y te propone descansar.	Start, pause and reset from the widget. When each round ends it alerts you and suggests a break.	Comece, pause e reinicie pelo widget. Ao fim de cada rodada ele avisa e sugere uma pausa.
+Tu año	Your year	Seu ano
+Cuánto va del año, con un punto por día.	How much of the year has passed, one dot per day.	Quanto já passou do ano, com um ponto por dia.
+El punto blanco es hoy. También puedes verlo como una barra.	The white dot is today. You can also see it as a bar.	O ponto branco é hoje. Você também pode ver como uma barra.
+Estado del teléfono	Phone status	Estado do celular
+Espacio, memoria y batería de un vistazo.	Storage, memory and battery at a glance.	Espaço, memória e bateria num relance.
+Se actualiza cada media hora para no gastar batería. Tócalo para ver qué ocupa espacio.	It updates every half hour to save battery. Tap it to see what takes up space.	Atualiza a cada meia hora para não gastar bateria. Toque para ver o que ocupa espaço.

@@ -59,6 +59,8 @@ object Kit {
         MonthWidget::class.java, NotesWidget::class.java, ClocksWidget::class.java, FoldersWidget::class.java,
         // Retro y cielo (20.13)
         FlipClockWidget::class.java, PhotoFrameWidget::class.java, MoonWidget::class.java,
+        // Útiles (20.14)
+        FocusWidget::class.java, YearWidget::class.java, PhoneWidget::class.java,
         // Por capas (19.12)
         CustomWidget::class.java)
 

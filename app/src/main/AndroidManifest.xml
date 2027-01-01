@@ -277,6 +277,39 @@
                 android:resource="@xml/widget_count_info" />
         </receiver>
         <receiver
+            android:name=".FocusWidget"
+            android:exported="true"
+            android:label="@string/w_focus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_focus_info" />
+        </receiver>
+        <receiver
+            android:name=".YearWidget"
+            android:exported="true"
+            android:label="@string/w_year">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_year_info" />
+        </receiver>
+        <receiver
+            android:name=".PhoneWidget"
+            android:exported="true"
+            android:label="@string/w_phone">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_phone_info" />
+        </receiver>
+        <receiver
             android:name=".FlipClockWidget"
             android:exported="true"
             android:label="@string/w_flip">

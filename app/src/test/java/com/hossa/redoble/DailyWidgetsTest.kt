@@ -30,7 +30,7 @@ import java.time.LocalDate
 class DailyWidgetsTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val out = File("build/outputs/widget-shots").apply { mkdirs() }
-    private fun clean() { listOf("redoble", "habitos", "cuentas", "marcos", "elegidos", "por_poner").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
+    private fun clean() { listOf("redoble", "habitos", "cuentas", "marcos", "enfoque", "elegidos", "por_poner").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
     @Before fun before() { clean(); Prefs.setLang(ctx, "es") }
     @After fun after() = clean()
     private fun all(v: View, o: MutableList<View> = ArrayList()): List<View> { o += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), o); return o }
@@ -107,6 +107,32 @@ class DailyWidgetsTest {
         assertEquals(15, Moon.toFull(at("2024-04-08T18:21:00Z"))); assertTrue(Moon.toFull(at("2025-03-13T06:55:00Z")) == 1)
     }
 
+    private fun host(v: View, h: android.widget.FrameLayout, w: Int, hh: Int): View { val d = ctx.resources.displayMetrics.density; val pw = (w * d).toInt(); val ph = (hh * d).toInt(); h.setBackgroundColor(0xFF39424F.toInt()); h.addView(v, android.widget.FrameLayout.LayoutParams(pw, ph)); h.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); h.layout(0, 0, pw, ph); return h }
+
+    /** Enfoque: pausa, sigue, termina, avisa y reparte los descansos. */
+    @Test fun focusRounds() {
+        try {
+            shadowOf(ctx as android.app.Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS); val m = 60_000L; var t = 1_797_742_800_000L; Now.fixed = t; fun go(ms: Long) { t += ms; Now.fixed = t }
+            assertEquals(25 * m, Focus.state(ctx).left); Focus.handle(ctx, Focus.GO); assertTrue(Focus.state(ctx).running); go(10 * m); Focus.handle(ctx, Focus.GO); assertEquals(15 * m, Focus.state(ctx).left); go(60 * m); assertTrue("En pausa no avanza", !Focus.settle(ctx))
+            Focus.handle(ctx, Focus.GO); go(15 * m); Focus.handle(ctx, Focus.END); var s = Focus.state(ctx); assertTrue(!s.work && !s.running && s.left == 5 * m && s.done == 1)
+            val nm = shadowOf(ctx.getSystemService(android.app.NotificationManager::class.java)); assertEquals(1, nm.allNotifications.size); Focus.handle(ctx, Focus.GO); assertEquals("Al seguir se quita el aviso", 0, nm.allNotifications.size); Focus.handle(ctx, Focus.SKIP); s = Focus.state(ctx); assertTrue(s.work && s.round == 2 && s.done == 1)
+            repeat(4) { Focus.handle(ctx, Focus.SKIP) }; s = Focus.state(ctx); assertEquals(4, s.round); Focus.handle(ctx, Focus.SKIP); assertEquals("Después de la cuarta, el largo", 15 * m, Focus.state(ctx).left); Focus.handle(ctx, Focus.SKIP); assertEquals(1, Focus.state(ctx).round)
+            Focus.handle(ctx, Focus.GO); go(5 * m); Focus.handle(ctx, Focus.RESET); assertEquals(25 * m, Focus.state(ctx).left); Focus.setPlan(ctx, "largo"); assertEquals(50 * m, Focus.state(ctx).left); Focus.handle(ctx, Focus.GO); go(200 * m); nm.cancelAll(); assertTrue(Focus.settle(ctx)); assertEquals("Muy tarde ya no avisa", 0, nm.allNotifications.size)
+            Focus.setPlan(ctx, "normal"); go(86_400_000L); assertEquals("Otro día, de cero", 0, Focus.state(ctx).done)
+            for ((w, h) in listOf(170 to 180, 110 to 110, 320 to 150, 250 to 110, 350 to 320)) { val z = Kit.Size(w, h, w * 3, h * 3)
+                shot(host(FocusWidget.views(ctx, z, Focus.State(true, 2, 0, 25 * m, 1), 25 * m).apply(ctx, android.widget.FrameLayout(ctx)), android.widget.FrameLayout(ctx), w, h), "enfoque-$w")
+                val v = FocusWidget.views(ctx, z, Focus.State(false, 2, t + 3 * m + 12_000, 0, 2), 5 * m).apply(ctx, android.widget.FrameLayout(ctx)); val c = all(v).filterIsInstance<android.widget.Chronometer>().single(); assertTrue(c.isCountDown); shot(host(v, android.widget.FrameLayout(ctx), w, h), "enfoque-corre-$w"); assertEquals(3, all(v).count { it.id == R.id.app_icon && it.hasOnClickListeners() }) }
+        } finally { Now.fixed = null }
+    }
+
+    @Test fun yearAndPhone() {
+        val u = java.time.ZoneId.of("UTC"); fun at(s: String) = java.time.Instant.parse(s).toEpochMilli(); assertEquals(365, YearWidget.progress(at("2026-12-31T21:00:00Z"), u).first); assertEquals(366, YearWidget.progress(at("2028-06-01T00:00:00Z"), u).second); assertEquals("99,9 %", YearWidget.percent(ctx, 0.99999f)); assertEquals("0,0 %", YearWidget.percent(ctx, 0f))
+        val g = 1_000_000_000L; val ok = PhoneState(512 * g, 148 * g, 12L * 1073741824, 3L * 1073741824 + 300_000_000, 72, 31.4f, false, 3 * 86_400_000L + 4 * 3_600_000L); val bad = PhoneState(128 * g, 4 * g, 8L * 1073741824, 900_000_000, 12, 44f, false, 5 * 3_600_000L)
+        assertEquals("148 GB", PhoneWidget.size(ctx, 148 * g, 1e9)); assertEquals("3,3 GB", PhoneWidget.size(ctx, ok.ramFree, 1073741824.0)); assertEquals("3 d 4 h", PhoneWidget.up(ok.upMs))
+        for ((w, h) in listOf(320 to 150, 170 to 180, 350 to 320, 110 to 110, 250 to 110)) { val z = Kit.Size(w, h, w * 3, h * 3); save(PhoneWidget.draw(ctx, z, ok).first, "telefono-$w"); save(PhoneWidget.draw(ctx, z, bad).first, "telefono-mal-$w")
+            save(YearWidget.draw(ctx, z, at("2026-08-22T15:00:00Z"), false).first, "anio-$w"); save(YearWidget.draw(ctx, z, at("2026-08-22T15:00:00Z"), true).first, "anio-barra-$w") }
+    }
+
     @Test fun retroAndSky() {
         val f = File(ctx.cacheDir, "p.jpg"); f.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; val img = LayerImages.save(ctx, android.net.Uri.fromFile(f))!!; val day = LocalDate.of(2026, 12, 31).toEpochDay()
         for ((w, hh) in listOf(320 to 150, 170 to 180, 350 to 320, 110 to 110)) { val z = Kit.Size(w, hh, w * 3, hh * 3)
@@ -140,6 +166,6 @@ class DailyWidgetsTest {
         a.openFicha("habit"); val days = all(root).filter { it.isClickable && it.contentDescription?.toString()?.endsWith("Sin marcar") == true }; assertEquals(7, days.size); days[6].performClick(); ShadowLooper.idleMainLooper(); assertTrue(todayNum() in Habits.all(ctx)[0].days)
         settle(); shot(root, "ficha-habito"); scroll(1500); shot(root, "ficha-habito-2")
         a.openFicha("count"); ShadowLooper.idleMainLooper(); tap(root, "Crear una cuenta regresiva"); tap(sheet(), "Navidad"); Counts.all(ctx)[0].let { assertEquals("Navidad", it.name); assertTrue(it.yearly && it.left(todayNum()) in 0..366) }
-        Counts.create(ctx, "Mi viaje", todayNum() + 24, false); a.build(); settle(); scroll(1300); shot(root, "ficha-cuenta"); a.openFicha("vinyl"); settle(); shot(root, "ficha-vinilo"); val pf = File(ctx.cacheDir, "q.jpg"); pf.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; Frames.create(ctx, LayerImages.save(ctx, android.net.Uri.fromFile(pf))!!, "Playa"); for (k in listOf("flip", "photo", "moon")) { a.openFicha(k); settle(); shot(root, "ficha-$k") }; a.goTab(1); settle(); shot(root, "widgets")
+        Counts.create(ctx, "Mi viaje", todayNum() + 24, false); a.build(); settle(); scroll(1300); shot(root, "ficha-cuenta"); a.openFicha("vinyl"); settle(); shot(root, "ficha-vinilo"); val pf = File(ctx.cacheDir, "q.jpg"); pf.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; Frames.create(ctx, LayerImages.save(ctx, android.net.Uri.fromFile(pf))!!, "Playa"); for (k in listOf("flip", "photo", "moon", "focus", "year", "phone")) { a.openFicha(k); settle(); shot(root, "ficha-$k") }; a.goTab(1); settle(); shot(root, "widgets")
     }
 }

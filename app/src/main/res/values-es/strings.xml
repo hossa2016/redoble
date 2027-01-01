@@ -142,4 +142,13 @@
     <string name="pv_photo_1">Hora dorada</string>
     <string name="pv_moon_1">Luna llena · 100 %</string>
     <string name="pv_moon_2">Amanecer y atardecer</string>
+    <string name="w_focus">Enfoque</string>
+    <string name="w_focus_desc">Estudia o trabaja por tandas, con descansos.</string>
+    <string name="w_year">Tu año</string>
+    <string name="w_year_desc">Cuánto va del año, con un punto por día.</string>
+    <string name="w_phone">Estado del teléfono</string>
+    <string name="w_phone_desc">Espacio, memoria y batería de un vistazo.</string>
+    <string name="pv_focus_2">Tanda 2 de 4</string>
+    <string name="pv_phone_2">Espacio libre</string>
+    <string name="pv_year_2">131 días faltan</string>
 </resources>

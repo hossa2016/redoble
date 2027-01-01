@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La cuenta de «Enfoque»: los segundos los lleva el sistema -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clock_box"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <Chronometer
+        android:id="@+id/clock_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_semibold"
+        android:gravity="center_horizontal"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#C8000014"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        android:textColor="#FFFFFFFF"
+        android:textSize="28dp" />
+</FrameLayout>

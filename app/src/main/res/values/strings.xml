@@ -157,4 +157,16 @@
     <string name="pv_photo_1">Golden hour</string>
     <string name="pv_moon_1">Full moon · 100%</string>
     <string name="pv_moon_2">Sunrise and sunset</string>
+    <string name="w_focus">Focus</string>
+    <string name="w_focus_desc">Work or study in rounds, with breaks.</string>
+    <string name="w_year">Your year</string>
+    <string name="w_year_desc">How much of the year has passed, one dot per day.</string>
+    <string name="w_phone">Phone status</string>
+    <string name="w_phone_desc">Storage, memory and battery at a glance.</string>
+    <string name="pv_focus_2">Round 2 of 4</string>
+    <string name="pv_phone_2">Storage free</string>
+    <string name="pv_year_2">131 days left</string>
+    <string name="pv_focus_1" translatable="false">21:45</string>
+    <string name="pv_year_1" translatable="false">64 %</string>
+    <string name="pv_phone_1" translatable="false">148 GB</string>
 </resources>

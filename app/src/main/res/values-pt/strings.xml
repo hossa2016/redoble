@@ -142,4 +142,13 @@
     <string name="pv_photo_1">Hora dourada</string>
     <string name="pv_moon_1">Lua cheia · 100%</string>
     <string name="pv_moon_2">Nascer e pôr do sol</string>
+    <string name="w_focus">Foco</string>
+    <string name="w_focus_desc">Estude ou trabalhe por rodadas, com pausas.</string>
+    <string name="w_year">Seu ano</string>
+    <string name="w_year_desc">Quanto já passou do ano, com um ponto por dia.</string>
+    <string name="w_phone">Estado do celular</string>
+    <string name="w_phone_desc">Espaço, memória e bateria num relance.</string>
+    <string name="pv_focus_2">Rodada 2 de 4</string>
+    <string name="pv_phone_2">Espaço livre</string>
+    <string name="pv_year_2">131 dias restantes</string>
 </resources>
