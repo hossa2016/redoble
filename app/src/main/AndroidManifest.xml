@@ -277,6 +277,39 @@
                 android:resource="@xml/widget_count_info" />
         </receiver>
         <receiver
+            android:name=".FlipClockWidget"
+            android:exported="true"
+            android:label="@string/w_flip">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_flip_info" />
+        </receiver>
+        <receiver
+            android:name=".PhotoFrameWidget"
+            android:exported="true"
+            android:label="@string/w_photo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_photo_info" />
+        </receiver>
+        <receiver
+            android:name=".MoonWidget"
+            android:exported="true"
+            android:label="@string/w_moon">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_moon_info" />
+        </receiver>
+        <receiver
             android:name=".PixelWidget"
             android:exported="true"
             android:label="@string/w_pixel">

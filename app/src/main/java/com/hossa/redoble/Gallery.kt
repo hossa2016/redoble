@@ -21,6 +21,7 @@ object Gallery {
 
     val ALL = listOf(
         Look("liquido", "Cristal", "Vidrio líquido y luces de amanecer detrás.", Themes.LIQUIDO, "acanalado", "completo", 8, "normal"),
+        Look("burbujas", "Burbujas", "Pompas de vidrio sobre negro, con todo en lila.", Themes.LIQUIDO, "r_burbujas", "completo", 11, "normal", own = true),
         Look("fogata", "Fogata", "Tonos ámbar y fuego para la noche.", 2, "r_fogata", "completo", 3, "casete"),
         Look("oceano", "Océano", "Azul profundo con una ballena que flota despacio.", 1, "r_ballena", "minimal", 8, "normal"),
         Look("velocidad", "Velocidad", "Neón azul, lluvia y un auto listo para salir.", 5, "r_cian", "completo", 8, "normal"),

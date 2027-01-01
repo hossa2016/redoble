@@ -30,7 +30,7 @@ import java.time.LocalDate
 class DailyWidgetsTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val out = File("build/outputs/widget-shots").apply { mkdirs() }
-    private fun clean() { listOf("redoble", "habitos", "cuentas", "elegidos", "por_poner").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
+    private fun clean() { listOf("redoble", "habitos", "cuentas", "marcos", "elegidos", "por_poner").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() } }
     @Before fun before() { clean(); Prefs.setLang(ctx, "es") }
     @After fun after() = clean()
     private fun all(v: View, o: MutableList<View> = ArrayList()): List<View> { o += v; if (v is ViewGroup) for (i in 0 until v.childCount) all(v.getChildAt(i), o); return o }
@@ -98,6 +98,28 @@ class DailyWidgetsTest {
         assertTrue(VinylWidget.spins(ctx)); VinylWidget.setSpin(ctx, false); assertTrue(!VinylWidget.spins(ctx)); VinylWidget.setSpin(ctx, true); Prefs.setBatteryMode(ctx, "ahorro"); assertTrue("En Ligero, quieto", !VinylWidget.spins(ctx)); Prefs.setBatteryMode(ctx, "equilibrado")
     }
 
+    /** La luna, contra eclipses conocidos (ahí la fase es exacta). */
+    @Test fun moonPhases() {
+        fun at(s: String) = java.time.Instant.parse(s).toEpochMilli()
+        for (s in listOf("2024-04-08T18:21:00Z", "2017-08-21T18:30:00Z")) { assertTrue(s, Moon.lit(Moon.angle(at(s))) < 0.002f); assertEquals(0, Moon.phase(Moon.angle(at(s)))) }
+        for (s in listOf("2025-03-14T06:55:00Z", "2022-11-08T11:02:00Z")) { assertTrue(s, Moon.lit(Moon.angle(at(s))) > 0.998f); assertEquals(4, Moon.phase(Moon.angle(at(s)))) }
+        assertEquals("Una semana después de la nueva, cuarto creciente", 2, Moon.phase(Moon.angle(at("2024-04-15T19:13:00Z")))); assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 0), listOf(3.0, 45.0, 92.0, 130.0, 179.0, 200.0, 268.0, 300.0, 357.0).map { Moon.phase(it) })
+        assertEquals(15, Moon.toFull(at("2024-04-08T18:21:00Z"))); assertTrue(Moon.toFull(at("2025-03-13T06:55:00Z")) == 1)
+    }
+
+    @Test fun retroAndSky() {
+        val f = File(ctx.cacheDir, "p.jpg"); f.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; val img = LayerImages.save(ctx, android.net.Uri.fromFile(f))!!; val day = LocalDate.of(2026, 12, 31).toEpochDay()
+        for ((w, hh) in listOf(320 to 150, 170 to 180, 350 to 320, 110 to 110)) { val z = Kit.Size(w, hh, w * 3, hh * 3)
+            save(PhotoFrameWidget.draw(ctx, z, Framed(1, "Atardecer en la playa", img, "papel", day)), "foto-papel-$w"); save(PhotoFrameWidget.draw(ctx, z, Framed(1, "Con los de siempre", img, "camara", day)), "foto-camara-$w")
+            var i = 0; for (s in listOf("2026-12-31T15:00:00Z", "2026-12-24T02:00:00Z", "2026-12-16T23:30:00Z")) save(MoonWidget.draw(ctx, z, java.time.Instant.parse(s).toEpochMilli(), if (i++ == 1) "" to "" else "05:59" to "17:54", false).first, "luna-$w-$i") }
+        save(PhotoFrameWidget.draw(ctx, Kit.Size(170, 180, 510, 540), null), "foto-vacia")
+        for (l in FlipClockWidget.LOOKS) { FlipClockWidget.setLook(ctx, l.first); for ((w, h) in listOf(320 to 150, 170 to 170, 110 to 180, 250 to 110)) { val host = android.widget.FrameLayout(ctx); val v = Kit.renderAt(ctx, FlipClockWidget::class.java, w, h)!!.apply(ctx, host); val d = ctx.resources.displayMetrics.density; val pw = (w * d).toInt(); val ph = (h * d).toInt()
+            host.setBackgroundColor(0xFF39424F.toInt()); host.addView(v, android.widget.FrameLayout.LayoutParams(pw, ph)); host.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); host.layout(0, 0, pw, ph); shot(host, "tarjetas-${l.first}-$w") } }
+        // La foto viaja en la copia y se borra con su widget
+        val x = Frames.create(ctx, img, "Playa")!!; Frames.change(ctx, x.id) { it.copy(frame = "camara") }; val copy = org.json.JSONObject(Backup.toJson(ctx).toString()); assertTrue(!Backup.toJson(ctx, share = true).has("marcos"))
+        Frames.delete(ctx, x.id); assertNull(LayerImages.load(ctx, img)); Backup.apply(ctx, copy); Backup.apply(ctx, copy); assertEquals(1, Frames.all(ctx).size); assertEquals("camara", Frames.all(ctx)[0].frame); assertNotNull(LayerImages.load(ctx, img)); Frames.delete(ctx, Frames.all(ctx)[0].id)
+    }
+
     @Test fun widgetsAreTappable() {
         for (cls in listOf(VinylWidget::class.java, HabitWidget::class.java, CountWidget::class.java)) for ((w, h) in listOf(320 to 150, 250 to 110)) {
             val host = android.widget.FrameLayout(ctx); val v = Kit.renderAt(ctx, cls, w, h)!!.apply(ctx, host); val d = ctx.resources.displayMetrics.density; host.addView(v, android.widget.FrameLayout.LayoutParams((w * d).toInt(), (h * d).toInt()))
@@ -118,6 +140,6 @@ class DailyWidgetsTest {
         a.openFicha("habit"); val days = all(root).filter { it.isClickable && it.contentDescription?.toString()?.endsWith("Sin marcar") == true }; assertEquals(7, days.size); days[6].performClick(); ShadowLooper.idleMainLooper(); assertTrue(todayNum() in Habits.all(ctx)[0].days)
         settle(); shot(root, "ficha-habito"); scroll(1500); shot(root, "ficha-habito-2")
         a.openFicha("count"); ShadowLooper.idleMainLooper(); tap(root, "Crear una cuenta regresiva"); tap(sheet(), "Navidad"); Counts.all(ctx)[0].let { assertEquals("Navidad", it.name); assertTrue(it.yearly && it.left(todayNum()) in 0..366) }
-        Counts.create(ctx, "Mi viaje", todayNum() + 24, false); a.build(); settle(); scroll(1300); shot(root, "ficha-cuenta"); a.openFicha("vinyl"); settle(); shot(root, "ficha-vinilo"); a.goTab(1); settle(); shot(root, "widgets")
+        Counts.create(ctx, "Mi viaje", todayNum() + 24, false); a.build(); settle(); scroll(1300); shot(root, "ficha-cuenta"); a.openFicha("vinyl"); settle(); shot(root, "ficha-vinilo"); val pf = File(ctx.cacheDir, "q.jpg"); pf.outputStream().use { photo().compress(Bitmap.CompressFormat.JPEG, 90, it) }; Frames.create(ctx, LayerImages.save(ctx, android.net.Uri.fromFile(pf))!!, "Playa"); for (k in listOf("flip", "photo", "moon")) { a.openFicha(k); settle(); shot(root, "ficha-$k") }; a.goTab(1); settle(); shot(root, "widgets")
     }
 }

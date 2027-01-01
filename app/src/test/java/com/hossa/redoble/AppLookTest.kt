@@ -119,7 +119,7 @@ class AppLookTest {
         Prefs.setOnboarded(ctx, true); val a = open()
         a.styleTab = "fondo"; a.goTab(2); shot(a, "fondos-cristal")
         val crystal = a.wallsIn("cristal")
-        assertEquals(8 + Stills.ALL.size, crystal.size); assertEquals("acanalado", a.wallSel)
+        assertEquals(17 + Stills.ALL.size, crystal.size); assertEquals("acanalado", a.wallSel)
         for (k in listOf("gotas", "seda_lila", "f_facetas_hielo", "f_facetas_lila")) { a.wallSel = k; a.goTab(2); Thread.sleep(700); shot(a, "fondos-$k") }
         Prefs.setAccentIndex(ctx, Prefs.NAMES.indexOf("Lila")); a.wallSel = "seda_lila"; a.goTab(2); assertEquals("El lila se respeta", Prefs.ACCENTS.last(), a.ui.accent); shot(a, "lila-fondos")
         a.styleTab = "acento"; a.goTab(2); shot(a, "lila-acento"); a.styleTab = "fondo"; Prefs.setAccentIndex(ctx, 0)

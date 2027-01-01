@@ -57,6 +57,8 @@ object Kit {
         // Del día a día (20.3)
         VinylWidget::class.java, HabitWidget::class.java, CountWidget::class.java,
         MonthWidget::class.java, NotesWidget::class.java, ClocksWidget::class.java, FoldersWidget::class.java,
+        // Retro y cielo (20.13)
+        FlipClockWidget::class.java, PhotoFrameWidget::class.java, MoonWidget::class.java,
         // Por capas (19.12)
         CustomWidget::class.java)
 

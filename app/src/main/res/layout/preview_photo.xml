@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista en la lista de widgets del teléfono -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_paper" android:orientation="vertical" android:gravity="center_horizontal" android:padding="8dp">
+    <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/bg_sunset" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/pv_photo_1"
+        android:fontFamily="cursive" android:textStyle="bold" android:textSize="16sp" android:textColor="#FF2C2A33" android:singleLine="true" />
+</LinearLayout>

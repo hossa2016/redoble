@@ -146,4 +146,15 @@
     <string name="w_clocks_desc">The time in two cities and your next alarm.</string>
     <string name="pv_clocks_1">10:24 · 16:24</string>
     <string name="pv_clocks_2">Bogotá · Madrid</string>
+    <string name="w_flip">Flip clock</string>
+    <string name="w_flip_desc">The time on two split cards, like at an old airport.</string>
+    <string name="w_photo">Photo</string>
+    <string name="w_photo_desc">Your photo in an instant print or retro camera frame.</string>
+    <string name="w_moon">Moon and sun</string>
+    <string name="w_moon_desc">Tonight\'s moon phase, plus sunrise and sunset.</string>
+    <string name="pv_flip_1" translatable="false">10 : 24</string>
+    <string name="pv_flip_2">Thu 31 Dec</string>
+    <string name="pv_photo_1">Golden hour</string>
+    <string name="pv_moon_1">Full moon · 100%</string>
+    <string name="pv_moon_2">Sunrise and sunset</string>
 </resources>

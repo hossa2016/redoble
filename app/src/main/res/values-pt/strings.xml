@@ -132,4 +132,14 @@
     <string name="w_clocks_desc">A hora em duas cidades e seu próximo alarme.</string>
     <string name="pv_clocks_1">10:24 · 16:24</string>
     <string name="pv_clocks_2">Bogotá · Madri</string>
+    <string name="w_flip">Relógio de placas</string>
+    <string name="w_flip_desc">A hora em duas placas partidas, como num aeroporto antigo.</string>
+    <string name="w_photo">Foto</string>
+    <string name="w_photo_desc">Sua foto numa moldura instantânea ou de câmera retrô.</string>
+    <string name="w_moon">Lua e sol</string>
+    <string name="w_moon_desc">A fase da lua de hoje, o nascer e o pôr do sol.</string>
+    <string name="pv_flip_2">qui 31 dez</string>
+    <string name="pv_photo_1">Hora dourada</string>
+    <string name="pv_moon_1">Lua cheia · 100%</string>
+    <string name="pv_moon_2">Nascer e pôr do sol</string>
 </resources>

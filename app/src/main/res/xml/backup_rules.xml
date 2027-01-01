@@ -11,6 +11,7 @@
     <include domain="sharedpref" path="appsets.xml" />
     <include domain="sharedpref" path="habitos.xml" />
     <include domain="sharedpref" path="cuentas.xml" />
+    <include domain="sharedpref" path="marcos.xml" />
     <include domain="sharedpref" path="notas.xml" />
     <include domain="sharedpref" path="carpetas.xml" />
     <include domain="sharedpref" path="elegidos.xml" />

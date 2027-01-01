@@ -132,4 +132,14 @@
     <string name="w_clocks_desc">La hora en dos ciudades y tu próxima alarma.</string>
     <string name="pv_clocks_1">10:24 · 16:24</string>
     <string name="pv_clocks_2">Bogotá · Madrid</string>
+    <string name="w_flip">Reloj de tarjetas</string>
+    <string name="w_flip_desc">La hora en dos tarjetas partidas, como en un aeropuerto antiguo.</string>
+    <string name="w_photo">Foto</string>
+    <string name="w_photo_desc">Tu foto en un marco de instantánea o de cámara retro.</string>
+    <string name="w_moon">Luna y sol</string>
+    <string name="w_moon_desc">La fase de la luna de hoy, el amanecer y el atardecer.</string>
+    <string name="pv_flip_2">jue 31 dic</string>
+    <string name="pv_photo_1">Hora dorada</string>
+    <string name="pv_moon_1">Luna llena · 100 %</string>
+    <string name="pv_moon_2">Amanecer y atardecer</string>
 </resources>

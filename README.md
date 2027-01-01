@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 20.13.0: widgets «Reloj de tarjetas», «Foto» (instantánea o cámara retro) y «Luna y sol»; 9 fondos animados de vidrio y luces en el grupo Cristal y el tema Burbujas. Imágenes generadas por el autor (Gemini) y animadas con `herramientas/fondos/vidrio.py`.
 - 20.12.0: grupo Terror con 5 fondos animados y el tema Catedral. Imágenes generadas por el autor (Gemini) y animadas con `herramientas/fondos/terror.py`.
 - 20.11.0: 8 fondos animados nuevos en dos grupos, Héroes y sombras y Ciencia ficción, y los temas Sombra y Neón. Imágenes generadas por el autor (Gemini) y animadas con `herramientas/fondos/heroes.py`.
 - 20.10.0: avisos en los íconos (número, punto o nada) en Carpetas, Apps destacadas, Accesos en gotas, Apps, el Completo y Mi widget, con el total junto al nombre de cada carpeta.
