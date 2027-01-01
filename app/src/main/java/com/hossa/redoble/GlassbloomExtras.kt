@@ -281,8 +281,12 @@ class MoonWidget : CanvasWidget() {
 
         /** El camino del sol en el día: arriba de la línea hay luz; el punto es ahora. */
         private fun sunPath(ctx: Context, c: Canvas, b: RectF, rise: Int, set: Int, now: Int, fs: Float, dp: Float) {
-            val base = b.bottom - fs * 1.35f; val top = b.top + fs * 0.5f; val noon = (rise + set) / 2f; fun hgt(m: Float) = Math.cos(2 * Math.PI * (m - noon) / 1440.0).toFloat(); val lo = hgt(rise.toFloat()); val amp = (base - top) / (1 - lo).coerceAtLeast(0.2f)
-            fun x(m: Float) = b.left + b.width() * m / 1440f; fun y(m: Float) = minOf(base - (hgt(m) - lo) * amp, base + fs * 0.45f); val gold = 0xFFFFC46B.toInt(); val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = maxOf(2f, 2.2f * dp) }
+            val base = b.bottom - fs * 1.35f; val top = b.top + fs * 0.5f; val noon = (rise + set) / 2f
+            fun hgt(m: Float) = Math.cos(2 * Math.PI * (m - noon) / 1440.0).toFloat()
+            val lo = hgt(rise.toFloat()); val amp = (base - top) / (1 - lo).coerceAtLeast(0.2f)
+            fun x(m: Float) = b.left + b.width() * m / 1440f
+            fun y(m: Float) = minOf(base - (hgt(m) - lo) * amp, base + fs * 0.45f)
+            val gold = 0xFFFFC46B.toInt(); val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = maxOf(2f, 2.2f * dp) }
             val day = Path().apply { moveTo(x(rise.toFloat()), base); var m = rise; while (m <= set) { lineTo(x(m.toFloat()), y(m.toFloat())); m += 12 }; lineTo(x(set.toFloat()), base) }
             val f = Paint(Paint.ANTI_ALIAS_FLAG); f.shader = LinearGradient(0f, top, 0f, base, ColorUtils.setAlphaComponent(gold, 110), ColorUtils.setAlphaComponent(gold, 0), Shader.TileMode.CLAMP); c.drawPath(day, f); f.shader = null; p.color = gold; c.drawPath(day, p)
             p.strokeWidth = maxOf(1f, 1f * dp); p.color = Color.argb(110, 255, 255, 255); c.drawLine(b.left, base, b.right, base, p)

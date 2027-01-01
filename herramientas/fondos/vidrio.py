@@ -28,9 +28,9 @@ class Vidrio(Q):
         m = ramp(s.lum, .02, .22) * (1 - .6 * ramp(s.lum, .6, .9)); q = N(8, seed, size, size) * TAU * 1.5 + (U + V) / 210
         s.tints.append(lambda t: np.dstack([1 + m * a * np.sin(q + TAU * turns * t + k * 2.1) for k in range(3)])); return s
 
-    def sweep(s, a=.8, turns=1, width=110, angle=.5, f0=0.):
+    def sweep(s, a=.8, turns=1, width=110, angle=.5, f0=0., lo=None):
         """Un brillo que recorre la pieza y no toca el negro."""
-        m = ramp(s.lum, .05, .45); d = U * np.cos(angle) + V * np.sin(angle); lo, hi = float(d.min()) + 300, float(d.max()) + 260
+        m = ramp(s.lum, .05, .45); d = U * np.cos(angle) + V * np.sin(angle); lo, hi = float(d.min()) + 300 if lo is None else lo, float(d.max()) + 260
         s.tints.append(lambda t: (1 + m * a * np.exp(-((d - (lo + (hi - lo) * ((t * turns + f0) % 1))) / width) ** 2))[..., None]); return s
 
     def go(s):
@@ -72,7 +72,7 @@ def nudo(d):
 def ola(d):
     s = Vidrio(d, 'ola'); b = ramp(V, 740, 860) * (1 - ramp(V, 1230, 1330))
     s.warps.append(lambda t: (b * 5 * np.cos(U / 150 - TAU * t), b * 13 * np.sin(U / 150 - TAU * t)))
-    s.iris(.20, 3, 35, 110).sweep(.9, 2, 110, .15)
+    s.iris(.20, 3, 35, 110).sweep(.9, 2, 110, .15, lo=-180.)
     return small(s, [(185, 776, 17), (239, 845, 13), (616, 878, 15), (687, 894, 7), (573, 840, 5), (146, 1132, 11), (256, 1125, 5)]).bubbles([(120, 1350), (420, 1420), (640, 1380)], 4, 760).go()
 
 

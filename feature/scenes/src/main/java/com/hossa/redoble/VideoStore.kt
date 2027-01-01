@@ -22,7 +22,7 @@ object VideoStore {
     )
 
     /** Fondos realistas (3-5 MB cada uno): commit fijo donde están guardados, huella y tamaño. */
-    private const val PIN_REAL = "1a670fb54156a2e8d70cdfca6fbb772efacc3771"
+    private const val PIN_REAL = "73343c6b2ebd2cc3dedc96570686f033b9e37a60"
     private val REAL: Map<String, Meta> by lazy { listOf(
         Triple("fogata", "02ca5038b23a02e901267c9d8de4d3ff3e887fc698ce3ca8a8ffb904f72e9f99", 3.2),
         Triple("lago", "62940e18bd8c282e1d9e378cd092779848d09b4aeb03def14efd3316765bb7c0", 3.2),
@@ -92,15 +92,15 @@ object VideoStore {
         Triple("bosque", "518d1b776b10ccf6238038a95af03a977959c5f1ecd7b790775cc2d0a35d8ea1", 3.1),
         Triple("pasillo", "d8eb52cbcf2ac258e382d497f42a256df48331d5596e8f0677f14e572d754ee3", 3.1),
         Triple("catedral", "201502532dde9ae9e9843dc93ca3bd40b9cdfac341ae9b61aee640dd51dbe576", 3.2),
-        Triple("burbujas", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("cinta", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("nudo", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("ola", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("espiral", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("norte", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("rubi", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("ambar", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
-        Triple("nebulosa", "0000000000000000000000000000000000000000000000000000000000000000", 3.2),
+        Triple("burbujas", "b7f54cb35a6261c40b483f6334bf175655f9ca793284129557b014f28a117099", 3.2),
+        Triple("cinta", "d197c67a9466af9cafde06bd0ca6a9ae7506229aa7667d2a1cb371b53d9614b8", 3.2),
+        Triple("nudo", "f6e03a529dfa31021158577a7e47e25828aeb94842202b4269ab786ff3ec4e3e", 3.2),
+        Triple("ola", "041c9d9d832034f4b354f4c3b98fcf2669daa4058792d4b2030db7df5e1915d0", 3.3),
+        Triple("espiral", "18bd9633a1a6ddab278b41a79e48bb2904f3e5355f718c967143755dbf116b5e", 3.2),
+        Triple("norte", "bbcdba2fbf460d9b2bf56aab3aff8025721fbcd9399f834500778dc1ce3d77e2", 3.0),
+        Triple("rubi", "a1b556152f0d78c653e4e21647c546fae34f0193ef41334ed8e5180aa67eb84b", 3.2),
+        Triple("ambar", "9f2efc4fff8ea917c25d1ef011ba1fc3482a222f4a2d7d526ff4a86dcd42c315", 3.3),
+        Triple("nebulosa", "6ddd1ce8543696cd6e41ca183ce4211e9ae8e5b3a32f09a21e34f48ab999c9f3", 3.3),
     ).associate { (n, sha, mb) -> "vid_real_$n" to Meta(sha, mb, PIN_REAL) } }
     /** Huella SHA-256 de cada video descargable: lo bajado se comprueba antes de usarlo. */
     val SHA256: Map<String, String> get() = REAL.mapValues { it.value.sha }
