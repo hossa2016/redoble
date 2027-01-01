@@ -38,6 +38,10 @@ class PrismaDream : DreamService() {
         super.onAttachedToWindow()
         isInteractive = true      // los botones del reproductor funcionan
         isFullscreen = true
+        // Animación de carga: cualquier toque la quita; empieza con brillo y a los 20 s baja
+        if (Prefs.dreamBg(this) == "charge") {
+            isInteractive = false; setContentView(ChargeView(this)); main.postDelayed({ isScreenBright = false }, 20_000L); return
+        }
         isScreenBright = false    // brillo bajo, como la pantalla siempre activa
 
         // Esfera de cristal: solo la hora en vidrio sobre negro (lo que menos gasta)
@@ -80,6 +84,7 @@ class PrismaDream : DreamService() {
 
     override fun onDreamingStarted() {
         super.onDreamingStarted()
+        if (Prefs.dreamBg(this) == "charge") return
         main.post(refreshClock); main.post(refreshPlayer)
     }
 

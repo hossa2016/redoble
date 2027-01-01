@@ -153,20 +153,11 @@ internal fun MainActivity.dreamPlate(): View {
         "cada minuto para no marcar la pantalla. La pantalla siempre activa de HyperOS no permite widgets de otras apps; esto es lo más parecido."))
     card.addView(ui.text("Fondo del protector", ui.cond, 16f, Ui.HEAD),
         LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(6) })
-    card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro", "orb" to "Esfera de vidrio"), Prefs.dreamBg(this)) {
+    card.addView(ui.segmented(listOf("wall" to "Tu fondo, oscurecido", "black" to "Negro", "orb" to "Esfera de vidrio", "charge" to "Animación de carga"), Prefs.dreamBg(this)) {
         Prefs.setDreamBg(this, it); refreshCard(card)
     })
     val open = ui.primary("Activarlo en el teléfono")
-    open.setOnClickListener {
-        val ok = try { startActivity(Intent(android.provider.Settings.ACTION_DREAM_SETTINGS)); true } catch (e: Exception) { false }
-        if (!ok) ui.sheet("Activar el protector de pantalla",
-            "Tu teléfono no abrió el ajuste directamente. Búscalo así:\n\n" +
-            "1. Abre Ajustes y busca «Protector de pantalla» (o «Salvapantallas»).\n" +
-            "2. Elige Glassbloom.\n" +
-            "3. En «Cuándo empezar», elige «Mientras se carga».\n\n" +
-            "Si tu versión de HyperOS no tiene esa opción, el teléfono no admite protectores de pantalla.",
-            dismissLabel = "Listo")
-    }
+    open.setOnClickListener { openDreamSettings() }
     card.addView(open, LinearLayout.LayoutParams(-1, ui.dp(48)).apply { topMargin = ui.dp(14) })
     return card
 }

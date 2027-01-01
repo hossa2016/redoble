@@ -483,6 +483,7 @@ internal val PAGES: List<Page> = listOf(
         { a -> I18n.tr(a, glassLevelLabel(Prefs.glassLevel(a))) }, { it.glassPage() }),
     Page("rendimiento", 4, "Batería", R.drawable.ic_bolt,
         { a -> I18n.tr(a, batteryModeLabel(Prefs.batteryMode(a))) }, { it.batteryPlate() }),
+    Page("carga", 4, "Animación de carga", R.drawable.ic_bolt, { a -> I18n.tr(a, Charge.style(a).name) }, { it.chargePlate() }),
     Page("botones", 4, "Botones del centro de control", R.drawable.ic_grid, { a -> I18n.tr(a, "Dormir, música, estilo, siempre activa y más") }, { it.tilesPlate() }),
     // Una sola página para la pantalla en reposo: siempre activa (sobre el bloqueo) y al cargar (protector)
     Page("reposo", 4, "Pantalla en reposo", R.drawable.ic_moon,

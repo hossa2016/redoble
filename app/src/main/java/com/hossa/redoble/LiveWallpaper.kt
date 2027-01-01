@@ -149,7 +149,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
         if (prog == 0) return
         // Sin cuadro nuevo ni movimiento (y sin fuego que parpadee): no se gasta GPU
         val moved = kotlin.math.abs(tx - lastTx) > 0.002f || kotlin.math.abs(ty - lastTy) > 0.002f
-        if (!force && !fresh && !moved && !scene.fire) return
+        if (!force && !fresh && !moved && !scene.fire && pulse < 0f) return
         fresh = false; lastTx = tx; lastTy = ty
         layers.forEach { l -> try { l.st.updateTexImage(); l.st.getTransformMatrix(l.m) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:214") } }
         // «Suavizar el fondo»: con el suavizado completo, la escena a tamaño real no se dibuja (queda tapada)
@@ -157,8 +157,20 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
         val ready = g != null && g.size(w, h)
         if (!ready || softK < 1f) paint(w, h, tx, ty, t)
         if (ready) g!!.draw(softLevel, softK) { sw, sh -> paint(sw, sh, tx, ty, t) }
+        if (pulse >= 0f && !pulseFailed) {
+            val p = pulseGl ?: ChargeProgram(ctx, "pulso").takeIf { it.init() }.also { pulseGl = it; pulseFailed = it == null }
+            pulseImg?.let { p?.image(it, 0.40f, 0.125f); it.recycle(); pulseImg = null }
+            p?.draw(w, h, pulse, 0f, 1f, pulseColor, over = true)
+        }
         EGL14.eglSwapBuffers(dpy, eglSurf)
     }
+
+    /** Toque de carga: segundos desde que se conectó el cable (negativo: no hay), su color y el porcentaje ya dibujado. */
+    var pulse = -1f
+    var pulseColor = 0
+    var pulseImg: android.graphics.Bitmap? = null
+    private var pulseGl: ChargeProgram? = null
+    private var pulseFailed = false
 
     /** Intensidad del suavizado y cuánto se nota ya (0 a 1); los pone el fondo de pantalla. */
     private var soft: SoftenGl? = null
@@ -206,7 +218,7 @@ private class VideoRenderer(private val ctx: Context, private val scene: VideoSc
             EGL14.eglMakeCurrent(dpy, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             EGL14.eglDestroySurface(dpy, eglSurf); EGL14.eglDestroyContext(dpy, eglCtx); EGL14.eglTerminate(dpy)
         }
-        dpy = EGL14.EGL_NO_DISPLAY; prog = 0; uni.clear(); soft = null   // sus recursos se van con el contexto
+        dpy = EGL14.EGL_NO_DISPLAY; prog = 0; uni.clear(); soft = null; pulseGl = null   // sus recursos se van con el contexto
     }
 
     private fun link(v: String, f: String): Int {
@@ -229,7 +241,8 @@ class PrismaWallpaper : WallpaperService() {
         private val t0 = SystemClock.uptimeMillis()
         private val tick = object : Runnable { override fun run() {
             tilt.smooth()
-            try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:272") }
+            // Durante el toque de carga, los cuadros los pone pulseStep
+            if ((renderer?.pulse ?: -1f) < 0f) try { renderer?.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:272") }
             // Regla «Calma» (batería baja o No molestar): menos cuadros por segundo para ahorrar
             // Al ritmo del video (30): un ritmo distinto saltaría cuadros y daría tirones. «Calma» va a 4.
             if (visible) gl.postDelayed(this, if (Rules.calm(this@PrismaWallpaper)) 250L else 33L) } }
@@ -256,6 +269,26 @@ class PrismaWallpaper : WallpaperService() {
         } }
         private fun softLater(ms: Long) { if (!softDrawing) { softDrawing = true; gl.postDelayed(softStep, ms) } }
         private val onSoft: () -> Unit = { gl.post { softRedraw(); softLater(0L) } }
+
+        // ---- Toque de carga: al conectar el cable, una ola de luz y el porcentaje
+        private var plugged = 0L
+        private val onPlug = object : android.content.BroadcastReceiver() { override fun onReceive(c: Context, i: android.content.Intent) {
+            if (isPreview || !Charge.pulse(c)) return
+            gl.post { plugged = SystemClock.uptimeMillis(); if (visible) startPulse() }
+        } }
+        private fun startPulse() {
+            val c = this@PrismaWallpaper; val r = renderer ?: return
+            plugged = 0L; r.pulseColor = Charge.color(c); r.pulseImg = Charge.badge(c, BatteryMonitor.level(c).coerceIn(0, 100))
+            pulseFrom = SystemClock.uptimeMillis(); gl.removeCallbacks(pulseStep); gl.post(pulseStep)
+        }
+        private var pulseFrom = 0L
+        private val pulseStep = object : Runnable { override fun run() {
+            val r = renderer ?: return; val s = (SystemClock.uptimeMillis() - pulseFrom) / 1000f
+            // Con «Quitar animaciones» solo aparece el porcentaje, sin la ola
+            r.pulse = if (!visible || s > 4.2f) -1f else if (Ui.motionOn(this@PrismaWallpaper)) s else maxOf(s, 2.6f)
+            try { r.draw(tilt.tx, tilt.ty, (SystemClock.uptimeMillis() - t0) / 1000f, force = true) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:pulso") }
+            if (r.pulse >= 0f) gl.postDelayed(this, 33L)
+        } }
 
         /** Escena que toca ahora: la elegida o, con Escenario Vivo y música sonando, la de concierto. */
         private fun wanted(): String {
@@ -286,6 +319,7 @@ class PrismaWallpaper : WallpaperService() {
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder); Stage.listen(onStage); VideoStore.listen(onStage); Soften.listen(onSoft)
+            androidx.core.content.ContextCompat.registerReceiver(this@PrismaWallpaper, onPlug, android.content.IntentFilter(android.content.Intent.ACTION_POWER_CONNECTED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
             // (Sin setFixedSize: al rotar o plegar, un tamaño fijo deforma el fondo en tablets y plegables)
         }
 
@@ -350,6 +384,8 @@ class PrismaWallpaper : WallpaperService() {
 
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
+            // El cable encendió la pantalla: el toque sale cuando el fondo queda a la vista
+            if (v) gl.post { if (plugged > 0L) { if (SystemClock.uptimeMillis() - plugged < 8_000L) startPulse() else plugged = 0L } }
             // Al apagar la pantalla se quita, para no aparecer un instante sobre el bloqueo
             gl.post { if (!v) { if (keyguard?.isKeyguardLocked == true) { softK = 0f; softPush() } } else softLater(0L) }
             if (v) {
@@ -381,7 +417,7 @@ class PrismaWallpaper : WallpaperService() {
             try { latch.await(1, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:396") }
             super.onSurfaceDestroyed(holder)
         }
-        override fun onDestroy() { Stage.unlisten(onStage); VideoStore.unlisten(onStage); Soften.unlisten(onSoft); gl.post { renderer?.release(); renderer = null; thread.quitSafely() }; super.onDestroy() }
+        override fun onDestroy() { try { unregisterReceiver(onPlug) } catch (e: Exception) { ErrorLog.quiet(e, "LiveWallpaper:onPlug") }; Stage.unlisten(onStage); VideoStore.unlisten(onStage); Soften.unlisten(onSoft); gl.post { renderer?.release(); renderer = null; thread.quitSafely() }; super.onDestroy() }
     }
 }
 

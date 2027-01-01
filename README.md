@@ -17,6 +17,7 @@ Widgets y fondos animados para los que viven con música. Funciona sobre el laun
 
 - **Vidrio líquido marcado:** cinco widgets nuevos (Reloj lente, Batería en frasco, Clima burbuja, Reproductor de cristal y Accesos en gotas) dibujados con cinco capas: cuerpo translúcido, bisel grueso, reflejo de color rosa y cian, brillo de luz, y lente y gotas.
 - **Ajustes › Vidrio líquido:** intensidad Sutil, Marcado (de fábrica) o Extremo. También cambia los widgets dibujados con el estilo Líquido.
+- 20.16.0: cinco animaciones de carga (cápsula, energía, neón, lava y auto), toque de luz en el fondo animado al conectar el cable y página «Animación de carga».
 - 20.15.1: el nombre del festivo cabe completo en el calendario ancho.
 - 20.15.0: seis autos animados nuevos (la versión de la tienda lleva solo los cinco inventados) y festivos de Colombia en el calendario del mes.
 - 20.14.0: widgets «Enfoque» (tandas de trabajo y descanso, con aviso), «Tu año» (un punto por día o barra) y «Estado del teléfono» (espacio, memoria y batería).

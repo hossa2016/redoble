@@ -37,6 +37,27 @@ class DeviceTest {
         assertTrue("Widgets que el launcher no podría inflar:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
+    /** Las animaciones de carga compilan en una GPU de verdad, se mueven, y con más batería hay más luz. */
+    @Test fun chargingAnimationsDraw() {
+        val w = 180; val h = 400; val egl = ChargeEgl(null, w, h); assertTrue("Sin GL en el emulador", egl.ok)
+        try {
+            val px = java.nio.ByteBuffer.allocateDirect(w * h * 4); val bad = ArrayList<String>()
+            fun sum(): Long { px.clear(); GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, px); var s = 0L; for (i in 0 until w * h) s += (px.get(i * 4).toInt() and 255) + (px.get(i * 4 + 1).toInt() and 255) + (px.get(i * 4 + 2).toInt() and 255); return s / (w * h) }
+            for (st in Charge.ALL) {
+                val p = ChargeProgram(ctx, st.id); if (!p.init()) { bad += "${st.id} no compiló"; continue }
+                p.draw(w, h, 9f, 0.1f, 1f, st.color); val low = sum(); p.draw(w, h, 9f, 0.95f, 1f, st.color); val high = sum()
+                if (GLES20.glGetError() != GLES20.GL_NO_ERROR) bad += "${st.id}: error de GL"
+                if (low < 3 || high <= low) bad += "${st.id}: luz $low → $high"
+            }
+            val p = ChargeProgram(ctx, "pulso"); if (!p.init()) bad += "pulso no compiló" else {
+                p.image(Charge.badge(ctx, 63), 0.40f, 0.125f); GLES20.glClearColor(0f, 0f, 0f, 1f)
+                fun at(t: Float): Long { GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); p.draw(w, h, t, 0f, 1f, Charge.ALL[0].color, over = true); return sum() }
+                val mid = at(1f); val end = at(4.2f); if (mid < 15 || end > 2) bad += "pulso: $mid, al final $end"
+            }
+            assertTrue(bad.joinToString("\n"), bad.isEmpty())
+        } finally { egl.release() }
+    }
+
     /** «Suavizar el fondo» con una GPU de verdad: más intensidad, menos contraste, parejo en toda la pantalla y sin cambiar el brillo. */
     @Test fun softenBlursTheWholeWallpaper() {
         val w = 600; val h = 900

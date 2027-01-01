@@ -85,6 +85,7 @@ class AppLookTest {
             a.styleTab = "estilo"; a.goTab(2); shot(a, "${l.id}-temas")
             a.styleTab = "acento"; org.robolectric.shadows.ShadowLooper.idleMainLooper(); shot(a, "${l.id}-acento")
             a.goTab(4); a.openPage("apariencia"); shot(a, "${l.id}-apariencia")
+            a.openPage("carga"); shot(a, "${l.id}-carga")
             assertEquals(l, Ui.look)
         }
     }
@@ -111,6 +112,7 @@ class AppLookTest {
         Prefs.setOnboarded(ctx, true); val a = open()
         a.themeSel = "neon_pixel"; a.styleTab = "estilo"; a.goTab(2); shot(a, "letra-grande-temas")
         a.goTab(4); a.openPage("apariencia"); shot(a, "letra-grande-apariencia")
+        a.goTab(4); a.openPage("carga"); shot(a, "letra-grande-carga")
         RuntimeEnvironment.setFontScale(1f)
     }
 
