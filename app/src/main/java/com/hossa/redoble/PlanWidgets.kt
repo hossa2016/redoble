@@ -58,6 +58,7 @@ class MonthWidget : CanvasWidget() {
                 val ev = if (next.isBlank() && hol.isNotEmpty()) emptyList() else Kit.wrap(sp, next.ifBlank { month }, room, minOf(2, fit - hol.size))
                 val lines = ev.map { it to Color.argb(225, 255, 255, 255) } + hol.map { it to FREE }; val y0 = rect.bottom - pad * 1.5f - (lines.size - 1) * s * 1.2f
                 lines.forEachIndexed { i, (t, ink) -> c.line(pen(ctx, s, ink, false), t, x, y0 + i * s * 1.2f, s, room) }
+                gl = rect.left + lw + pad * 1.4f; p.color = Color.argb(46, 255, 255, 255); c.drawRect(gl - pad * 0.8f, rect.top + pad * 1.6f, gl - pad * 0.8f + maxOf(1f, 0.8f * dp), rect.bottom - pad * 1.6f, p)
             }
             val gr = rect.right - pad; val cw = (gr - gl) / 7f; val first = m.atDay(1); val lead = if (monday) first.dayOfWeek.value - 1 else first.dayOfWeek.value % 7; val weeks = (lead + m.lengthOfMonth() + 6) / 7
             // En la forma alta, el próximo festivo va debajo del mes
