@@ -28,8 +28,8 @@ class MonthWidget : CanvasWidget() {
     override fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val sz = Kit.size(ctx, mgr, id, 290, 160); val today = todayNum(); val m = MonthCal.shown(ctx, id, today); val spots = ArrayList<RectF>()
         val v = RemoteViews(ctx.packageName, R.layout.widget_star); v.removeAllViews(R.id.app_layer)
-        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, m, today, MonthCal.busy(ctx, m), MonthCal.monday(ctx), Extras.nextEvent(ctx), spots))
-        val loc = I18n.locale(ctx); v.setContentDescription(R.id.canvas_root, LocalDate.ofEpochDay(today).format(DateTimeFormatter.ofPattern("EEEE d MMMM", loc)) + Extras.nextEvent(ctx).let { if (it.isBlank()) "" else ", $it" })
+        v.setImageViewBitmap(R.id.canvas_img, draw(ctx, sz, m, today, MonthCal.busy(ctx, m), MonthCal.monday(ctx), Extras.nextEvent(ctx), spots, Holidays.days(ctx, m), Holidays.label(ctx, m, today)))
+        val loc = I18n.locale(ctx); v.setContentDescription(R.id.canvas_root, LocalDate.ofEpochDay(today).format(DateTimeFormatter.ofPattern("EEEE d MMMM", loc)) + Extras.nextEvent(ctx).let { if (it.isBlank()) "" else ", $it" } + Holidays.label(ctx, m, today).let { if (it.isBlank()) "" else ", ${I18n.tr(ctx, "Festivo")}: $it" })
         val open = Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(android.net.Uri.parse("content://com.android.calendar/time"), Now.ms())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         v.setOnClickPendingIntent(R.id.canvas_root, if (open.resolveActivity(ctx.packageManager) != null) PendingIntent.getActivity(ctx, 790, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) else Kit.openApp(ctx, 790) { putExtra("ficha", "month") })
         listOf(-1 to "Mes anterior", 1 to "Mes siguiente").forEachIndexed { i, (by, name) ->
@@ -39,8 +39,11 @@ class MonthWidget : CanvasWidget() {
 
     companion object {
         fun updateAll(ctx: Context) = Kit.update(ctx, MonthWidget::class.java)
+        /** Rojo suave de los festivos. */
+        private const val FREE = 0xFFFF9C92.toInt()
 
-        fun draw(ctx: Context, sz: Kit.Size, m: YearMonth, today: Long, busy: Set<Int>, monday: Boolean, next: String, spots: MutableList<RectF> = ArrayList()): Bitmap {
+        fun draw(ctx: Context, sz: Kit.Size, m: YearMonth, today: Long, busy: Set<Int>, monday: Boolean, next: String, spots: MutableList<RectF> = ArrayList(),
+                 free: Set<Int> = emptySet(), holiday: String = ""): Bitmap {
             val dp = sz.w.toFloat() / sz.wDp; val (out, c, rect) = LiquidGlass.card(ctx, sz.w, sz.h, dp, minInk = 0xA6); val loc = I18n.locale(ctx); val acc = Themes.widget(ctx).let { if (it.light) 0xFFFF7A6B.toInt() else ColorUtils.blendARGB(it.accent(ctx), Color.WHITE, 0.12f) }
             val w = rect.width(); val h = rect.height(); val pad = minOf(w, h) * 0.075f; val wide = w > h * 1.5f; val date = LocalDate.ofEpochDay(today); val p = Paint(Paint.ANTI_ALIAS_FLAG)
             var gl = rect.left + pad
@@ -48,13 +51,19 @@ class MonthWidget : CanvasWidget() {
                 val lw = w * 0.31f; val x = rect.left + pad * 1.6f; val room = lw - pad * 2f; val fs = minOf(h * 0.115f, 17 * dp)
                 c.line(pen(ctx, fs, ColorUtils.blendARGB(acc, Color.WHITE, 0.35f)), date.format(DateTimeFormatter.ofPattern("EEEE", loc)).replaceFirstChar { it.uppercase(loc) }, x, rect.top + pad * 1.4f + fs * 0.85f, fs, room)
                 val big = minOf(h * 0.42f, room * 0.78f); val np = pen(ctx, big); val ny = rect.top + pad * 1.4f + fs * 1.1f + big * 0.86f; c.drawText("${date.dayOfMonth}", x - big * 0.04f, ny, np)
-                val s = fs * 0.78f; val sp = pen(ctx, s, Color.argb(225, 255, 255, 255), false); val text = next.ifBlank { date.format(DateTimeFormatter.ofPattern("MMMM yyyy", loc)).replaceFirstChar { it.uppercase(loc) } }
-                val lines = Kit.wrap(sp, text, room, if (rect.bottom - pad - ny > s * 2.9f) 2 else 1); val y0 = rect.bottom - pad * 1.5f - (lines.size - 1) * s * 1.2f
-                lines.forEachIndexed { i, t -> c.drawText(Kit.ellipsize(sp, t, room), x, y0 + i * s * 1.2f, sp) }
+                val s = fs * 0.78f; val sp = pen(ctx, s, Color.argb(225, 255, 255, 255), false); // Abajo: lo que sigue en la agenda y el próximo festivo, según quepa; sin nada de eso, el mes
+                val fit = ((rect.bottom - pad * 1.2f - ny) / (s * 1.25f)).toInt().coerceIn(1, 4); val month = date.format(DateTimeFormatter.ofPattern("MMMM yyyy", loc)).replaceFirstChar { it.uppercase(loc) }
+                val hol = if (holiday.isBlank() || (next.isNotBlank() && fit < 2)) emptyList() else Kit.wrap(sp, holiday, room, if (next.isBlank()) minOf(fit, 2) else if (fit >= 4) 2 else 1)
+                val ev = if (next.isBlank() && hol.isNotEmpty()) emptyList() else Kit.wrap(sp, next.ifBlank { month }, room, minOf(2, fit - hol.size))
+                val lines = ev.map { it to Color.argb(225, 255, 255, 255) } + hol.map { it to FREE }; val y0 = rect.bottom - pad * 1.5f - (lines.size - 1) * s * 1.2f
+                lines.forEachIndexed { i, (t, ink) -> sp.color = ink; c.drawText(Kit.ellipsize(sp, t, room), x, y0 + i * s * 1.2f, sp) }
                 gl = rect.left + lw + pad * 1.4f; p.color = Color.argb(46, 255, 255, 255); c.drawRect(gl - pad * 0.8f, rect.top + pad * 1.6f, gl - pad * 0.8f + maxOf(1f, 0.8f * dp), rect.bottom - pad * 1.6f, p)
             }
             val gr = rect.right - pad; val cw = (gr - gl) / 7f; val first = m.atDay(1); val lead = if (monday) first.dayOfWeek.value - 1 else first.dayOfWeek.value % 7; val weeks = (lead + m.lengthOfMonth() + 6) / 7
-            val top = rect.top + pad * 0.9f; val bot = rect.bottom - pad * 0.8f; val head = minOf((bot - top) * 0.17f, 34 * dp); val rh = (bot - top - head) / (weeks + 0.85f)
+            // En la forma alta, el próximo festivo va debajo del mes
+            val foot = if (!wide && holiday.isNotBlank() && h > 190 * dp) minOf(h * 0.085f, 22 * dp) else 0f
+            if (foot > 0f) c.line(pen(ctx, foot * 0.62f, FREE, false, Paint.Align.CENTER), holiday, (gl + gr) / 2, rect.bottom - pad * 0.95f, foot * 0.62f, gr - gl)
+            val top = rect.top + pad * 0.9f; val bot = rect.bottom - pad * 0.8f - foot; val head = minOf((bot - top) * 0.17f, 34 * dp); val rh = (bot - top - head) / (weeks + 0.85f)
             // Mes y flechas
             val hf = minOf(head * 0.62f, 18 * dp); val name = m.format(DateTimeFormatter.ofPattern("MMMM yyyy", loc)).replaceFirstChar { it.uppercase(loc) }; val hy = top + head * 0.5f
             c.line(pen(ctx, hf, align = Paint.Align.CENTER), name, (gl + gr) / 2, hy + hf * 0.36f, hf, (gr - gl) - cw * 2f)
@@ -66,7 +75,7 @@ class MonthWidget : CanvasWidget() {
             for (d in 1..m.lengthOfMonth()) {
                 val k = lead + d - 1; val x = gl + cw * (k % 7 + 0.5f); val y = top + head + rh * (0.85f + k / 7 + 0.5f); val on = first.toEpochDay() + d - 1 == today; val gone = first.toEpochDay() + d - 1 < today; val r = minOf(rh, cw) * 0.47f
                 if (on) { p.shader = LinearGradient(0f, y - r, 0f, y + r, ColorUtils.blendARGB(acc, Color.WHITE, 0.25f), acc, Shader.TileMode.CLAMP); c.drawCircle(x, y, r, p); p.shader = null }
-                val dark = on && ColorUtils.calculateLuminance(acc) > 0.42; val tp = pen(ctx, df, if (dark) 0xFF10141C.toInt() else if (gone) Color.argb(140, 255, 255, 255) else Color.WHITE, on || !gone, Paint.Align.CENTER, shadow = !on)
+                val dark = on && ColorUtils.calculateLuminance(acc) > 0.42; val tp = pen(ctx, df, if (dark) 0xFF10141C.toInt() else if (d in free && !on) (if (gone) ColorUtils.setAlphaComponent(FREE, 165) else FREE) else if (gone) Color.argb(140, 255, 255, 255) else Color.WHITE, on || !gone, Paint.Align.CENTER, shadow = !on)
                 val dot = d in busy; val ty = if (dot && !on) y - rh * 0.06f else y; c.drawText("$d", x, ty + df * 0.36f, tp)
                 if (dot) { p.color = if (on) (if (dark) 0xFF10141C.toInt() else Color.WHITE) else acc; c.drawCircle(x, y + minOf(rh * 0.37f, r * 0.76f), maxOf(1.2f * dp, rh * 0.055f), p) }
             }

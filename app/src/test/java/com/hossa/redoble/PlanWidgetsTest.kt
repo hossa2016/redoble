@@ -44,6 +44,21 @@ class PlanWidgetsTest {
         MonthCal.move(ctx, 5, -1); assertEquals(now.plusMonths(1), MonthCal.shown(ctx, 5, t)); assertTrue("Sin permiso no hay puntos", MonthCal.busy(ctx, now).isEmpty()); MonthCal.setMonday(ctx, false); assertTrue(!MonthCal.monday(ctx))
     }
 
+    @Test fun colombianHolidays() {
+        // Lista oficial de 2027, con el festivo nuevo de la Ley 2578 de 2026
+        val y = Holidays.colombia(2027).keys.map { "${it.monthValue}-${it.dayOfMonth}" }
+        assertEquals(listOf("1-1", "1-11", "3-22", "3-25", "3-26", "5-1", "5-10", "5-31", "6-7", "7-5", "7-12", "7-20", "8-7", "8-16", "10-18", "11-1", "11-15", "12-8", "12-25"), y)
+        assertEquals(LocalDate.of(2026, 4, 5), Holidays.easter(2026)); assertTrue(LocalDate.of(2026, 7, 13) in Holidays.colombia(2026)); assertEquals(18, Holidays.colombia(2024).size)
+        val dec = java.time.YearMonth.of(2026, 12); val t = LocalDate.of(2026, 12, 31).toEpochDay(); val jan = java.time.YearMonth.of(2027, 1)
+        Holidays.set(ctx, false); assertTrue(Holidays.days(ctx, dec).isEmpty() && Holidays.label(ctx, dec, t).isEmpty())
+        Holidays.set(ctx, true); assertEquals(setOf(8, 25), Holidays.days(ctx, dec)); val next = Holidays.label(ctx, dec, t); assertTrue(next, "1" in next && "·" in next)
+        assertEquals("Un mes sin festivos no dice nada", "", Holidays.label(ctx, java.time.YearMonth.of(2027, 2), t))
+        for ((n, w, h) in listOf(Triple("ancho", 320, 170), Triple("alto", 320, 320), Triple("chico", 250, 130))) { val z = Kit.Size(w, h, w * 3, h * 3)
+            save(MonthWidget.draw(ctx, z, jan, LocalDate.of(2027, 1, 5).toEpochDay(), setOf(7, 11), true, if (n == "alto") "" else "Ensayo con la banda · 7:00 pm", free = Holidays.days(ctx, jan), holiday = Holidays.label(ctx, jan, LocalDate.of(2027, 1, 5).toEpochDay())), "mes-festivos-$n") }
+        save(MonthWidget.draw(ctx, Kit.Size(320, 170, 960, 510), jan, LocalDate.of(2027, 1, 5).toEpochDay(), emptySet(), true, "", free = Holidays.days(ctx, jan), holiday = Holidays.label(ctx, jan, LocalDate.of(2027, 1, 5).toEpochDay())), "mes-festivos-solo")
+        ctx.getSharedPreferences("redoble", android.content.Context.MODE_PRIVATE).edit().remove("holidays").commit()
+    }
+
     @Test fun tasksAreCheckedAndTravel() {
         val m = Memos.create(ctx, "Mercado", true)!!; assertEquals(3, Memos.add(ctx, m.id, "Pan\n\n  Leche \nCafé")); Memos.toggle(ctx, m.id, 1); var x = Memos.all(ctx)[0]
         assertEquals(listOf("Leche", "Café", "Pan"), x.sorted.map { it.text }); Memos.toggle(ctx, m.id, 1); assertTrue(Memos.all(ctx)[0].tasks.none { it.done })

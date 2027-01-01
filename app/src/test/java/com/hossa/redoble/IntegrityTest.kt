@@ -101,6 +101,17 @@ class IntegrityTest {
         assertEquals("selva", Gallery.find("bosque")?.id); assertEquals("fogata", Gallery.find("fogata")?.id)
     }
 
+    /** La versión de la tienda no trae los autos parecidos a modelos reales; la del autor los tiene todos. */
+    @Test fun twoCarLists() {
+        val before = Edition.ownCars
+        try {
+            Edition.ownCars = false; fun cars() = VideoScenes.ALL.filter { VideoScenes.category(it.id) == "autos" }.map { it.id }.toSet()
+            assertEquals(setOf("r_blanco", "r_cobre", "r_angular", "r_monoplaza", "r_pickup"), cars()); assertEquals("r_blanco", Gallery.find("velocidad")?.scene); assertEquals("r_blanco", Prefs.currentScene("r_cian")); val n = VideoScenes.ALL.size
+            Edition.ownCars = true; assertEquals(12, cars().size); assertEquals(n + 7, VideoScenes.ALL.size); assertEquals("r_cian", Gallery.find("velocidad")?.scene); assertEquals("r_cian", Prefs.currentScene("r_cian"))
+            realisticScenesComplete(); galleryLooksValid(); sceneCatalog()
+        } finally { Edition.ownCars = before }
+    }
+
     /** Cada escenario apunta a un tema que existe y su id no se repite. */
     @Test fun galleryLooksValid() {
         val ids = HashSet<String>()

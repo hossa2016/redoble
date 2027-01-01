@@ -54,6 +54,9 @@ internal fun MainActivity.monthPlate(): View = ui.plateCard().apply {
     addView(ui.sectionTitle("Calendario"))
     addView(ui.note(if (Extras.hasCalendar(a)) "Un punto marca los días con algo en tu agenda. Tocar el widget abre tu calendario." else "Si das permiso de tu agenda, un punto marca los días con eventos. Solo se lee en el teléfono."))
     addView(switchRow("La semana empieza el lunes", MonthCal.monday(a)) { MonthCal.setMonday(a, it); after(MonthWidget::class.java, "month") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+    addView(ui.sectionTitle("Festivos"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) })
+    addView(ui.segmented(listOf(true to "Colombia", false to "Ninguno"), Holidays.on(a)) { Holidays.set(a, it); after(MonthWidget::class.java, "month") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(10) })
+    addView(ui.note("Los festivos salen en rojo suave. Si el widget es grande, abajo dice cuál sigue."), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
 }
 
 // ------------------------------------------------------------------ Dos relojes

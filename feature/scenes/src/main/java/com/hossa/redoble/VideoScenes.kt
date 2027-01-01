@@ -9,7 +9,7 @@ object VideoScenes {
         /** Viene del catálogo de internet ([Catalog]). */
         val remote get() = thumbFile != null || cat != null
     }
-    val ALL = listOf(
+    private val FULL = listOf(
         // Cristal: hechos para Glassbloom con herramientas/fondos/cristal.py (por fórmula, sin material de terceros)
         Info("acanalado", "Vidrio acanalado", "Luces de amanecer que se quiebran en un vidrio con estrías", "vid_acanalado"),
         Info("gotas", "Gotas de vidrio", "Gotas transparentes que flotan, se juntan y se separan", "vid_gotas"),
@@ -77,6 +77,12 @@ object VideoScenes {
         Info("r_montana", "Curva de montaña", "Humo, fuego y faros amarillos entre la niebla", "vid_real_montana"),
         Info("r_cian", "Neón azul", "Lluvia fuerte y luz azul sobre el asfalto", "vid_real_cian"),
         Info("r_rojo", "Neón rojo", "Un auto negro con luz roja y el piso mojado", "vid_real_rojo"),
+        Info("r_blanco", "Deportivo blanco", "Luces azules que laten y un reflejo que lo recorre", "vid_real_blanco"),
+        Info("r_cobre", "Deportivo cobre", "Líneas de luz dorada sobre metal oscuro", "vid_real_cobre"),
+        Info("r_angular", "Angular", "Un auto de aristas junto al mar al anochecer", "vid_real_angular"),
+        Info("r_monoplaza", "Monoplaza", "Plata y naranja en una pista al atardecer", "vid_real_monoplaza"),
+        Info("r_pickup", "Camioneta azul", "Una barra de luz y el cielo que pasa despacio", "vid_real_pickup"),
+        Info("r_todoterreno", "Todoterreno", "Una 4×4 negra con las barras de luz encendidas", "vid_real_todoterreno"),
         Info("r_fortaleza", "Fortaleza nevada", "Nieve, chimeneas y ventanas encendidas en el valle", "vid_real_fortaleza"),
         Info("r_cascadas", "Ciudad de las cascadas", "Torres, faroles y agua que cae entre la niebla", "vid_real_cascadas"),
         Info("r_acantilado", "Castillo del acantilado", "Olas contra las rocas y antorchas al anochecer", "vid_real_acantilado"),
@@ -97,6 +103,9 @@ object VideoScenes {
         Info("r_pasillo", "Pasillo abandonado", "Luces que fallan y alguien al fondo", "vid_real_pasillo"),
         Info("r_catedral", "Catedral roja", "Velas que tiemblan bajo los vitrales rotos", "vid_real_catedral"),
     )
+    private val STORE = FULL.filter { it.id !in Edition.OWN_CARS }
+    /** Las escenas de esta versión: la del autor las tiene todas; la de la tienda, sin los autos parecidos a modelos reales. */
+    val ALL: List<Info> get() = if (Edition.ownCars) FULL else STORE
     /** Categorías del catálogo (clave, nombre visible). */
     val CATEGORIES = listOf("cristal" to "Cristal", "fuego" to "Fuego", "lluvia" to "Lluvia", "musica" to "Música", "animales" to "Animales", "autos" to "Autos", "castillos" to "Castillos", "dragones" to "Dragones", "heroes" to "Héroes y sombras", "ficcion" to "Ciencia ficción", "terror" to "Terror", "lugares" to "Lugares", "naturaleza" to "Naturaleza")
     private val CAT_OF = mapOf(
@@ -107,6 +116,7 @@ object VideoScenes {
         "r_burbujas" to "cristal", "r_cinta" to "cristal", "r_nudo" to "cristal", "r_ola" to "cristal", "r_espiral" to "cristal", "r_norte" to "cristal", "r_rubi" to "cristal", "r_ambar" to "cristal", "r_nebulosa" to "cristal",
         "r_cuarzo" to "cristal", "r_geoda" to "cristal",
         "r_naranja" to "autos", "r_deriva" to "autos", "r_verde" to "autos", "r_montana" to "autos", "r_cian" to "autos", "r_rojo" to "autos",
+        "r_blanco" to "autos", "r_cobre" to "autos", "r_angular" to "autos", "r_monoplaza" to "autos", "r_pickup" to "autos", "r_todoterreno" to "autos",
         "r_fortaleza" to "castillos", "r_cascadas" to "castillos", "r_acantilado" to "castillos",
         "r_dragonhielo" to "dragones", "r_dragonrayo" to "dragones", "r_dragonlava" to "dragones",
         "r_sombra" to "heroes", "r_guardian" to "heroes", "r_guerrera" to "heroes",
@@ -193,6 +203,12 @@ object VideoScenes {
         "r_montana" to R.drawable.thumb_r_montana,
         "r_cian" to R.drawable.thumb_r_cian,
         "r_rojo" to R.drawable.thumb_r_rojo,
+        "r_blanco" to R.drawable.thumb_r_blanco,
+        "r_cobre" to R.drawable.thumb_r_cobre,
+        "r_angular" to R.drawable.thumb_r_angular,
+        "r_monoplaza" to R.drawable.thumb_r_monoplaza,
+        "r_pickup" to R.drawable.thumb_r_pickup,
+        "r_todoterreno" to R.drawable.thumb_r_todoterreno,
         "r_fortaleza" to R.drawable.thumb_r_fortaleza,
         "r_cascadas" to R.drawable.thumb_r_cascadas,
         "r_acantilado" to R.drawable.thumb_r_acantilado,

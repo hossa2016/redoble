@@ -19,7 +19,7 @@ object Gallery {
                /** Solo los temas propios: su aspecto guardado, la imagen de su fondo (si no es una escena) y su foto. */
                val code: String? = null, val pic: java.io.File? = null, val sign: Long = 0L)
 
-    val ALL = listOf(
+    private val FULL = listOf(
         Look("liquido", "Cristal", "Vidrio líquido y luces de amanecer detrás.", Themes.LIQUIDO, "acanalado", "completo", 8, "normal"),
         Look("burbujas", "Burbujas", "Pompas de vidrio sobre negro, con todo en lila.", Themes.LIQUIDO, "r_burbujas", "completo", 11, "normal", own = true),
         Look("fogata", "Fogata", "Tonos ámbar y fuego para la noche.", 2, "r_fogata", "completo", 3, "casete"),
@@ -39,6 +39,10 @@ object Gallery {
         Look("garaje", "Garaje", "Rock crudo: batería entre humo, letra marcada y vinilo.", 0, "r_bateria", "completo", 0, "vinilo"),
         Look("neon_pixel", "Píxel neón", "Neón con lluvia e íconos que brillan: para el reloj Píxel.", 5, "r_ciudad", "completo", 7, "normal", icons = 4),
     )
+
+    /** En la versión de la tienda, «Velocidad» lleva el deportivo blanco. */
+    private val STORE = FULL.map { if (it.id == "velocidad") it.copy(desc = "Luces azules y un deportivo blanco al anochecer.", scene = "r_blanco") else it }
+    val ALL: List<Look> get() = if (Edition.ownCars) FULL else STORE
 
     /** Temas que ya no están (enlaces guardados de la galería web) y el que más se les parece. */
     private val OLD = mapOf("lluvia" to "neon_pixel", "estadio" to "garaje", "glaciar" to "oceano", "bosque" to "selva", "gala" to "tren", "aqua" to "liquido")

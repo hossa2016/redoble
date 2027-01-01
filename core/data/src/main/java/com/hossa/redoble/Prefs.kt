@@ -197,7 +197,8 @@ object Prefs {
         "ambar" to "facetas", "ondas" to "r_playa", "agua" to "r_playa", "aurora" to "r_ciervo", "nieve" to "r_artico",
         "hojas" to "r_jardin", "nieve_luces" to "r_artico", "ventana_oro" to "r_ventana", "agua_copos" to "r_playa")
     /** La escena vigente para un id guardado (ajustes, copias o códigos compartidos de versiones viejas). */
-    fun currentScene(id: String): String = RETIRED_SCENES[id] ?: id
+    fun currentScene(id: String): String = RETIRED_SCENES[id] ?: if (!Edition.ownCars && id in Edition.OWN_CARS) "r_blanco" else id
+
     fun liveScene(ctx: Context) = currentScene(p(ctx).getString("liveScene", "r_fogata") ?: "r_fogata")
 
     fun setOnboarded(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("onboarded", v).apply()

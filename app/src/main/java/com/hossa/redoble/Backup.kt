@@ -18,6 +18,7 @@ class PrismaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ErrorLog.app = applicationContext
+        Edition.ownCars = BuildConfig.OWN_CARS                // los autos que solo van en el APK de prueba
         LiquidGlass.levelIndex = { Prefs.glassLevel(it) }   // el motor de vidrio vive en :core:common
         GlassTint.start(this)                               // color del vidrio según el fondo
         I18n.langPref = { Prefs.lang(it) }                  // las traducciones viven en :core:i18n
