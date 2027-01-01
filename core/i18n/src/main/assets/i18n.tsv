@@ -2273,12 +2273,22 @@ Lista en {h} h {m} min	Full in {h} h {m} min	Completa em {h} h {m} min
 Animación de carga	Charging animation	Animação de carga
 Ver en grande	View full screen	Ver em tela cheia
 Mostrar la hora	Show the time	Mostrar a hora
-Mientras carga	While charging	Enquanto carrega
 Sale sola cuando el teléfono está cargando y la pantalla se va a apagar. Un toque la quita.	It appears on its own when the phone is charging and the screen is about to turn off. Tap to dismiss it.	Aparece sozinha quando o telefone está carregando e a tela vai apagar. Um toque a fecha.
-Es un protector de pantalla de Android: hay que elegir Glassbloom una vez en los ajustes del teléfono. A los tres minutos baja el brillo para gastar menos. La animación propia de tu teléfono al conectar el cable no se puede cambiar.	It is an Android screen saver: you choose Glassbloom once in your phone settings. After three minutes it dims to use less power. Your phone's own animation when you plug in the cable can't be changed.	É um protetor de tela do Android: você escolhe Glassbloom uma vez nos ajustes do telefone. Depois de três minutos o brilho diminui para gastar menos. A animação própria do telefone ao conectar o cabo não pode ser alterada.
 Abrir el ajuste del teléfono	Open the phone setting	Abrir o ajuste do telefone
-Usarla mientras carga	Use it while charging	Usar enquanto carrega
 Volver a la hora y el clima	Go back to time and weather	Voltar à hora e ao clima
-Al conectar el cable	When you plug in	Ao conectar o cabo
-Toque de luz en el fondo animado	Light wave on the live wallpaper	Onda de luz no fundo animado
-Una ola de luz sube por tu fondo y el porcentaje aparece unos segundos. Funciona con los fondos animados de Glassbloom.	A wave of light rises through your wallpaper and the percentage shows for a few seconds. Works with Glassbloom live wallpapers.	Uma onda de luz sobe pelo seu fundo e a porcentagem aparece por alguns segundos. Funciona com os fundos animados do Glassbloom.
+En la pantalla de bloqueo	On the lock screen	Na tela de bloqueio
+Mostrarla mientras carga	Show it while charging	Mostrar enquanto carrega
+Con el cable puesto, tu fondo de bloqueo se convierte en la animación. Al desbloquear o desconectar, vuelve tu fondo.	While plugged in, your lock screen wallpaper turns into the animation. Unlock or unplug and your wallpaper returns.	Com o cabo conectado, seu fundo de bloqueio vira a animação. Ao desbloquear ou desconectar, seu fundo volta.
+Funciona con un fondo animado de Glassbloom puesto también en la pantalla de bloqueo. La animación propia de tu teléfono al conectar el cable no se puede cambiar: la de Glassbloom sale cuando esa termina.	Works with a Glassbloom live wallpaper that is also set on the lock screen. Your phone's own plug-in animation can't be changed: Glassbloom's appears when that one ends.	Funciona com um fundo animado do Glassbloom também na tela de bloqueio. A animação própria do telefone ao conectar o cabo não pode ser alterada: a do Glassbloom aparece quando essa termina.
+Toque de luz al conectar el cable	Light wave when you plug in	Onda de luz ao conectar o cabo
+Una ola de luz sube por tu fondo y el porcentaje aparece unos segundos.	A wave of light rises through your wallpaper and the percentage shows for a few seconds.	Uma onda de luz sobe pelo seu fundo e a porcentagem aparece por alguns segundos.
+A pantalla completa	Full screen	Em tela cheia
+Abrirla al conectar el cable	Open it when you plug in	Abrir ao conectar o cabo
+Queda encendida hasta que la toques o quites el cable. Solo está en tu versión, no en la de Play Store.	It stays on until you tap it or unplug. Only in your version, not in the Play Store one.	Fica ligada até você tocar ou tirar o cabo. Só está na sua versão, não na da Play Store.
+Permitir mostrar sobre otras apps	Allow display over other apps	Permitir mostrar sobre outros apps
+Permisos de Xiaomi	Xiaomi permissions	Permissões da Xiaomi
+Activa «Mostrar en la pantalla de bloqueo» y «Abrir ventanas nuevas mientras se ejecuta en segundo plano».	Turn on “Show on Lock screen” and “Open new windows while running in the background”.	Ative «Mostrar na tela de bloqueio» e «Abrir novas janelas durante a execução em segundo plano».
+Como protector de pantalla	As a screen saver	Como protetor de tela
+Es un protector de pantalla de Android: hay que elegir Glassbloom una vez en los ajustes del teléfono. A los tres minutos baja el brillo para gastar menos.	It is an Android screen saver: you choose Glassbloom once in your phone settings. After three minutes it dims to use less power.	É um protetor de tela do Android: você escolhe Glassbloom uma vez nos ajustes do telefone. Depois de três minutos o brilho diminui para gastar menos.
+Muchos Xiaomi no muestran este ajuste. Si no lo ves, usa la pantalla de bloqueo.	Many Xiaomi phones don't show this setting. If you can't see it, use the lock screen option.	Muitos Xiaomi não mostram esse ajuste. Se não aparecer, use a tela de bloqueio.
+Usarla como protector	Use it as a screen saver	Usar como protetor

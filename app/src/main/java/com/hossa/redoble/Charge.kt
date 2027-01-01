@@ -58,6 +58,36 @@ object Charge {
     fun pulse(c: Context) = p(c).getBoolean("cargaToque", true)
     fun setPulse(c: Context, v: Boolean) = p(c).edit().putBoolean("cargaToque", v).apply()
 
+    /** En la pantalla de bloqueo, dentro del fondo animado. Se enciende sola para quien eligió usarla mientras carga. */
+    fun lock(c: Context) = p(c).getBoolean("cargaBloqueo", Prefs.dreamBg(c) == "charge")
+    fun setLock(c: Context, v: Boolean) = p(c).edit().putBoolean("cargaBloqueo", v).apply()
+    /** A pantalla completa al conectar el cable: solo en la versión del autor, que trae el permiso. */
+    fun full(c: Context) = Edition.ownCars && p(c).getBoolean("cargaCompleta", false)
+    fun setFull(c: Context, v: Boolean) = p(c).edit().putBoolean("cargaCompleta", v).apply()
+    private var openedAt = 0L
+    /** Se conectó el cable (lo avisan el fondo animado y el servicio en vivo; cuenta una sola vez). */
+    fun onPlug(c: Context) {
+        if (!full(c) || !android.provider.Settings.canDrawOverlays(c)) return
+        val now = SystemClock.elapsedRealtime(); synchronized(this) { if (openedAt != 0L && now - openedAt < 4_000L) return; openedAt = now }
+        try { c.startActivity(Intent(c, ChargeActivity::class.java).putExtra("sola", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) } catch (e: Exception) { ErrorLog.soft(c, e, "animación de carga") }
+    }
+
+    /** Un texto centrado a la altura [y] (en anchos desde el centro), con sombra suave y sin salirse. */
+    internal fun put(cv: Canvas, p: Paint, w: Int, h: Int, s: String, y: Float, size: Float, face: android.graphics.Typeface?, ink: Int) {
+        val u = w.toFloat(); p.textAlign = Paint.Align.CENTER; p.typeface = face; p.color = ink; p.textSize = size * u
+        val m = p.measureText(s); if (m > u * 0.9f) p.textSize *= u * 0.9f / m
+        p.setShadowLayer(size * u * 0.22f, 0f, 0f, Color.argb(150, 0, 0, 0))
+        cv.drawText(s, u / 2, h / 2f - y * u - (p.ascent() + p.descent()) / 2, p)
+    }
+    /** El número y lo que falta, sin la hora (el bloqueo ya trae la suya). */
+    fun words(c: Context, s: Style, level: Int, w: Int, h: Int): Bitmap {
+        val k = minOf(1f, 900f / w); val bw = (w * k).toInt().coerceAtLeast(1); val bh = (h * k).toInt().coerceAtLeast(1)
+        val b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); val cv = Canvas(b); val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        put(cv, p, bw, bh, "$level%", s.y, s.size, font(c, DsR.font.jakarta_light), Color.WHITE)
+        put(cv, p, bw, bh, left(c, level, true), s.subY, 0.040f, font(c, DsR.font.jakarta_regular), Color.argb(215, 255, 255, 255))
+        return b
+    }
+
     /** «Lista en 42 min», si el teléfono lo calcula; si no, vacío. */
     fun left(c: Context, level: Int, charging: Boolean, ms: Long = try { c.getSystemService(BatteryManager::class.java).computeChargeTimeRemaining() } catch (e: Exception) { -1L }): String {
         if (level >= 100) return I18n.tr(c, "Carga completa")
@@ -180,14 +210,9 @@ class ChargeView(ctx: Context, private val demo: Boolean = false, private val co
     /** El número, lo que falta y la hora, encima del dibujo. */
     private inner class Words(c: Context) : View(c) {
         private val light = Charge.font(c, DsR.font.jakarta_light); private val regular = Charge.font(c, DsR.font.jakarta_regular)
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-        private fun put(cv: Canvas, s: String, y: Float, size: Float, face: android.graphics.Typeface?, ink: Int) {
-            val u = width.toFloat(); p.typeface = face; p.color = ink; p.textSize = size * u
-            val m = p.measureText(s); if (m > u * 0.9f) p.textSize *= u * 0.9f / m
-            p.setShadowLayer(size * u * 0.22f, 0f, 0f, Color.argb(150, 0, 0, 0))
-            cv.drawText(s, u / 2, height / 2f - y * u - (p.ascent() + p.descent()) / 2, p)
-        }
+        private fun put(cv: Canvas, s: String, y: Float, size: Float, face: android.graphics.Typeface?, ink: Int) = Charge.put(cv, p, width, height, s, y, size, face, ink)
         override fun onDraw(cv: Canvas) {
             val s = style; put(cv, "$level%", s.y, s.size, light, Color.WHITE)
             val t = Charge.left(context, level, charging || demo).ifBlank { I18n.tr(context, "Sin cargador") }
@@ -208,8 +233,9 @@ class ChargeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val alone = intent.getBooleanExtra("sola", false); if (alone) setTurnScreenOn(true)
         setShowWhenLocked(true); window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val v = ChargeView(this, demo = true); v.setOnClickListener { finish() }; setContentView(v); hideBars()
+        val v = ChargeView(this, demo = !alone); v.setOnClickListener { finish() }; setContentView(v); hideBars()
         ContextCompat.registerReceiver(this, unplugged, IntentFilter(Intent.ACTION_POWER_DISCONNECTED), ContextCompat.RECEIVER_NOT_EXPORTED)
         // Sin cargador es solo una muestra: no se queda gastando batería
         main.postDelayed({ if (!BatteryMonitor.isCharging(this)) finish() }, 60_000L)
@@ -274,21 +300,46 @@ internal fun MainActivity.chargePlate(): View = LinearLayout(this).apply {
         addView(a.switchRow("Mostrar la hora", Charge.clock(a)) { Charge.setClock(a, it); view.reload() }, gap(8))
     }, gap(14))
 
+    val live = ourWallpaper()
     addView(ui.plateCard().apply {
-        addView(ui.sectionTitle("Mientras carga"))
-        addView(ui.note("Sale sola cuando el teléfono está cargando y la pantalla se va a apagar. Un toque la quita.",
-            "Es un protector de pantalla de Android: hay que elegir Glassbloom una vez en los ajustes del teléfono. A los tres minutos baja el brillo para gastar menos. " +
-            "La animación propia de tu teléfono al conectar el cable no se puede cambiar."))
-        val ready = Prefs.dreamBg(a) == "charge"
-        addView(ui.primary(if (ready) "Abrir el ajuste del teléfono" else "Usarla mientras carga").apply { setOnClickListener { Prefs.setDreamBg(a, "charge"); openDreamSettings() } }, gap(12))
-        if (ready) addView(ui.secondary("Volver a la hora y el clima").apply { setOnClickListener { Prefs.setDreamBg(a, "wall"); build() } }, gap(8))
+        addView(ui.sectionTitle("En la pantalla de bloqueo"))
+        addView(a.switchRow("Mostrarla mientras carga", Charge.lock(a)) { Charge.setLock(a, it) })
+        addView(ui.note("Con el cable puesto, tu fondo de bloqueo se convierte en la animación. Al desbloquear o desconectar, vuelve tu fondo.",
+            "Funciona con un fondo animado de Glassbloom puesto también en la pantalla de bloqueo. La animación propia de tu teléfono al conectar el cable no se puede cambiar: la de Glassbloom sale cuando esa termina."), gap(6))
+        if (!live) addView(ui.primary("Poner fondo animado").apply { setOnClickListener { launchLiveWallpaper() } }, gap(12))
+        addView(a.switchRow("Toque de luz al conectar el cable", Charge.pulse(a)) { Charge.setPulse(a, it) }, gap(10))
+        addView(ui.note("Una ola de luz sube por tu fondo y el porcentaje aparece unos segundos."), gap(6))
+    }, gap(14))
+
+    if (Edition.ownCars) addView(ui.plateCard().apply {
+        addView(ui.sectionTitle("A pantalla completa"))
+        addView(a.switchRow("Abrirla al conectar el cable", Charge.full(a)) { Charge.setFull(a, it); if (it && !android.provider.Settings.canDrawOverlays(a)) askOverlay(); build() })
+        addView(ui.note("Queda encendida hasta que la toques o quites el cable. Solo está en tu versión, no en la de Play Store."), gap(6))
+        if (Charge.full(a)) {
+            fun need(label: String, ok: Boolean?, go: () -> Unit) { if (ok != true) addView(ui.secondary(label).apply { setOnClickListener { go() } }, gap(10)) }
+            need("Permitir mostrar sobre otras apps", android.provider.Settings.canDrawOverlays(a)) { askOverlay() }
+            if (AddFlow.isXiaomi()) {
+                val both = AddFlow.xiaomiLockscreenAllowed(a) == true && AddFlow.xiaomiBackgroundAllowed(a) == true
+                need("Permisos de Xiaomi", both) { openMiuiPermissions() }
+                if (!both) addView(ui.note("Activa «Mostrar en la pantalla de bloqueo» y «Abrir ventanas nuevas mientras se ejecuta en segundo plano»."), gap(6))
+            }
+        }
     }, gap(14))
 
     addView(ui.plateCard().apply {
-        addView(ui.sectionTitle("Al conectar el cable"))
-        addView(a.switchRow("Toque de luz en el fondo animado", Charge.pulse(a)) { Charge.setPulse(a, it) })
-        addView(ui.note("Una ola de luz sube por tu fondo y el porcentaje aparece unos segundos. Funciona con los fondos animados de Glassbloom."), gap(6))
+        addView(ui.sectionTitle("Como protector de pantalla"))
+        addView(ui.note("Sale sola cuando el teléfono está cargando y la pantalla se va a apagar. Un toque la quita.",
+            "Es un protector de pantalla de Android: hay que elegir Glassbloom una vez en los ajustes del teléfono. A los tres minutos baja el brillo para gastar menos."))
+        if (AddFlow.isXiaomi()) addView(ui.note("Muchos Xiaomi no muestran este ajuste. Si no lo ves, usa la pantalla de bloqueo."), gap(6))
+        val ready = Prefs.dreamBg(a) == "charge"
+        addView(ui.secondary(if (ready) "Abrir el ajuste del teléfono" else "Usarla como protector").apply { setOnClickListener { Prefs.setDreamBg(a, "charge"); openDreamSettings() } }, gap(12))
+        if (ready) addView(ui.textButton("Volver a la hora y el clima").apply { setOnClickListener { val keep = Charge.lock(a); Prefs.setDreamBg(a, "wall"); Charge.setLock(a, keep); build() } }, gap(8))
     }, gap(14))
+}
+
+/** El permiso de Android para abrir la animación desde segundo plano (solo versión del autor). */
+private fun MainActivity.askOverlay() {
+    try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName"))) } catch (e: Exception) { openMiuiPermissions() }
 }
 
 /** El ajuste del protector de pantalla o, si el teléfono no lo abre, los pasos. */

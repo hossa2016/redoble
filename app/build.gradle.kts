@@ -14,8 +14,8 @@ android {
         minSdk = 28   // Android 9+: la clave nueva (rotación v3) manda en todos los teléfonos admitidos
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 241
-        versionName = "20.16.0"
+        versionCode = 242
+        versionName = "20.17.0"
         // Clave opcional de Ticketmaster (secreto TICKETMASTER_KEY): fechas reales en «Conciertos cerca»
         // Muro de pago de Prisma Plus: apagado hasta que la app tenga buenas reseñas en Play (Plus.kt)
         buildConfigField("boolean", "PLUS_PAYWALL", "false")
@@ -56,6 +56,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { buildConfig = true }
+    // El permiso de «mostrar sobre otras apps» va solo en la versión del autor
+    if (project.hasProperty("idAnterior")) sourceSets.getByName("release").manifest.srcFile("src/propia/AndroidManifest.xml")
     // Lint frena la compilación ante errores nuevos; los que ya existían están en la línea base
     lint {
         abortOnError = true; checkReleaseBuilds = true; warningsAsErrors = false; baseline = file("lint-baseline.xml")

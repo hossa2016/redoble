@@ -49,6 +49,12 @@ class DeviceTest {
                 if (GLES20.glGetError() != GLES20.GL_NO_ERROR) bad += "${st.id}: error de GL"
                 if (low < 3 || high <= low) bad += "${st.id}: luz $low → $high"
             }
+            // La capa del fondo de bloqueo: a medias deja ver lo de atrás; entera, lo tapa y lleva el número
+            val layer = ChargeLayer(ctx, Charge.ALL[0]); if (!layer.init()) bad += "capa no compiló" else {
+                fun over(k: Float): Long { GLES20.glClearColor(1f, 1f, 1f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); layer.draw(w, h, 9f, 0.6f, Charge.ALL[0].color, k); return sum() }
+                val half = over(0.5f); val whole = over(1f); layer.words(Charge.words(ctx, Charge.ALL[0], 60, w, h)); val text = over(1f)
+                if (GLES20.glGetError() != GLES20.GL_NO_ERROR || half < whole + 150 || text <= whole) bad += "capa: $half, $whole, $text"
+            }
             val p = ChargeProgram(ctx, "pulso"); if (!p.init()) bad += "pulso no compiló" else {
                 p.image(Charge.badge(ctx, 63), 0.40f, 0.125f); GLES20.glClearColor(0f, 0f, 0f, 1f)
                 fun at(t: Float): Long { GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); p.draw(w, h, t, 0f, 1f, Charge.ALL[0].color, over = true); return sum() }

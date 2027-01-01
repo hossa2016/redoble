@@ -368,6 +368,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         Stall.start(this); Player.reconnect(this)
         if (rescue) return
+        if (screen == "p:carga") { val y = scroll?.scrollY ?: 0; build(); scroll?.post { scroll?.scrollTo(0, y) } }   // vuelve de dar un permiso
         // Catálogo de escenas de internet (cada 12 h como mucho); si trae escenas nuevas, se ven al momento en Estilo
         Catalog.refresh(this) { runOnUiThread { if (alive() && Prefs.navTab(this) == 2) build() } }
         try { Guard.check(this, fromWorker = false) } catch (e: Exception) { ErrorLog.quiet(e, "MainActivity:327") }

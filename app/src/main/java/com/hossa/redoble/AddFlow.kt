@@ -44,12 +44,15 @@ object AddFlow {
     }
 
     /** Permiso de Xiaomi «Mostrar en la pantalla de bloqueo» (op 10020). Null si no es Xiaomi o no se sabe. */
-    fun xiaomiLockscreenAllowed(ctx: Context): Boolean? {
+    fun xiaomiLockscreenAllowed(ctx: Context): Boolean? = xiaomiOp(ctx, 10020)
+    /** Permiso de Xiaomi «Abrir ventanas nuevas mientras se ejecuta en segundo plano» (op 10021). */
+    fun xiaomiBackgroundAllowed(ctx: Context): Boolean? = xiaomiOp(ctx, 10021)
+    private fun xiaomiOp(ctx: Context, op: Int): Boolean? {
         if (!isXiaomi()) return null
         return try {
             val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
             val m = AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
-            when (m.invoke(ops, 10020, Process.myUid(), ctx.packageName) as Int) {
+            when (m.invoke(ops, op, Process.myUid(), ctx.packageName) as Int) {
                 AppOpsManager.MODE_ALLOWED -> true
                 AppOpsManager.MODE_IGNORED, AppOpsManager.MODE_ERRORED -> false
                 else -> null

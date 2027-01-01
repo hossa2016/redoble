@@ -34,6 +34,7 @@ class LiveService : Service() {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_POWER_CONNECTED) Charge.onPlug(ctx)
             when (intent.action) {
                 // Sin BATTERY_CHANGED (al cargar llega decenas de veces por hora y despierta la app):
                 // la batería se lee del aviso fijo al conectar/desconectar, al encender la pantalla y en cada minuto

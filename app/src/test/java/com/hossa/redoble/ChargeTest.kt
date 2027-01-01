@@ -28,6 +28,16 @@ class ChargeTest {
         assertEquals("Lista en 1 h 12 min", Charge.left(ctx, 50, true, 72 * 60_000L))
     }
 
+    /** La tienda nunca abre la animación sola; y el bloqueo se enciende para quien ya la usaba. */
+    @Test fun whereItShows() {
+        val before = Edition.ownCars
+        try {
+            Charge.setFull(ctx, true); Edition.ownCars = false; assertTrue(!Charge.full(ctx)); Edition.ownCars = true; assertTrue(Charge.full(ctx)); Charge.setFull(ctx, false)
+            assertTrue(!Charge.lock(ctx)); Prefs.setDreamBg(ctx, "charge"); assertTrue(Charge.lock(ctx)); Charge.setLock(ctx, false); assertTrue(!Charge.lock(ctx))
+        } finally { Edition.ownCars = before }
+        save(Charge.words(ctx, Charge.ALL[0], 63, 540, 1200), "carga-numero")
+    }
+
     @Test fun everyStyle() {
         for (s in Charge.ALL) {
             Charge.setStyle(ctx, s.id); assertEquals(s.id, Charge.style(ctx).id); assertTrue(ctx.assets.open("carga/${s.id}.glsl").use { it.read() > 0 })
