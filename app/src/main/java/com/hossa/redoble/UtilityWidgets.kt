@@ -152,7 +152,7 @@ class FocusWidget : CanvasWidget() {
             spots.time.set(cx - r, base - b.height(), cx + r, base); spots.size = ts.textSize; if (!s.running) c.drawText(Focus.clock(left), cx, base, ts)
             val name = Focus.label(ctx, s); val done = I18n.tr(ctx, "Hoy: {}").replace("{}", s.done.toString())
             val L = if (wide) cx + r + pad * 1.4f else rect.left + pad; val R = rect.right - pad
-            if (wide) { val fs = minOf(h * 0.155f, 22 * dp); c.line(pen(ctx, fs), name, L, rect.top + pad + fs * 0.95f, fs, R - L); dots(c, s, L, rect.top + pad + fs * 1.75f, fs * 0.42f, col); if (h > 96 * dp) c.line(pen(ctx, fs * 0.76f, Color.argb(225, 255, 255, 255), false), done, L + fs * 3.6f, rect.top + pad + fs * 2.02f, fs * 0.76f, R - L - fs * 3.6f) }
+            if (wide) { val fs = minOf(h * 0.155f, 22 * dp); c.line(pen(ctx, fs), name, L, rect.top + pad + fs * 0.95f, fs, R - L); dots(c, s, L, rect.top + pad + fs * 1.75f, fs * 0.42f, col); if (h > 96 * dp) c.line(pen(ctx, fs * 0.76f, Color.argb(225, 255, 255, 255), false), done, L + fs * 4.7f, rect.top + pad + fs * 2.02f, fs * 0.76f, R - L - fs * 4.7f) }
             else { val fs = inner * 0.105f; c.line(pen(ctx, fs, Color.argb(235, 255, 255, 255), false, Paint.Align.CENTER), name, cx, base + fs * 1.55f, fs, inner * 0.8f); dots(c, s, cx - fs * 1.95f, base + fs * 2.35f, fs * 0.42f, col) }
             // Botones: reiniciar, empezar o pausar, y pasar a lo siguiente
             val by = rect.bottom - pad - bh / 2; val bx = (L + R) / 2; val gap = minOf((R - L) / 3, bh * 1.35f)
@@ -208,7 +208,7 @@ class YearWidget : CanvasWidget() {
             if (bar || h < 84 * dp) {
                 val fs = minOf(h * 0.145f, w * 0.085f, 20 * dp); c.line(pen(ctx, fs), year, L, T + fs * 0.85f, fs, R - L); c.line(pen(ctx, fs * 0.82f, dim, false, if (wide) Paint.Align.RIGHT else Paint.Align.LEFT), rest, if (wide) R else L, if (wide) T + fs * 0.85f else B, fs * 0.82f, if (wide) (R - L) * 0.7f else R - L)
                 val bh = minOf(h * 0.11f, 16 * dp); val by = if (wide) B - bh else B - fs * 1.35f - bh; val big = minOf((by - T - fs * 1.1f) * 0.86f, w * 0.25f); val bp = pen(ctx, big); Kit.fit(bp, pct, big, R - L); c.drawText(pct, L, (T + fs * 1.1f + by) / 2 + bp.textSize * 0.36f, bp)
-                p.color = Color.argb(44, 255, 255, 255); c.drawRoundRect(RectF(L, by, R, by + bh), bh / 2, bh / 2, p); p.shader = LinearGradient(L, 0f, R, 0f, ColorUtils.blendARGB(col, 0xFF6FA8FF.toInt(), 0.45f), col, Shader.TileMode.CLAMP); c.drawRoundRect(RectF(L, by, maxOf(L + bh, L + (R - L) * f), by + bh), bh / 2, bh / 2, p); p.shader = null
+                p.color = Color.argb(44, 255, 255, 255); c.drawRoundRect(RectF(L, by, R, by + bh), bh / 2, bh / 2, p); p.color = Color.WHITE; p.shader = LinearGradient(L, 0f, R, 0f, ColorUtils.blendARGB(col, 0xFF6FA8FF.toInt(), 0.45f), col, Shader.TileMode.CLAMP); c.drawRoundRect(RectF(L, by, maxOf(L + bh, L + (R - L) * f), by + bh), bh / 2, bh / 2, p); p.shader = null
             } else {
                 val fs = if (wide) minOf(h * 0.13f, 19 * dp) else minOf(w * 0.085f, h * 0.085f, 20 * dp).coerceAtLeast(10 * dp); val g = if (wide) {
                     val lw = (R - L) * 0.37f; c.line(pen(ctx, fs), year, L, T + fs * 0.85f, fs, lw); val bp = pen(ctx, minOf(h * 0.27f, lw * 0.36f)); Kit.fit(bp, pct, bp.textSize, lw); c.drawText(pct, L, rect.centerY() + bp.textSize * 0.42f, bp); c.line(pen(ctx, fs * 0.84f, dim, false), rest, L, B, fs * 0.84f, lw); RectF(L + lw + pad * 1.1f, T, R, B)
